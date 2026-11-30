@@ -6,6 +6,7 @@ import { readAnimation } from '../src/lib/animation-assets';
 import { lessonBlocks } from './helpers/lesson-blocks';
 import { selectStory } from '../scripts/animations/select-story';
 import { storyboard } from '../scripts/animations/storyboard.mts';
+import { orderTopStory } from '../scripts/animations/order-top-story.mts';
 import { readLessonFiles } from './helpers/lessons';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -18,18 +19,15 @@ it('all nine animations carry the preceding result into the next step and ship w
   for (const { slug } of lessons) {
     const { body, query, steps } = lessonBlocks(slug);
     const id = body.match(/animation="(2-[1-9]-[^"\s]+)"/)![1];
-    const scenes = storyboard(id, query, steps);
     const image = readAnimation(id, query, steps);
-    expect([image.width, image.height]).toEqual([1080, 720]);
-    expect([...new Set(image.scenes.map(scene => scene.step))]).toEqual(scenes.map(scene => scene.step));
+    const gif = readFileSync(`public/lesson-animations/${id}/animation.gif`);
+    expect([image.width, image.height]).toEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)]);
+    expect(image.width).toBe(1080);
+    expect([...new Set(image.scenes.map(scene => scene.step))]).toEqual(steps.map((_, step) => step));
+    if (id === '2-4-order-top') continue; // Its dedicated scene is verified below.
+    const scenes = storyboard(id, query, steps);
     for (const [i, scene] of scenes.entries()) {
       if (i === 0) continue;
-      if (id === '2-4-order-top' && scene.clause === 'ORDER BY') {
-        expect(scene.left.rows).toHaveLength(6);
-        expect(scene.scopeNote).toMatch(/3.*6/);
-        expect(image.scenes.find(still => still.step === i)?.alt).toContain(scene.scopeNote);
-        continue;
-      }
       const previous = scenes[i - 1];
       const output = previous.right ?? previous.left;
       expect(scene.left).toEqual({ ...output, columns: previous.aliases ?? output.columns });
@@ -48,13 +46,17 @@ it('all nine animations carry the preceding result into the next step and ship w
     }
   }
 });
-it('moves the five TOP rows together and leaves the sixth in the source table', () => {
+it('carries the same lesson 2.4 sample through filter, projection, sort and TOP', () => {
   const { query, steps } = lessonBlocks('2-4-sap-xep-va-top');
-  const top = storyboard('2-4-order-top', query, steps).find(scene => scene.clause === 'TOP')!;
-  expect(top.moves.filter(move => move.to)).toEqual([
-    expect.objectContaining({ from: { rows: [0, 1, 2, 3, 4] }, to: { rows: [0, 1, 2, 3, 4] } }),
-  ]);
-  expect(top.left.rows[5][0]).toBe('NV040');
+  const story = orderTopStory(query, steps);
+  expect(story.excludedKey).toBe('NV020');
+  expect(story.eligible).toEqual(story.source.filter(row => row.at(-1) === 'Đang làm'));
+  expect(story.moves[0].before).toEqual(story.eligible.map(row => row.slice(0, -1)));
+  expect(story.moves.at(-1)?.after).toEqual(steps[3].rows.slice(0, 6));
+  expect(story.tie).toEqual([['NV044', '2025-08-04'], ['NV040', '2025-08-04']]);
+  expect(story.result).toEqual(story.ranked.slice(0, 5));
+  expect(story.result.at(-1)?.[0]).toBe('NV044');
+  expect(story.ranked[5][0]).toBe('NV040');
 });
 it('the storyboard rejects unsupported semantics even when query and steps change together', () => {
   expect(selectStory(lesson.query, lesson.steps).names).toEqual(['MaNV', 'HoTen', 'NgayVaoLam']);
@@ -104,7 +106,8 @@ it('static HTML preserves two logical steps, data and text without JavaScript', 
   expect(html).toContain('Khúc Văn Hải');
   expect(html).toContain('Ngày vào làm');
   expect(html).not.toContain('rf-drawer');
-  expect(html).toContain('width="1080" height="720"');
+  const { width, height } = readAnimation('2-1-select', lesson.query, lesson.steps);
+  expect(html).toContain(`width="${width}" height="${height}"`);
   expect(html.match(/class="af-step"/g)).toHaveLength(2);
   expect(html).toMatch(/class="af-play" hidden/);
 });

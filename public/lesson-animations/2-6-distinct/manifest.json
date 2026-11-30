@@ -1,5 +1,5 @@
 {
-  "fingerprint": "2350ddf8fd81fac4037e406305d70dc5e30e49d0cd3d75fd6fc04cb8db852fbe",
+  "fingerprint": "d37c276c872959201c8726528d467f4738f84774a39fb2d7793adf28defeb592",
   "sources": [
     "scripts/animations/select.css",
     "scripts/animations/render-flow.mts",
@@ -15,12 +15,12 @@
   "width": 1080,
   "height": 720,
   "files": {
-    "animation.gif": "18b2c8f2f51596c15883e71e7296d528d2f01bfcc83a9347584b7fd0ee882527",
-    "poster.png": "5d4e54213c2ac293a8e34faa28535caa36d28ee1b2a20d3a87fafc35cc14d5bc",
-    "from.png": "071ec59417357a578ab293e8c99e27625f15e43f453090b7780d38a7f4f51da2",
-    "select.png": "4610ed157a52c9b357a6931cbe8c2ba86b38f304281520dc22c6ad1e0c423d26",
-    "distinct.png": "a41939f33a5affa92235379bb2aaad0c2c53f7504a567289de42dda5d18a35f0",
-    "order.png": "a4c812eec51e60e55e6da6228854357cc40735c1c4ebe96268a9e73d609e017c"
+    "animation.gif": "7d5b40c2a35ed84a33b59c79abcdf310d3b7084c165b19ab96576b05398cd1d7",
+    "poster.png": "07b67ab5f9fb9772d89c9887e3a7fa9ce233950a7128c62bc6ce75a9efa0dedc",
+    "from.png": "0335e424d35305af7fedb72676c59d9f26addb85c05465f4e204a0357cfc7169",
+    "select.png": "8bc8ca43e48fa6f6b455a04c1aaf5461e651ec83850c195c12bd0a960ec34a39",
+    "distinct.png": "c8dd8f9acf5db85a33b6c62f31dc04422b5ea3b631118dcf414555302409c931",
+    "order.png": "d7e5efc39d74e0f7f4a2a785a5664959dca380b8a785a5afc04e13a964b398f1"
   },
   "caption": "Minh họa xử lý logic. Bảng trái là đầu vào của bước đang xem. Số dòng và cột trích được ghi ở mỗi bảng.",
   "alt": "Minh họa FROM → SELECT → DISTINCT → ORDER BY. Kết quả có 19 dòng.",

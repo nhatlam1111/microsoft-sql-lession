@@ -40,13 +40,19 @@ Cần Node 24+, Chrome, Python có Pillow và các dependency của repo. Chạy
 | 2.8 | `npm run render:dates-gif` |
 | 2.9 | `npm run render:case-gif` |
 
-`PYTHON` chọn executable Python. `CHROME_CHANNEL` mặc định là `chrome`. Bộ dựng đọc `query` và `steps` trong MDX, đối chiếu SQL hiển thị và gọi `checkFlow`. Khi SQL hoặc mẫu dữ liệu đổi, cập nhật kịch bản tương ứng trong `storyboard.mts`.
+`PYTHON` chọn executable Python. `CHROME_CHANNEL` mặc định là `chrome`. Bộ dựng đọc `query` và `steps` trong MDX, đối chiếu SQL hiển thị và gọi `checkFlow`. Khi SQL hoặc mẫu dữ liệu đổi, kiểm lại `select-scene.html` cho bài 2.1, `where-scene.html` cho bài 2.2, `conditions-scene.html` cho bài 2.3, `order-top-story.mts` và `order-top-scene.html` cho bài 2.4. Các bài 2.5–2.9 dùng `storyboard.mts`.
 
-Khung 1080 × 720 bắt đầu bằng thanh bước. Bảng trái hiển thị đầu vào của bước đang sáng, bảng phải ghi kết quả của bước đó. `FROM` làm nổi nguồn, `AS` đổi tên tại đích. Khi chuyển dữ liệu giữa hai bảng, hiện dữ liệu ở đích khi chuyển động hoàn thành.
+Bài 2.1 dựng từ `select-scene.html` ở 1080 × 532. Ba cột được chuyển lần lượt theo danh sách `SELECT`, tiêu đề cũ và bí danh cùng hiện khi chuyển qua `AS`. GIF dừng ở danh sách gửi Kế toán trước khi lặp. Lệnh dựng lấy bìa và ảnh tĩnh từ các khung đã mã hóa trong GIF.
 
-`ORDER BY` làm nổi các cột khóa ở bảng phải, ghi chiều xếp và đổi vị trí dòng ngay trong bảng đó. Giá trị đã tính ở `SELECT` hay cặp đã qua `DISTINCT` đi cùng dòng khi xếp. Bài 2.4 báo đổi sang mẫu sáu dòng ở cảnh xếp để nhìn được ranh giới `TOP (5)`. Cảnh `TOP` chuyển cùng lúc cả khối năm dòng đầu từ trái sang phải.
+Bài 2.2 dựng từ `where-scene.html` ở 1080 × 540. `WHERE` đánh dấu ô `MaPB` rồi chuyển từng dòng đạt sang bảng bên phải. `SELECT` chuyển lần lượt bốn cột từ các dòng đã lọc và `AS` đổi tiêu đề tại đích. Bìa và ba ảnh tĩnh lấy từ GIF đã mã hóa.
 
-`render-flow.mts` dựng khung bằng Chrome và font của repo, rồi xuất GIF với `sheet_to_gif.py`. `select.css` giữ kiểu trình bày chung. Ảnh bìa, ảnh tĩnh lấy từ trạng thái đã hoàn tất từng cảnh và manifest nằm cùng GIF tại `public/lesson-animations/<mã>`. Manifest khóa dữ liệu bước, phụ thuộc dựng và hash ảnh xuất. Bài 2.1 có thêm ảnh tĩnh đổi bí danh trong cùng bước `SELECT`.
+Bài 2.3 dựng từ `conditions-scene.html` ở 1080 × 580. Với mỗi hồ sơ, `WHERE` cho thấy kết quả kiểm mã phòng và ngày rồi ghép bằng `AND`. Dòng đạt mới chuyển sang phải. `SELECT` chuyển bốn cột lần lượt rồi đổi tiêu đề tại đích. Bìa và ba ảnh tĩnh lấy từ GIF đã mã hóa.
+
+Bài 2.4 dùng khung 1080 × 680. Mẫu gồm sáu hồ sơ đầu sau `ORDER BY` và một hồ sơ đã nghỉ. `WHERE` xét từng ô `TrangThai` rồi chuyển từng dòng đạt. `SELECT` chuyển lần lượt bốn cột theo tên nguồn, sau đó `AS` đổi tiêu đề tại đích. `ORDER BY` dịch nguyên dòng theo chiều dọc. Bảng bên phải minh họa giả định trùng ngày giữa `NV040` và `NV044`. Cảnh cuối dùng ngày trong dữ liệu bài, kẻ vạch sau `NV044` và chuyển cả khối năm dòng trên vạch.
+
+Các bài 2.5–2.9 dùng khung 1080 × 720, cùng bố cục với các bài 2.2–2.4. Đặt SQL trên toàn chiều ngang và tô hồng mệnh đề đang xét. Dòng chú thích nằm ngay trên hai bảng. Bảng trái hiển thị đầu vào, bảng phải hiển thị kết quả. Viền cyan đánh dấu dữ liệu tham gia. Chỉ hiện giá trị đích khi chuyển động hoàn thành. `AS` đổi tên tại đích. `ORDER BY` làm nổi các cột khóa, ghi chiều xếp và đổi vị trí nguyên dòng.
+
+`render-flow.mts` dựng khung bằng Chrome với font Be Vietnam Pro và JetBrains Mono, rồi xuất GIF với `sheet_to_gif.py`. `select.css` giữ kiểu trình bày của các bài dùng bộ dựng này. Ảnh bìa và ảnh tĩnh được lấy từ GIF đã mã hóa. Ảnh bìa, ảnh tĩnh và manifest nằm cùng GIF tại `public/lesson-animations/<mã>`. Manifest khóa dữ liệu bước, phụ thuộc dựng và hash ảnh xuất. Bài 2.1 có thêm ảnh tĩnh đổi bí danh trong cùng bước `SELECT`.
 
 ## Kiểm sau khi dựng
 

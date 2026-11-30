@@ -44,3 +44,11 @@ Bàn giao GIF 1080×824, 15 giây, 528780 byte cùng ảnh bìa và ba hình tĩ
 ## Theo dõi lượt
 
 Tác giả model theo phiên, effort và thống kê input/cache/output không được tool cung cấp. Reviewer yêu cầu gpt-6.1-terra/high, ngữ cảnh mới. Không khẳng định model thực tế khi công cụ chỉ xác nhận cấu hình. Không có số liệu token đủ để so chi phí. Một hồ sơ lượt; plan trỏ về đây.
+
+## Dựng lại ngày 24/11/2026
+
+Nguồn dựng là [select-scene.html](../../scripts/animations/select-scene.html). Chạy `npm run render:select-gif` để xuất GIF, bìa, ảnh tĩnh và [manifest](../../public/lesson-animations/2-1-select/manifest.json). Hình dùng cùng câu chính và bốn hồ sơ trong MDX. Ba cột chuyển theo thứ tự viết. Tên cũ và bí danh cùng hiện khi đặt tiêu đề. Người làm khóa học chọn kết thúc GIF ở danh sách gửi Kế toán sau khi xem bản thử có cảnh `SELECT *`.
+
+- **Ảnh.** GIF 1080 × 532 px, 43 khung khác nhau, 11,65 giây mỗi vòng, SHA-256 `6ff1e742b44e26df263d1b5bfca5a3361e50b098952b3e5ee59af65fcfa76ba9`. Đã xem các khung đã giải mã trước, trong và sau khi chuyển cột và đổi tiêu đề. GIF giữ danh sách cuối 2,85 giây trước khi lặp. Bìa và ba ảnh tĩnh lấy từ các khung giữ.
+- **Source và HTML.** Đối chiếu SQL, 12 giá trị mẫu và ba bí danh với MDX. Chín test ảnh động đạt. `npm run check` trả 0 lỗi, 0 cảnh báo và 7 gợi ý. Build và `check:dist` đạt, bộ kiểm xác nhận 286 trang và 4.327 liên kết. Phạm vi SQL của lượt này là dữ liệu trong MDX.
+- **UI thực tế.** Chrome trên Astro preview tải đúng năm file theo hash, giải mã bìa, GIF và ba ảnh tĩnh. Kiểm tự phát, dừng và mở chi tiết bằng bàn phím, giảm chuyển động, tắt JavaScript, tải GIF lỗi và thử lại. Ở 390 px, khung trang desktop vẫn co vùng bài. Khi kiểm riêng, component hiển thị ảnh, liên kết ảnh gốc và bảng HTML.
