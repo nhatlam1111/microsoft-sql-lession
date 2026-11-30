@@ -71,7 +71,7 @@ ORDER BY NgayVaoLam DESC, MaNV ASC;`} steps={[
   focus: "FROM NhanVien",
   input: "Bảng `NhanVien` trong database.",
   meaning: "`FROM` chọn bảng này làm nguồn, chưa lọc dòng, chưa chọn cột.",
-  detail: "`48` hồ sơ, `12` cột, gồm cả `NV020` có trạng thái `Đã nghỉ`. Hình trích bốn dòng.",
+  detail: "`48` hồ sơ, `12` cột, gồm cả `NV020` có trạng thái `Đã nghỉ`. Bảng dưới đây trích bốn dòng.",
   sql: `SELECT * FROM NhanVien;`,
   columns: ["MaNV","HoTen","GioiTinh","NgaySinh","SoCCCD","Email","NgayVaoLam","NgayNghiViec","MaPB","MaCD","MaQuanLy","TrangThai"],
   rows: [
@@ -108,7 +108,7 @@ WHERE TrangThai = N'Đang làm';`,
   focus: "SELECT TOP (5) MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]",
   inputColumns: ["MaNV", "HoTen", "MaPB", "NgayVaoLam"],
   meaning: "`SELECT` chọn bốn cột và đặt tiêu đề tiếng Việt. `TOP (5)` tuy viết trên dòng này nhưng chưa giới hạn dòng ở bước này.",
-  detail: "Vẫn `45` hồ sơ, còn `4` cột. Hình trích ba dòng.",
+  detail: "Vẫn `45` hồ sơ, còn `4` cột. Bảng dưới đây trích ba dòng.",
   sql: `SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
 \tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
 FROM NhanVien
@@ -127,7 +127,7 @@ WHERE TrangThai = N'Đang làm';`,
   focus: "ORDER BY NgayVaoLam DESC, MaNV ASC",
   inputColumns: ["Mã nhân viên", "Ngày vào làm"],
   meaning: "`ORDER BY` xếp `45` dòng theo `NgayVaoLam` giảm dần; nếu cùng ngày thì xét `MaNV` tăng dần.",
-  detail: "Vẫn `45` hồ sơ, `NV048` vào làm `2026-10-05` đứng đầu. Chưa bỏ hồ sơ nào; hình trích `10` dòng đầu.",
+  detail: "Vẫn `45` hồ sơ, `NV048` vào làm `2026-10-05` đứng đầu. Chưa bỏ hồ sơ nào. Bảng dưới đây trích `10` dòng đầu.",
   sql: `SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
 \tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
 FROM NhanVien

@@ -1,43 +1,45 @@
 {
-  "fingerprint": "0957630500b7aa86401ee53834c7252af0faf9bf0e0b39b53f71a5da392aadee",
+  "fingerprint": "b8a506a2e37156fe99d990e4c46a4e92868ec00b9302d4994c60cfbc7e0521fd",
   "sources": [
-    "scripts/animations/select.css",
-    "scripts/animations/render-flow.mts",
-    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-scene.html",
+    "scripts/animations/render-select.mts",
     "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
     "src/lib/run-flow.ts",
-    "scripts/animations/sheet_to_gif.py",
+    "src/lib/sql-guard.ts",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 532,
   "files": {
-    "animation.gif": "0a1ad5c75cd4129ecde71c73569293d4b63080007f1fd252727ac00b05e543f6",
-    "poster.png": "2b16965ad2771b9897a9a0522440b8c2ed6611febef120d4c7124bc5d174b405",
-    "from.png": "bb1664bd9e2ee2facd55be713eba461fb8465ac2ce289091aed7e4c665b3efba",
-    "select.png": "ba92e2cdd480cbe984a52a7fc422c9e66c616530036884be98f89808eeb1fd38",
-    "aliases.png": "47deec7192f363508165775d16beb7759bd178c6ed3bba216660a457d76c23b1"
+    "animation.gif": "6ff1e742b44e26df263d1b5bfca5a3361e50b098952b3e5ee59af65fcfa76ba9",
+    "from.png": "41c7186f36cfa8b6243fcebcc776e43d6cc4c8570164ae40700b2cca58bf0d37",
+    "select.png": "d3e4f44771f8bf77c1430e8a16b27ab71aa2b6d7bde53cd22376429dbe420091",
+    "aliases.png": "fd1a3548bf9653b5aaeafc18ef9d3d6ec6bb3343c86e05e7782ab23fbcc0ed9e",
+    "poster.png": "41c7186f36cfa8b6243fcebcc776e43d6cc4c8570164ae40700b2cca58bf0d37"
   },
-  "caption": "Minh họa xử lý logic. Bảng trái là đầu vào của bước đang xem. Số dòng và cột trích được ghi ở mỗi bảng.",
-  "alt": "Minh họa FROM → SELECT. Kết quả có 48 hồ sơ.",
+  "caption": "Hình trích bốn hồ sơ để theo dõi ba cột từ NhanVien đến danh sách gửi Kế toán.",
+  "alt": "FROM chọn bảng NhanVien. SELECT chuyển ba cột và AS đổi tiêu đề. Kết quả có 48 hồ sơ.",
   "scenes": [
     {
       "step": 0,
       "file": "from.png",
-      "alt": "Lấy bảng NhanVien làm nguồn. Bảng nguồn còn đầy đủ dòng và cột."
+      "alt": "FROM chọn NhanVien làm nguồn. Hình trích bốn hồ sơ và bốn cột."
     },
     {
       "step": 1,
       "file": "select.png",
-      "alt": "Chọn ba cột chị Hạnh cần và đặt tiêu đề. Giữ 48 dòng · Kết quả SELECT có 3 cột."
+      "alt": "SELECT chép MaNV, HoTen và NgayVaoLam theo thứ tự viết. Kết quả có 48 hồ sơ."
     },
     {
       "step": 1,
       "file": "aliases.png",
-      "alt": "Chọn ba cột chị Hạnh cần và đặt tiêu đề. AS đặt tiêu đề cột. Các giá trị giữ nguyên."
+      "alt": "AS đặt ba tiêu đề tiếng Việt ở bảng kết quả. Mã, họ tên và ngày vào làm của từng hồ sơ giữ nguyên."
     }
   ]
 }

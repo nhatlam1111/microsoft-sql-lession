@@ -25,9 +25,9 @@ const escape = (value: unknown) => String(value ?? 'NULL').replaceAll('&', '&amp
 function tableHtml(table: Table | undefined, aliases?: string[], sortKeys: SortKey[] = []) {
   if (!table) return '<p class="waiting">Chờ bước tiếp theo</p>';
   const { rows, columns } = table;
-  const weights = columns.map((label, i) => Math.max(7, (aliases?.[i] ?? label).length * 0.6, ...rows.map(row => {
+  const weights = columns.map((label, i) => Math.max(8.5, (aliases?.[i] ?? label).length * 0.6, ...rows.map(row => {
     const value = String(row[i] ?? 'NULL');
-    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? 12 : value.length;
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? 16 : value.length;
   })));
   const total = weights.reduce((a, b) => a + b, 0);
   const colgroup = weights.map(weight => `<col style="width:${100 * weight / total}%">`).join('');
@@ -62,8 +62,8 @@ interface Frame {
   alias?: boolean;
 }
 
-async function drawFrame(page: Page, scene: Scene, frame: Frame) {
-  await page.evaluate(({ scene, frame }) => {
+async function drawFrame(page: Page, scene: Scene, frame: Frame, id: string) {
+  await page.evaluate(({ scene, frame, id }) => {
     const root = document.querySelector('main')!;
     const current = frame.active === undefined ? undefined : scene.moves[frame.active];
     const arrived = scene.moves.slice(0, frame.completed);
@@ -119,7 +119,9 @@ async function drawFrame(page: Page, scene: Scene, frame: Frame) {
     };
     const visible = new Set(arrived.flatMap(move => move.to ? cells(right, move.to) : []));
     const last = arrived.at(-1)?.to;
-    const landed = new Set(last ? cells(right, last) : []);
+    const landed = new Set(current
+      ? current.to ? cells(right, current.to).filter(cell => visible.has(cell)) : []
+      : last ? cells(right, last) : []);
     const excluded = new Set(arrived.flatMap(move => move.to ? [] : cells(left, move.from)));
     const active = new Set(current ? [current.from, ...(current.related ?? [])].flatMap(target => cells(left, target)) : []);
     // A computed column header is present from the start; each result cell has its own transfer.
@@ -132,6 +134,23 @@ async function drawFrame(page: Page, scene: Scene, frame: Frame) {
     for (const row of left) for (const cell of row.cells) {
       cell.classList.toggle('marked', active.has(cell));
       cell.classList.toggle('excluded', excluded.has(cell) || (active.has(cell) && !current?.to));
+    }
+    // In lesson 2.7, reveal precisely the three characters selected by RIGHT.
+    if (id === '2-7-strings' && scene.clause === 'SELECT') {
+      for (const row of left.slice(1)) {
+        const span = row.cells[0].firstElementChild!;
+        span.textContent = span.textContent;
+      }
+      if (current?.computed && frame.note.startsWith('RIGHT(')) {
+        const span = cells(left, current.from)[0].firstElementChild!;
+        const value = span.textContent!;
+        span.textContent = value.slice(0, -3);
+        const tail = document.createElement('strong');
+        tail.textContent = value.slice(-3);
+        tail.style.color = '#68e0d7';
+        tail.style.textDecoration = 'underline';
+        span.append(tail);
+      }
     }
     for (const [index, row] of right.entries()) for (const cell of row.cells) {
       const span = cell.firstElementChild!;
@@ -162,7 +181,7 @@ async function drawFrame(page: Page, scene: Scene, frame: Frame) {
         floating.append(copy);
       });
     }
-  }, { scene, frame });
+  }, { scene, frame, id });
 }
 
 function mdx(id: string) {
@@ -192,23 +211,27 @@ export async function renderFlow(id: string) {
   const scratch = mkdtempSync(join(tmpdir(), `lesson-${id}-`));
   const staticScenes: { step: number; file: string; alt: string }[] = [];
   const timeline: number[] = [];
+  const stillPositions: Record<string, number> = {};
   let count = 0;
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
   try {
     const page = await browser.newPage({ viewport: { width, height } });
     const css = readFileSync(theme, 'utf8');
     const save = async (scene: Scene, frame: Frame, hold = 1, file?: string) => {
-      await drawFrame(page, scene, frame);
+      await drawFrame(page, scene, frame, id);
       const png = await page.screenshot({ path: join(scratch, `${count}.png`) });
       if (file) {
         const problems = await page.evaluate(() => {
-          const pairs = [['.query-box', 'pre:not(.hidden)'], ['.query-box', '.explanation'], ['.tables', '#source'], ['.tables', '#result'], ['#source', 'table'], ['#result', 'table']];
-          return pairs.flatMap(([parent, child]) => {
+          const pairs = [['main', 'pre:not(.hidden)'], ['main', '.explanation'], ['.tables', '#source'], ['.tables', '#result'], ['#source', 'table'], ['#result', 'table']];
+          const overflow = pairs.flatMap(([parent, child]) => {
             const container = document.querySelector(parent)!;
             const outer = container.getBoundingClientRect();
             const inner = container.querySelector(child)?.getBoundingClientRect();
             return inner && (inner.top < outer.top || inner.bottom > outer.bottom || inner.right > outer.right) ? [`${parent} ${child}`] : [];
           });
+          return [...overflow, ...[...document.querySelectorAll('th, td')].filter(cell =>
+            cell.scrollWidth > cell.clientWidth || cell.scrollHeight > cell.clientHeight
+          ).map(cell => `ô ${cell.textContent}`)];
         });
         assert.equal(problems.length, 0, `${id}/${file}: nội dung vượt khung ${problems.join(', ')} (${join(scratch, `${count}.png`)})`);
         assert.equal(await page.locator('#result .pending, .moving').count(), 0, `${id}/${file}: ảnh tĩnh còn ô đang chờ`);
@@ -220,32 +243,27 @@ export async function renderFlow(id: string) {
       }
       for (let i = 0; i < hold; i++) timeline.push(count);
       count++;
-      if (file) writeFileSync(join(scratch, file), png);
+      if (file) {
+        stillPositions[file] = timeline.length - hold;
+        writeFileSync(join(scratch, file), png);
+      }
     };
 
     for (const scene of scenes) {
-      const stages = scenes.map(step => `<span${step === scene ? ' class="active"' : ''}>${escape(step.clause)}</span>`).join('');
       const layout = query.split('\n').length > 8 ? 'long-query' : '';
       await page.setContent(`<!doctype html><meta charset="utf-8"><style>${fontCss}${css}</style><main class="${layout}">
-        <nav class="stages">${stages}</nav>
         <section class="query-box"><pre id="normal-sql">${queryHtml(query, scene)}</pre><pre id="alias-sql" class="hidden">${scene.aliases ? queryHtml(query, scene, true) : ''}</pre>
           <div class="explanation"><h2>${escape(scene.title)}</h2><p id="note"></p></div></section>
         <div class="tables"><section class="card" id="source"><h2>${escape(scene.leftTitle)}</h2><p class="meta">${meta(scene.left)}</p>${tableHtml(scene.left)}</section>
           <span class="bridge">${scene.sortKeys ? '' : '→'}</span><section class="card" id="result"><h2>${escape(scene.rightTitle)}</h2><p class="meta">${meta(scene.right)}</p>${tableHtml(scene.sortKeys ? scene.left : scene.right, scene.aliases, scene.sortKeys)}</section></div>
-        <div class="footer">${escape(scene.conclusion)}</div>
-        <p class="excerpt">${escape(scene.scopeNote ?? 'Minh họa xử lý logic · Thứ tự trước ORDER BY chỉ là minh họa.')}</p><div id="floating"></div></main>`);
+        <div id="floating"></div></main>`);
       await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => {
-        const sql = document.querySelector('#normal-sql')!;
-        // Reserve the same SQL space throughout a scene, including wrapped statements.
-        const box = document.querySelector<HTMLElement>('.query-box')!;
-        box.style.height = `${Math.max(174, Math.ceil(sql.getBoundingClientRect().height) + 28)}px`;
-      });
       const file = `${scene.file}.png`;
       await save(scene, { completed: 0, note: scene.intro }, scene.step === 0 ? 24 : 15, scene.step === 0 ? 'poster.png' : undefined);
       for (const [index, move] of scene.moves.entries()) {
         for (const cue of move.cues) {
-          await save(scene, { completed: index, active: index, note: cue }, move.computed || !move.to ? 13 : 3);
+          const hold = id === '2-7-strings' && cue.startsWith('RIGHT(') ? 23 : move.computed || !move.to ? 13 : 3;
+          await save(scene, { completed: index, active: index, note: cue }, hold);
         }
         if (move.to) for (let tick = 0; tick < 9; tick++) {
           await save(scene, { completed: index, active: index, progress: tick / 9, note: move.cues.at(-1)! });
@@ -290,6 +308,22 @@ sheet.save(folder / 'sheet.png')
 `, scratch, ...[width, height, columns, rows, count].map(String)], { stdio: 'inherit' });
   execFileSync(python, [encoder, sheet, '--grid', `${columns}x${rows}`, '--crop', '0', '--fps', String(fps), '--size', String(width),
     '--no-dither', '--order', timeline.join(','), '--out', join(scratch, 'animation.gif')], { stdio: 'inherit' });
+  execFileSync(python, ['-c', `
+import json, sys
+from pathlib import Path
+from PIL import Image
+folder = Path(sys.argv[1])
+positions = json.loads(sys.argv[2])
+elapsed = 0
+with Image.open(folder / 'animation.gif') as gif:
+    for frame in range(gif.n_frames):
+        gif.seek(frame)
+        end = elapsed + gif.info['duration']
+        for name, tick in positions.items():
+            if elapsed <= tick * 100 < end:
+                gif.convert('RGB').save(folder / name)
+        elapsed = end
+`, scratch, JSON.stringify(stillPositions)], { stdio: 'inherit' });
 
   const sources = [theme, renderer, 'scripts/animations/storyboard.mts', 'scripts/animations/select-story.ts', 'src/lib/run-flow.ts', encoder, ...fonts];
   const files: Record<string, string> = {};

@@ -8,7 +8,7 @@ export function animationFingerprint(query: string, steps: FlowStep[], sources: 
   for (const path of sources) {
     const content = readFileSync(path);
     // Text checkouts may use CRLF on Windows and LF in Linux CI.
-    hash.update(path).update(/\.(?:css|mts|ts|py)$/.test(path) ? content.toString('utf8').replace(/\r\n?/g, '\n') : content);
+    hash.update(path).update(/\.(?:css|html|mjs|mts|ts|py)$/.test(path) ? content.toString('utf8').replace(/\r\n?/g, '\n') : content);
   }
   return hash.digest('hex');
 }

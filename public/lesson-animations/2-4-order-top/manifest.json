@@ -1,55 +1,57 @@
 {
-  "fingerprint": "77cffeced9158868a8422ca0b89c7559ee5e0b520c7d876952e767ddfc6287dd",
+  "fingerprint": "fc1f829231f707de45e31e2c10197fa7a1af3488ce3bebafbcf3b36e02851c07",
   "sources": [
-    "scripts/animations/select.css",
-    "scripts/animations/render-flow.mts",
-    "scripts/animations/storyboard.mts",
-    "scripts/animations/select-story.ts",
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/order-top-story.mts",
+    "scripts/animations/render-order-top.mts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
     "src/lib/run-flow.ts",
-    "scripts/animations/sheet_to_gif.py",
+    "src/lib/sql-guard.ts",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 680,
   "files": {
-    "animation.gif": "19f200f37716ee60a701c86b9f2348d08e01cde679d29250b0b36e7c8ee1ff4b",
-    "poster.png": "28d4379ab1621aa47db12fb54f7624272a3f70616a6bd3fc560401fae77495d2",
-    "from.png": "a769b4df4e11e48a60da530375399cff0c77072bcc452b3f0c2310354c44ed4d",
-    "where.png": "6c9ee2cd0e530f60140686b094902e50aab61b3a2f8d4b247ff45b22c6182058",
-    "select.png": "45b84844ef3f1b1866e28f0d61bb18af992cab5668e744090aeb9bf3a323ff6b",
-    "order.png": "9382f1fa6556f9e40f65f9a1aaed61ead6115daedcf982ac432b387da3c019a5",
-    "top.png": "4a5e89eb122ef22bef90e4bff209f3a40034deca09d7e876f03654eaf849bfd4"
+    "animation.gif": "9144adfb8f00c07550a489b8d022db081711b3c911062350fa598041c89a8187",
+    "from.png": "3dfdbed39880405f96546cb7e30ecab92bc0366383890af2f469eed5f50a6b23",
+    "where.png": "75a49b488ba398feb5428d7f4b698314f71a1241f7846c0f8b2f9233e2772572",
+    "select.png": "5ddca28222f3b60a45d168f3b95f0752f7dbac711945730a195433b30c70bba2",
+    "order.png": "0cbf78c32190ada23f4488159e5ad58c29a055322cae56b2ea8e445aa47fe65b",
+    "top.png": "a9dac3f860a6a822595aa93ebbc7190650c29e491dab204dad463880639b2956",
+    "poster.png": "3dfdbed39880405f96546cb7e30ecab92bc0366383890af2f469eed5f50a6b23"
   },
-  "caption": "Minh họa xử lý logic. Bảng trái là đầu vào của bước đang xem. Số dòng và cột trích được ghi ở mỗi bảng.",
-  "alt": "Minh họa FROM → WHERE → SELECT → ORDER BY → TOP. WHERE giữ các dòng minh họa NV001, NV047, NV048. Kết quả có 5 dòng.",
+  "caption": "Hình theo dõi 7 hồ sơ trích từ NhanVien. Bảng “CÙNG NGÀY GIẢ ĐỊNH” minh họa cách xếp theo mã khi ngày trùng nhau. Kết quả TOP dùng ngày vào làm trong dữ liệu của bài.",
+  "alt": "WHERE loại NV020, SELECT đặt tiêu đề cho bốn cột, ORDER BY đưa ngày mới nhất lên đầu. TOP (5) dừng ở NV044 ngay trước NV040.",
   "scenes": [
     {
       "step": 0,
       "file": "from.png",
-      "alt": "Xác định bảng nhân viên làm nguồn. Bảng nguồn còn đầy đủ dòng và cột."
+      "alt": "FROM đọc NhanVien. Hình trích 7 hồ sơ và 5 cột."
     },
     {
       "step": 1,
       "file": "where.png",
-      "alt": "Chỉ giữ hồ sơ có trạng thái Đang làm. Giữ 45 trong 48 dòng. Các cột giữ nguyên."
+      "alt": "WHERE loại NV020 đã nghỉ. Trong toàn bảng, 45 trên 48 hồ sơ qua lọc."
     },
     {
       "step": 2,
       "file": "select.png",
-      "alt": "Chọn bốn cột và đặt tiêu đề. AS đặt tiêu đề cột. Các giá trị giữ nguyên."
+      "alt": "SELECT lấy bốn cột từ 6 hồ sơ qua lọc trong hình và đặt tiêu đề tiếng Việt bằng AS."
     },
     {
       "step": 3,
       "file": "order.png",
-      "alt": "Xếp ngày mới nhất trước, cùng ngày thì xếp theo mã. Xếp tại chỗ theo Ngày vào làm giảm dần. Nếu bằng nhau, xếp theo Mã nhân viên tăng dần. Vẫn 45 dòng. Chỉ thứ tự dòng thay đổi. Đổi mẫu từ 3 sang 6 dòng để thấy ranh giới TOP (5). Mẫu vẫn có NV047 và NV048."
+      "alt": "ORDER BY xếp ngày mới nhất trước. Ở ví dụ giả định cùng ngày 2025-08-04, MaNV ASC đưa NV040 lên trước NV044."
     },
     {
       "step": 4,
       "file": "top.png",
-      "alt": "Giữ tối đa năm dòng đầu của danh sách đã xếp. Kết quả có 5 dòng."
+      "alt": "TOP (5) giữ 5 hồ sơ trên vạch. Với ngày thật, NV044 đứng thứ 5, NV040 đứng thứ 6."
     }
   ]
 }
