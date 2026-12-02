@@ -1,5 +1,5 @@
 {
-  "fingerprint": "4bd87ebb56b81a30b2e3470104cadd7e6fdfee63c4e4202f772ab32cf0798c09",
+  "fingerprint": "29890578e4fd6ecabc453274fa07620aad23b837071b818f0cb18411c8c77b07",
   "sources": [
     "scripts/animations/level-three/3-2-group-by.mts",
     "scripts/animations/level-three/story-types.mts",
@@ -19,16 +19,16 @@
   "width": 1080,
   "height": 720,
   "files": {
-    "animation.gif": "bc4aa2e6c31cb767493874bf690e95a134f9e1b63d014b8bc964e4ec8e4dbf94",
-    "poster.png": "13bc73a9b920cacb192cb8ff053e4b790fa9268e60b6952b689c75c04e4be4a1",
-    "step-1.png": "13bc73a9b920cacb192cb8ff053e4b790fa9268e60b6952b689c75c04e4be4a1",
-    "step-2.png": "5bc58d2b689aee501f7f0bd6b4179f790c1b0a9dbbe7bb3ab83cb54f741341ef",
-    "step-3.png": "d784e53d440cd0bc89b827b03162832f86b4ff88fc4c21322708a4d26c4e0f0e",
-    "step-4.png": "2da64c9a85778baa219e139ee94c434c18f3fea9ba983acde0347d2f10a1f2f5",
-    "step-5.png": "f09d268b97e1f0f066afb27ec57b73816b4810dc19bb7921f5c91b4026da3378"
+    "animation.gif": "8b47ef074663925dcfb3ac38a6581dcd437c5904a7f1ad2313125beb43fddbc5",
+    "poster.png": "ca74ff4a963098765893bf8e0ccc9d22983129177a5468756aba9dc7bee100bf",
+    "step-1.png": "ca74ff4a963098765893bf8e0ccc9d22983129177a5468756aba9dc7bee100bf",
+    "step-2.png": "83b4833a48ae7bde924cc22d7155e677c81e359e2f89da6ae696bc35d4dc67ce",
+    "step-3.png": "0132f6c507f12b0ddd10f4ae26579ee906f5093f73a225c67a2b0d5caea01bf5",
+    "step-4.png": "b391aac7c9f3992227aac2cfac3c49c3d4759f5071d27b39b5fa235ac509a495",
+    "step-5.png": "01338aeb4e164cf193f68b80b3995173f36d53c004e01fcab81fd41ad5a58685"
   },
   "alt": "WHERE loại NV020 đã nghỉ; GROUP BY gom hồ sơ BGD và NS theo mã phòng. SELECT đếm từng nhóm; ORDER BY xếp sáu nhóm theo số hồ sơ giảm dần.",
-  "caption": "Bảng nguồn trích 5 trong 48 hồ sơ; nhóm BGD và NS hiển thị đủ thành viên. Các nhóm còn lại được xử lý tương tự. Trước ORDER BY thứ tự có thể khác hình.",
+  "caption": "Bảng nguồn trích 5 trong 48 hồ sơ; bảng gom nhóm trích 4 trong 45 hồ sơ. Sáu nhóm được tính trên toàn bộ 45 hồ sơ. Trước ORDER BY thứ tự có thể khác hình.",
   "scenes": [
     {
       "step": 0,
@@ -43,12 +43,12 @@
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "GROUP BY. Năm mã NS giống nhau vào nhóm riêng."
+      "alt": "GROUP BY. Cùng mã vào một nhóm. BGD có 2, NS có 5 hồ sơ."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "SELECT. Mỗi nhóm tạo một dòng, tổng cộng 6 dòng."
+      "alt": "SELECT. COUNT(*) đếm riêng từng nhóm. AS đặt tên SoHoSo."
     },
     {
       "step": 4,

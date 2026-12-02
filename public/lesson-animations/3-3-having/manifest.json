@@ -1,5 +1,5 @@
 {
-  "fingerprint": "1136a370d58125ec512959f506e11d08d427282e1c2edc8ee291d1388bfd0813",
+  "fingerprint": "3e0bcfa94d5453c7a2ce4144a5b7809aae46ff14dc3036b836698fd2f613ccf2",
   "sources": [
     "scripts/animations/level-three/3-3-having.mts",
     "scripts/animations/level-three/story-types.mts",
@@ -19,17 +19,17 @@
   "width": 1080,
   "height": 720,
   "files": {
-    "animation.gif": "c1254bd3bd7f136a514aa1158a1866ef271aaae11cb3b7393e225b5365baf42f",
-    "poster.png": "59bbafdf8f4059eb3f40a60ec41392286c0830dfb1d69918ef3f443e81005d74",
-    "step-1.png": "59bbafdf8f4059eb3f40a60ec41392286c0830dfb1d69918ef3f443e81005d74",
-    "step-2.png": "3b578307b3398b457cda98c57b076144d0f583d7ef8fb05a9cca04bb01f3fad8",
-    "step-3.png": "364032043e38c8404b1b4eeb644fc5fd720fb94b3e7b41962dfbe0075d3eb204",
-    "step-4.png": "610769839b2fcd1a8e01e9e76950d415f289703a1bc3a645021e7a47b44b626a",
-    "step-5.png": "af8f8d04cb99d59ad8a4b9f287252a0e8fa460b9e0a2223674ffbbced837976e",
-    "step-6.png": "5e67418e1be335afb33c7117924a969fede3fdc504040a1bb0c19b69214e38f4"
+    "animation.gif": "01c4d5b07b94fe58ef77df1f7fbf5267c1046f1ef8fcdc6603273e5dfe4f2fbe",
+    "poster.png": "e7c4fbbe9c558fe485dae9584a7d2ac4d7525b1f6e3f7a3f69c6a7995e82c9c1",
+    "step-1.png": "e7c4fbbe9c558fe485dae9584a7d2ac4d7525b1f6e3f7a3f69c6a7995e82c9c1",
+    "step-2.png": "0187890b652c3a75ffe055549a88dcda1b7ee1f884a62c0cd88fec9ecde11565",
+    "step-3.png": "a12cb2f59434e35876788e2974d506b746763eff647d98abc4b1d3a656e67f32",
+    "step-4.png": "d914d3c90eda201c6d2170c904072d8703d18afd694a9bbb1840978fe690e20d",
+    "step-5.png": "926002abadc217742312206044c04df1cd75cb7da5f9d87abf0c4a8fc55d09dc",
+    "step-6.png": "81a06691669fb09d54c58247dab3c12993d31de80d0d24ad45eefb6b58c1393e"
   },
   "alt": "WHERE loại NV020 đã nghỉ. GROUP BY gom các hồ sơ đang làm: KD có 13, IT có 10. HAVING giữ KD vì 13 lớn hơn 10, loại cả nhóm IT vì 10 không lớn hơn 10. SELECT cho KD và SoHoSo 13; ORDER BY giữ nguyên dòng duy nhất.",
-  "caption": "Nguồn trích 5 trong 48 hồ sơ; các bảng KD và IT trích 5 thành viên của mỗi nhóm, số đếm tính cả nhóm. Trước ORDER BY thứ tự có thể khác hình.",
+  "caption": "Nguồn trích 5 trong 48 hồ sơ. Cảnh GROUP BY trích 4 trong 45 hồ sơ qua WHERE. Dòng [...] đại diện cho các hồ sơ còn lại. Số đếm tính đủ 45 hồ sơ. Trước ORDER BY thứ tự có thể khác hình.",
   "scenes": [
     {
       "step": 0,
@@ -44,7 +44,7 @@
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "GROUP BY. Các hồ sơ cùng mã IT thuộc một nhóm 10 hồ sơ."
+      "alt": "GROUP BY. Gom 45 hồ sơ thành 6 nhóm theo mã phòng."
     },
     {
       "step": 3,

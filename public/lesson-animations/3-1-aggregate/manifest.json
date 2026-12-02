@@ -1,5 +1,5 @@
 {
-  "fingerprint": "f45b5715c1693304251153a82b18588af7e21ab0755dfe670109355f481076f6",
+  "fingerprint": "c507c4b2dcccb693406e7cccbc489b2272a621932caeb350362636ed4848b711",
   "sources": [
     "scripts/animations/level-three/3-1-aggregate.mts",
     "scripts/animations/level-three/story-types.mts",
@@ -19,11 +19,11 @@
   "width": 1080,
   "height": 720,
   "files": {
-    "animation.gif": "1da76865954594af4f1f527b3ca0483bc9bea00f38edc95e93118dc0234b05e2",
-    "poster.png": "5850940837d27204c49bdf18882138395ada3db517116519858d4db272e04496",
-    "step-1.png": "5850940837d27204c49bdf18882138395ada3db517116519858d4db272e04496",
-    "step-2.png": "09f2e03645c09735c28bb26ccf5a11eaa9c81545a7dc96936570cb6bfc20c9c1",
-    "step-3.png": "d34966143d4b9a11ff388ed94ca54cdf49e1bf2e863227ff391ccb523a65a31c"
+    "animation.gif": "f9dee7aed120317f7f95a35f6a19200a52c23d394f3da1be4a4a7a948f422d9c",
+    "poster.png": "1b69c5bff60b0078871a9f4db92d351878f7f2263d904fdb7dcc16db5faefd66",
+    "step-1.png": "1b69c5bff60b0078871a9f4db92d351878f7f2263d904fdb7dcc16db5faefd66",
+    "step-2.png": "092974dae66c8c5fb8a179880ab6a1a3517d04b3e5d440699d0b49f726e83ef8",
+    "step-3.png": "8848991bf7fb429d5c42b089cd9cc416db640dd07dc91cf8b40b77dc29dc68b3"
   },
   "alt": "Chín đơn đã duyệt bắt đầu tháng 9 được tổng hợp thành một dòng bảy chỉ tiêu; CASE phân biệt đơn từ hai ngày.",
   "caption": "FROM trích 5 trong 20 đơn; WHERE giữ 9 đơn. SELECT dùng đủ 9 đơn; bảng kết quả xoay dọc chỉ để dễ đọc.",
@@ -41,7 +41,7 @@
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "SELECT. Cộng đủ 9 đóng góp: 12.0 ngày; tổng chung là 16.0."
+      "alt": "SELECT. 4 × 0.0 + 3 × 2.0 + 2 × 3.0 = 12.0 ngày."
     }
   ]
 }

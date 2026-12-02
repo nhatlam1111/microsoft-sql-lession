@@ -7,11 +7,49 @@ import { lessonBlocks } from './helpers/lesson-blocks';
 import { selectStory } from '../scripts/animations/select-story';
 import { storyboard } from '../scripts/animations/storyboard.mts';
 import { orderTopStory } from '../scripts/animations/order-top-story.mts';
+import aggregateStory from '../scripts/animations/level-three/3-1-aggregate.mts';
+import groupByStory from '../scripts/animations/level-three/3-2-group-by.mts';
+import havingStory from '../scripts/animations/level-three/3-3-having.mts';
 import { readLessonFiles } from './helpers/lessons';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const lesson = lessonBlocks('2-1-chon-cot-dat-ten-cot');
+
+it('shows what every filtered leave request contributes to both CASE expressions', () => {
+  const lesson = lessonBlocks('3-1-count-sum-avg');
+  const filtered = lesson.steps.find(step => step.clause === 'WHERE')!;
+  const computations = aggregateStory(lesson).scenes.filter(scene =>
+    scene.focus?.includes('CASE WHEN') && scene.right[0]?.columns.includes('MaDon'));
+  expect(computations).toHaveLength(2);
+  for (const scene of computations) {
+    const count = scene.focus!.startsWith('COUNT(');
+    const expected = filtered.rows.map(([id, , days]) =>
+      [id, days, Number(days) >= 2 ? (count ? 1 : days) : (count ? null : '0.0')]);
+    expect(scene.right[0].rows).toEqual(expected);
+    expect(scene.links?.map(([, target]) => target[2])).toEqual(expected.map((_, index) => index));
+    expect(scene.reveal?.map(target => target[2])).toEqual(expected.map((_, index) => index));
+  }
+});
+
+it.each([
+  { slug: '3-2-group-by-pivottable', build: groupByStory, shown: ['BGD', 'NS'] },
+  { slug: '3-3-having-loc-sau-khi-gop', build: havingStory, shown: ['IT', 'KD'] },
+])('$slug displays two example groups together and all GROUP BY results', ({ slug, build, shown }) => {
+  const lesson = lessonBlocks(slug);
+  const step = lesson.steps.findIndex(item => item.clause === 'GROUP BY');
+  const scene = build(lesson).scenes.findLast(item => item.step === step)!;
+  const [input] = scene.left;
+  const [output] = scene.right;
+  expect(input.rows.at(-1)?.[0]).toBe('[...]');
+  expect([...new Set(input.rows.slice(0, -1).map(row => row[1]))].sort()).toEqual(shown);
+  expect(output.rows).toEqual(lesson.steps[step].rows);
+  expect(output.rows).toHaveLength(lesson.steps[step].total!);
+  expect(scene.links?.length).toBeGreaterThan(0);
+  for (const [from, to] of scene.links ?? []) {
+    expect(output.rows[Number(to[2])][0]).toEqual(input.rows[Number(from[2])][1]);
+  }
+});
 
 it('lessons 3.1–3.6 have a current GIF and a still for every logical step', () => {
   const lessons = readLessonFiles().filter(lesson => /^3-[1-6]-/.test(lesson.slug));

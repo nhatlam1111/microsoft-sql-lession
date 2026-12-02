@@ -12,7 +12,14 @@ export default function story({ steps }: { query: string; steps: FlowStep[] }): 
     rows: results.map(([name, value], i) => [name, i <= through ? value : ''] as FlowCell[]), weights: [3, 1],
   });
   const caseRows = projected.map(([id, days]) => [id, days, Number(days) >= 2 ? 1 : null, Number(days) >= 2 ? days : '0.0']);
-  const caseTable = { title: 'Giá trị CASE của 9 đơn', scope: 'NULL không được COUNT đếm', columns: ['MaDon', 'SoNgay', 'COUNT', 'SUM'], rows: caseRows };
+  const caseTable = (column: 2 | 3) => ({
+    title: 'Giá trị CASE của 9 đơn', scope: column === 2 ? 'COUNT đếm giá trị khác NULL' : 'SUM cộng cả 9 giá trị',
+    columns: ['MaDon', 'SoNgay', column === 2 ? 'CASE COUNT' : 'CASE SUM'],
+    rows: caseRows.map(row => [row[0], row[1], row[column]]),
+  });
+  const caseRefs = (side: 'left' | 'right', column: number): Ref[] => caseRows.map((_, i) => [side, 0, i, column]);
+  const passing = caseRows.flatMap((row, i) => row[2] === 1 ? [i] : []);
+  const failing = caseRows.flatMap((row, i) => row[2] === null ? [i] : []);
   const allDays = projected.map((_, i) => ['left', 0, i, 1] as ['left', number, number, number]);
   const allRows = projected.map((_, i) => ['left', 0, i] as ['left', number, number]);
   const expressions = ['COUNT(*)', 'SUM(SoNgay)', 'CAST(AVG(SoNgay) AS decimal(10,2))', 'MIN(SoNgay)', 'MAX(SoNgay)'];
@@ -27,10 +34,10 @@ export default function story({ steps }: { query: string; steps: FlowStep[] }): 
         step: 2, focus, note: notes[i], left: [input], right: [result(i)], marks: i === 0 ? allRows : allDays,
         links: (i === 0 ? allRows : allDays).map(ref => [ref, ['right', 0, i, 1]]), reveal: [['right', 0, i, 1]], holdMs: 1400,
       })),
-      { step: 2, focus: 'COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)', note: 'DP001 đạt ngưỡng nhận 1; DP002 không đạt nhận NULL.', left: [input], right: [caseTable], marks: [['left', 0, 0], ['left', 0, 1], ['right', 0, 0, 2], ['right', 0, 1, 2]], links: [[['left', 0, 0, 1], ['right', 0, 0, 2]], [['left', 0, 1, 1], ['right', 0, 1, 2]]], reveal: [['right', 0, 0, 2], ['right', 0, 1, 2]], holdMs: 1500 },
-      { step: 2, focus: 'SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)', note: 'DP001 góp 2.0 ngày; DP002 không đạt nên góp 0.0.', left: [input], right: [caseTable], marks: [['left', 0, 0], ['left', 0, 1], ['right', 0, 0, 3], ['right', 0, 1, 3]], links: [[['left', 0, 0, 1], ['right', 0, 0, 3]], [['left', 0, 1, 1], ['right', 0, 1, 3]]], reveal: [['right', 0, 0, 3], ['right', 0, 1, 3]], holdMs: 1500 },
-      { step: 2, focus: 'COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)', note: 'COUNT bỏ 4 NULL, đếm 5 giá trị 1.', left: [caseTable], right: [result(5)], marks: [0, 2, 4, 5, 7].map<Ref>(i => ['left', 0, i, 2]), rejected: [1, 3, 6, 8].map<Ref>(i => ['left', 0, i, 2]), links: [0, 2, 4, 5, 7].map<[Ref, Ref]>(i => [['left', 0, i, 2], ['right', 0, 5, 1]]), reveal: [['right', 0, 5, 1]], holdMs: 1500 },
-      { step: 2, focus: 'SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)', note: 'Cộng đủ 9 đóng góp: 12.0 ngày; tổng chung là 16.0.', left: [caseTable], right: [result(6)], marks: caseRows.map<Ref>((_, i) => ['left', 0, i, 3]), links: caseRows.map<[Ref, Ref]>((_, i) => [['left', 0, i, 3], ['right', 0, 6, 1]]), reveal: [['right', 0, 6, 1]], holdMs: 2000 },
+      { step: 2, focus: 'COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)', note: 'Xét cả 9 đơn. Đơn đạt nhận 1, đơn dưới ngưỡng nhận NULL.', left: [input], right: [caseTable(2)], marks: allDays, links: caseRows.map<[Ref, Ref]>((_, i) => [['left', 0, i, 1], ['right', 0, i]]), reveal: caseRefs('right', 2), holdMs: 2500 },
+      { step: 2, focus: 'COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)', note: 'COUNT bỏ 4 NULL, đếm 5 giá trị 1.', left: [caseTable(2)], right: [result(5)], marks: passing.map<Ref>(i => ['left', 0, i, 2]), rejected: failing.map<Ref>(i => ['left', 0, i, 2]), links: passing.map<[Ref, Ref]>(i => [['left', 0, i, 2], ['right', 0, 5, 1]]), reveal: [['right', 0, 5, 1]], holdMs: 1800 },
+      { step: 2, focus: 'SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)', note: 'Xét cả 9 đơn. Đơn đạt góp SoNgay, đơn dưới ngưỡng góp 0.0.', left: [input], right: [caseTable(3)], marks: allDays, links: caseRows.map<[Ref, Ref]>((_, i) => [['left', 0, i, 1], ['right', 0, i]]), reveal: caseRefs('right', 2), holdMs: 2500 },
+      { step: 2, focus: 'SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)', note: '4 × 0.0 + 3 × 2.0 + 2 × 3.0 = 12.0 ngày.', left: [caseTable(3)], right: [result(6)], marks: caseRefs('left', 2), links: caseRows.map<[Ref, Ref]>((_, i) => [['left', 0, i, 2], ['right', 0, 6, 1]]), reveal: [['right', 0, 6, 1]], holdMs: 2500 },
     ],
   };
 }

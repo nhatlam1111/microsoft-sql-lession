@@ -113,7 +113,7 @@ WHERE TrangThai = N'Đang làm';`,
     title: 'Gom hồ sơ theo mã phòng.',
     focus: 'GROUP BY MaPB',
     inputColumns: ['MaNV', 'MaPB'],
-    meaning: '`GROUP BY` gom các hồ sơ cùng `MaPB` vào cùng nhóm. Minh họa hai nhóm `KD` và `IT` để theo dõi bước lọc sau; các bảng thành viên chỉ là trích, không phải bảng mới được lưu.',
+    meaning: '`GROUP BY` gom các hồ sơ cùng `MaPB` vào cùng nhóm. Hình trích một số hồ sơ `KD` và `IT` ở bên trái. Dòng `[...]` đại diện cho các hồ sơ còn lại. Bảng bên phải ghi đủ sáu nhóm và số hồ sơ của mỗi nhóm trước khi `HAVING` lọc.',
     examples: [
       {
         title: 'Nhóm KD',
