@@ -51,9 +51,9 @@ GROUP BY MaPB
 HAVING COUNT(*) > 10
 ORDER BY [SoHoSo] DESC, MaPB ASC;`} />
 
-Sơ đồ theo **thứ tự xử lý logic** của câu. SQL Server tự chọn cách thực thi. Bấm `WHERE` và `HAVING` để xem từng lần lọc. Trước `ORDER BY`, các dòng có thể hiện theo thứ tự khác hình.
+Minh họa theo **thứ tự xử lý logic** của câu. SQL Server tự chọn cách thực thi. Mở **Xem từng bước**, đến `WHERE` và `HAVING` để xem từng lần lọc. Trước `ORDER BY`, các dòng có thể hiện theo thứ tự khác hình.
 
-<RunFlow query={`SELECT MaPB, COUNT(*) AS [SoHoSo]
+<AnimatedFlow query={`SELECT MaPB, COUNT(*) AS [SoHoSo]
 FROM NhanVien
 WHERE TrangThai = N'Đang làm'
 GROUP BY MaPB
@@ -200,7 +200,7 @@ ORDER BY [SoHoSo] DESC, MaPB ASC;`,
     rows: [['KD', 13]],
     total: 1,
   },
-]} />
+]} animation="3-3-having" />
 
 Trong `48` hồ sơ, `WHERE` loại các hồ sơ đã nghỉ như `NV020` của phòng `KD`. `45` hồ sơ qua lọc tạo thành `6` nhóm. `KD` có `13` nên qua `HAVING`, còn `IT` có đúng `10` nên bị loại.
 

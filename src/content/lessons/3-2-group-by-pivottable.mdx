@@ -58,9 +58,9 @@ WHERE TrangThai = N'Đang làm'
 GROUP BY MaPB
 ORDER BY [SoHoSo] DESC, MaPB ASC;`} />
 
-Sơ đồ mô tả **thứ tự xử lý logic** để lần từ dữ liệu nguồn đến kết quả. Bấm từng bước để xem hồ sơ nào qua bộ lọc và cách một nhóm tạo thành một dòng báo cáo. Trước `ORDER BY`, thứ tự các dòng có thể khác hình. SQL Server tự chọn cách thực thi câu lệnh.
+Minh họa mô tả **thứ tự xử lý logic** để lần từ dữ liệu nguồn đến kết quả. Mở **Xem từng bước** để xem hồ sơ nào qua bộ lọc và cách một nhóm tạo thành một dòng báo cáo. Trước `ORDER BY`, thứ tự các dòng có thể khác hình. SQL Server tự chọn cách thực thi câu lệnh.
 
-<RunFlow query={`SELECT MaPB, COUNT(*) AS [SoHoSo]
+<AnimatedFlow query={`SELECT MaPB, COUNT(*) AS [SoHoSo]
 FROM NhanVien
 WHERE TrangThai = N'Đang làm'
 GROUP BY MaPB
@@ -197,7 +197,7 @@ ORDER BY [SoHoSo] DESC, MaPB ASC;`,
     rows: [['KD', 13], ['IT', 10], ['VH', 8], ['KT', 7], ['NS', 5], ['BGD', 2]],
     total: 6,
   },
-]} />
+]} animation="3-2-group-by" />
 
 Trong `48` hồ sơ, `45` hồ sơ qua `WHERE` và tạo thành `6` nhóm theo mã phòng. Nhóm `BGD` gồm `NV004` và `NV009`. `SELECT` lấy mã chung `BGD` và `COUNT(*)` đếm hai hồ sơ trong nhóm, tạo dòng `BGD | 2`. `ORDER BY` dùng bí danh `SoHoSo` vừa đặt để xếp số đếm giảm dần, rồi xếp theo mã phòng tăng dần khi bằng số đếm.
 

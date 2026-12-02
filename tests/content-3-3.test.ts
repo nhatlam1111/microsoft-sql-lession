@@ -23,8 +23,8 @@ it('3.3 teaches the group filter before the runnable query and explains the resu
 
   const statement = walkthrough.match(/<Sql code=\{`([\s\S]*?)`\} \/>/);
   expect(statement?.[1]).toBe(query);
-  expect(walkthrough.indexOf('<RunFlow')).toBeGreaterThan(statement!.index!);
-  const summary = walkthrough.split('\n]} />\n')[1]?.split('<Result')[0];
+  expect(walkthrough.search(/<(?:RunFlow|AnimatedFlow)\b/)).toBeGreaterThan(statement!.index!);
+  const summary = walkthrough.split(/\n\]\}(?: animation="[^"]+")? \/>\n/)[1]?.split('<Result')[0];
   expect(summary).toContain('`NV020`');
   expect(summary).toContain('`KD`');
   expect(summary).toContain('`IT`');

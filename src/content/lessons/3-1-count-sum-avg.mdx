@@ -76,9 +76,9 @@ FROM DonNghiPhep
 WHERE TrangThai = N'Đã duyệt'
 \tAND TuNgay >= '20260901' AND TuNgay < '20261001';`} />
 
-Sơ đồ diễn giải **thứ tự xử lý logic** của câu truy vấn. Bấm bước `SELECT` để lần từ số ngày trên các đơn đến từng ô kết quả.
+Minh họa diễn giải **thứ tự xử lý logic** của câu truy vấn. Mở **Xem từng bước**, đến phần `SELECT` để lần từ số ngày trên các đơn đến từng ô kết quả.
 
-<RunFlow query={`SELECT COUNT(*) AS [SoDon],
+<AnimatedFlow query={`SELECT COUNT(*) AS [SoDon],
 \tSUM(SoNgay) AS [TongNgay],
 \tCAST(AVG(SoNgay) AS decimal(10,2)) AS [BinhQuan],
 \tMIN(SoNgay) AS [ItNhat], MAX(SoNgay) AS [NhieuNhat],
@@ -184,7 +184,7 @@ WHERE TrangThai = N'Đã duyệt'
     rows: [[9, '16.0', '1.78', '1.0', '3.0', 5, '12.0']],
     total: 1,
   },
-]} />
+]} animation="3-1-aggregate" />
 
 Trong `20` đơn đang lưu, `9` đơn vừa có trạng thái `Đã duyệt` vừa bắt đầu trong tháng 9. Vì câu chỉ chọn các phép tổng hợp và không chia nhóm, cả `9` đơn tạo thành một dòng có bảy chỉ tiêu. Trong đó có ba đơn `2.0` ngày và hai đơn `3.0` ngày, nên `CASE` đưa `5` đơn vào số đếm bàn giao và `3 × 2.0 + 2 × 3.0 = 12.0` ngày vào tổng bàn giao.
 

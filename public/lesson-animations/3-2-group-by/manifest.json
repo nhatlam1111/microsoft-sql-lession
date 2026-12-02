@@ -1,0 +1,59 @@
+{
+  "fingerprint": "4bd87ebb56b81a30b2e3470104cadd7e6fdfee63c4e4202f772ab32cf0798c09",
+  "sources": [
+    "scripts/animations/level-three/3-2-group-by.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "bc4aa2e6c31cb767493874bf690e95a134f9e1b63d014b8bc964e4ec8e4dbf94",
+    "poster.png": "13bc73a9b920cacb192cb8ff053e4b790fa9268e60b6952b689c75c04e4be4a1",
+    "step-1.png": "13bc73a9b920cacb192cb8ff053e4b790fa9268e60b6952b689c75c04e4be4a1",
+    "step-2.png": "5bc58d2b689aee501f7f0bd6b4179f790c1b0a9dbbe7bb3ab83cb54f741341ef",
+    "step-3.png": "d784e53d440cd0bc89b827b03162832f86b4ff88fc4c21322708a4d26c4e0f0e",
+    "step-4.png": "2da64c9a85778baa219e139ee94c434c18f3fea9ba983acde0347d2f10a1f2f5",
+    "step-5.png": "f09d268b97e1f0f066afb27ec57b73816b4810dc19bb7921f5c91b4026da3378"
+  },
+  "alt": "WHERE loại NV020 đã nghỉ; GROUP BY gom hồ sơ BGD và NS theo mã phòng. SELECT đếm từng nhóm; ORDER BY xếp sáu nhóm theo số hồ sơ giảm dần.",
+  "caption": "Bảng nguồn trích 5 trong 48 hồ sơ; nhóm BGD và NS hiển thị đủ thành viên. Các nhóm còn lại được xử lý tương tự. Trước ORDER BY thứ tự có thể khác hình.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Nguồn có 48 hồ sơ; hình trích 5 hồ sơ."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. NV033 đã nghỉ: loại."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "GROUP BY. Năm mã NS giống nhau vào nhóm riêng."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. Mỗi nhóm tạo một dòng, tổng cộng 6 dòng."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. Số hồ sơ giảm dần; nếu bằng nhau, mã phòng tăng dần."
+    }
+  ]
+}

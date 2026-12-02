@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Minh họa luồng SQL</title>
+<link rel="stylesheet" href="../select.css">
+<style>
+@font-face { font-family: UI; src: url(../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff); }
+@font-face {
+  font-family: UI; src: url(../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff);
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face { font-family: Code; src: url(../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff); }
+@font-face {
+  font-family: Code; src: url(../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff);
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+main { padding: 22px 26px; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; }
+pre { font-size: 21px; line-height: 1.24; height: max-content; }
+pre.long { font-size: 18px; line-height: 1.18; }
+#cue { display: flex; align-items: baseline; gap: 14px; min-height: 30px; color: var(--animation-cyan); font-size: 17px; }
+#clause { color: var(--animation-pink); font: 17px Code; flex-shrink: 0; }
+.tables { grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr); height: 100%; }
+.lane { display: flex; flex-direction: column; gap: 10px; }
+.data-card { padding: 11px 12px; }
+.data-card h2 { font-size: 19px; font-weight: 400; }
+.data-card .meta { margin: 3px 0 7px; }
+#left .data-card { border-color: #6d5e95; }
+th, td, table:has(tbody tr:nth-child(6)) td { height: 30px; padding: 3px 5px; }
+th { color: var(--animation-muted); }
+td { font-size: 16px; }
+td.numeric { font-family: Code; }
+.marked { box-shadow: inset 0 0 0 1.5px var(--animation-cyan); }
+.excluded { box-shadow: inset 0 0 0 1.5px var(--animation-pink); }
+#links, #tokens { inset: 0; position: absolute; pointer-events: none; }
+#links { width: 1080px; height: 720px; }
+#links path { stroke: var(--animation-cyan); stroke-width: 1.6; fill: none; }
+#links .no-match { stroke: var(--animation-pink); }
+.token {
+  display: grid; position: absolute; z-index: 1; border: 1px solid var(--animation-cyan);
+  color: var(--animation-ink); background: #193138; box-shadow: 0 5px 14px #070715a6;
+  font-size: 16px;
+}
+.token span { align-self: center; min-width: 0; padding: 1px 4px; overflow-wrap: anywhere; }
+.token span + span { border-left: 1px solid #527b84; }
+.token.column span { align-self: stretch; display: flex; align-items: center; }
+.token.column span + span { border-left: 0; border-top: 1px solid #527b84; }
+.sorting { position: relative; z-index: 1; outline: 1.5px solid var(--animation-cyan); box-shadow: 0 4px 12px #070715a6; }
+.sorting td { background: #193138; }
+</style>
+<main>
+  <pre id="sql"></pre>
+  <div id="cue"><code id="clause"></code><span id="note"></span></div>
+  <div class="tables">
+    <div id="left" class="lane"></div>
+    <span class="bridge"></span>
+    <div id="right" class="lane"></div>
+  </div>
+  <svg id="links" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720"></svg>
+  <div id="tokens"></div>
+</main>
+<script>
+const panes = Object.fromEntries(['left', 'right'].map(side => [side, document.getElementById(side)]));
+const sql = document.getElementById('sql');
+const links = document.getElementById('links');
+const tokens = document.getElementById('tokens');
+let story;
+
+window.prepare = data => {
+  story = data;
+  return { width: 1080, height: 720, scenes: data.scenes };
+};
+
+function node(tag, css = '', text = '') {
+  const element = document.createElement(tag);
+  element.className = css;
+  element.textContent = text;
+  return element;
+}
+
+function tableCard(data) {
+  const card = node('section', 'card data-card');
+  card.append(node('h2', '', data.title));
+  if (data.scope) card.append(node('p', 'meta', data.scope));
+  const table = node('table');
+  const weights = data.weights ?? data.columns.map((column, i) => Math.max(6, column.length * 0.65,
+    ...data.rows.map(row => Math.min(38, String(row[i] ?? 'NULL').length))));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const widths = node('colgroup');
+  for (const weight of weights) {
+    const col = node('col');
+    col.style.width = `${weight * 100 / total}%`;
+    widths.append(col);
+  }
+  table.append(widths);
+  const head = table.createTHead().insertRow();
+  for (const title of data.columns) head.append(node('th', '', title));
+  const body = table.createTBody();
+  for (const values of data.rows) {
+    const row = body.insertRow();
+    for (const value of values) {
+      const text = String(value ?? 'NULL');
+      row.append(node('td', typeof value === 'number' || /^[A-Z]+[0-9][A-Z0-9-]*$|^\d{4}-\d{2}-\d{2}$/.test(text) ? 'numeric' : '', text));
+    }
+  }
+  card.append(table);
+  return card;
+}
+
+function cells([side, table, row, column]) {
+  const rows = panes[side].children[table]?.querySelector('table')?.rows;
+  const selected = row === 'all' && rows ? Array.from(rows) : [rows?.[row + 1]];
+  return selected.flatMap(item => {
+    if (!item) throw Error(`Không thấy hàng tham chiếu ${side}[${table}][${row}]`);
+    if (column === undefined) return Array.from(item.cells);
+    return [column].flat().map(i => {
+      if (!item.cells[i]) throw Error(`Không thấy cột ${i} tại ${side}[${table}][${row}]`);
+      return item.cells[i];
+    });
+  });
+}
+
+function bounds(group) {
+  const boxes = group.map(cell => cell.getBoundingClientRect());
+  const x = Math.min(...boxes.map(box => box.left));
+  const y = Math.min(...boxes.map(box => box.top));
+  const right = Math.max(...boxes.map(box => box.right));
+  const bottom = Math.max(...boxes.map(box => box.bottom));
+  return { x, y, right, bottom, w: right - x, h: bottom - y };
+}
+
+function drawLink(from, to, p) {
+  const source = cells(from);
+  const target = cells(to);
+  const a = bounds(source);
+  const b = bounds(target);
+  let path;
+  if (from[0] !== to[0]) {
+    const x1 = from[0] === 'left' ? a.right : a.x;
+    const x2 = to[0] === 'right' ? b.x : b.right;
+    const mid = (x1 + x2) / 2;
+    const y1 = a.y + a.h / 2;
+    const y2 = b.y + b.h / 2;
+    path = `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`;
+  } else {
+    const x1 = a.x + a.w / 2;
+    const x2 = b.x + b.w / 2;
+    const y1 = a.y > b.y ? a.y : a.bottom;
+    const y2 = a.y > b.y ? b.bottom : b.y;
+    const mid = (y1 + y2) / 2;
+    path = `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2}`;
+  }
+  const line = document.createElementNS(links.namespaceURI, 'path');
+  line.setAttribute('d', path);
+  if ([...source, ...target].some(cell => cell.classList.contains('excluded'))) line.classList.add('no-match');
+  line.setAttribute('pathLength', '1');
+  line.style.strokeDasharray = '1';
+  line.style.strokeDashoffset = String(1 - p);
+  line.style.opacity = p === 1 ? '.55' : '.78';
+  links.append(line);
+}
+
+function drawReorder({ table, from, to }, p) {
+  const final = Array.from(panes.right.children[table].querySelector('tbody').rows);
+  const initial = [...final];
+  const [moving] = initial.splice(to, 1);
+  initial.splice(from, 0, moving);
+  const ease = p * p * (3 - 2 * p);
+  for (const [index, row] of final.entries()) {
+    const origin = final[initial.indexOf(row)];
+    const dy = (origin.offsetTop - row.offsetTop) * (1 - ease);
+    const dx = row === moving ? 24 * 4 * p * (1 - p) : 0;
+    row.style.transform = `translate(${dx}px,${dy}px)`;
+  }
+  moving.classList.add('sorting');
+}
+
+function drawMove(move, p) {
+  const source = cells(move.from);
+  const target = cells(move.to);
+  for (const cell of source) cell.classList.add('marked');
+  if (p === 1) {
+    for (const cell of target) cell.classList.add('marked');
+    return;
+  }
+  for (const cell of target) cell.style.visibility = 'hidden';
+  if (p === 0) return;
+  const a = bounds(source);
+  const b = bounds(target);
+  const ease = p * p * (3 - 2 * p);
+  const mix = (start, end) => start + (end - start) * ease;
+  const token = node('div', 'token');
+  const width = mix(a.w, b.w);
+  const tokenWidth = move.text === undefined ? width : Math.max(width, 90);
+  token.style.left = `${Math.min(mix(a.x, b.x), 1070 - tokenWidth)}px`;
+  token.style.top = `${mix(a.y, b.y)}px`;
+  token.style.minHeight = `${mix(a.h, b.h)}px`;
+  token.style.width = `${tokenWidth}px`;
+  if (move.to[2] === 'all' && move.text === undefined) {
+    token.classList.add('column');
+    token.style.gridTemplateRows = target.map(cell => `minmax(0, ${cell.offsetHeight}fr)`).join(' ');
+  } else if (move.text === undefined) {
+    token.style.gridTemplateColumns = target.map(cell => `minmax(0, ${cell.offsetWidth}fr)`).join(' ');
+  }
+  for (const text of move.text === undefined ? target.map(cell => cell.textContent) : [move.text]) {
+    token.append(node('span', '', text));
+  }
+  tokens.append(token);
+}
+
+window.draw = async (index, progress) => {
+  const scene = story.scenes[index];
+  sql.replaceChildren(scene.sql.before, node('mark', '', scene.sql.focus), scene.sql.after);
+  sql.classList.toggle('long', sql.textContent.split('\n').length > 7);
+  document.getElementById('clause').textContent = scene.clause;
+  document.getElementById('note').textContent = scene.note;
+  for (const side of ['left', 'right']) panes[side].replaceChildren(...scene[side].map(tableCard));
+  document.querySelector('.bridge').textContent = scene.left.length && scene.right.length ? '→' : '';
+  links.replaceChildren();
+  tokens.replaceChildren();
+
+  await document.fonts.ready;
+  for (const ref of scene.marks ?? []) for (const cell of cells(ref)) cell.classList.add('marked');
+  for (const ref of scene.rejected ?? []) for (const cell of cells(ref)) cell.classList.add('excluded');
+  for (const ref of scene.reveal ?? []) for (const cell of cells(ref)) {
+    if (progress < 1) cell.style.visibility = 'hidden';
+    else cell.classList.add('marked');
+  }
+  for (const [from, to] of scene.links ?? []) drawLink(from, to, progress);
+  for (const move of scene.transfers) drawMove(move, progress);
+  if (scene.reorder) drawReorder(scene.reorder, progress);
+  const broken = [...document.querySelectorAll('pre, th, td')].find(el =>
+    el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2);
+  if (broken) throw Error(`Cảnh ${index + 1} · ${scene.clause}: chữ vượt ô “${broken.textContent}”`);
+  if (Math.max(panes.left.scrollHeight, panes.right.scrollHeight) > document.querySelector('.tables').clientHeight + 2)
+    throw Error(`Cảnh ${index + 1} · ${scene.clause}: các bảng cao hơn khung`);
+};
+</script>

@@ -23,7 +23,7 @@ it('3.2 explains grouped queries on the page before and after the interactive fl
   expect(structure).toContain('`SUM`');
   expect(structure).not.toContain('<Sql');
   expect(walkthrough.match(/<Sql code=\{`([\s\S]*?)`\}/)?.[1]).toBe(query);
-  const summary = walkthrough.split('\n]} />\n')[1]?.split('<Result')[0];
+  const summary = walkthrough.split(/\n\]\}(?: animation="[^"]+")? \/>\n/)[1]?.split('<Result')[0];
   const example = steps[3].examples![0];
   for (const row of example.table!.rows) expect(summary).toContain(`\`${row[0]}\``);
   expect(summary).toContain(`\`${example.calculations!.map(cell => cell.value).join(' | ')}\``);

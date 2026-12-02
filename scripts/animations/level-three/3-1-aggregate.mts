@@ -1,0 +1,36 @@
+import type { FlowCell, FlowStep } from '../../../src/lib/run-flow.ts';
+import type { Ref, Scene, Story } from './story-types.mts';
+
+export default function story({ steps }: { query: string; steps: FlowStep[] }): Story {
+  const source = steps[0].rows;
+  const filtered = steps[1].rows;
+  const projected = filtered.map(row => [row[0], row[2]]);
+  const results = steps[2].columns.map((name, i) => [name, steps[2].rows[0][i]]);
+  const input = { title: 'Đơn sau WHERE', scope: 'Đủ 9 đơn · trích 2 cột', columns: ['MaDon', 'SoNgay'], rows: projected };
+  const result = (through: number) => ({
+    title: 'Một dòng kết quả', scope: 'Bảy cột trình bày dọc để dễ đọc', columns: ['Cột', 'Giá trị'],
+    rows: results.map(([name, value], i) => [name, i <= through ? value : ''] as FlowCell[]), weights: [3, 1],
+  });
+  const caseRows = projected.map(([id, days]) => [id, days, Number(days) >= 2 ? 1 : null, Number(days) >= 2 ? days : '0.0']);
+  const caseTable = { title: 'Giá trị CASE của 9 đơn', scope: 'NULL không được COUNT đếm', columns: ['MaDon', 'SoNgay', 'COUNT', 'SUM'], rows: caseRows };
+  const allDays = projected.map((_, i) => ['left', 0, i, 1] as ['left', number, number, number]);
+  const allRows = projected.map((_, i) => ['left', 0, i] as ['left', number, number]);
+  const expressions = ['COUNT(*)', 'SUM(SoNgay)', 'CAST(AVG(SoNgay) AS decimal(10,2))', 'MIN(SoNgay)', 'MAX(SoNgay)'];
+  const notes = ['Đếm cả 9 đơn: SoDon = 9.', 'Cộng 9 giá trị SoNgay: 16.0 ngày.', 'AVG tính 16.0 ÷ 9 ≈ 1.777…; CAST đưa về 1.78.', 'So 9 giá trị: nhỏ nhất là 1.0.', 'So 9 giá trị: lớn nhất là 3.0.'];
+  return {
+    alt: 'Chín đơn đã duyệt bắt đầu tháng 9 được tổng hợp thành một dòng bảy chỉ tiêu; CASE phân biệt đơn từ hai ngày.',
+    caption: 'FROM trích 5 trong 20 đơn; WHERE giữ 9 đơn. SELECT dùng đủ 9 đơn; bảng kết quả xoay dọc chỉ để dễ đọc.',
+    scenes: [
+      { step: 0, note: 'FROM chọn bảng nguồn: trích 5 trong 20 đơn.', left: [{ title: 'DonNghiPhep', scope: 'Trích 5 / 20 đơn', columns: steps[0].columns, rows: source }], right: [] },
+      { step: 1, note: 'DP001 đạt; 8 đơn còn lại lấy từ đủ kết quả WHERE.', left: [{ title: 'Trích nguồn', scope: '5 / 20 đơn', columns: steps[0].columns, rows: source }], right: [{ title: 'Sau WHERE', scope: 'Đủ 9 đơn · trích 2 cột', columns: ['MaDon', 'SoNgay'], rows: projected }], marks: [['left', 0, 0]], rejected: [1, 2, 3, 4].map(i => ['left', 0, i]), moves: [{ from: ['left', 0, 0, 0], to: ['right', 0, 0, 0] }, { from: ['left', 0, 0, 2], to: ['right', 0, 0, 1] }], holdMs: 1200 },
+      ...expressions.map<Scene>((focus, i) => ({
+        step: 2, focus, note: notes[i], left: [input], right: [result(i)], marks: i === 0 ? allRows : allDays,
+        links: (i === 0 ? allRows : allDays).map(ref => [ref, ['right', 0, i, 1]]), reveal: [['right', 0, i, 1]], holdMs: 1400,
+      })),
+      { step: 2, focus: 'COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)', note: 'DP001 đạt ngưỡng nhận 1; DP002 không đạt nhận NULL.', left: [input], right: [caseTable], marks: [['left', 0, 0], ['left', 0, 1], ['right', 0, 0, 2], ['right', 0, 1, 2]], links: [[['left', 0, 0, 1], ['right', 0, 0, 2]], [['left', 0, 1, 1], ['right', 0, 1, 2]]], reveal: [['right', 0, 0, 2], ['right', 0, 1, 2]], holdMs: 1500 },
+      { step: 2, focus: 'SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)', note: 'DP001 góp 2.0 ngày; DP002 không đạt nên góp 0.0.', left: [input], right: [caseTable], marks: [['left', 0, 0], ['left', 0, 1], ['right', 0, 0, 3], ['right', 0, 1, 3]], links: [[['left', 0, 0, 1], ['right', 0, 0, 3]], [['left', 0, 1, 1], ['right', 0, 1, 3]]], reveal: [['right', 0, 0, 3], ['right', 0, 1, 3]], holdMs: 1500 },
+      { step: 2, focus: 'COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)', note: 'COUNT bỏ 4 NULL, đếm 5 giá trị 1.', left: [caseTable], right: [result(5)], marks: [0, 2, 4, 5, 7].map<Ref>(i => ['left', 0, i, 2]), rejected: [1, 3, 6, 8].map<Ref>(i => ['left', 0, i, 2]), links: [0, 2, 4, 5, 7].map<[Ref, Ref]>(i => [['left', 0, i, 2], ['right', 0, 5, 1]]), reveal: [['right', 0, 5, 1]], holdMs: 1500 },
+      { step: 2, focus: 'SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)', note: 'Cộng đủ 9 đóng góp: 12.0 ngày; tổng chung là 16.0.', left: [caseTable], right: [result(6)], marks: caseRows.map<Ref>((_, i) => ['left', 0, i, 3]), links: caseRows.map<[Ref, Ref]>((_, i) => [['left', 0, i, 3], ['right', 0, 6, 1]]), reveal: [['right', 0, 6, 1]], holdMs: 2000 },
+    ],
+  };
+}

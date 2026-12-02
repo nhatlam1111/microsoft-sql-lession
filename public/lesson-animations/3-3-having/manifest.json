@@ -1,0 +1,65 @@
+{
+  "fingerprint": "1136a370d58125ec512959f506e11d08d427282e1c2edc8ee291d1388bfd0813",
+  "sources": [
+    "scripts/animations/level-three/3-3-having.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "c1254bd3bd7f136a514aa1158a1866ef271aaae11cb3b7393e225b5365baf42f",
+    "poster.png": "59bbafdf8f4059eb3f40a60ec41392286c0830dfb1d69918ef3f443e81005d74",
+    "step-1.png": "59bbafdf8f4059eb3f40a60ec41392286c0830dfb1d69918ef3f443e81005d74",
+    "step-2.png": "3b578307b3398b457cda98c57b076144d0f583d7ef8fb05a9cca04bb01f3fad8",
+    "step-3.png": "364032043e38c8404b1b4eeb644fc5fd720fb94b3e7b41962dfbe0075d3eb204",
+    "step-4.png": "610769839b2fcd1a8e01e9e76950d415f289703a1bc3a645021e7a47b44b626a",
+    "step-5.png": "af8f8d04cb99d59ad8a4b9f287252a0e8fa460b9e0a2223674ffbbced837976e",
+    "step-6.png": "5e67418e1be335afb33c7117924a969fede3fdc504040a1bb0c19b69214e38f4"
+  },
+  "alt": "WHERE loại NV020 đã nghỉ. GROUP BY gom các hồ sơ đang làm: KD có 13, IT có 10. HAVING giữ KD vì 13 lớn hơn 10, loại cả nhóm IT vì 10 không lớn hơn 10. SELECT cho KD và SoHoSo 13; ORDER BY giữ nguyên dòng duy nhất.",
+  "caption": "Nguồn trích 5 trong 48 hồ sơ; các bảng KD và IT trích 5 thành viên của mỗi nhóm, số đếm tính cả nhóm. Trước ORDER BY thứ tự có thể khác hình.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Nguồn có 48 hồ sơ; hình trích 5 hồ sơ."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. NV003 đang làm: đi tiếp; tổng cộng 45 hồ sơ."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "GROUP BY. Các hồ sơ cùng mã IT thuộc một nhóm 10 hồ sơ."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "HAVING. Chỉ nhóm KD đi tiếp cùng 13 hồ sơ của nhóm."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "SELECT. SELECT đưa mã và số đếm vào MaPB, SoHoSo."
+    },
+    {
+      "step": 5,
+      "file": "step-6.png",
+      "alt": "ORDER BY. ORDER BY: chỉ một dòng nên vị trí không đổi."
+    }
+  ]
+}

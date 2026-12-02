@@ -1,0 +1,47 @@
+{
+  "fingerprint": "f45b5715c1693304251153a82b18588af7e21ab0755dfe670109355f481076f6",
+  "sources": [
+    "scripts/animations/level-three/3-1-aggregate.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "1da76865954594af4f1f527b3ca0483bc9bea00f38edc95e93118dc0234b05e2",
+    "poster.png": "5850940837d27204c49bdf18882138395ada3db517116519858d4db272e04496",
+    "step-1.png": "5850940837d27204c49bdf18882138395ada3db517116519858d4db272e04496",
+    "step-2.png": "09f2e03645c09735c28bb26ccf5a11eaa9c81545a7dc96936570cb6bfc20c9c1",
+    "step-3.png": "d34966143d4b9a11ff388ed94ca54cdf49e1bf2e863227ff391ccb523a65a31c"
+  },
+  "alt": "Chín đơn đã duyệt bắt đầu tháng 9 được tổng hợp thành một dòng bảy chỉ tiêu; CASE phân biệt đơn từ hai ngày.",
+  "caption": "FROM trích 5 trong 20 đơn; WHERE giữ 9 đơn. SELECT dùng đủ 9 đơn; bảng kết quả xoay dọc chỉ để dễ đọc.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. FROM chọn bảng nguồn: trích 5 trong 20 đơn."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. DP001 đạt; 8 đơn còn lại lấy từ đủ kết quả WHERE."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. Cộng đủ 9 đóng góp: 12.0 ngày; tổng chung là 16.0."
+    }
+  ]
+}

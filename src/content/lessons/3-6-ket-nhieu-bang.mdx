@@ -56,9 +56,9 @@ INNER JOIN BangLuong AS bl ON bl.MaNV = nv.MaNV
 \tAND bl.KyLuong = '2026-09'
 ORDER BY bl.MaNV ASC, hd.MaHD ASC;`} />
 
-Sơ đồ lần theo luồng dữ liệu logic qua hai phép kết. Mở từng bước để xem mã, ngày và kỳ của các dòng được nhận.
+Minh họa lần theo luồng dữ liệu logic qua các phép kết. Mở **Xem từng bước** để xem mã, ngày và kỳ của các dòng được nhận.
 
-<RunFlow query={`SELECT bl.MaNV, nv.HoTen, hd.MaHD,
+<AnimatedFlow query={`SELECT bl.MaNV, nv.HoTen, hd.MaHD,
 \thd.LoaiHD, bl.ThucLinh
 FROM NhanVien AS nv
 INNER JOIN HopDong AS hd ON hd.MaNV = nv.MaNV
@@ -399,7 +399,7 @@ ORDER BY bl.MaNV ASC, hd.MaHD ASC;`} steps={[
       "MaHD"
     ]
   }
-]} />
+]} animation="3-6-multi-join" />
 
 Từ `48` hồ sơ, phép kết theo mốc ngày giữ `45` cặp hồ sơ–hợp đồng. Phép kết lương giữ `43` cặp có dòng kỳ `2026-09`. Với `NV021`, chỉ `HD2024-005` qua điều kiện ngày, rồi dòng lương cùng mã cung cấp `16457000` đồng.
 

@@ -13,6 +13,20 @@ import { randomUUID } from 'node:crypto';
 
 const lesson = lessonBlocks('2-1-chon-cot-dat-ten-cot');
 
+it('lessons 3.1–3.6 have a current GIF and a still for every logical step', () => {
+  const lessons = readLessonFiles().filter(lesson => /^3-[1-6]-/.test(lesson.slug));
+  expect(lessons).toHaveLength(6);
+  for (const { slug } of lessons) {
+    const { body, query, steps } = lessonBlocks(slug);
+    const id = body.match(/<AnimatedFlow\b[^]*?\banimation="(3-[1-6]-[^"\s]+)"/)?.[1];
+    expect(id, slug).toBeTruthy();
+    const manifest = readAnimation(id!, query, steps);
+    const gif = readFileSync(`public/lesson-animations/${id}/animation.gif`);
+    expect([manifest.width, manifest.height], slug).toEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)]);
+    expect(manifest.scenes.map(scene => scene.step), slug).toEqual(steps.map((_, i) => i));
+  }
+});
+
 it('all nine animations carry the preceding result into the next step and ship with fresh images', () => {
   const lessons = readLessonFiles().filter(lesson => /^2-[1-9]-/.test(lesson.slug));
   expect(lessons).toHaveLength(9);
