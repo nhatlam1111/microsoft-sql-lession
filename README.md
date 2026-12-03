@@ -11,7 +11,7 @@ Web: https://nhatlam1111.github.io/microsoft-sql-lession/
 - **Popup "Lộ trình của bạn"** và trạng thái từng bài (chưa học, đã xem, đã học, cần xem lại). Tiến độ lưu trong trình duyệt và xuất/nhập được bằng file JSON.
 - **Sơ đồ thứ tự chạy câu lệnh:** từng bước SQL Server làm, mỗi bước có drawer giải thích và bảng dữ liệu sau bước đó.
 - **Bài tập chạy SQL trên database thật** (bài 2.1–2.9, 3.1–3.13, 3.16, 3.18–3.19 và 5.6): viết câu lệnh, chạy (F5), nộp bài và biết đúng hay chưa. Trang có popup sơ đồ database. Mọi lần chạy đều nằm trong một transaction rồi `ROLLBACK`, nên dữ liệu không đổi. Muốn chạy cần mã truy cập, xin người phụ trách khóa học. Bài tập không có gợi ý và không có nút xem đáp án. Bộ chấm không so tên cột; bài 2.1 nhắc học viên tự đối chiếu tiêu đề alias với đề.
-- **Luyện SQL** (`/luyen-sql/`): 50 bài cấp Cơ bản nối tiếp nhau theo bài 2.1–2.9. Mỗi bài có unit test và hidden test; đạt hết được thưởng coin, dùng coin mở hidden test. Coin và tiến độ lưu trên server theo mã truy cập, mỗi mã là một hồ sơ học viên.
+- **Luyện SQL** (`/luyen-sql/`): hai cấp mở riêng, trong mỗi cấp xong bài trước mới mở bài sau. Cơ bản có 50 bài theo bài 2.1–2.9; Trung cấp theo phần 3, mỗi chương 6 bài. Mỗi bài có unit test và hidden test; đạt hết được thưởng coin, dùng coin mở hidden test. Coin và tiến độ lưu trên server theo mã truy cập, mỗi mã là một hồ sơ học viên. Mã admin (`ARCADE_ADMIN_CODES`) mở mọi bài và thấy sẵn mọi hidden test, không thấy đáp án. Xem, đổi hoặc xóa mã ở menu **Tiến độ → Mã truy cập…**.
 - **Script `HRM_Demo.sql`** tải được từ trang Giới thiệu.
 
 ## Công nghệ
@@ -74,7 +74,7 @@ Web chạy ở http://localhost:4321/microsoft-sql-lession/.
 
 ### Chạy API bài tập trên máy
 
-API trên máy đọc kết nối database từ file `.env` ở thư mục gốc (file này không được commit). Có thể dùng `SQL_SERVER`, `SQL_DATABASE`, `SQL_USER`, `SQL_PASSWORD`, hoặc `url`/`user`/`password` theo kiểu JDBC mà MCP `azure-sql` đang dùng. `ACCESS_CODES` là tùy chọn; không đặt thì mã truy cập là `dev`.
+API trên máy đọc kết nối database từ file `.env` ở thư mục gốc (file này không được commit). Có thể dùng `SQL_SERVER`, `SQL_DATABASE`, `SQL_USER`, `SQL_PASSWORD`, hoặc `url`/`user`/`password` theo kiểu JDBC mà MCP `azure-sql` đang dùng. `ACCESS_CODES` là tùy chọn; không đặt thì mã truy cập là `dev`. `ARCADE_ADMIN_CODES` (tùy chọn) thêm mã admin; khi thử ở máy, truyền qua biến môi trường của tiến trình thay vì ghi vào `.env`.
 
 ```bash
 npm --prefix api ci
@@ -170,7 +170,7 @@ Dữ liệu hidden test nằm trong repo public, nên ai đọc repo cũng thấ
 Cấu hình cần có (giá trị do người phụ trách tự điền, không nằm trong repo):
 
 - GitHub → Settings → Secrets and variables → Actions: secret `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`; variable `AZURE_FUNCTIONAPP_NAME`, `PUBLIC_EXERCISE_API`.
-- Function App → Environment variables: `SQL_SERVER`, `SQL_DATABASE`, `SQL_USER` (`hrm_practice`), `SQL_PASSWORD`, `ACCESS_CODES` (các mã cách nhau bởi dấu phẩy). Luyện SQL cần thêm `ARCADE_SQL_DATABASE`, `ARCADE_RUNNER_USER`, `ARCADE_RUNNER_PASSWORD`, `ARCADE_STORE_USER`, `ARCADE_STORE_PASSWORD`; thiếu chúng thì chỉ các đầu gọi Arcade báo lỗi.
+- Function App → Environment variables: `SQL_SERVER`, `SQL_DATABASE`, `SQL_USER` (`hrm_practice`), `SQL_PASSWORD`, `ACCESS_CODES` (các mã cách nhau bởi dấu phẩy). Luyện SQL cần thêm `ARCADE_SQL_DATABASE`, `ARCADE_RUNNER_USER`, `ARCADE_RUNNER_PASSWORD`, `ARCADE_STORE_USER`, `ARCADE_STORE_PASSWORD`; thiếu chúng thì chỉ các đầu gọi Arcade báo lỗi. `ARCADE_ADMIN_CODES` (các mã cách nhau bởi dấu phẩy) là tùy chọn: mã admin dùng được ở mọi đường như mã truy cập; thiếu biến này thì không ai là admin.
 - Federated credential của identity phải khớp đúng chuỗi subject GitHub gửi. Repo này gửi dạng có ID: `repo:nhatlam1111@25176629/microsoft-sql-lession@1423314136:ref:refs/heads/main`.
 
 ## An toàn dữ liệu

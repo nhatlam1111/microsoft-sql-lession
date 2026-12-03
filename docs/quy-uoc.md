@@ -117,17 +117,21 @@ Mọi quy ước khi viết bài, review bài và làm việc với database c�
 - Chuẩn nội dung là SQL Server 2025 và Azure SQL hiện hành; không cần tương thích ngược. Tính năng khác trạng thái phát hành/preview giữa nền tảng phải ghi rõ, không tự đổi thiết lập database để kiểm. Nguồn kỹ thuật là tài liệu Microsoft hiện hành; phân biệt giới hạn theo tài liệu, SQL đã chạy và phần môi trường chưa hỗ trợ. Một bảng chuyển kiểu rút gọn phải nói rõ phạm vi và dẫn nguồn đầy đủ, không tự nhận bao phủ mọi cặp.
 - Bảng tra dùng vùng cuộn riêng và liên kết phần rõ nghĩa. Tên kiểu/hàm quan trọng được đưa vào từ khóa tìm kiếm. Liên kết giữa phụ lục giúp tránh lặp danh mục, nhưng không thay lời giải cần có tại chỗ. Mỗi bài có review độc lập theo §4.5; sau cả chương có review tích hợp và ma trận xử lý theo §4.6.
 
-### 2.8 Bài luyện Arcade (duyệt 03/11/2026)
+### 2.8 Bài luyện Arcade (duyệt 03/11/2026, thêm cấp Trung cấp 03/12/2026)
 
-- Mỗi bài là một file `src/content/arcade/<chương>/<id>.yaml`. Bài luyện tách khỏi bài học, không tính vào tiến độ bài học và không kể tiếp câu chuyện ở `docs/ho-so-cong-ty.md`.
+- Mỗi bài là một file `src/content/arcade/<chương>/<id>.yaml`; chương thuộc cấp Cơ bản hoặc Trung cấp, khai trong `src/data/arcade.ts`. Bài luyện tách khỏi bài học, không tính vào tiến độ bài học và không kể tiếp câu chuyện ở `docs/ho-so-cong-ty.md`.
 - Bối cảnh là nhân sự và các mảng gần như tuyển dụng, đào tạo, tài sản, công tác phí, phúc lợi. Mỗi bài tự khai bảng riêng, chỉ gồm vài cột cần thiết. Dữ liệu đều giả; đề tự soạn, không chép đề hoặc dữ liệu của nền tảng khác.
 - Chỉ dùng từ khóa đã dạy tới hết chương đó, xem bảng dưới. Một bài được trộn kiến thức các chương trước. Bài có phép tính số, `<>`, `>`, `<`, `NOT IN`, `NOT LIKE`, `PERCENT`, `WITH TIES`, `YEAR()`, `REPLACE`, `CHARINDEX`, `FORMAT` chỉ được dùng khi đọc lại bài học thấy đã dạy.
 - Đề nói rõ cột, thứ tự cột, thứ tự dòng và phạm vi dòng. Bộ chấm không so tiêu đề cột, nên không ra bài mà mục tiêu duy nhất là đặt tiêu đề. `ordered: true` thì sắp xếp phải có tiêu chí phụ để không hòa, hoặc đề nói rõ giá trị dùng để xếp không trùng. Đề không phụ thuộc ngày hiện tại: dùng mốc cố định, không dùng `GETDATE()` trong đáp án. Không gợi ý trong đề.
 - Số trong đề viết liền như sẽ gõ trong câu lệnh, không có dấu chấm ngăn cách hàng nghìn. Nhãn học viên phải ghi đúng từng chữ thì đặt trong dấu nháy “…”.
-- Chuỗi tiếng Việt trong SQL có `N`. Ngày trong YAML phải có dấu nháy. Kiểu cột ở cấp Cơ bản chỉ dùng `varchar`, `nvarchar`, `date`, `decimal`, là bốn kiểu bài 1.3 đã dạy.
+- Chuỗi tiếng Việt trong SQL có `N`. Ngày trong YAML phải có dấu nháy. Kiểu cột ở cấp Cơ bản và Trung cấp chỉ dùng `varchar`, `nvarchar`, `date`, `decimal`, là bốn kiểu bài 1.3 đã dạy.
 - `columns` có thể là tiêu đề nghiệp vụ tiếng Việt để người học tự tìm cột trong bảng. Tên cột trong bảng không chứa khoảng trắng: bài 2.1 chỉ dạy ngoặc vuông cho tiêu đề sau `AS`.
 - Mỗi bài có ít nhất 2 unit test và 3 hidden test. Mỗi hidden test bắt một lỗi cụ thể, ghi thành `catches`: một câu sai qua hết unit test nhưng trượt test đó. Ưu tiên lỗi người học chương đó có thể mắc, như nhầm hai cột gần tên: unit test để hai cột trùng giá trị, hidden test mới khác nhau. Hidden test không đòi kiến thức ngoài đề; đề đã nói phạm vi thì dữ liệu ẩn chỉ kiểm phạm vi đó.
-- Phân bố: 20 bài Dễ, 20 bài Vừa, 10 bài Khó.
+- Phân bố cấp Cơ bản: 20 bài Dễ, 20 bài Vừa, 10 bài Khó. Cấp Trung cấp: mỗi chương 6 bài, 1 Dễ, 2 Vừa, 3 Khó.
+- **Cấp Trung cấp** ra đề khó, thách đố, nhưng công bằng:
+    - Câu đầu đề nói ai cần gì, để làm gì (đối chiếu sổ, chốt danh sách, báo cáo kỳ); mã, tên, ngày, số tiền trông như dữ liệu thật. Không trùng 18 bài tập của bài 3.1–3.5.
+    - Mỗi đề kết tối đa hai bảng; danh mục luôn khai `PRIMARY KEY`. Không dùng `COUNT(DISTINCT …)`, `RIGHT JOIN`, `FULL JOIN`, `EXISTS`, `ROUND`, `OVER`, subquery; `npm test` chặn các từ khóa này.
+    - **Dễ:** cấu trúc mới của chương trên một yêu cầu thẳng. **Vừa:** thêm ít nhất một kiến thức chương trước, hidden test có ít nhất một bẫy chính của chương. **Khó:** phối ít nhất ba kiến thức đã học, học viên tự suy ra phạm vi dòng hoặc cách tính, hidden test bắt ít nhất hai bẫy khác nhau; mọi điều cần để làm đúng đều có trong đề.
 - Sau mỗi chương, chạy `npm --prefix api run check:arcade -- <chương>`, đọc lại `expected` bằng mắt, rồi review theo §4.5 như một bài: làm từng đề như người mới chỉ học tới chương đó, trước khi xem `answer`.
 
 | Chương | Bài (Dễ/Vừa/Khó) | Từ khóa thêm ở chương | Bẫy chính của hidden test |
@@ -141,6 +145,11 @@ Mọi quy ước khi viết bài, review bài và làm việc với database c�
 | 2-7 | 6 (2/2/2) | `UPPER`, `LOWER`, `LEN`, `LEFT`, `RIGHT`, `SUBSTRING`, `TRIM`, `CONCAT`, `COLLATE` | Khoảng trắng đầu cuối, chuỗi ngắn hơn độ dài cắt, ô `NULL`, có dấu và không dấu |
 | 2-8 | 6 (1/3/2) | `CAST`, `DATEADD`, `DATEDIFF`, `EOMONTH`, `MONTH`, `<=` | Biên tháng, năm nhuận, `DATEDIFF` đếm ranh giới |
 | 2-9 | 6 (1/3/2) | `CASE`, `WHEN`, `ELSE` | Thứ tự nhánh, thiếu `ELSE` ra `NULL`, ô `NULL`, giá trị ở biên |
+| 3-1 | 6 (1/2/3) | `COUNT(*)`, `COUNT(cột)`, `SUM`, `AVG`, `MIN`, `MAX`, `CAST(… AS decimal(10,2))`, hàm tổng hợp bọc `CASE`, `<` cho mốc cuối | `COUNT(*)` khác `COUNT(cột)` khi có `NULL`, `AVG` bỏ `NULL` khỏi mẫu số, `ELSE 0` trong `COUNT(CASE …)`, không dòng đạt thì `SUM`/`AVG` ra `NULL`, biên kỳ |
+| 3-2 | 6 (1/2/3) | `GROUP BY` một hoặc hai cột, `ORDER BY` theo bí danh hoặc chỉ tiêu | Quên `WHERE`, nhóm thêm cột mã, `NULL` ở khóa nhóm gộp một nhóm, nhóm vắng khi không có dòng đạt, hòa khi sắp |
+| 3-3 | 6 (1/2/3) | `HAVING`, `>`, `>=`, `<=`, `AND` trong `HAVING` | Nhầm chỗ điều kiện dòng và điều kiện nhóm, biên `>` với `>=`, so ngưỡng với nhầm chỉ tiêu, hai cận |
+| 3-4 | 6 (1/2/3) | `INNER JOIN … ON`, bí danh bảng, cột có tiền tố | `ON` so nhầm cột mã, dòng không có cặp bị loại, lấy hoặc lọc cột cùng tên từ nhầm bảng, `COUNT(*)` đếm dòng chi tiết sau kết một-nhiều |
+| 3-5 | 6 (1/2/3) | `LEFT JOIN … ON`, `IS NULL` trên khóa bảng phải, điều kiện thêm trong `ON` | Dùng `INNER JOIN`, kiểm `IS NULL` trên cột cho phép `NULL`, điều kiện loại đặt ở `WHERE`, `COUNT(*)` ra `1` cho dòng không có cặp |
 
 ## 3. Số liệu và hình
 
@@ -238,6 +247,6 @@ Mẫu MDX và cách thêm bộ mới tại [presentation-template.md](presentati
 
 - Database của khóa học dùng chung cho mọi học viên, dữ liệu không được đổi. Đọc bằng MCP `azure-sql` chỉ với `SELECT`, dù cấu hình báo cho phép ghi. Câu làm đổi dữ liệu chỉ chạy qua API bài tập hoặc `check:exercises`, trong giao dịch luôn hoàn tác; xong thì chạy `check:data`. Không chạy backup hay restore. Việc nào cần ghi thật thì dừng lại và hỏi.
 - Database `arcade` tách khỏi database khóa học. Schema `dbo` luôn rỗng và chỉ được ghi trong transaction hoàn tác; schema `arcade` giữ coin và tiến độ thật của học viên, chỉ đổi qua API hoặc khi người làm khóa học yêu cầu.
-- Không gõ, in hay commit mật khẩu SQL, mã truy cập hay secret nào; người làm khóa học tự điền.
+- Không gõ, in hay commit mật khẩu SQL, mã truy cập, mã admin Arcade (`ARCADE_ADMIN_CODES`) hay secret nào; người làm khóa học tự điền.
 - Push lên GitHub chỉ khi người làm khóa học đồng ý: push lên `main` là đăng bài lên web. Lệnh `az` tạo hay sửa tài nguyên thì đưa lệnh ra và chờ đồng ý trước; lệnh chỉ đọc thì không cần.
 - Sau mỗi vòng sửa: sửa cả các mục nhỏ; cập nhật spec, plan và ghi chú cho khớp với những gì đã làm.
