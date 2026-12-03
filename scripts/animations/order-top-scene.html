@@ -91,7 +91,7 @@ function node(tag, className, text = '') {
 }
 
 function drawSql(scene) {
-  const { stage, column } = scene;
+  const { stage } = scene;
   const code = document.querySelector('#sql');
   code.replaceChildren();
   const lines = story.query.split('\n');
@@ -103,7 +103,7 @@ function drawSql(scene) {
       for (const part of line.split(/(\b\w+ AS \[[^\]]+\])/g)) {
         const [name, alias] = part.split(' AS ');
         if (alias && stage === 'alias') code.append(name, node('mark', '', ` AS ${alias}`));
-        else if (alias && name === story.selected[column]) code.append(node('mark', '', name), ` AS ${alias}`);
+        else if (alias) code.append(node('mark', '', name), ` AS ${alias}`);
         else code.append(part);
       }
     } else if ((stage === 'order' || stage === 'tie') && line.startsWith('ORDER BY')) {
@@ -190,22 +190,22 @@ function drawFilter(scene, p) {
 function drawProjection(scene, p) {
   const { columns, eligible, selected, headers, projected, totals } = story;
   const aliasing = scene.stage === 'alias';
-  const column = scene.column;
+  const arrived = aliasing || p === 1;
   const input = table(columns, eligible, 'raw');
   const output = table(selected, projected, 'output');
   setCard(left, 'Sau WHERE', `Trích ${eligible.length}/${totals.filtered} dòng · ${columns.length}/${totals.sourceColumns} cột`, input);
-  setCard(right, 'Sau SELECT', `Trích ${projected.length}/${totals.selected} dòng · ${selected.length} cột`, output);
-  message(aliasing ? 'AS' : 'SELECT', aliasing ? 'Đặt tiêu đề tiếng Việt' : `Chọn cột ${selected[column]}`, '→');
+  setCard(right, 'Sau SELECT', arrived ? `Trích ${projected.length}/${totals.selected} dòng · ${selected.length} cột` : '', output);
+  message(aliasing ? 'AS' : 'SELECT', aliasing ? 'Đặt tiêu đề tiếng Việt' : 'Chuyển bốn cột được chọn cùng lúc', '→');
   for (const [i, row] of [...input.children].entries()) {
     row.lastElementChild.classList.add('muted-cell');
     if (i === 0) row.lastElementChild.classList.add('header-label');
-    if (!aliasing) row.children[column].classList.add('selected-column');
+    if (!aliasing) selected.forEach((_, column) => row.children[column].classList.add('selected-column'));
   }
   for (const row of output.children) {
-    [...row.children].forEach((cell, i) => {
-      if (!aliasing && (i > column || (i === column && p < 1))) cell.style.visibility = 'hidden';
-      if (aliasing || i <= column) cell.classList.add('selected-column');
-    });
+    for (const cell of row.children) {
+      if (arrived) cell.classList.add('selected-column');
+      else cell.style.visibility = 'hidden';
+    }
   }
   if (aliasing) {
     [...output.firstElementChild.children].forEach((cell, i) => {
@@ -217,11 +217,13 @@ function drawProjection(scene, p) {
       cell.replaceChildren(old, alias);
     });
   } else if (p > 0 && p < 1) {
-    const oldCells = [...input.children].map(row => row.children[column]);
-    const newCells = [...output.children].map(row => row.children[column]);
-    const moving = node('div', 'landed outline');
-    oldCells.forEach(cell => moving.append(cell.cloneNode(true)));
-    float(moving, oldCells[0].getBoundingClientRect(), newCells[0].getBoundingClientRect(), p);
+    selected.forEach((_, column) => {
+      const moving = node('div', 'landed outline');
+      for (const row of input.children) moving.append(row.children[column].cloneNode(true));
+      const start = input.firstElementChild.children[column].getBoundingClientRect();
+      const end = output.firstElementChild.children[column].getBoundingClientRect();
+      float(moving, start, end, p);
+    });
   }
 }
 

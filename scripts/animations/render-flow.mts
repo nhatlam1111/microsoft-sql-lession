@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { chromium, type Page } from 'playwright';
 import { animationFingerprint } from '../../src/lib/animation-assets.ts';
 import { checkFlow, type FlowStep } from '../../src/lib/run-flow.ts';
-import { storyboard, type Move, type Scene, type SortKey, type Table, type Target } from './storyboard.mts';
+import { moveBatches, storyboard, type Move, type Scene, type SortKey, type Table, type Target } from './storyboard.mts';
 
 const width = 1080;
 const height = 720;
@@ -56,7 +56,7 @@ function queryHtml(query: string, scene: Scene, alias = false) {
 
 interface Frame {
   completed: number;
-  active?: number;
+  active?: Move[];
   progress?: number;
   note: string;
   alias?: boolean;
@@ -65,7 +65,8 @@ interface Frame {
 async function drawFrame(page: Page, scene: Scene, frame: Frame, id: string) {
   await page.evaluate(({ scene, frame, id }) => {
     const root = document.querySelector('main')!;
-    const current = frame.active === undefined ? undefined : scene.moves[frame.active];
+    const currentBatch = frame.active ?? [];
+    const current = currentBatch[0];
     const arrived = scene.moves.slice(0, frame.completed);
     root.querySelector('#normal-sql')!.classList.toggle('hidden', !!frame.alias);
     root.querySelector('#alias-sql')!.classList.toggle('hidden', !frame.alias);
@@ -120,10 +121,11 @@ async function drawFrame(page: Page, scene: Scene, frame: Frame, id: string) {
     const visible = new Set(arrived.flatMap(move => move.to ? cells(right, move.to) : []));
     const last = arrived.at(-1)?.to;
     const landed = new Set(current
-      ? current.to ? cells(right, current.to).filter(cell => visible.has(cell)) : []
+      ? currentBatch.flatMap(move => move.to ? cells(right, move.to).filter(cell => visible.has(cell)) : [])
       : last ? cells(right, last) : []);
     const excluded = new Set(arrived.flatMap(move => move.to ? [] : cells(left, move.from)));
-    const active = new Set(current ? [current.from, ...(current.related ?? [])].flatMap(target => cells(left, target)) : []);
+    const active = new Set(currentBatch.flatMap(move =>
+      [move.from, ...(move.related ?? [])].flatMap(target => cells(left, target))));
     // A computed column header is present from the start; each result cell has its own transfer.
     scene.moves.forEach(move => {
       if (move.computed && move.to && 'column' in move.to) visible.add(right[0].cells[move.to.column]);
@@ -161,25 +163,28 @@ async function drawFrame(page: Page, scene: Scene, frame: Frame, id: string) {
         cell.classList.toggle('renamed', !!frame.alias && scene.right!.columns[cell.cellIndex] !== scene.aliases[cell.cellIndex]);
       }
     }
-    if (current?.to && frame.progress !== undefined) {
-      const start = cells(left, current.from);
-      const end = cells(right, current.to);
+    if (frame.progress !== undefined) {
       const t = frame.progress;
       const p = t * t * (3 - 2 * t);
       const mix = (a: number, b: number) => a + (b - a) * p;
-      start.forEach((cell, i) => {
-        const a = cell.getBoundingClientRect();
-        const b = end[i].getBoundingClientRect();
-        const copy = document.createElement('span');
-        copy.className = `moving${current.computed ? ' computed' : ''}${cell.tagName === 'TH' ? ' column-heading' : ''}`;
-        copy.textContent = (current.computed ? end[i] : cell).textContent;
-        copy.style.fontSize = getComputedStyle(cell).fontSize;
-        copy.style.left = `${mix(a.x, b.x)}px`;
-        copy.style.top = `${mix(a.y, b.y)}px`;
-        copy.style.width = `${mix(a.width, b.width)}px`;
-        copy.style.height = `${mix(a.height, b.height)}px`;
-        floating.append(copy);
-      });
+      for (const move of currentBatch) {
+        if (!move.to) continue;
+        const start = cells(left, move.from);
+        const end = cells(right, move.to);
+        start.forEach((cell, i) => {
+          const a = cell.getBoundingClientRect();
+          const b = end[i].getBoundingClientRect();
+          const copy = document.createElement('span');
+          copy.className = `moving${move.computed ? ' computed' : ''}${cell.tagName === 'TH' ? ' column-heading' : ''}`;
+          copy.textContent = (move.computed ? end[i] : cell).textContent;
+          copy.style.fontSize = getComputedStyle(cell).fontSize;
+          copy.style.left = `${mix(a.x, b.x)}px`;
+          copy.style.top = `${mix(a.y, b.y)}px`;
+          copy.style.width = `${mix(a.width, b.width)}px`;
+          copy.style.height = `${mix(a.height, b.height)}px`;
+          floating.append(copy);
+        });
+      }
     }
   }, { scene, frame, id });
 }
@@ -260,28 +265,40 @@ export async function renderFlow(id: string) {
       await page.evaluate(() => document.fonts.ready);
       const file = `${scene.file}.png`;
       await save(scene, { completed: 0, note: scene.intro }, scene.step === 0 ? 24 : 15, scene.step === 0 ? 'poster.png' : undefined);
-      for (const [index, move] of scene.moves.entries()) {
-        for (const cue of move.cues) {
-          const hold = id === '2-7-strings' && cue.startsWith('RIGHT(') ? 23 : move.computed || !move.to ? 13 : 3;
-          await save(scene, { completed: index, active: index, note: cue }, hold);
+      const batches = moveBatches(scene);
+      let completed = 0;
+      for (const batch of batches) {
+        const [move] = batch;
+        const together = batch.length > 1;
+        const cues = together ? [`Chuyển ${batch.length} cột được chọn cùng lúc.`] : move.cues;
+        for (const cue of cues) {
+          const hold = id === '2-7-strings' && cue.startsWith('RIGHT(') ? 23 : move.computed || !move.to ? 13 : together ? 6 : 3;
+          await save(scene, { completed, active: batch, note: cue }, hold);
         }
-        if (move.to) for (let tick = 0; tick < 9; tick++) {
-          await save(scene, { completed: index, active: index, progress: tick / 9, note: move.cues.at(-1)! });
+        const ticks = together ? 12 : 9;
+        if (move.to) for (let tick = 0; tick < ticks; tick++) {
+          await save(scene, { completed, active: batch, progress: tick / ticks, note: cues.at(-1)! });
+        }
+        completed += batch.length;
+        if (together && completed < scene.moves.length) {
+          await save(scene, { completed, active: batch, note: 'Các cột đã tới bảng kết quả.' }, 12);
         }
       }
       const lastComputed = scene.moves.findLast(move => move.computed);
       const finalNote = lastComputed?.cues.at(-1) ?? scene.conclusion;
       const separateAlias = scene.aliases && id === '2-1-select';
+      const lastBatch = batches.at(-1);
+      const final = { completed, note: finalNote, active: lastBatch && lastBatch.length > 1 ? lastBatch : undefined };
       if (!scene.aliases || separateAlias) {
-        await save(scene, { completed: scene.moves.length, note: finalNote }, scene.step === 0 ? 1 : 24, file);
+        await save(scene, final, scene.step === 0 ? 1 : 24, file);
         staticScenes.push({ step: scene.step, file, alt: [scene.title, scene.sortKeys ? scene.intro : undefined, scene.conclusion, scene.scopeNote].filter(Boolean).join(' ') });
       } else {
-        await save(scene, { completed: scene.moves.length, note: finalNote }, lastComputed ? 22 : 9);
+        await save(scene, final, lastComputed ? 22 : 9);
       }
       if (scene.aliases) {
         const note = 'AS đặt tiêu đề cột. Các giá trị giữ nguyên.';
         const aliasFile = separateAlias ? 'aliases.png' : file;
-        await save(scene, { completed: scene.moves.length, note: lastComputed ? `${finalNote} ${note}` : note, alias: true }, 23, aliasFile);
+        await save(scene, { ...final, note: lastComputed ? `${finalNote} ${note}` : note, alias: true }, 23, aliasFile);
         staticScenes.push({ step: scene.step, file: aliasFile, alt: `${scene.title} ${note}` });
       }
       console.log(`${id}: ${scene.clause} · ${scene.moves.length} thao tác`);

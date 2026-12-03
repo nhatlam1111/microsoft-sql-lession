@@ -1,5 +1,5 @@
 {
-  "fingerprint": "872648adba05e1170c1f849cbff4743aefbe26c1dfa58465de854f1bc1f8420a",
+  "fingerprint": "db94f01de598737b54b9f98823cabd7df8c1e9d6db0cdff9da9f2286c23bf1d7",
   "sources": [
     "scripts/animations/level-three/3-3-having.mts",
     "scripts/animations/level-three/filter-scenes.mts",
@@ -20,15 +20,15 @@
   "width": 1080,
   "height": 1000,
   "files": {
-    "animation.gif": "77a4b1b6f412b4bb939e096cf7a38498559ed9c2565e1e6ceae9ae69968a90e6",
-    "poster.png": "3eefc50dae8a22e02dacf5744921e64437a32618acefb473adac5a587b284b14",
-    "step-1.png": "3eefc50dae8a22e02dacf5744921e64437a32618acefb473adac5a587b284b14",
-    "step-2.png": "2b846445fa4e5a781ffe76b76be54b49509ba28d00f5d3d705880fc15e0334f7",
-    "step-3-1.png": "b089039ff42692f534985cdfda71100d0bca2342b80d536faacd304eafbbac88",
-    "step-3.png": "376645ac1098689f69b067c9233e685e0540722ea2a40efa3ee80e1e97e91951",
-    "step-4.png": "839f7d393ed7c3f4b06c3ff2e7d44b81972cce9374150bd44b6f3476739ccef1",
-    "step-5.png": "8b410b141544cc6d6aa7910d3c0d9137ab32c58114ca4db9afad86ee52aeef52",
-    "step-6.png": "daf1f6341dbd7fe8864273ad77ec9ef16a8b1ba5c36b0348b75c5cb0242fb0f4"
+    "animation.gif": "c8d4a9a76624c02783f48e1025dbb8bce9bddb348ae89648a1fc522ade5f3f81",
+    "poster.png": "d53eed3bb6a7a07d7bc047a2667efd66d6c62fcb7f945f4b4c7009416ef9b74d",
+    "step-1.png": "d53eed3bb6a7a07d7bc047a2667efd66d6c62fcb7f945f4b4c7009416ef9b74d",
+    "step-2.png": "20e7b958836faa64855e6c9cf58022cdd94f6be27913e2da8371d547d2cacb8f",
+    "step-3-1.png": "5ad25fe15695f2ad65fde01d4cf2ff5ac9cebb87cbf4d05b5c5704dc354de7e3",
+    "step-3.png": "508f3ab641dced499c4c97926e5a5034171931333e577d1a740e05abb4760b68",
+    "step-4.png": "6d0c7f6dad88d6e1565fe47b2013a5e722733819a38e54d500479998e6ff260c",
+    "step-5.png": "cd74a89e8858dad042d6ecf97940934cf072d3e674dc8f26092be7a3ad20cc7f",
+    "step-6.png": "f9c88e9d041b25d9aa928d671fbd9f3c7c3120ef86a17ca9337db223af91378b"
   },
   "alt": "WHERE giữ 45 hồ sơ trên toàn bảng. Trong phần trích, 23 hồ sơ đi tiếp và NV020 bị loại. GROUP BY chuyển 23 hồ sơ vào hai nhóm KD, IT. Hai đường COUNT(*) nối KD tới 13 và IT tới 10 cùng lúc. HAVING chỉ giữ KD vì 13 > 10, còn 10 > 10 sai.",
   "caption": "Hình trích 24 trong 48 hồ sơ, gồm đủ 23 hồ sơ đang làm của KD và IT cùng NV020 đã nghỉ. WHERE giữ 45 hồ sơ trên toàn bảng. GROUP BY tạo sáu nhóm, trong đó bốn phòng còn lại có 22 hồ sơ. Cột số đếm ở bảng sáu nhóm là cột tạm để xét nhóm, chưa phải cột kết quả. Thứ tự trước ORDER BY chỉ để minh họa.",
@@ -61,7 +61,7 @@
     {
       "step": 4,
       "file": "step-5.png",
-      "alt": "SELECT. SELECT đưa mã KD và số đếm 13 ra hai cột."
+      "alt": "SELECT. AS đặt tiêu đề SoHoSo cho cột số đếm."
     },
     {
       "step": 5,

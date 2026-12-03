@@ -25,7 +25,7 @@ const [source, filtered, result] = steps;
 const stills = [
   { step: 0, file: 'from.png', at: 0, alt: 'FROM chọn bảng NhanVien. Hình trích bốn hồ sơ và năm cột.' },
   { step: 1, file: 'where.png', at: 10000, alt: `WHERE giữ ${filtered.total} trong ${source.total} hồ sơ. NV001 có mã KT bị loại. NV020 có mã KD giữ nguyên trạng thái Đã nghỉ.` },
-  { step: 2, file: 'select.png', at: 19000, alt: `SELECT lấy bốn cột và đặt tiêu đề tiếng Việt. Kết quả giữ ${result.total} hồ sơ, trong đó có NV020.` },
+  { step: 2, file: 'select.png', at: 15000, alt: `SELECT lấy bốn cột và đặt tiêu đề tiếng Việt. Kết quả giữ ${result.total} hồ sơ, trong đó có NV020.` },
 ];
 
 const scratch = mkdtempSync(join(tmpdir(), 'lesson-2-2-where-'));

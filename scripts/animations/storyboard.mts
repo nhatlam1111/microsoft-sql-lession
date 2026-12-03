@@ -45,6 +45,15 @@ export interface Scene {
 type Calculation = (row: FlowCell[], result: FlowCell, key: FlowCell) => string[];
 type Projection = string | { input: string[]; calculate: Calculation };
 
+export function moveBatches({ clause, moves }: Scene): Move[][] {
+  if (clause !== 'SELECT') return moves.map(move => [move]);
+  const isColumn = (target: Target | undefined) => target && 'column' in target && !('row' in target);
+  const firstOther = moves.findIndex(move => !isColumn(move.from) || !isColumn(move.to));
+  const copied = firstOther === -1 ? moves.length : firstOther;
+  if (copied < 2) return moves.map(move => [move]);
+  return [moves.slice(0, copied), ...moves.slice(copied).map(move => [move])];
+}
+
 const same = (a: FlowCell[], b: FlowCell[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 const cell = (row: number, column: number): Target => ({ row, column });
 const text = (value: FlowCell) => String(value ?? 'NULL');

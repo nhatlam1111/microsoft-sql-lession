@@ -7,13 +7,13 @@
 | Cụm SQL hoặc trạng thái | Trước | Giữa | Sau và điểm giữ |
 |---|---|---|---|
 | WHERE MaPB = 'KD' | NV001 · KT · Đang làm; NV020 · KD · Đã nghỉ cùng hiện | Viền chạy trên ô MaPB, các dòng đạt giữ nguyên cả trạng thái | NV020 còn, NV001 mờ. Mẫu bốn hồ sơ có ba đạt, phạm vi cả bài là 14/48. |
-| SELECT … AS … | Ba dòng trích đã qua lọc | Dải sáng đổi sang chiều dọc ở bốn cột, tên cũ và bí danh cùng xuất hiện khi chuyển | Dữ liệu NV020 vẫn còn trạng thái Đã nghỉ, tiêu đề mới ổn định để đọc. |
+| SELECT … AS … | Ba dòng trích đã qua lọc | Bốn cột sáng dọc và trượt cùng lúc. Tên cũ và bí danh cùng xuất hiện trong nhịp đổi tiêu đề tại đích. | Dữ liệu NV020 vẫn còn trạng thái Đã nghỉ, tiêu đề mới ổn định để đọc. |
 
 Phiếu biên soạn ghi mã bài/unit, nguồn, khóa, tọa độ/trường, phần trích/tổng, thứ tự các nhánh và câu hỏi cuối. Ghi riêng alt/caption và bảng đầy đủ. Khi dựng chỉ đặt SQL và phần dữ liệu của phiếu lên ảnh.
 
 ## Ba cách chọn bố cục
 
-- **Lọc hoặc chiếu:** một bảng đứng yên khi xác định FROM. Dòng được giữ di chuyển hoặc sáng ngang. Cột được chọn sáng dọc. AS đổi header; dữ liệu vẫn giữ nguyên. Nếu sắp xếp, di chuyển nguyên dòng cùng khóa. SQL mục tiêu ở trên; hạn chế dùng thêm thanh tiến độ chiếm chỗ.
+- **Lọc hoặc chiếu:** một bảng đứng yên khi xác định FROM. Dòng được giữ di chuyển hoặc sáng ngang. Cột được chọn sáng dọc, theo nhịp chuyển cột trong [quy ước §2.6a](../../../../docs/quy-uoc.md#26a-ảnh-động-và-hình-tĩnh-theo-bước-thí-điểm-bài-21). AS đổi header tại đích. Nếu sắp xếp, di chuyển nguyên dòng cùng khóa. SQL mục tiêu ở trên; hạn chế dùng thêm thanh tiến độ chiếm chỗ.
 - **Nhiều nguồn hoặc nhiều mức chi tiết:** JOIN giữ khóa ở hai bảng, nối từng cặp, cho một khóa tách thành nhiều dòng. LEFT JOIN đưa dòng thiếu cặp sang đích với NULL bên phải. UNION đặt hai nhánh ngang hàng rồi xếp chồng. GROUP BY thu nhóm về một ô tổng; OVER khoanh cùng nhóm, sau đó trả tổng về mỗi dòng còn nguyên. Nếu bảng rộng, cho phép phép ghép hoặc phép tính chiếm cả khung rồi chuyển sang kết quả.
 - **Thời gian/trạng thái:** với LAG, ghim mã và dòng hiện tại rồi nối về đúng dòng trước trong phân vùng. Với transaction, giữ ảnh trước bên cạnh dữ liệu đang sửa; chỉ sau quyết định COMMIT hoặc ROLLBACK mới đổi trạng thái cuối. Với blocking/deadlock vẽ phiên, tài nguyên và chiều chờ. Với bài thuần khái niệm đặt tên đối tượng thay cho SQL giả.
 

@@ -26,12 +26,14 @@ export default function story({ steps }: Lesson): Story {
     { step: 2, note: 'Kiểm MaHD từng dòng: NULL mới được giữ.', left: [compact(joined, 'Sau LEFT JOIN', 'Trích 5 / 57 dòng')], right: [], marks: [['left', 0, 1, 2], ['left', 0, 2, 2]], rejected: [['left', 0, 0, 2], ['left', 0, 3, 2], ['left', 0, 4, 2]], holdMs: 1500 },
     { step: 2, note: 'NV048 có MaHD NULL đi tiếp.', left: [compact(joined, 'Sau LEFT JOIN', 'Trích 5 / 57 dòng')], right: [compact(where.rows.slice(0, 1), 'Sau WHERE', '1 / 2 dòng')], move: { from: ['left', 0, 1], to: ['right', 0, 0] }, holdMs: 900 },
     { step: 2, note: 'NV047 có MaHD NULL cũng đi tiếp.', left: [compact(joined, 'Sau LEFT JOIN', 'Trích 5 / 57 dòng')], right: [compact(where.rows, 'Sau WHERE', 'Đủ 2 / 2 dòng')], move: { from: ['left', 0, 2], to: ['right', 0, 1] }, holdMs: 1300 },
-    ...select.columns.map((column, i): Story['scenes'][number] => ({
-      step: 3, note: `SELECT đưa cột ${column} ra kết quả.`,
+    {
+      step: 3, note: 'SELECT đưa bốn cột của hai hồ sơ qua WHERE ra kết quả cùng lúc.',
       left: [{ title: 'Sau WHERE · 2 dòng', columns: where.columns, rows: where.rows, weights: [1, 1.8, 0.8, 0.7, 1.5] }],
-      right: [{ ...full(select.rows, 'Bốn cột được chọn'), columns: select.columns.map((name, j) => j <= i ? name : ''), rows: select.rows.map(row => row.map((value, j) => j <= i ? value : '')) }],
-      rejected: [['left', 0, -1, 2]], move: { from: ['left', 0, 'all', [0, 1, 3, 4][i]], to: ['right', 0, 'all', i] }, holdMs: 1000,
-    })),
+      right: [full(select.rows, 'Bốn cột được chọn')],
+      rejected: [['left', 0, 'all', 2]],
+      moves: [0, 1, 3, 4].map((column, i) => ({ from: ['left', 0, 'all', column], to: ['right', 0, 'all', i] })),
+      holdMs: 1800,
+    },
     { step: 4, note: 'So MaNV: NV047 đứng trước NV048.', left: [], right: [full(select.rows, 'Trước ORDER BY')], marks: [['right', 0, 0, 0], ['right', 0, 1, 0]], holdMs: 1300 },
     { step: 4, note: 'Nhấc cả dòng NV047 lên trước NV048.', left: [], right: [full(order.rows, 'Tăng dần theo MaNV')], reorder: { table: 0, from: 1, to: 0 }, holdMs: 2500 },
   );

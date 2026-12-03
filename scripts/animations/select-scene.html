@@ -107,9 +107,7 @@ window.prepare = data => {
   }
   return { width: 1080, height: 532, scenes: [
     { positions: 2, leadMs: 1300, holdMs: 700 },
-    { positions: 10, leadMs: 350, holdMs: 350 },
-    { positions: 10, leadMs: 350, holdMs: 350 },
-    { positions: 10, leadMs: 350, holdMs: 1300 },
+    { positions: 14, leadMs: 600, holdMs: 1450 },
     { positions: 12, leadMs: 350, holdMs: 2850 },
   ] };
 };
@@ -124,11 +122,11 @@ function node(tag, className, value = '') {
 function sql(scene) {
   queryBox.replaceChildren();
   const add = (value, hot = false) => queryBox.append(node('span', hot ? 'hot' : '', value));
-  add('SELECT ', scene >= 1 && scene <= 3);
+  add('SELECT ', scene === 1);
   projection.forEach(({ column, alias }, index) => {
     if (index > 0) add('       ');
-    add(column, scene === index + 1);
-    add(' AS ' + alias, scene === 4);
+    add(column, scene === 1);
+    add(' AS ' + alias, scene === 2);
     add(index < projection.length - 1 ? ',\n' : '\n');
   });
   add(fromLine, scene === 0);
@@ -139,12 +137,11 @@ function setCard(card, table, scope) {
   card.querySelector('.content').replaceChildren(table);
 }
 
-function makeTable(columns, rows, widths, visibleCount, active, aliasProgress = 0) {
+function makeTable(columns, rows, widths, filled, aliasProgress = 0) {
   const table = node('div','table');
   table.style.gridTemplateColumns = widths;
   columns.forEach((name, index) => {
     const column = node('div', 'column');
-    const filled = index < visibleCount;
     const heading = node('div', 'cell heading');
     const original = node('span', '', filled ? name : '');
     heading.append(original);
@@ -163,7 +160,6 @@ function makeTable(columns, rows, widths, visibleCount, active, aliasProgress = 
       const cell = node('div', 'cell value', filled ? String(row[index] ?? 'NULL') : '');
       column.append(cell);
     });
-    column.classList.toggle('marked', index === active);
     column.classList.toggle('code', name !== 'HoTen' && name !== 'GioiTinh');
     table.append(column);
   });
@@ -185,23 +181,28 @@ function travel(from, to, progress) {
 }
 
 window.draw = (scene, progress) => {
-  tables.querySelector('.floating')?.remove();
+  tables.querySelectorAll('.floating').forEach(column => column.remove());
   sql(scene);
   sourceCard.querySelector('h2').textContent = 'Nguồn · NhanVien';
   sourceCard.classList.toggle('in-focus', scene === 0);
   bridge.classList.toggle('active', scene !== 0);
-  const picking = scene >= 1 && scene <= 3;
-  const target = picking ? scene - 1 : -1;
-  const active = picking ? visible.indexOf(projection[target].column) : -1;
-  const arrived = scene === 4 ? projection.length : Math.max(0, target + Number(progress === 1));
-  const sourceTable = makeTable(visible, roster, sourceWidths, visible.length, active);
-  const resultTable = makeTable(projection.map(item => item.column), result.rows, resultWidths, arrived, -1, scene === 4 ? progress : 0);
+  const picking = scene === 1;
+  const aliasing = scene === 2;
+  const arrived = aliasing || (picking && progress === 1);
+  const sourceTable = makeTable(visible, roster, sourceWidths, true);
+  const resultTable = makeTable(projection.map(item => item.column), result.rows, resultWidths, arrived, aliasing ? progress : 0);
   sourceTable.children[visible.indexOf('GioiTinh')].classList.toggle('muted', scene !== 0);
-  Array.from(resultTable.children).slice(0, arrived).forEach(column => column.classList.add('landed'));
+  for (const column of resultTable.children) column.classList.toggle('landed', arrived);
   const excerpt = 'Trích ' + source.rows.length + '/' + source.total + ' dòng';
   setCard(sourceCard, sourceTable, excerpt + ' · ' + visible.length + '/' + source.columns.length + ' cột');
-  setCard(resultCard, resultTable, arrived === projection.length ? excerpt + ' · ' + projection.length + ' cột' : '');
-  if (picking && progress > 0 && progress < 1) travel(sourceTable.children[active], resultTable.children[target], progress);
+  setCard(resultCard, resultTable, arrived ? excerpt + ' · ' + projection.length + ' cột' : '');
+  if (picking) {
+    projection.forEach(({ column }, target) => {
+      const from = sourceTable.children[visible.indexOf(column)];
+      from.classList.add('marked');
+      if (progress > 0 && progress < 1) travel(from, resultTable.children[target], progress);
+    });
+  }
 };
 </script>
 </html>

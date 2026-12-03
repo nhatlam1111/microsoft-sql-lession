@@ -1,5 +1,5 @@
 {
-  "fingerprint": "b8a506a2e37156fe99d990e4c46a4e92868ec00b9302d4994c60cfbc7e0521fd",
+  "fingerprint": "0ff01b3634b46dc0b7b727e6894fb0f6069c1d5612cee6cf5d41c9e2e39c5d39",
   "sources": [
     "scripts/animations/select-scene.html",
     "scripts/animations/render-select.mts",
@@ -17,14 +17,14 @@
   "width": 1080,
   "height": 532,
   "files": {
-    "animation.gif": "6ff1e742b44e26df263d1b5bfca5a3361e50b098952b3e5ee59af65fcfa76ba9",
-    "from.png": "41c7186f36cfa8b6243fcebcc776e43d6cc4c8570164ae40700b2cca58bf0d37",
-    "select.png": "d3e4f44771f8bf77c1430e8a16b27ab71aa2b6d7bde53cd22376429dbe420091",
-    "aliases.png": "fd1a3548bf9653b5aaeafc18ef9d3d6ec6bb3343c86e05e7782ab23fbcc0ed9e",
-    "poster.png": "41c7186f36cfa8b6243fcebcc776e43d6cc4c8570164ae40700b2cca58bf0d37"
+    "animation.gif": "a76e668b53103d2124db63ff1121de5db1c4d9cb6c9fd8d6cd345517520b10aa",
+    "from.png": "c1fa94b97d61edda0e1f776d3d1988fbe1740fc32d2b172572dec380549a9920",
+    "select.png": "5ffe3c4d0f127f3d11125835e6085c0d36621340bc8de85262e5eef5e53e88e0",
+    "aliases.png": "eb1cd88c9a91c5a556a13c226d5444bf0494dd1c1d513fbd04c2b0669c9544b1",
+    "poster.png": "c1fa94b97d61edda0e1f776d3d1988fbe1740fc32d2b172572dec380549a9920"
   },
   "caption": "Hình trích bốn hồ sơ để theo dõi ba cột từ NhanVien đến danh sách gửi Kế toán.",
-  "alt": "FROM chọn bảng NhanVien. SELECT chuyển ba cột và AS đổi tiêu đề. Kết quả có 48 hồ sơ.",
+  "alt": "FROM chọn bảng NhanVien. SELECT chuyển ba cột cùng lúc, rồi AS đổi tiêu đề. Kết quả có 48 hồ sơ.",
   "scenes": [
     {
       "step": 0,
@@ -34,7 +34,7 @@
     {
       "step": 1,
       "file": "select.png",
-      "alt": "SELECT chép MaNV, HoTen và NgayVaoLam theo thứ tự viết. Kết quả có 48 hồ sơ."
+      "alt": "MaNV, HoTen và NgayVaoLam đã tới bảng kết quả theo thứ tự viết trong SELECT. Kết quả có 48 hồ sơ."
     },
     {
       "step": 1,

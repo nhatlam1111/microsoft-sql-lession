@@ -1,5 +1,5 @@
 {
-  "fingerprint": "c9d38c61437cd1934b6a2c4aefa88fdd4db5815f0bb9401aa9d8f7ed5cb57213",
+  "fingerprint": "bc23a3d35fac66b0b5d702d285351af6373005462941417351075522f1fa2e6e",
   "sources": [
     "scripts/animations/order-top-scene.html",
     "scripts/animations/order-top-story.mts",
@@ -17,13 +17,13 @@
   "width": 1080,
   "height": 680,
   "files": {
-    "animation.gif": "9144adfb8f00c07550a489b8d022db081711b3c911062350fa598041c89a8187",
-    "from.png": "3dfdbed39880405f96546cb7e30ecab92bc0366383890af2f469eed5f50a6b23",
-    "where.png": "75a49b488ba398feb5428d7f4b698314f71a1241f7846c0f8b2f9233e2772572",
-    "select.png": "5ddca28222f3b60a45d168f3b95f0752f7dbac711945730a195433b30c70bba2",
-    "order.png": "0cbf78c32190ada23f4488159e5ad58c29a055322cae56b2ea8e445aa47fe65b",
-    "top.png": "a9dac3f860a6a822595aa93ebbc7190650c29e491dab204dad463880639b2956",
-    "poster.png": "3dfdbed39880405f96546cb7e30ecab92bc0366383890af2f469eed5f50a6b23"
+    "animation.gif": "d9b0dd66a3c7e4f80405c4901190a46a67559a879593354caf2fd92c7d756fb0",
+    "from.png": "fabbe7eccba0d60be1abb74c9ea32f639054996d286b8e67809646803486bab9",
+    "where.png": "857b8c625421c6ad1c37d8d7564ddcbd92d38e9d425f06a41da27d318ebf1904",
+    "select.png": "b062fce2b65232923881d004ebf9dcb17eba7106a01670b56dda67922670c307",
+    "order.png": "82300a5232b88d1800318f35a2f18a412c50afe0bf472023926dd52805e8c602",
+    "top.png": "2d34ea705673d1f7f9bd494c6c6c1230a6e3bbe60d45d26cb38b7b0e422903a3",
+    "poster.png": "fabbe7eccba0d60be1abb74c9ea32f639054996d286b8e67809646803486bab9"
   },
   "caption": "Hình theo dõi 7 hồ sơ trích từ NhanVien. Bảng “CÙNG NGÀY GIẢ ĐỊNH” minh họa cách xếp theo mã khi ngày trùng nhau. Kết quả TOP dùng ngày vào làm trong dữ liệu của bài.",
   "alt": "WHERE loại NV020, SELECT đặt tiêu đề cho bốn cột, ORDER BY đưa ngày mới nhất lên đầu. TOP (5) dừng ở NV044 ngay trước NV040.",

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "ec2492a08a35674cc95c2b598f9759fd34bbfe11aff688a105f77a06ed444088",
+  "fingerprint": "4fbf4443d3d9d1c0311f99a7c1b5aa6e1dab690af3899745db6b3bff32b247da",
   "sources": [
     "scripts/animations/conditions-scene.html",
     "scripts/animations/render-conditions.mts",
@@ -22,11 +22,11 @@
   "width": 1080,
   "height": 580,
   "files": {
-    "animation.gif": "4a71421f92286d025f451347c5945544af8684b414f70b62deaac473847fa86b",
-    "from.png": "205178a45705f727d2e8daef41cb9bc70c9e0810a40fd87e82a46d5357e501ce",
-    "where.png": "37617aea6cc37e5e8165452a85bd7e55881cdf7e907d112d3a5af38572d1e0c3",
-    "select.png": "e3bf84db5585ddbd665e0d22035b00f630a1bcd73f6a7a848c9b7145faad1794",
-    "poster.png": "205178a45705f727d2e8daef41cb9bc70c9e0810a40fd87e82a46d5357e501ce"
+    "animation.gif": "47d4c37ad5e48cf1b33500c82767e538e92a2cc164f2241fa44fb9a94bf8fac7",
+    "from.png": "8d6879d4b341221a3ea330fc33f5b7491307893a6c0fea4ed5eda42be0e0b837",
+    "where.png": "d1477ce5d8283c69285f49ca2c9936ae89da1850d2efdc957cf5c3383ca94249",
+    "select.png": "9cffbb5fd3abc52f92fc8aa3a790fa9bced74801eed80a255fb89fc47bf015cd",
+    "poster.png": "8d6879d4b341221a3ea330fc33f5b7491307893a6c0fea4ed5eda42be0e0b837"
   },
   "caption": "Minh họa xử lý logic với bốn hồ sơ trích từ NhanVien. Hình tách hai phép kiểm trong WHERE để dễ theo dõi. Số đếm ở cuối WHERE tính trên cả bảng.",
   "alt": "FROM chọn NhanVien. NV002 sai khoảng ngày, NV030 sai mã phòng. WHERE giữ NV003 và NV043. SELECT chọn bốn cột và đặt tiêu đề tiếng Việt cho 2 hồ sơ.",

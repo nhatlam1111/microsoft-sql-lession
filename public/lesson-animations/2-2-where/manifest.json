@@ -1,5 +1,5 @@
 {
-  "fingerprint": "11b732b0e2177e6615b7085c1e1d6bd585056fcb32a2eec3bbc933e9b089e14b",
+  "fingerprint": "9f6d248f036876fdab5adbcbf6855890dba8cb4a9fe49b692f1dc25fd47a8442",
   "sources": [
     "scripts/animations/where-scene.html",
     "scripts/animations/render-where.mts",
@@ -16,11 +16,11 @@
   "width": 1080,
   "height": 540,
   "files": {
-    "animation.gif": "5127da56ea7fd442bfc05a90113c66023733fa426af7b2e0a48f36c18d3cd497",
-    "from.png": "01f7a91adfd680145b04ea95192de18b182e82128e675181c45808cb11bbf643",
-    "where.png": "e5db07d5806b2d74571524f50c46c55ec3c37f2a28639bf94cc7836b7a82432a",
-    "select.png": "a9b19ec2cd1a4c7c7bf5233f5be9ed778a204f772db86218a1787d144cd62a3a",
-    "poster.png": "01f7a91adfd680145b04ea95192de18b182e82128e675181c45808cb11bbf643"
+    "animation.gif": "6299bd420440a81e0fb427183d9622cc79a3a897bdff5715cc29971a886da701",
+    "from.png": "009a51ecd3e601b11db60112377d2501a4bc63260cb96d79b39b66eea4166dcf",
+    "where.png": "32896f4474fb82e4668dca349fc57ecffd6c0b048fe525be7bfce0a90e9453ea",
+    "select.png": "cb78302c6309e91197d784fbf2f6a21d1c479ff47cb42b4f480919e3db8dbb60",
+    "poster.png": "009a51ecd3e601b11db60112377d2501a4bc63260cb96d79b39b66eea4166dcf"
   },
   "caption": "Hình trích bốn hồ sơ và năm cột để theo dõi cách lọc theo mã phòng rồi chọn cột kết quả.",
   "alt": "FROM chọn NhanVien. WHERE loại NV001 mã KT và giữ NV020 mã KD dù đã nghỉ. SELECT lấy bốn cột từ 14 hồ sơ.",
