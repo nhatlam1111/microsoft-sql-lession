@@ -44,4 +44,9 @@ const inArcade = Astro.url.pathname === arcadePath.slice(0, -1) || Astro.url.pat
   document.querySelector('[data-action="roadmap"]')?.addEventListener('click', () => emit(EVENTS.openRoadmap));
   document.querySelector('[data-action="search"]')?.addEventListener('click', () => emit(EVENTS.openSearch));
   document.querySelector('[data-action="diagram"]')?.addEventListener('click', () => emit(EVENTS.openDiagram));
+  // On narrow screens the navigation row scrolls, and the browser leaves a half-hidden item where it is.
+  document.querySelector('.top-nav')?.addEventListener('focusin', event => {
+    const item = event.target as HTMLElement;
+    if (item.matches(':focus-visible')) item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
 </script>
