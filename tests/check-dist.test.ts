@@ -73,6 +73,17 @@ it('lists string values only hidden tests hold', () => {
   expect(hiddenOnlyValues(challenge)).toEqual(['BAT-MAT', 'KET-QUA-AN']);
 });
 
+it('does not count a hidden amount the unit tests already show as a number', () => {
+  const money = {
+    title: 't', prompt: 'p',
+    tests: [
+      { visible: true, rows: { T: [['A', 350000]] }, expected: [['1250000']] },
+      { rows: { T: [['B', 420000]] }, expected: [['350000'], ['4200000']] },
+    ],
+  };
+  expect(hiddenOnlyValues(money)).toEqual(['4200000']);
+});
+
 it('finds a hidden value in a built page, however it was escaped', () => {
   expect(findHiddenLeaks('<astro-island props="[&quot;BAT-MAT&quot;]">', ['BAT-MAT'])).toEqual(['BAT-MAT']);
   expect(findHiddenLeaks('<p>không có</p>', ['BAT-MAT'])).toEqual([]);
