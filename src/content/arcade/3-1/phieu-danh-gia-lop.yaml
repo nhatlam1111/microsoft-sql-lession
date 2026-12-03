@@ -1,0 +1,66 @@
+id: phieu-danh-gia-lop
+chapter: '3-1'
+order: 2
+title: Phiếu đánh giá lớp Excel
+difficulty: vua
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-5-null-o-trong, 3-1-count-sum-avg ]
+prompt: >-
+  Phòng Đào tạo tổng hợp phiếu đánh giá của lớp có mã EXCEL-2610 trong bảng PhieuDanhGia, mỗi phiếu một dòng. Học viên có thể bỏ trống câu chấm điểm; khi đó Diem để trống. Lấy một dòng gồm: số phiếu thu về, số phiếu có chấm điểm, điểm bình quân chỉ tính trên các phiếu có chấm điểm và lấy hai chữ số sau dấu thập phân, điểm thấp nhất, điểm cao nhất.
+columns: [ Số phiếu, Có chấm điểm, Điểm bình quân, Thấp nhất, Cao nhất ]
+ordered: false
+tables:
+  PhieuDanhGia:
+    MaPhieu: varchar(12) NOT NULL
+    MaLop: varchar(20) NOT NULL
+    Diem: decimal(3,1) NULL
+answer: "SELECT COUNT(*) AS [Số phiếu], COUNT(Diem) AS [Có chấm điểm], CAST(AVG(Diem) AS decimal(10,2)) AS [Điểm bình quân], MIN(Diem) AS [Thấp nhất], MAX(Diem) AS [Cao nhất] FROM PhieuDanhGia WHERE MaLop = 'EXCEL-2610'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      PhieuDanhGia:
+        - [ "PDG-001", "EXCEL-2610", 8.5 ]
+        - [ "PDG-002", "EXCEL-2610", 9.0 ]
+        - [ "PDG-003", "SQL-2610", 6.0 ]
+    expected: [ [ 2, 2, "8.75", "8.5", "9.0" ] ]
+  - id: 2
+    visible: true
+    rows:
+      PhieuDanhGia:
+        - [ "PDG-011", "EXCEL-2610", 7.0 ]
+        - [ "PDG-012", "EXCEL-2610", 8.0 ]
+        - [ "PDG-013", "EXCEL-2610", 9.0 ]
+    expected: [ [ 3, 3, "8.00", "7.0", "9.0" ] ]
+  - id: 3
+    catches: "SELECT COUNT(*), COUNT(*), CAST(AVG(Diem) AS decimal(10,2)), MIN(Diem), MAX(Diem) FROM PhieuDanhGia WHERE MaLop = 'EXCEL-2610'"
+    rows:
+      PhieuDanhGia:
+        - [ "PDG-021", "EXCEL-2610", 8.0 ]
+        - [ "PDG-022", "EXCEL-2610", null ]
+        - [ "PDG-023", "EXCEL-2610", 9.0 ]
+    expected: [ [ 3, 2, "8.50", "8.0", "9.0" ] ]
+  - id: 4
+    catches: "SELECT COUNT(*), COUNT(Diem), CAST(AVG(COALESCE(Diem, 0)) AS decimal(10,2)), MIN(Diem), MAX(Diem) FROM PhieuDanhGia WHERE MaLop = 'EXCEL-2610'"
+    rows:
+      PhieuDanhGia:
+        - [ "PDG-031", "EXCEL-2610", 9.0 ]
+        - [ "PDG-032", "EXCEL-2610", null ]
+        - [ "PDG-033", "EXCEL-2610", 7.0 ]
+        - [ "PDG-034", "EXCEL-2610", 8.0 ]
+    expected: [ [ 4, 3, "8.00", "7.0", "9.0" ] ]
+  - id: 5
+    catches: "SELECT COUNT(*), COUNT(Diem), CAST(AVG(Diem) AS decimal(10,2)), MIN(Diem), MAX(Diem) FROM PhieuDanhGia WHERE MaLop LIKE 'EXCEL-2610%'"
+    rows:
+      PhieuDanhGia:
+        - [ "PDG-041", "EXCEL-2610", 9.0 ]
+        - [ "PDG-042", "EXCEL-2610B", 5.0 ]
+    expected: [ [ 1, 1, "9.00", "9.0", "9.0" ] ]
+  - id: 6
+    catches: "SELECT COUNT(*), COUNT(Diem), AVG(Diem), MIN(Diem), MAX(Diem) FROM PhieuDanhGia WHERE MaLop = 'EXCEL-2610'"
+    rows:
+      PhieuDanhGia:
+        - [ "PDG-051", "EXCEL-2610", 8.0 ]
+        - [ "PDG-052", "EXCEL-2610", 8.5 ]
+        - [ "PDG-053", "EXCEL-2610", 8.5 ]
+    expected: [ [ 3, 3, "8.33", "8.0", "8.5" ] ]
+resultTypes: [ "int", "int", "decimal", "decimal", "decimal" ]

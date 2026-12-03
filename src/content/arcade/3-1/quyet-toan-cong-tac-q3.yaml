@@ -1,0 +1,74 @@
+id: quyet-toan-cong-tac-q3
+chapter: '3-1'
+order: 4
+title: Quyết toán công tác quý 3
+difficulty: kho
+lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
+prompt: >-
+  Kế toán chốt quyết toán công tác phí quý 3/2026. Bảng ChuyenCongTac ghi mỗi chuyến công tác một dòng với số tiền đã tạm ứng; ThucChi để trống nghĩa là nhân viên chưa nộp chứng từ, chuyến đó chưa quyết toán. Xét các chuyến có ngày đi từ 01/07/2026 đến hết 30/09/2026. Lấy một dòng gồm: số chuyến; số chuyến chưa quyết toán; tổng tạm ứng của tất cả các chuyến; tổng thực chi của các chuyến đã quyết toán, chưa chuyến nào quyết toán thì ghi 0; số chuyến có thực chi vượt số đã tạm ứng.
+columns: [ Số chuyến, Chưa quyết toán, Tổng tạm ứng, Tổng thực chi, Chi vượt tạm ứng ]
+ordered: false
+tables:
+  ChuyenCongTac:
+    MaChuyen: varchar(12) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    NgayDi: date NOT NULL
+    TamUng: decimal(12,0) NOT NULL
+    ThucChi: decimal(12,0) NULL
+answer: "SELECT COUNT(*) AS [Số chuyến], COUNT(CASE WHEN ThucChi IS NULL THEN 1 END) AS [Chưa quyết toán], SUM(TamUng) AS [Tổng tạm ứng], COALESCE(SUM(ThucChi), 0) AS [Tổng thực chi], COUNT(CASE WHEN TamUng < ThucChi THEN 1 END) AS [Chi vượt tạm ứng] FROM ChuyenCongTac WHERE NgayDi >= '20260701' AND NgayDi < '20261001'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      ChuyenCongTac:
+        - [ "CT26-0101", "NV005", "2026-07-14", 5000000, 5600000 ]
+        - [ "CT26-0102", "NV011", "2026-08-20", 3000000, null ]
+    expected: [ [ 2, 1, "8000000", "5600000", 1 ] ]
+  - id: 2
+    visible: true
+    rows:
+      ChuyenCongTac:
+        - [ "CT26-0110", "NV005", "2026-06-28", 2000000, 2000000 ]
+        - [ "CT26-0111", "NV002", "2026-07-03", 4000000, 3500000 ]
+        - [ "CT26-0112", "NV019", "2026-08-11", 6000000, null ]
+        - [ "CT26-0113", "NV002", "2026-09-08", 2500000, 2900000 ]
+        - [ "CT26-0114", "NV027", "2026-09-21", 3500000, null ]
+    expected: [ [ 4, 2, "16000000", "6400000", 1 ] ]
+  - id: 3
+    catches: "SELECT COUNT(*), COUNT(CASE WHEN ThucChi IS NULL THEN 1 END), SUM(TamUng), COALESCE(SUM(ThucChi), 0), COUNT(CASE WHEN TamUng < ThucChi THEN 1 END) FROM ChuyenCongTac WHERE NgayDi >= '20260701' AND NgayDi < '20260930'"
+    rows:
+      ChuyenCongTac:
+        - [ "CT26-0121", "NV004", "2026-09-30", 4000000, 4200000 ]
+        - [ "CT26-0122", "NV013", "2026-08-02", 3000000, null ]
+    expected: [ [ 2, 1, "7000000", "4200000", 1 ] ]
+  - id: 4
+    catches: "SELECT COUNT(*), COUNT(CASE WHEN ThucChi IS NULL THEN 1 END), SUM(TamUng), COALESCE(SUM(ThucChi), 0), COUNT(CASE WHEN TamUng < ThucChi THEN 1 END) FROM ChuyenCongTac WHERE NgayDi BETWEEN '20260701' AND '20261001'"
+    rows:
+      ChuyenCongTac:
+        - [ "CT26-0131", "NV008", "2026-10-01", 5000000, null ]
+        - [ "CT26-0132", "NV016", "2026-07-01", 2000000, 1800000 ]
+    expected: [ [ 1, 0, "2000000", "1800000", 0 ] ]
+  - id: 5
+    catches: "SELECT COUNT(*), COUNT(CASE WHEN ThucChi IS NULL THEN 1 END), SUM(TamUng), COALESCE(SUM(ThucChi), 0), COUNT(CASE WHEN TamUng <= ThucChi THEN 1 END) FROM ChuyenCongTac WHERE NgayDi >= '20260701' AND NgayDi < '20261001'"
+    rows:
+      ChuyenCongTac:
+        - [ "CT26-0141", "NV021", "2026-08-15", 3000000, 3000000 ]
+        - [ "CT26-0142", "NV006", "2026-09-02", 2000000, 2500000 ]
+    expected: [ [ 2, 0, "5000000", "5500000", 1 ] ]
+  - id: 6
+    catches: "SELECT COUNT(*), COUNT(CASE WHEN ThucChi IS NULL THEN 1 END), SUM(TamUng), SUM(ThucChi), COUNT(CASE WHEN TamUng < ThucChi THEN 1 END) FROM ChuyenCongTac WHERE NgayDi >= '20260701' AND NgayDi < '20261001'"
+    rows:
+      ChuyenCongTac:
+        - [ "CT26-0151", "NV010", "2026-07-20", 3000000, null ]
+        - [ "CT26-0152", "NV024", "2026-09-12", 4000000, null ]
+    expected: [ [ 2, 2, "7000000", "0", 0 ] ]
+  - id: 7
+    catches: "SELECT COUNT(*), COUNT(ThucChi), SUM(TamUng), COALESCE(SUM(ThucChi), 0), COUNT(CASE WHEN TamUng < ThucChi THEN 1 END) FROM ChuyenCongTac WHERE NgayDi >= '20260701' AND NgayDi < '20261001'"
+    rows:
+      ChuyenCongTac:
+        - [ "CT26-0161", "NV003", "2026-07-07", 2000000, 2100000 ]
+        - [ "CT26-0162", "NV009", "2026-08-08", 3000000, 2800000 ]
+        - [ "CT26-0163", "NV003", "2026-09-09", 1500000, 1500000 ]
+        - [ "CT26-0164", "NV030", "2026-09-19", 2500000, null ]
+    expected: [ [ 4, 1, "9000000", "6400000", 1 ] ]
+resultTypes: [ "int", "int", "decimal", "decimal", "int" ]

@@ -57,8 +57,8 @@ it('a public test carries its data and nothing about the mistake it catches', ()
 
 it('the rules and chapters match the approved design', () => {
   expect(ARCADE_RULES).toEqual({ startCoins: 20, openCost: 10, reward: { de: 10, vua: 20, kho: 30 }, testTimeoutMs: 5000 });
-  expect(ARCADE_CHAPTERS.map(c => c.size)).toEqual([5, 6, 7, 5, 5, 4, 6, 6, 6]);
-  expect(ARCADE_CHAPTERS.map(c => c.id)).toEqual(['2-1', '2-2', '2-3', '2-4', '2-5', '2-6', '2-7', '2-8', '2-9']);
+  expect(ARCADE_CHAPTERS.map(c => c.size)).toEqual([5, 6, 7, 5, 5, 4, 6, 6, 6, 6]);
+  expect(ARCADE_CHAPTERS.map(c => c.id)).toEqual(['2-1', '2-2', '2-3', '2-4', '2-5', '2-6', '2-7', '2-8', '2-9', '3-1']);
 });
 
 const levelChapters: ArcadeChapter[] = [

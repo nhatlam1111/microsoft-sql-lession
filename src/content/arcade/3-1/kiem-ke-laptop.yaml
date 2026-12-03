@@ -1,0 +1,59 @@
+id: kiem-ke-laptop
+chapter: '3-1'
+order: 3
+title: Kiểm kê laptop
+difficulty: vua
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-5-null-o-trong, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
+prompt: >-
+  Phòng Hành chính kiểm kê laptop trước khi đề xuất mua thêm. Bảng TaiSan ghi mỗi tài sản một dòng; MaNVGiu để trống nghĩa là tài sản đang nằm trong kho. Chỉ xét các dòng có loại tài sản là “Laptop”. Lấy một dòng gồm: tổng số laptop, số laptop đang cấp cho nhân viên, số laptop trong kho, tổng nguyên giá của các laptop đang cấp. Không có laptop nào đang cấp thì tổng nguyên giá ghi 0.
+columns: [ Tổng số máy, Đang cấp, Trong kho, Nguyên giá đang cấp ]
+ordered: false
+tables:
+  TaiSan:
+    MaTS: varchar(12) NOT NULL
+    LoaiTS: nvarchar(30) NOT NULL
+    NguyenGia: decimal(12,0) NOT NULL
+    MaNVGiu: varchar(10) NULL
+answer: "SELECT COUNT(*) AS [Tổng số máy], COUNT(MaNVGiu) AS [Đang cấp], COUNT(CASE WHEN MaNVGiu IS NULL THEN 1 END) AS [Trong kho], SUM(CASE WHEN MaNVGiu IS NOT NULL THEN NguyenGia ELSE 0 END) AS [Nguyên giá đang cấp] FROM TaiSan WHERE LoaiTS = N'Laptop'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      TaiSan:
+        - [ "TS-LT-0101", "Laptop", 18000000, "NV005" ]
+        - [ "TS-LT-0102", "Laptop", 16500000, null ]
+        - [ "TS-MH-0201", "Màn hình", 4000000, "NV005" ]
+    expected: [ [ 2, 1, 1, "18000000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      TaiSan:
+        - [ "TS-LT-0111", "Laptop", 21000000, "NV012" ]
+        - [ "TS-LT-0112", "Laptop", 19000000, "NV020" ]
+        - [ "TS-LT-0113", "Laptop", 15000000, null ]
+        - [ "TS-LT-0114", "Laptop", 17500000, null ]
+    expected: [ [ 4, 2, 2, "40000000" ] ]
+  - id: 3
+    catches: "SELECT COUNT(*), COUNT(CASE WHEN MaNVGiu IS NULL THEN 1 END), COUNT(MaNVGiu), SUM(CASE WHEN MaNVGiu IS NOT NULL THEN NguyenGia ELSE 0 END) FROM TaiSan WHERE LoaiTS = N'Laptop'"
+    rows:
+      TaiSan:
+        - [ "TS-LT-0121", "Laptop", 20000000, "NV003" ]
+        - [ "TS-LT-0122", "Laptop", 18500000, "NV017" ]
+        - [ "TS-LT-0123", "Laptop", 16000000, null ]
+    expected: [ [ 3, 2, 1, "38500000" ] ]
+  - id: 4
+    catches: "SELECT COUNT(*), COUNT(MaNVGiu), COUNT(CASE WHEN MaNVGiu IS NULL THEN 1 END), SUM(CASE WHEN MaNVGiu IS NOT NULL THEN NguyenGia ELSE 0 END) FROM TaiSan WHERE LoaiTS LIKE N'Laptop%'"
+    rows:
+      TaiSan:
+        - [ "TS-LT-0131", "Laptop", 19500000, "NV008" ]
+        - [ "TS-LT-0091", "Laptop cũ", 6000000, null ]
+    expected: [ [ 1, 1, 0, "19500000" ] ]
+  - id: 5
+    catches: "SELECT COUNT(*), COUNT(MaNVGiu), COUNT(CASE WHEN MaNVGiu IS NULL THEN 1 END), SUM(CASE WHEN MaNVGiu IS NOT NULL THEN NguyenGia END) FROM TaiSan WHERE LoaiTS = N'Laptop'"
+    rows:
+      TaiSan:
+        - [ "TS-LT-0141", "Laptop", 22000000, null ]
+        - [ "TS-LT-0142", "Laptop", 22000000, null ]
+        - [ "TS-MH-0241", "Màn hình", 4500000, "NV021" ]
+    expected: [ [ 2, 0, 2, "0" ] ]
+resultTypes: [ "int", "int", "int", "decimal" ]

@@ -1,0 +1,68 @@
+id: bao-hiem-con-hieu-luc
+chapter: '3-1'
+order: 6
+title: Phí bảo hiểm còn hiệu lực
+difficulty: kho
+lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-8-ham-ngay-tham-nien, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
+prompt: >-
+  Phòng Phúc lợi chốt phí bảo hiểm sức khỏe phải trả cho tháng 11/2026. Bảng DangKyBaoHiem ghi mỗi lần đăng ký một dòng; NgayHetHan để trống nghĩa là chưa hẹn ngày kết thúc. Một đăng ký còn hiệu lực vào ngày 01/11/2026 khi ngày hiệu lực từ 01/11/2026 trở về trước và ngày hết hạn để trống hoặc từ 01/11/2026 trở về sau. Trên các đăng ký còn hiệu lực, lấy một dòng gồm: số đăng ký, tổng phí tháng, phí tháng bình quân lấy hai chữ số sau dấu thập phân, số đăng ký gói “Gia đình”, tổng phí tháng của gói “Gia đình”. Không có đăng ký gói “Gia đình” nào thì tổng phí của gói này ghi 0.
+columns: [ Số đăng ký, Tổng phí, Phí bình quân, Gói Gia đình, Phí gói Gia đình ]
+ordered: false
+tables:
+  DangKyBaoHiem:
+    MaDK: varchar(12) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    LoaiGoi: nvarchar(20) NOT NULL
+    PhiThang: decimal(10,0) NOT NULL
+    NgayHieuLuc: date NOT NULL
+    NgayHetHan: date NULL
+answer: "SELECT COUNT(*) AS [Số đăng ký], SUM(PhiThang) AS [Tổng phí], CAST(AVG(PhiThang) AS decimal(10,2)) AS [Phí bình quân], COUNT(CASE WHEN LoaiGoi = N'Gia đình' THEN 1 END) AS [Gói Gia đình], SUM(CASE WHEN LoaiGoi = N'Gia đình' THEN PhiThang ELSE 0 END) AS [Phí gói Gia đình] FROM DangKyBaoHiem WHERE NgayHieuLuc <= '20261101' AND (NgayHetHan IS NULL OR NgayHetHan >= '20261101')"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      DangKyBaoHiem:
+        - [ "BH26-001", "NV003", "Cá nhân", 350000, "2026-01-01", "2026-12-31" ]
+        - [ "BH25-014", "NV010", "Gia đình", 900000, "2025-07-01", "2027-06-30" ]
+        - [ "BH25-002", "NV015", "Cá nhân", 350000, "2025-01-01", "2026-06-30" ]
+    expected: [ [ 2, "1250000", "625000.00", 1, "900000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      DangKyBaoHiem:
+        - [ "BH26-011", "NV006", "Cá nhân", 400000, "2026-03-01", "2027-02-28" ]
+        - [ "BH26-012", "NV018", "Gia đình", 1000000, "2026-02-01", "2026-11-30" ]
+        - [ "BH26-013", "NV022", "Gia đình", 1100000, "2026-05-01", "2027-04-30" ]
+    expected: [ [ 3, "2500000", "833333.33", 2, "2100000" ] ]
+  - id: 3
+    catches: "SELECT COUNT(*), SUM(PhiThang), CAST(AVG(PhiThang) AS decimal(10,2)), COUNT(CASE WHEN LoaiGoi = N'Gia đình' THEN 1 END), SUM(CASE WHEN LoaiGoi = N'Gia đình' THEN PhiThang ELSE 0 END) FROM DangKyBaoHiem WHERE NgayHieuLuc <= '20261101' AND NgayHetHan IS NULL OR NgayHetHan >= '20261101'"
+    rows:
+      DangKyBaoHiem:
+        - [ "BH26-021", "NV004", "Cá nhân", 350000, "2026-01-01", "2026-12-31" ]
+        - [ "BH26-022", "NV029", "Gia đình", 950000, "2026-12-01", "2027-11-30" ]
+    expected: [ [ 1, "350000", "350000.00", 0, "0" ] ]
+  - id: 4
+    catches: "SELECT COUNT(*), SUM(PhiThang), CAST(AVG(PhiThang) AS decimal(10,2)), COUNT(CASE WHEN LoaiGoi = N'Gia đình' THEN 1 END), SUM(CASE WHEN LoaiGoi = N'Gia đình' THEN PhiThang ELSE 0 END) FROM DangKyBaoHiem WHERE NgayHieuLuc < '20261101' AND (NgayHetHan IS NULL OR NgayHetHan >= '20261101')"
+    rows:
+      DangKyBaoHiem:
+        - [ "BH26-031", "NV012", "Gia đình", 900000, "2026-11-01", "2027-10-31" ]
+        - [ "BH26-032", "NV025", "Cá nhân", 300000, "2026-02-01", "2027-01-31" ]
+    expected: [ [ 2, "1200000", "600000.00", 1, "900000" ] ]
+  - id: 5
+    catches: "SELECT COUNT(*), SUM(PhiThang), CAST(AVG(PhiThang) AS decimal(10,2)), COUNT(CASE WHEN LoaiGoi = N'Gia đình' THEN 1 END), SUM(CASE WHEN LoaiGoi = N'Gia đình' THEN PhiThang ELSE 0 END) FROM DangKyBaoHiem WHERE NgayHieuLuc <= '20261101' AND NgayHetHan >= '20261101'"
+    rows:
+      DangKyBaoHiem:
+        - [ "BH25-041", "NV007", "Cá nhân", 380000, "2025-09-01", null ]
+        - [ "BH26-042", "NV014", "Gia đình", 920000, "2026-04-01", "2027-03-31" ]
+        - [ "BH24-043", "NV031", "Cá nhân", 380000, "2024-01-01", "2026-10-31" ]
+        - [ "BH25-044", "NV020", "Cá nhân", 300000, "2025-11-01", "2026-11-01" ]
+    expected: [ [ 3, "1600000", "533333.33", 1, "920000" ] ]
+  - id: 6
+    catches: "SELECT COUNT(*), SUM(PhiThang), CAST(AVG(PhiThang) AS decimal(10,2)), COUNT(CASE WHEN LoaiGoi = N'Gia đình' THEN 1 END), SUM(CASE WHEN LoaiGoi = N'Gia đình' THEN PhiThang END) FROM DangKyBaoHiem WHERE NgayHieuLuc <= '20261101' AND (NgayHetHan IS NULL OR NgayHetHan >= '20261101')"
+    rows:
+      DangKyBaoHiem:
+        - [ "BH26-051", "NV009", "Cá nhân", 360000, "2026-06-01", "2027-05-31" ]
+        - [ "BH26-052", "NV016", "Cá nhân", 340000, "2026-01-15", null ]
+        - [ "BH25-053", "NV026", "Gia đình", 900000, "2025-01-01", "2026-10-31" ]
+    expected: [ [ 2, "700000", "350000.00", 0, "0" ] ]
+resultTypes: [ "int", "decimal", "decimal", "int", "decimal" ]

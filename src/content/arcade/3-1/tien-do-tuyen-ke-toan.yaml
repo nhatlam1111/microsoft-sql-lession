@@ -1,0 +1,66 @@
+id: tien-do-tuyen-ke-toan
+chapter: '3-1'
+order: 5
+title: Tiến độ tuyển kế toán tổng hợp
+difficulty: kho
+lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-8-ham-ngay-tham-nien, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
+prompt: >-
+  Bộ phận Tuyển dụng báo cáo tiến độ cho vị trí có mã KT-TONGHOP, chỉ tính hồ sơ nộp trong tháng 10/2026. Bảng UngVien ghi mỗi hồ sơ một dòng; NgayPhongVan để trống là chưa phỏng vấn; KetQua để trống là chưa có kết quả, có kết quả thì ghi “Đạt” hoặc “Không đạt”. Lấy một dòng gồm: số hồ sơ; số hồ sơ đã phỏng vấn; số hồ sơ có kết quả “Đạt”; số ngày chờ phỏng vấn ít nhất và nhiều nhất, tính từ ngày nộp đến ngày phỏng vấn trên các hồ sơ đã phỏng vấn.
+columns: [ Số hồ sơ, Đã phỏng vấn, Đạt, Chờ ít nhất, Chờ nhiều nhất ]
+ordered: false
+tables:
+  UngVien:
+    MaUV: varchar(12) NOT NULL
+    ViTri: varchar(20) NOT NULL
+    NgayNop: date NOT NULL
+    NgayPhongVan: date NULL
+    KetQua: nvarchar(20) NULL
+answer: "SELECT COUNT(*) AS [Số hồ sơ], COUNT(NgayPhongVan) AS [Đã phỏng vấn], COUNT(CASE WHEN KetQua = N'Đạt' THEN 1 END) AS [Đạt], MIN(DATEDIFF(day, NgayNop, NgayPhongVan)) AS [Chờ ít nhất], MAX(DATEDIFF(day, NgayNop, NgayPhongVan)) AS [Chờ nhiều nhất] FROM UngVien WHERE ViTri = 'KT-TONGHOP' AND NgayNop >= '20261001' AND NgayNop < '20261101'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      UngVien:
+        - [ "UV26-1001", "KT-TONGHOP", "2026-10-02", "2026-10-09", "Đạt" ]
+        - [ "UV26-1002", "KT-TONGHOP", "2026-10-05", null, null ]
+        - [ "UV26-1003", "KD-SALE", "2026-10-06", "2026-10-08", "Đạt" ]
+    expected: [ [ 2, 1, 1, 7, 7 ] ]
+  - id: 2
+    visible: true
+    rows:
+      UngVien:
+        - [ "UV26-0928", "KT-TONGHOP", "2026-09-28", "2026-10-03", "Đạt" ]
+        - [ "UV26-1011", "KT-TONGHOP", "2026-10-01", "2026-10-06", "Đạt" ]
+        - [ "UV26-1012", "KT-TONGHOP", "2026-10-12", "2026-10-26", "Đạt" ]
+        - [ "UV26-1013", "KT-TONGHOP", "2026-10-20", null, null ]
+    expected: [ [ 3, 2, 2, 5, 14 ] ]
+  - id: 3
+    catches: "SELECT COUNT(*), COUNT(NgayPhongVan), COUNT(KetQua), MIN(DATEDIFF(day, NgayNop, NgayPhongVan)), MAX(DATEDIFF(day, NgayNop, NgayPhongVan)) FROM UngVien WHERE ViTri = 'KT-TONGHOP' AND NgayNop >= '20261001' AND NgayNop < '20261101'"
+    rows:
+      UngVien:
+        - [ "UV26-1021", "KT-TONGHOP", "2026-10-03", "2026-10-10", "Đạt" ]
+        - [ "UV26-1022", "KT-TONGHOP", "2026-10-04", "2026-10-12", "Không đạt" ]
+    expected: [ [ 2, 2, 1, 7, 8 ] ]
+  - id: 4
+    catches: "SELECT COUNT(*), COUNT(KetQua), COUNT(CASE WHEN KetQua = N'Đạt' THEN 1 END), MIN(DATEDIFF(day, NgayNop, NgayPhongVan)), MAX(DATEDIFF(day, NgayNop, NgayPhongVan)) FROM UngVien WHERE ViTri = 'KT-TONGHOP' AND NgayNop >= '20261001' AND NgayNop < '20261101'"
+    rows:
+      UngVien:
+        - [ "UV26-1031", "KT-TONGHOP", "2026-10-07", "2026-10-15", null ]
+        - [ "UV26-1032", "KT-TONGHOP", "2026-10-08", null, null ]
+    expected: [ [ 2, 1, 0, 8, 8 ] ]
+  - id: 5
+    catches: "SELECT COUNT(*), COUNT(NgayPhongVan), COUNT(CASE WHEN KetQua = N'Đạt' THEN 1 END), MIN(DATEDIFF(day, NgayNop, NgayPhongVan)), MAX(DATEDIFF(day, NgayNop, NgayPhongVan)) FROM UngVien WHERE ViTri LIKE 'KT-TONGHOP%' AND NgayNop >= '20261001' AND NgayNop < '20261101'"
+    rows:
+      UngVien:
+        - [ "UV26-1041", "KT-TONGHOP", "2026-10-09", "2026-10-16", "Đạt" ]
+        - [ "UV26-1042", "KT-TONGHOP2", "2026-10-10", "2026-10-11", "Đạt" ]
+    expected: [ [ 1, 1, 1, 7, 7 ] ]
+  - id: 6
+    catches: "SELECT COUNT(*), COUNT(NgayPhongVan), COUNT(CASE WHEN KetQua = N'Đạt' THEN 1 END), MIN(DATEDIFF(day, NgayNop, NgayPhongVan)), MAX(DATEDIFF(day, NgayNop, NgayPhongVan)) FROM UngVien WHERE ViTri = 'KT-TONGHOP' AND NgayNop >= '20261001' AND NgayNop < '20261031'"
+    rows:
+      UngVien:
+        - [ "UV26-1051", "KT-TONGHOP", "2026-10-31", "2026-11-04", "Đạt" ]
+        - [ "UV26-1052", "KT-TONGHOP", "2026-10-15", null, null ]
+        - [ "UV26-1101", "KT-TONGHOP", "2026-11-01", "2026-11-05", "Đạt" ]
+    expected: [ [ 2, 1, 1, 4, 4 ] ]
+resultTypes: [ "int", "int", "int", "int", "int" ]
