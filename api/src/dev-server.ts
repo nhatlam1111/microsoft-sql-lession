@@ -24,7 +24,8 @@ const arcade: ArcadeDeps = {
 };
 
 const CORS = {
-  'Access-Control-Allow-Origin': 'http://localhost:4321',
+  // DEV_SITE_ORIGIN lets a second checkout's site, on another port, call this server.
+  'Access-Control-Allow-Origin': localEnv().DEV_SITE_ORIGIN ?? 'http://localhost:4321',
   'Access-Control-Allow-Headers': 'content-type, x-access-code',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
