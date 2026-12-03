@@ -6,16 +6,80 @@ import { readAnimation } from '../src/lib/animation-assets';
 import { lessonBlocks } from './helpers/lesson-blocks';
 import { seedRows } from './helpers/hrm-seed';
 import { selectStory } from '../scripts/animations/select-story';
-import { storyboard } from '../scripts/animations/storyboard.mts';
+import { moveBatches, storyboard } from '../scripts/animations/storyboard.mts';
 import { orderTopStory } from '../scripts/animations/order-top-story.mts';
 import aggregateStory from '../scripts/animations/level-three/3-1-aggregate.mts';
 import groupByStory from '../scripts/animations/level-three/3-2-group-by.mts';
 import havingStory from '../scripts/animations/level-three/3-3-having.mts';
+import innerJoinStory from '../scripts/animations/level-three/3-4-inner-join.mts';
+import leftJoinStory from '../scripts/animations/level-three/3-5-left-join.mts';
+import multiJoinStory from '../scripts/animations/level-three/3-6-multi-join.mts';
 import { readLessonFiles } from './helpers/lessons';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const lesson = lessonBlocks('2-1-chon-cot-dat-ten-cot');
+
+it.each([
+  ['2-5-null-o-trong', '2-5-null', [2, 1, 1]],
+  ['2-6-distinct-bo-dong-trung', '2-6-distinct', [2]],
+  ['2-7-ham-chuoi-tieng-viet', '2-7-strings', [1, 1, 1, 1, 1]],
+  ['2-8-ham-ngay-tham-nien', '2-8-dates', [2, 1, 1]],
+  ['2-9-case-when-ham-if', '2-9-case', [1, 1, 1, 1]],
+] as const)('%s groups only copied SELECT columns into one transfer', (slug, id, sizes) => {
+  const { query, steps } = lessonBlocks(slug);
+  const scenes = storyboard(id, query, steps);
+  const select = scenes.find(scene => scene.clause === 'SELECT')!;
+  const batches = moveBatches(select);
+  expect(batches.map(batch => batch.length)).toEqual(sizes);
+  expect(batches.flat()).toEqual(select.moves);
+  for (const scene of scenes.filter(scene => scene !== select)) {
+    expect(moveBatches(scene)).toEqual(scene.moves.map(move => [move]));
+  }
+});
+
+it.each([
+  ['3-4-inner-join-vlookup', innerJoinStory, [0, 1, 2, 3]],
+  ['3-5-left-join', leftJoinStory, [0, 1, 3, 4]],
+  ['3-6-ket-nhieu-bang', multiJoinStory, [0, 1, 2, 3, 5]],
+] as const)('%s transfers its selected columns together in output order', (slug, build, sourceIndexes) => {
+  const data = lessonBlocks(slug);
+  const index = data.steps.findIndex(step => step.clause === 'SELECT');
+  const story = build(data);
+  const scenes = story.scenes.filter(scene => scene.step === index);
+  expect(scenes).toHaveLength(1);
+  const [scene] = scenes;
+  expect(scene.moves).toEqual(sourceIndexes.map((column, i) => ({
+    from: ['left', 0, 'all', column], to: ['right', 0, 'all', i],
+  })));
+  expect(scene.right[0].columns).toEqual(data.steps[index].columns);
+  expect(scene.right[0].rows).toEqual(scene.left[0].rows.map(row => sourceIndexes.map(column => row[column])));
+  for (const row of scene.right[0].rows) expect(data.steps[index].rows).toContainEqual(row);
+  if (slug === '3-6-ket-nhieu-bang') {
+    const joined = story.scenes.findLast(item => item.step === index - 1)!;
+    expect(joined.right[0].columns).toEqual(scene.left[0].columns);
+    expect(joined.right[0].rows).toEqual(scene.left[0].rows);
+    const contract = story.scenes.findLast(item => item.step === index - 2)!;
+    expect(contract.right[0].columns).toEqual(['MaNV', 'HoTen', 'MaHD', 'LoaiHD']);
+    expect(joined.left[0]).toEqual(contract.right[0]);
+    expect(joined.right[0].rows[0].slice(0, 4)).toEqual(contract.right[0].rows[0]);
+  }
+});
+
+it('3.3 transfers both headers and changes the count alias after the transfer', () => {
+  const data = lessonBlocks('3-3-having-loc-sau-khi-gop');
+  const index = data.steps.findIndex(step => step.clause === 'SELECT');
+  const scenes = havingStory(data).scenes.filter(scene => scene.step === index);
+  expect(scenes).toHaveLength(2);
+  const [transfer, alias] = scenes;
+  expect(transfer.moves).toEqual([0, 1].map(column => ({
+    from: ['left', 0, 'all', column], to: ['right', 0, 'all', column],
+  })));
+  expect(transfer.right[0].columns).toEqual(transfer.left[0].columns);
+  expect(alias.focus).toBe('AS [SoHoSo]');
+  expect(alias.right[0].columns).toEqual(data.steps[index].columns);
+  expect(alias.right[0].rows).toEqual(transfer.right[0].rows);
+});
 
 it('keeps the nine inputs and prior results visible when drawing each aggregate', () => {
   const lesson = lessonBlocks('3-1-count-sum-avg');

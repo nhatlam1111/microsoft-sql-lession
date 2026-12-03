@@ -51,7 +51,7 @@ export function orderTopStory(query: string, steps: FlowStep[]) {
   const timings = [
     { stage: 'from', positions: 2, leadMs: 1800, holdMs: 500, still: 'from.png' },
     ...source.map((row, index) => ({ stage: 'where', index, positions: 10, leadMs: 650, holdMs: index === source.length - 1 ? 1200 : 350, ...(index === source.length - 1 ? { still: 'where.png' } : {}) })),
-    ...selected.map((_, column) => ({ stage: 'select', column, positions: 10, leadMs: 500, holdMs: 300 })),
+    { stage: 'select', positions: 14, leadMs: 600, holdMs: 1450 },
     { stage: 'alias', positions: 10, leadMs: 500, holdMs: 2400, still: 'select.png' },
     ...moves.map((_, move) => ({ stage: 'order', move, positions: 9, leadMs: 400, holdMs: 300 })),
     { stage: 'tie', positions: 12, leadMs: 1750, holdMs: 2300, still: 'order.png' },

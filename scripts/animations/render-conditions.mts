@@ -28,7 +28,7 @@ const [from, where, select] = steps;
 const stills = [
   { step: 0, file: 'from.png', at: 0, alt: 'FROM chọn NhanVien. Hình trích bốn hồ sơ và năm cột.' },
   { step: 1, file: 'where.png', at: 13400, alt: `WHERE giữ ${where.total} trong ${from.total} hồ sơ. NV002 sai khoảng ngày, NV030 sai mã phòng. NV003 và NV043 đạt cả hai điều kiện.` },
-  { step: 2, file: 'select.png', at: 23400, alt: `SELECT lấy bốn cột từ ${select.total} hồ sơ. AS đặt các tiêu đề Mã nhân viên, Họ tên, Mã phòng và Ngày vào làm.` },
+  { step: 2, file: 'select.png', at: 20500, alt: `SELECT lấy bốn cột từ ${select.total} hồ sơ. AS đặt các tiêu đề Mã nhân viên, Họ tên, Mã phòng và Ngày vào làm.` },
 ];
 
 const scratch = mkdtempSync(join(tmpdir(), 'lesson-2-3-conditions-'));

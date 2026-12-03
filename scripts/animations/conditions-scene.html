@@ -122,7 +122,7 @@ window.prepare = ({ id, query, steps }) => {
     { positions: 2, leadMs: 1600, holdMs: 500 }, // FROM
     ...checks.map(() => ({ positions: 19, leadMs: 450, holdMs: 650 })),
     { positions: 2, leadMs: 1400, holdMs: 800 }, // WHERE, cả mẫu
-    ...selected.map(() => ({ positions: 9, leadMs: 260, holdMs: 180 })),
+    { positions: 14, leadMs: 600, holdMs: 1450 }, // SELECT
     { positions: 11, leadMs: 400, holdMs: 2700 }, // AS trong SELECT
   ] };
 };
@@ -134,7 +134,7 @@ function node(tag, className, text = '') {
   return element;
 }
 
-function drawSql(stage, department = false, date = false, verdict = false, column = -1) {
+function drawSql(stage, department = false, date = false, verdict = false) {
   code.replaceChildren();
   for (const [index, line] of sqlLines.entries()) {
     if (index) code.append('\n');
@@ -150,7 +150,7 @@ function drawSql(stage, department = false, date = false, verdict = false, colum
       for (const part of line.split(/(\b\w+ AS \[[^\]]+\])/g)) {
         const [name, alias] = part.split(' AS ');
         if (alias && stage === 'AS') code.append(name, node('mark', '', ` AS ${alias}`));
-        else if (alias && name === selected[column]) code.append(node('mark', '', name), ` AS ${alias}`);
+        else if (alias && stage === 'SELECT') code.append(node('mark', '', name), ` AS ${alias}`);
         else code.append(part);
       }
     }
@@ -251,22 +251,21 @@ function drawWhere(scene, p) {
   }
 }
 
-function drawSelect(column, p) {
-  const aliasing = column === selected.length;
-  const count = column + Number(!aliasing && p === 1);
-  drawSql(aliasing ? 'AS' : 'SELECT', false, false, false, column);
-  cue.append(node('span', '', aliasing ? 'Đặt tiêu đề tiếng Việt' : `Chọn cột ${selected[column]}`));
+function drawSelect(aliasing, p) {
+  const arrived = aliasing || p === 1;
+  drawSql(aliasing ? 'AS' : 'SELECT');
+  cue.append(node('span', '', aliasing ? 'Đặt tiêu đề tiếng Việt' : 'Chuyển bốn cột được chọn cùng lúc'));
   const left = mount('#left', grid('Sau WHERE',
     `Trích ${keptRows.length}/${where.total} dòng · ${columns.length}/${where.columns.length} cột`, columns, keptRows));
   const right = mount('#right', grid('Kết quả',
-    `${select.total} dòng · ${count}/${selected.length} cột`, selected, select.rows, true));
+    arrived ? `Trích ${select.rows.length}/${select.total} dòng · ${selected.length} cột` : '', selected, select.rows, true));
   for (const row of left) {
     row.lastElementChild.classList.add('omitted');
-    if (!aliasing) row.children[column].classList.add('picked');
+    if (!aliasing) selected.forEach((_, i) => row.children[i].classList.add('picked'));
   }
   for (const [index, row] of right.entries()) {
-    for (const [i, cell] of Array.from(row.children).entries()) {
-      if (i >= count) cell.textContent = '';
+    for (const cell of row.children) {
+      if (!arrived) cell.textContent = '';
       else if (index) cell.classList.add('kept');
     }
   }
@@ -280,17 +279,19 @@ function drawSelect(column, p) {
       cell.replaceChildren(original, alias);
     }
   } else if (p > 0 && p < 1) {
-    const stack = node('div', '');
-    for (const row of left) stack.append(row.children[column].cloneNode(true));
-    travel(stack, left[0].children[column].getBoundingClientRect(), right[0].children[column].getBoundingClientRect(), p);
+    selected.forEach((_, column) => {
+      const stack = node('div', '');
+      for (const row of left) stack.append(row.children[column].cloneNode(true));
+      travel(stack, left[0].children[column].getBoundingClientRect(), right[0].children[column].getBoundingClientRect(), p);
+    });
   }
 }
 
 window.draw = (scene, p) => {
-  boards.querySelector('.travel')?.remove();
+  boards.querySelectorAll('.travel').forEach(layer => layer.remove());
   cue.replaceChildren();
   const selectStart = checks.length + 2;
   if (scene < selectStart) drawWhere(scene, p);
-  else drawSelect(scene - selectStart, p);
+  else drawSelect(scene > selectStart, p);
 };
 </script>

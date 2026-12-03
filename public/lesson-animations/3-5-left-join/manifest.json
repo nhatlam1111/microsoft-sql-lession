@@ -1,5 +1,5 @@
 {
-  "fingerprint": "9af57f1b70f2ddcabe0c032fd07f531e717e1eefc75cb7520ed0e99d38fb4b57",
+  "fingerprint": "b3206ae780d81c38f0738ffe03680e4200af725b5a7bb6615eecfc28f858cf6b",
   "sources": [
     "scripts/animations/level-three/3-5-left-join.mts",
     "scripts/animations/level-three/story-types.mts",
@@ -19,13 +19,13 @@
   "width": 1080,
   "height": 720,
   "files": {
-    "animation.gif": "cb088286b61001e2c6b0485f051be646d7b72618b0e8a3c8b9e96a699a0a16ba",
-    "poster.png": "68b8f38c9c8b43d9a7bfd65e25250c2f41ceee5a2b0b6427fb3df99dc71ab5ca",
-    "step-1.png": "68b8f38c9c8b43d9a7bfd65e25250c2f41ceee5a2b0b6427fb3df99dc71ab5ca",
-    "step-2.png": "f4dcaa75ec1c2894f0079c3180745b7a5a00beeadb1d4e2376dba711cdf8b918",
-    "step-3.png": "7480d7672f180e1cc1689f5671a369d00fe84e6e9899ca8b178c9df089de698d",
-    "step-4.png": "b9a9fb17a35adcb7486ba6ecf0475c7b53857e1709944770d06d7154005e42be",
-    "step-5.png": "a762a341759341adc2b3fb68773606df8e8b19bcc25ba8c5f4129d545970bd89"
+    "animation.gif": "13ed70b1ee22486effcdbc0f21513ba2c7572f5d6ea19ed097d0321a31d4e2d2",
+    "poster.png": "3d2210439e823c9754b36283bafa25f448f757863453749108a9742ad02b353a",
+    "step-1.png": "3d2210439e823c9754b36283bafa25f448f757863453749108a9742ad02b353a",
+    "step-2.png": "dea43b8efd1ade68d20109c88581c49eb59a44d6f952ee51708555d1b280650c",
+    "step-3.png": "24d102e9db999f3384244dd8ea3122e3caf630d53cfa553d0be28895e867d370",
+    "step-4.png": "8dafb4ab1fe00f1d34909e39279a8ccf87dce79092b5ade3b5c4bdd7911b35da",
+    "step-5.png": "5700628dfcf2fc759d6a0ff348f9de3f28d05281204a2b3959a0caa12d265ca1"
   },
   "alt": "LEFT JOIN ghép ba hợp đồng của NV021, giữ NV047 với MaHD NULL; WHERE giữ hai dòng thiếu hợp đồng, SELECT chọn bốn cột và ORDER BY xếp mã tăng dần.",
   "caption": "Trích hồ sơ và ba trong 55 hợp đồng của NV021; hai hồ sơ không có hợp đồng là NV047 và NV048. Thứ tự trước ORDER BY chỉ để minh họa.",
@@ -48,7 +48,7 @@
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "SELECT. SELECT đưa cột NgayVaoLam ra kết quả."
+      "alt": "SELECT. SELECT đưa bốn cột của hai hồ sơ qua WHERE ra kết quả cùng lúc."
     },
     {
       "step": 4,

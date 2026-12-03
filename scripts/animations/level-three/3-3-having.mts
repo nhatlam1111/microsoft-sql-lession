@@ -14,7 +14,8 @@ export default function story({ steps }: Lesson): Story {
   const grouped: Table = { title: 'Hai nhóm sau GROUP BY', scope: 'Trích 2 / 6 nhóm · đủ 13 KD và 10 IT', columns: ['MaPB', 'MaNV'], rows: [...kd.map(id => ['KD', id]), ...it.map(id => ['IT', id])], mergeColumn: 0, compactRows: true };
   const sizes: Table = { title: 'Sáu nhóm', scope: 'Cột đếm tạm · 22 hồ sơ ở bốn phòng khác', columns: group.columns, rows: group.rows, weights: [1, 1.7] };
   const survivors: Table = { title: 'Qua HAVING', scope: '1 / 6 nhóm · 13 hồ sơ KD', columns: having.columns, rows: having.rows, weights: [1, 1.7] };
-  const result: Table = { title: 'Báo cáo', scope: '1 nhóm · 2 cột', columns: select.columns, rows: select.rows };
+  const result: Table = { title: 'Báo cáo', scope: '1 nhóm · 2 cột', columns: select.columns, rows: select.rows, weights: survivors.weights };
+  const beforeAlias = { ...result, columns: survivors.columns };
   const judged: Table = { ...sizes, scope: '6 nhóm · 45 hồ sơ · cột đếm tạm' };
   const keys = passedRows.map((_, i) => ref('left', i, 1));
   const joins = passedRows.map(([employee], i) => ({ from: ref('left', i, 0), to: ref('right', grouped.rows.findIndex(row => row[1] === employee), 1) }));
@@ -35,7 +36,10 @@ export default function story({ steps }: Lesson): Story {
       ], reveal: sizes.rows.map((_, i) => ref('right', i, 1)), holdMs: 4500 },
       { step: 3, note: 'KD: 13 > 10 đúng, giữ. IT: 10 > 10 sai, loại như bốn nhóm còn lại.', left: [judged], right: [], marks: [ref('left', kdIndex)], rejected: judged.rows.flatMap((_, i) => i === kdIndex ? [] : [ref('left', i)]), holdMs: 3500 },
       { step: 3, note: 'Chỉ KD đi tiếp. IT có đúng 10, mà 10 > 10 sai.', left: [judged], right: [survivors], marks: [ref('left', kdIndex)], rejected: judged.rows.flatMap((_, i) => i === kdIndex ? [] : [ref('left', i)]), move: { from: ref('left', kdIndex), to: ref('right', 0) }, holdMs: 3000 },
-      { step: 4, note: 'SELECT đưa mã KD và số đếm 13 ra hai cột.', left: [survivors], right: [result], moves: [{ from: ref('left', 0, 0), to: ref('right', 0, 0) }, { from: ref('left', 0, 1), to: ref('right', 0, 1) }], holdMs: 3000 },
+      { step: 4, note: 'SELECT đưa mã KD và số đếm 13 ra hai cột cùng lúc.', left: [survivors], right: [beforeAlias],
+        moves: [0, 1].map(column => ({ from: ['left', 0, 'all', column], to: ['right', 0, 'all', column] })), holdMs: 1800 },
+      { step: 4, focus: 'AS [SoHoSo]', note: 'AS đặt tiêu đề SoHoSo cho cột số đếm.', left: [survivors], right: [result],
+        marks: [['right', 0, -1, 1]], holdMs: 2000 },
       { step: 5, note: 'Chỉ một dòng nên ORDER BY không đổi vị trí.', left: [result], right: [{ ...result, columns: order.columns, rows: order.rows }], holdMs: 3500 },
     ],
   };

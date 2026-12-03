@@ -28,8 +28,8 @@ const { result } = selectStory(query, steps);
 // Read the stills from the GIF while each corresponding state is held.
 const stills = [
   { step: 0, file: 'from.png', at: 0, alt: 'FROM chọn NhanVien làm nguồn. Hình trích bốn hồ sơ và bốn cột.' },
-  { step: 1, file: 'select.png', at: 6500, alt: `SELECT chép MaNV, HoTen và NgayVaoLam theo thứ tự viết. Kết quả có ${result.total} hồ sơ.` },
-  { step: 1, file: 'aliases.png', at: 10000, alt: 'AS đặt ba tiêu đề tiếng Việt ở bảng kết quả. Mã, họ tên và ngày vào làm của từng hồ sơ giữ nguyên.' },
+  { step: 1, file: 'select.png', at: 4300, alt: `MaNV, HoTen và NgayVaoLam đã tới bảng kết quả theo thứ tự viết trong SELECT. Kết quả có ${result.total} hồ sơ.` },
+  { step: 1, file: 'aliases.png', at: 8000, alt: 'AS đặt ba tiêu đề tiếng Việt ở bảng kết quả. Mã, họ tên và ngày vào làm của từng hồ sơ giữ nguyên.' },
 ];
 const prefix = 'lesson-2-1-select-';
 const scratch = mkdtempSync(join(tmpdir(), prefix));
@@ -66,7 +66,7 @@ with Image.open(folder / 'animation.gif') as gif:
   const manifest = {
     fingerprint: animationFingerprint(query, steps, sources), sources, width, height, files,
     caption: 'Hình trích bốn hồ sơ để theo dõi ba cột từ NhanVien đến danh sách gửi Kế toán.',
-    alt: `FROM chọn bảng NhanVien. SELECT chuyển ba cột và AS đổi tiêu đề. Kết quả có ${result.total} hồ sơ.`,
+    alt: `FROM chọn bảng NhanVien. SELECT chuyển ba cột cùng lúc, rồi AS đổi tiêu đề. Kết quả có ${result.total} hồ sơ.`,
     scenes: stills.map(({ step, file, alt }) => ({ step, file, alt })),
   };
   for (const [file, bytes] of Object.entries(images)) writeFileSync(join(folder, file), bytes);

@@ -1,18 +1,32 @@
-import type { Story } from './story-types.mts';
-import type { FlowStep } from '../../../src/lib/run-flow.ts';
+import assert from 'node:assert/strict';
+import type { Lesson, Story, Table } from './story-types.mts';
 
 // 3.6: trích từ RunFlow và hai bảng ví dụ trong drawer của bài.
 // Theo NV021: ba hợp đồng cùng mã → một đạt mốc → lương kỳ 2026-09.
-export default function story({ steps }: { query: string; steps: FlowStep[] }): Story {
-  const selectedColumns = ['MaNV', 'MaHD', 'ThucLinh'];
-  const selectedValues = ['NV021', 'HD2024-005', '16457000'];
-  const selectScenes: Story['scenes'] = selectedColumns.map((column, i) => ({
-    step: 3, note: `SELECT đưa cột ${column} ra kết quả; không xuất kỳ lương.`, focus: steps[3].focus,
-    left: [{ title: 'Trước SELECT', scope: 'Trích 1 / 43 dòng', columns: ['MaNV', 'MaHD', 'KyLuong', 'ThucLinh'], rows: [['NV021', 'HD2024-005', '2026-09', '16457000']] }],
-    right: [{ title: 'Sau SELECT', scope: 'Trích 3 cột; kết quả còn họ tên và loại HĐ', columns: selectedColumns.map((name, j) => j <= i ? name : ''), rows: [selectedValues.map((value, j) => j <= i ? value : '')] }],
-    rejected: [['left', 0, 'all', 2]],
-    move: { from: ['left', 0, 'all', i === 2 ? 3 : i], to: ['right', 0, 'all', i] }, holdMs: 1200,
-  }));
+export default function story({ steps }: Lesson): Story {
+  const [, joinContract, joinPay, select] = steps;
+  const joinedRow = joinPay.rows.find(row => row[0] === 'NV021');
+  const selectedRow = select.rows.find(row => row[0] === 'NV021');
+  assert(joinedRow && selectedRow, 'Mẫu 3.6 cần dòng NV021 từ JOIN lương và SELECT');
+  const sourceIndexes = select.columns.map(column => joinPay.columns.indexOf(column));
+  assert.deepEqual(sourceIndexes.map(i => joinedRow[i]), selectedRow);
+  const weights = [59, 50, 107, 67, 85, 93];
+  const contract = joinContract.rows.find(row => row[0] === joinedRow[0] && row[2] === joinedRow[2]);
+  assert(contract, 'Mẫu 3.6 cần hợp đồng của dòng lương NV021');
+  assert.deepEqual(contract.slice(0, 4), joinedRow.slice(0, 4));
+  const contractPair: Table = {
+    title: 'Hồ sơ – hợp đồng', scope: `Trích 1 / ${joinContract.total} cặp`,
+    columns: joinContract.columns.slice(0, 4), rows: [contract.slice(0, 4)], weights: weights.slice(0, 4),
+  };
+  const contractFields = [0, 2, 3, 4, 5];
+  const joined: Table = {
+    title: 'Cặp có lương đúng kỳ', scope: `Trích 1 / ${joinPay.total} dòng`,
+    columns: joinPay.columns, rows: [joinedRow], weights,
+  };
+  const projected: Table = {
+    title: 'Sau SELECT', scope: `Trích 1 / ${select.total} dòng · 5 cột`,
+    columns: select.columns, rows: [selectedRow], weights: sourceIndexes.map(i => weights[i]),
+  };
   return {
     alt: 'Theo NV021 qua hồ sơ, hợp đồng tại mốc và lương kỳ 2026-09, rồi chọn cột và xếp mã.',
     caption: 'Các bảng là bản trích từ dữ liệu bài 3.6. NV021 có ba hợp đồng cùng mã nhưng chỉ HD2024-005 đạt điều kiện ngày; khoản 16457000 thuộc kỳ 2026-09.',
@@ -36,25 +50,32 @@ export default function story({ steps }: { query: string; steps: FlowStep[] }): 
       },
       {
         step: 1, note: 'HD2024-005 bắt đầu trước mốc và chưa có ngày kết thúc: nhận cặp này.', focus: steps[1].focus,
-        left: [{ title: 'Hợp đồng đạt mốc', scope: 'Trích 1 / 55 hợp đồng', columns: ['MaNV', 'MaHD', 'NgayBatDau', 'NgayKetThuc'], weights: [1, 1.55, 1.75, 1.75], rows: [['NV021', 'HD2024-005', '2024-09-01', null]] }],
-        right: [{ title: 'Hồ sơ – hợp đồng', scope: 'Trích 1 / 45 cặp', columns: ['MaNV', 'HoTen', 'MaHD'], rows: [['NV021', 'Tôn Thất Long', 'HD2024-005']] }],
-        move: { from: ['left', 0, 0, 1], to: ['right', 0, 0, 2] }, holdMs: 1400,
+        left: [{ title: 'Hợp đồng đạt mốc', scope: 'Trích 1 / 55 hợp đồng',
+          columns: contractFields.map(i => joinContract.columns[i]), rows: [contractFields.map(i => contract[i])],
+          weights: [1, 1.55, 2.1, 1.75, 1.75] }],
+        right: [contractPair],
+        move: { from: ['left', 0, 0, [1, 2]], to: ['right', 0, 0, [2, 3]] }, holdMs: 1400,
       },
       {
         step: 2, note: 'Cùng NV021, chỉ dòng lương kỳ 2026-09 được nhận.', focus: steps[2].focus,
         left: [
-          { title: 'Hồ sơ – hợp đồng', scope: 'Trích 1 / 45 cặp', columns: ['MaNV', 'MaHD'], rows: [['NV021', 'HD2024-005']] },
+          contractPair,
           { title: 'BangLuong', scope: 'Cả 2 kỳ của NV021 / 86 dòng', columns: ['MaNV', 'KyLuong', 'ThucLinh'], rows: [['NV021', '2026-08', '17312000'], ['NV021', '2026-09', '16457000']] },
         ],
-        right: [{ title: 'Cặp có lương đúng kỳ', scope: 'Trích 1 / 43 dòng', columns: ['MaNV', 'MaHD', 'KyLuong', 'ThucLinh'], rows: [['NV021', 'HD2024-005', '2026-09', '16457000']] }],
+        right: [joined],
         links: [[['left', 0, 0, 0], ['left', 1, 1, 0]]], rejected: [['left', 1, 0]],
-        move: { from: ['left', 1, 1, [1, 2]], to: ['right', 0, 0, [2, 3]] }, holdMs: 1800,
+        move: { from: ['left', 1, 1, [1, 2]], to: ['right', 0, 0, [4, 5]] }, holdMs: 1800,
       },
-      ...selectScenes,
+      {
+        step: 3, note: 'SELECT chuyển năm cột cùng lúc và để kỳ lương ở nguồn.',
+        left: [joined], right: [projected], rejected: [['left', 0, 'all', 4]],
+        moves: sourceIndexes.map((column, i) => ({ from: ['left', 0, 'all', column], to: ['right', 0, 'all', i] })),
+        holdMs: 1800,
+      },
       {
         step: 4, note: 'ORDER BY xếp MaNV tăng dần, rồi MaHD nếu cùng MaNV.', focus: steps[4].focus,
         left: [],
-        right: [{ title: 'Sau sắp xếp', scope: 'Trích 2 / 43 dòng; không liền kề', columns: ['MaNV', 'MaHD', 'ThucLinh'], rows: [['NV001', 'HD2024-018', '13285000'], ['NV021', 'HD2024-005', '16457000']] }],
+        right: [{ title: 'Sau sắp xếp', scope: 'Trích 2 / 43 dòng không liền kề · 3 / 5 cột', columns: ['MaNV', 'MaHD', 'ThucLinh'], rows: [['NV001', 'HD2024-018', '13285000'], ['NV021', 'HD2024-005', '16457000']] }],
         reorder: { table: 0, from: 1, to: 0 }, holdMs: 1600,
       },
     ],

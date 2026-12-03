@@ -122,7 +122,7 @@ window.prepare = data => {
     ...filters.map((target, i) => target < 0
       ? { positions: 8, leadMs: 1050, holdMs: 650 }
       : { positions: 10, leadMs: 460, holdMs: i === filters.length - 1 ? 1450 : 300 }),
-    ...selected.map(() => ({ positions: 10, leadMs: 500, holdMs: 250 })), // SELECT từng cột
+    { positions: 14, leadMs: 600, holdMs: 1450 }, // SELECT
     { positions: 10, leadMs: 450, holdMs: 2400 }, // AS trong SELECT
   ] };
 };
@@ -139,9 +139,9 @@ function drawSql(stage) {
   code.replaceChildren();
   for (const line of sql) {
     const clause = /^(FROM|WHERE) /.exec(line)?.[1] ?? 'SELECT';
-    if (stage === 'AS' && clause === 'SELECT') {
+    if ((stage === 'AS' || stage === 'SELECT') && clause === 'SELECT') {
       const parts = line.split(/( AS \[[^\]]+\])/g);
-      parts.forEach((part, i) => code.append(i % 2 ? node('mark', '', part) : part));
+      parts.forEach((part, i) => code.append((i % 2 === 1) === (stage === 'AS') ? node('mark', '', part) : part));
     } else {
       code.append(stage === clause ? node('mark', '', line) : line);
     }
@@ -215,36 +215,33 @@ function drawWhere(scene, progress) {
   }
 }
 
-function drawSelect(column, aliasing, progress) {
+function drawSelect(aliasing, progress) {
   const left = table(shown, keptRows);
   const right = table(selected, select.rows, true);
+  const arrived = aliasing || progress === 1;
   setCard(sourceCard, 'Sau WHERE', `Trích ${keptRows.length}/${where.total} dòng · ${shown.length}/${where.columns.length} cột`, left);
-  setCard(resultCard, 'Kết quả', aliasing ? `Trích ${select.rows.length}/${select.total} dòng · ${select.columns.length} cột` : '', right);
+  setCard(resultCard, 'Kết quả', arrived ? `Trích ${select.rows.length}/${select.total} dòng · ${select.columns.length} cột` : '', right);
   comparison.textContent = '';
-  decision.textContent = aliasing ? 'Đặt tiêu đề tiếng Việt' : `Chọn cột ${selected[column]}`;
+  decision.textContent = aliasing ? 'Đặt tiêu đề tiếng Việt' : 'Chuyển bốn cột được chọn cùng lúc';
   decision.classList.remove('rejected');
   for (const row of left.children) {
-    row.children[Math.min(column, selected.length - 1)].classList.add('column-picked');
+    if (!aliasing) selected.forEach((_, i) => row.children[i].classList.add('column-picked'));
     row.lastElementChild.classList.add('omitted');
   }
   for (const row of right.children) {
-    Array.from(row.children).forEach((cell, i) => {
-      if (!aliasing && (i > column || (i === column && progress < 1))) cell.style.visibility = 'hidden';
-      if (i <= column) cell.classList.add('column-picked');
-    });
+    for (const cell of row.children) {
+      if (arrived) cell.classList.add('column-picked');
+      else cell.style.visibility = 'hidden';
+    }
   }
   if (!aliasing && progress > 0 && progress < 1) {
-    const sourceCells = Array.from(left.children, row => row.children[column]);
-    const targetCells = Array.from(right.children, row => row.children[column]);
-    const start = sourceCells[0].getBoundingClientRect();
-    const end = targetCells[0].getBoundingClientRect();
-    const layer = node('div', '');
-    sourceCells.forEach(cell => {
-      const copy = cell.cloneNode(true);
-      copy.classList.add('column-picked');
-      layer.append(copy);
+    selected.forEach((_, column) => {
+      const layer = node('div', '');
+      for (const row of left.children) layer.append(row.children[column].cloneNode(true));
+      const start = left.firstElementChild.children[column].getBoundingClientRect();
+      const end = right.firstElementChild.children[column].getBoundingClientRect();
+      travel(layer, start, end, progress);
     });
-    travel(layer, start, end, progress);
   }
   if (aliasing) {
     Array.from(right.firstElementChild.children).forEach((cell, i) => {
@@ -259,12 +256,12 @@ function drawSelect(column, aliasing, progress) {
 }
 
 window.draw = (scene, progress) => {
-  panels.querySelector('.travel')?.remove();
-  const selectScene = scene > filters.length;
-  const column = scene - filters.length - 1;
-  const aliasing = column === selected.length;
+  panels.querySelectorAll('.travel').forEach(layer => layer.remove());
+  const selectStart = filters.length + 1;
+  const selectScene = scene >= selectStart;
+  const aliasing = scene > selectStart;
   drawSql(selectScene ? (aliasing ? 'AS' : 'SELECT') : (scene ? 'WHERE' : 'FROM'));
-  if (selectScene) drawSelect(column, aliasing, progress);
+  if (selectScene) drawSelect(aliasing, progress);
   else drawWhere(scene, progress);
 };
 </script>

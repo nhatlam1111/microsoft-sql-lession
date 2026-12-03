@@ -1,5 +1,5 @@
 {
-  "fingerprint": "bb03d7dafcc3a2d14978716972e6dae3e90c073425bc2c4efad40a8cd0b97102",
+  "fingerprint": "4b48a8a2293ed1624842e2766b96bd2215bdfab33ac66e2b741ae8f95ca68484",
   "sources": [
     "scripts/animations/level-three/3-6-multi-join.mts",
     "scripts/animations/level-three/story-types.mts",
@@ -19,13 +19,13 @@
   "width": 1080,
   "height": 720,
   "files": {
-    "animation.gif": "b6618b766523ad975416f61f799e88a7930aeb3fe0b0c15aa8788a9b792e5e43",
-    "poster.png": "9762e1b19bb742a57e6db81e0b1b3191034fd9535d5e85dd8982ebafeb6bc671",
-    "step-1.png": "9f620da15f41730471d36eed35b40d273438aca2aac5ab61a1f519f16a6d5e3d",
-    "step-2.png": "7bdca60593cc05e7a8e21bebce68604ab33c041461415a4d84f01e87507700fb",
-    "step-3.png": "eeb99028bdb501d78d743fcbcd60fa70fad52901372383a03612a8702994ebd8",
-    "step-4.png": "83b00f18db755f5f5a7b1683cc8ff55050e6a2a7bfde7e78545ead92da08c56c",
-    "step-5.png": "eb0c09a4076ead5056709ff105191979f5e74906f70b4bd8f851b85474bee5d4"
+    "animation.gif": "9e1148687811ed6ff955d251c1cc5d173ffc0b45902b4e86df6f6c8545023494",
+    "poster.png": "d61ea3f51f55708a22712cb7f3c0188e2a810597a091f1d28865bc08c31348ff",
+    "step-1.png": "22b7fe346dbb2361d8012808769fc337f72e4eda0764bfeedae9deb4497b3b7d",
+    "step-2.png": "f483826e3f2ff9a10a70aada282ac3b5a8bc99eb7320be8555a7f45c6ca1a9e1",
+    "step-3.png": "19e417e565cc85bf74fb47bce4a1538d39a3cef116b615561334e1bf81932b0a",
+    "step-4.png": "bea5b9be60c4d037bdfa53ee2174cde385d99423105b3c084feef0aa5e5c2122",
+    "step-5.png": "31eb841e0d4787b67bf8f1d52a3f96286fe43bb63d6bbe7d6c875f6ee4efff5f"
   },
   "alt": "Theo NV021 qua hồ sơ, hợp đồng tại mốc và lương kỳ 2026-09, rồi chọn cột và xếp mã.",
   "caption": "Các bảng là bản trích từ dữ liệu bài 3.6. NV021 có ba hợp đồng cùng mã nhưng chỉ HD2024-005 đạt điều kiện ngày; khoản 16457000 thuộc kỳ 2026-09.",
@@ -48,7 +48,7 @@
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "SELECT. SELECT đưa cột ThucLinh ra kết quả; không xuất kỳ lương."
+      "alt": "SELECT. SELECT chuyển năm cột cùng lúc và để kỳ lương ở nguồn."
     },
     {
       "step": 4,

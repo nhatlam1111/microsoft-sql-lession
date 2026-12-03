@@ -1,5 +1,5 @@
 {
-  "fingerprint": "59eec8f7d540121aad01daf41f138a63b40744f16516adb7007a4ea0cc0e4b75",
+  "fingerprint": "6261daf01935d585c00180f2affd237dd9e37e32a3c29425de579a369a20eddd",
   "sources": [
     "scripts/animations/level-three/3-4-inner-join.mts",
     "scripts/animations/level-three/story-types.mts",
@@ -17,37 +17,49 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 780,
   "files": {
-    "animation.gif": "d321502b5123503e9275d0d7dd1391fd8bbce1b2819bb2bfc870339d19dd4f3d",
-    "poster.png": "f27870e8863654f4bccb9293869bd944c51c4a0ec8ee869851d573977ede73f9",
-    "step-1.png": "f27870e8863654f4bccb9293869bd944c51c4a0ec8ee869851d573977ede73f9",
-    "step-2.png": "82b755362d4b003a83f843832be8973656c1f335f32a00ffb57c02a8b0b40495",
-    "step-3.png": "93f249cf2ea051521a3ee8a0978e16e23c7abe5a9155578e519c0fcf91eae83d",
-    "step-4.png": "30996cb3b612455cfd3a06d5b725e7cbc8ea14866be50feb79cfb5b8edd94aa3"
+    "animation.gif": "93ea350fb662a9f6f08307ea2ae4cdb15b01517ba81a79e417d2efaafd668bab",
+    "poster.png": "dec553a3e0075b5d6f8ca98c6952316ecb59930c9115b5d860b76a86fb01c8aa",
+    "step-1.png": "dec553a3e0075b5d6f8ca98c6952316ecb59930c9115b5d860b76a86fb01c8aa",
+    "step-2-1.png": "0928fed1d167f66514c05e5a4644531875b54b6c46684a412b23e4e0bab09f01",
+    "step-2-2.png": "6a3f5d4b618d742d4e4521b215de4de114e098201d1ac8de599e88e020c692d9",
+    "step-2.png": "db91be11380ac20ca247250e900480d7aec63006b9b7e3456812404c11fdf74d",
+    "step-3.png": "910c92d66c72f9e680419bc8ddebb43dccb161ca69b943cef9649047e3b9e139",
+    "step-4.png": "2c4cdafe0c0b542a71a23fba95c5441f3a0f0a5beca1e9330fa11df132e9b292"
   },
-  "alt": "INNER JOIN đối chiếu mã phòng của NV001: KT khác KD, khớp KT và lấy Kế toán; SELECT chọn bốn cột, ORDER BY xếp mã nhân viên tăng dần.",
-  "caption": "Trích 5 trong 48 hồ sơ và 2 trong 6 phòng; lần riêng NV001. Trước ORDER BY thứ tự dòng có thể khác hình.",
+  "alt": "INNER JOIN nối mã phòng của năm hồ sơ tới danh mục. NV001 bỏ qua dòng KD, khớp mã KT và lấy Kế toán. SELECT lấy bốn cột. ORDER BY đưa NV001 lên đầu bảng trích.",
+  "caption": "Hình theo cùng năm trong 48 hồ sơ và ba trong sáu phòng. Cả NV001 và NV005 lấy tên Kế toán từ cùng dòng danh mục có mã KT. Năm hồ sơ trong hình đều có cặp khớp. Trước ORDER BY, thứ tự dòng có thể khác hình.",
   "scenes": [
     {
       "step": 0,
       "file": "step-1.png",
-      "alt": "FROM. FROM lấy hồ sơ và mã phòng."
+      "alt": "FROM. Lấy hồ sơ từ NhanVien."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "INNER JOIN. NV001 · KT = KT"
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "INNER JOIN. NV001 · KT → Kế toán"
     },
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "INNER JOIN. Tên phòng đến từ dòng KT vừa khớp."
+      "alt": "INNER JOIN. NV005 · KT → Kế toán"
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "SELECT. SELECT đưa cột TenPB ra kết quả."
+      "alt": "SELECT. SELECT đưa bốn cột của các cặp khớp ra kết quả cùng lúc."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "ORDER BY. Đưa NV004 về vị trí 4."
+      "alt": "ORDER BY. NV001 đứng đầu bảng trích."
     }
   ]
 }
