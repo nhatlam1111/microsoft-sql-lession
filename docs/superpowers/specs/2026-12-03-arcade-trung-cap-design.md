@@ -1,7 +1,7 @@
 # Thiết kế SQL Arcade cấp Trung cấp (đợt bài 3.1–3.5), key admin và hộp mã truy cập
 
 - Ngày: 2026-12-03.
-- Trạng thái: chờ người làm khóa học duyệt.
+- Trạng thái: đã duyệt ngày 2026-12-03. Kế hoạch đợt 1: [plan](../plans/2026-12-03-arcade-trung-cap.md).
 - Nối tiếp: [spec MVP cấp Cơ bản](2026-11-03-sql-arcade-mvp-design.md). Chỗ nào khác spec đó thì theo spec này. Quy tắc nội dung chốt cuối cùng nằm ở mục 2.8 của [quy ước](../../quy-uoc.md); spec này ghi phần cần thêm vào đó.
 - Cách gọi như spec MVP: **người làm khóa học** là chủ repo, cũng là giảng viên; **người dựng** viết code và nội dung theo spec này.
 
