@@ -1,6 +1,6 @@
 /** What the Arcade pages show, worked out from the challenges and the learner's progress. */
-import { ARCADE_RULES, type ArcadeChapter, type Difficulty } from '../data/arcade';
-import { isUnlocked, sortChallenges } from './arcade-play';
+import { ARCADE_RULES, type ArcadeChapter, type ArcadeLevel, type Difficulty, type LevelId } from '../data/arcade';
+import { isUnlocked, levelPlayOrder, sortChallenges } from './arcade-play';
 import type { PublicChallenge, PublicTest, TestResult } from './arcade-types';
 import { withBase } from './paths';
 
@@ -8,22 +8,41 @@ export type ChallengeCard = { id: string; chapter: string; order: number; title:
 export type ItemStatus = 'done' | 'current' | 'locked';
 
 export interface ChapterItem extends ChallengeCard { n: number; reward: number; status: ItemStatus }
-export interface ChapterView { id: string; number: number; title: string; done: number; total: number; items: ChapterItem[] }
+/** `number` counts the chapter inside its level. */
+export interface ChapterView { id: string; level: LevelId; number: number; title: string; done: number; total: number; items: ChapterItem[] }
+
+export interface LevelView { id: LevelId; name: string; done: number; total: number; chapters: ChapterView[]; next: ChapterItem | null }
 
 export const STATUS_LABEL: Record<ItemStatus, string> = { done: 'Đã xong', current: 'Đang làm', locked: 'Khóa' };
 
 export const arcadeUrl = (id?: string, base?: string) => withBase(id ? `luyen-sql/${id}/` : 'luyen-sql/', base);
 
-export function chapterView(chapters: ArcadeChapter[], challenges: ChallengeCard[], completed: ReadonlySet<string>): ChapterView[] {
+/** Items are numbered and unlocked inside their level; `admin` opens every challenge that is not done. */
+export function chapterView(chapters: ArcadeChapter[], challenges: ChallengeCard[], completed: ReadonlySet<string>, admin = false): ChapterView[] {
   const ordered = sortChallenges(challenges);
-  const ids = ordered.map(c => c.id);
-  const statusOf = (id: string): ItemStatus => (completed.has(id) ? 'done' : isUnlocked(ids, completed, id) ? 'current' : 'locked');
-  return chapters.flatMap((chapter, c) => {
-    const items = ordered.filter(x => x.chapter === chapter.id).map(x => ({
-      ...x, n: ids.indexOf(x.id) + 1, reward: ARCADE_RULES.reward[x.difficulty], status: statusOf(x.id),
-    }));
+  return chapters.flatMap(chapter => {
+    const sameLevel = chapters.filter(c => c.level === chapter.level);
+    const items = ordered.filter(x => x.chapter === chapter.id).map(x => {
+      const ids = levelPlayOrder(chapters, ordered, x.id);
+      const status: ItemStatus = completed.has(x.id) ? 'done' : admin || isUnlocked(ids, completed, x.id) ? 'current' : 'locked';
+      return { ...x, n: ids.indexOf(x.id) + 1, reward: ARCADE_RULES.reward[x.difficulty], status };
+    });
     if (!items.length) return [];
-    return [{ id: chapter.id, number: c + 1, title: chapter.title, done: items.filter(i => i.status === 'done').length, total: items.length, items }];
+    return [{
+      id: chapter.id, level: chapter.level, number: sameLevel.indexOf(chapter) + 1, title: chapter.title,
+      done: items.filter(i => i.status === 'done').length, total: items.length, items,
+    }];
+  });
+}
+
+/** One block per level that has challenges, in the order of `levels`. */
+export function levelView(levels: ArcadeLevel[], view: ChapterView[]): LevelView[] {
+  return levels.flatMap(level => {
+    const own = view.filter(c => c.level === level.id);
+    if (!own.length) return [];
+    const done = own.reduce((sum, c) => sum + c.done, 0);
+    const total = own.reduce((sum, c) => sum + c.total, 0);
+    return [{ id: level.id, name: level.name, done, total, chapters: own, next: nextItem(own) }];
   });
 }
 

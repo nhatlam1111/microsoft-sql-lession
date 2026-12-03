@@ -2,19 +2,21 @@ import { it, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ArcadeTable from '../src/components/islands/ArcadeTable';
-import { arcadeUrl, chapterView, linePath, mapPoints, nextItem, stationPercent, testRows, type ChallengeCard } from '../src/lib/arcade-view';
+import { arcadeUrl, chapterView, levelView, linePath, mapPoints, nextItem, stationPercent, testRows, type ChallengeCard } from '../src/lib/arcade-view';
 import type { PublicChallenge, PublicTest, TestResult } from '../src/lib/arcade-types';
-import type { ArcadeChapter } from '../src/data/arcade';
+import { ARCADE_LEVELS, type ArcadeChapter } from '../src/data/arcade';
 
 const chapters: ArcadeChapter[] = [
   { id: '2-1', level: 'co-ban', title: 'Một', lesson: 'l', size: 2 },
   { id: '2-2', level: 'co-ban', title: 'Hai', lesson: 'l', size: 1 },
+  { id: '3-1', level: 'trung-cap', title: 'Ba', lesson: 'l', size: 1 },
 ];
 const challenges: ChallengeCard[] = [
   { id: 'a', chapter: '2-1', order: 1, title: 'A', difficulty: 'de' },
   { id: 'b', chapter: '2-1', order: 2, title: 'B', difficulty: 'vua' },
   { id: 'c', chapter: '2-2', order: 1, title: 'C', difficulty: 'kho' },
 ];
+const withIntro: ChallengeCard[] = [...challenges, { id: 'x', chapter: '3-1', order: 1, title: 'X', difficulty: 'kho' }];
 
 it('marks done, current and locked in play order', () => {
   const v = chapterView(chapters, challenges, new Set(['a']));
@@ -131,4 +133,20 @@ it('marks spaces at the ends of a text, which a table would swallow', () => {
 it('shows an empty string apart from an empty cell', () => {
   const html = renderToStaticMarkup(createElement(ArcadeTable, { columns: ['a'], rows: [['']] }));
   expect(html).toContain('<td><span class="ac-space">(chuỗi rỗng)</span></td>');
+});
+
+it('starts numbering again in each level and opens its first challenge', () => {
+  const v = chapterView(chapters, withIntro, new Set());
+  expect(v.find(c => c.id === '3-1')).toMatchObject({ level: 'trung-cap', number: 1, items: [{ id: 'x', n: 1, status: 'current' }] });
+});
+
+it('opens everything for an admin and keeps what is done', () => {
+  const v = chapterView(chapters, withIntro, new Set(['a']), true);
+  expect(v.flatMap(c => c.items.map(i => i.status))).toEqual(['done', 'current', 'current', 'current']);
+});
+
+it('groups chapters by level, each with its own count and next challenge', () => {
+  const levels = levelView(ARCADE_LEVELS, chapterView(chapters, withIntro, new Set(['a'])));
+  expect(levels.map(l => [l.id, l.done, l.total, l.next?.id])).toEqual([['co-ban', 1, 3, 'b'], ['trung-cap', 0, 1, 'x']]);
+  expect(levelView(ARCADE_LEVELS, chapterView(chapters, challenges, new Set())).map(l => l.id)).toEqual(['co-ban']);
 });
