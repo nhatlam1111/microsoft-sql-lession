@@ -9,6 +9,11 @@
 .ac-head p { max-width: 72ch; margin: 4px 0 0; color: var(--ink-2); }
 .ac-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .ac-go { display: inline-flex; align-items: center; text-decoration: none; }
+.ac-admin { padding: 3px 10px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
+.ac-level + .ac-level { margin-top: 36px; }
+.ac-level-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 12px; }
+.ac-level-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.ac-level-head h2 span { margin-left: 12px; color: var(--ink-3); font-size: 15px; font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* The route: the geometry matches MAP in src/lib/arcade-view.ts */
 .ac-map { position: relative; padding: 12px 28px 28px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-l); box-shadow: var(--shadow-s); box-sizing: border-box; }
@@ -16,9 +21,9 @@
 .ac-line path { fill: none; stroke: var(--rule); stroke-width: 4; stroke-linecap: round; }
 .ac-line path.is-done { stroke: var(--done); }
 .ac-row { position: relative; height: 172px; }
-.ac-row h2 { position: absolute; top: 14px; left: calc(9% - 16px); margin: 0; font-size: 15px; font-weight: 600; }
-.ac-row.is-flip h2 { left: auto; right: calc(9% - 16px); }
-.ac-row h2 span, .ac-list h2 span { margin-left: 10px; color: var(--ink-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ac-row h3 { position: absolute; top: 14px; left: calc(9% - 16px); margin: 0; font-size: 15px; font-weight: 600; }
+.ac-row.is-flip h3 { left: auto; right: calc(9% - 16px); }
+.ac-row h3 span, .ac-list h3 span { margin-left: 10px; color: var(--ink-3); font-weight: 400; font-variant-numeric: tabular-nums; }
 .ac-stop { position: absolute; top: 52px; width: 136px; margin-left: -68px; color: var(--ink); text-align: center; text-decoration: none; }
 .ac-stop strong { display: block; font-size: 13px; font-weight: 500; line-height: 1.35; }
 .ac-stop small { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-3); }
@@ -34,7 +39,7 @@ a.ac-stop:hover .ac-dot { box-shadow: 0 0 0 5px var(--surface-hover); }
 
 /* The route as a list, for narrow screens */
 .ac-list { display: none; }
-.ac-list h2 { margin: 20px 0 8px; font-size: 15px; }
+.ac-list h3 { margin: 20px 0 8px; font-size: 15px; }
 .ac-list ol { margin: 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--surface); overflow: hidden; }
 .ac-list li + li { border-top: 1px solid var(--rule); }
 .ac-list a, .ac-list li > div { display: flex; align-items: center; gap: 12px; padding: 9px 12px; color: var(--ink); text-decoration: none; font-size: 14px; }
