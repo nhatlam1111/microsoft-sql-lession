@@ -3,6 +3,7 @@ import type { GradeResponse, PublicExercise, RunResponse } from '../../lib/exerc
 import { createExerciseClient } from '../../lib/exercise-client';
 import { ASK_CODE, MESSAGES, WAITING, verdictText } from '../../lib/exercise-messages';
 import { loadAccessCode, loadDraft, saveAccessCode, saveDraft } from '../../lib/exercise-storage';
+import { onAccessCodeChange } from '../../lib/access-code';
 import { editorKeyAction } from '../../lib/editor-keys';
 import { actions } from '../../lib/progress-store';
 import { useProgress } from './use-progress';
@@ -25,6 +26,7 @@ export default function ExerciseWorkspace({ exercise, apiBase, nums }: Props) {
   const client = useMemo(() => createExerciseClient(apiBase), [apiBase]);
   const [sql, setSql] = useState(() => loadDraft(exercise.id) ?? '');
   const [code, setCode] = useState<string | null>(() => loadAccessCode());
+  useEffect(() => onAccessCodeChange(() => setCode(loadAccessCode())), []);
   const [askCode, setAskCode] = useState(false);
   const [codeInput, setCodeInput] = useState('');
   const [busy, setBusy] = useState<Action | null>(null);

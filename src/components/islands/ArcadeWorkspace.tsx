@@ -5,6 +5,7 @@ import { arcadeUrl, testRows } from '../../lib/arcade-view';
 import { editorKeyAction } from '../../lib/editor-keys';
 import { ASK_CODE, MESSAGES, WAITING } from '../../lib/exercise-messages';
 import { loadAccessCode, loadArcadeDraft, saveAccessCode, saveArcadeDraft } from '../../lib/exercise-storage';
+import { onAccessCodeChange } from '../../lib/access-code';
 import type { ApiFailure } from '../../lib/exercise-types';
 import ArcadeTests from './ArcadeTests';
 import SqlEditor from './SqlEditor';
@@ -39,6 +40,14 @@ export default function ArcadeWorkspace({ challenge, apiBase, nextId }: Props) {
   const [submitted, setSubmitted] = useState<SubmitResponse | null>(null);
   const [selected, setSelected] = useState(challenge.tests[0]?.id ?? 1);
   const [opening, setOpening] = useState(false);
+  // Bumped when the code box saves, so saving the same code again still reloads.
+  const [reload, setReload] = useState(0);
+
+  // A new code is another learner: drop what the old one saw, then load this challenge again for the new one.
+  useEffect(() => onAccessCodeChange(() => {
+    setState(null); setResults(null); setRanSql(null); setSubmitted(null); setFailure(null);
+    setCode(loadAccessCode()); setReload(n => n + 1);
+  }), []);
 
   const refuse = (r: ApiFailure) => {
     if (r.kind === 'bad-code') { saveAccessCode(null); setCode(null); setState(null); }
@@ -59,7 +68,7 @@ export default function ArcadeWorkspace({ challenge, apiBase, nextId }: Props) {
       if (r.lastSql !== null && !hadDraft.current) setSql(r.lastSql);
     })();
     return () => { live = false; };
-  }, [client, id, code]);
+  }, [client, id, code, reload]);
 
   const change = (text: string) => { setSql(text); setSubmitted(null); saveArcadeDraft(id, text); };
 

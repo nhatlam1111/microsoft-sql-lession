@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { onAccessCodeChange, storeAccessCode } from '../../lib/access-code';
+import { loadAccessCode } from '../../lib/exercise-storage';
+import AccessCodeDialog from './AccessCodeDialog';
 import { actions } from '../../lib/progress-store';
 import { exportFileName } from '../../lib/progress';
 import { EVENTS, emit } from '../../lib/events';
@@ -13,6 +17,8 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
   const { problem } = useProgress(nums);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [codeBox, setCodeBox] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -25,11 +31,22 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
     return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
   }, [open]);
 
+  // Luyện SQL's Đổi mã button opens the same box; a wrong code cleared elsewhere shows here too.
+  useEffect(() => {
+    const onOpen = () => { setCode(loadAccessCode()); setCodeBox(true); };
+    window.addEventListener(EVENTS.openAccessCode, onOpen);
+    const stop = onAccessCodeChange(() => setCode(loadAccessCode()));
+    return () => { window.removeEventListener(EVENTS.openAccessCode, onOpen); stop(); };
+  }, []);
+
   useEffect(() => {
     if (!message) return;
     const t = setTimeout(() => setMessage(null), 5000);
     return () => clearTimeout(t);
   }, [message]);
+
+  const openCodeBox = () => { setOpen(false); setCode(loadAccessCode()); setCodeBox(true); };
+  const keepCode = (next: string | null) => { storeAccessCode(next); setCodeBox(false); };
 
   const exportFile = () => {
     setOpen(false);
@@ -72,6 +89,7 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
       </button>
       {open && (
         <ul className="pm-menu" role="menu">
+          <li><button type="button" role="menuitem" onClick={openCodeBox}>Mã truy cập…</button></li>
           <li><button type="button" role="menuitem" onClick={exportFile}>Xuất tiến độ ra file</button></li>
           <li><button type="button" role="menuitem" onClick={() => { setOpen(false); fileRef.current?.click(); }}>Nhập tiến độ từ file</button></li>
           <li><button type="button" role="menuitem" onClick={loadDemo}>Xem thử với tiến độ mẫu</button></li>
@@ -80,6 +98,10 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
       )}
       <input ref={fileRef} type="file" accept=".json,application/json" hidden
         onChange={e => { void importFile(e.target.files?.[0]); e.target.value = ''; }} />
+      {codeBox && createPortal(
+        <AccessCodeDialog open code={code} onSave={keepCode} onForget={() => keepCode(null)} onClose={() => setCodeBox(false)} />,
+        document.body,
+      )}
       {message && <p className="pm-message" role="status">{message}</p>}
       {problem && <p className="pm-problem" role="alert">{PROBLEM_TEXT[problem]}</p>}
     </div>
