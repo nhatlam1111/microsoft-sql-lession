@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
-import { ARCADE_CHAPTERS, ARCADE_RULES } from '../src/data/arcade';
-import { isUnlocked, publicChallenge, publicTest, sortChallenges } from '../src/lib/arcade-play';
+import { ARCADE_CHAPTERS, ARCADE_LEVELS, ARCADE_RULES, type ArcadeChapter } from '../src/data/arcade';
+import { challengePlaces, isUnlocked, levelPlayOrder, publicChallenge, publicTest, sortChallenges } from '../src/lib/arcade-play';
 import type { Challenge, ChallengeTest } from '../src/lib/arcade-types';
 
 const test = (id: number, visible: boolean, value: string): ChallengeTest => ({
@@ -59,4 +59,35 @@ it('the rules and chapters match the approved design', () => {
   expect(ARCADE_RULES).toEqual({ startCoins: 20, openCost: 10, reward: { de: 10, vua: 20, kho: 30 }, testTimeoutMs: 5000 });
   expect(ARCADE_CHAPTERS.map(c => c.size)).toEqual([5, 6, 7, 5, 5, 4, 6, 6, 6]);
   expect(ARCADE_CHAPTERS.map(c => c.id)).toEqual(['2-1', '2-2', '2-3', '2-4', '2-5', '2-6', '2-7', '2-8', '2-9']);
+});
+
+const levelChapters: ArcadeChapter[] = [
+  { id: '2-1', level: 'co-ban', title: 'A', lesson: 'l', size: 2 },
+  { id: '3-1', level: 'trung-cap', title: 'B', lesson: 'l', size: 2 },
+];
+const levelList = [
+  { id: 'y', chapter: '3-1', order: 2 }, { id: 'a', chapter: '2-1', order: 1 },
+  { id: 'x', chapter: '3-1', order: 1 }, { id: 'b', chapter: '2-1', order: 2 },
+];
+
+it('keeps a separate play order for each level', () => {
+  expect(levelPlayOrder(levelChapters, levelList, 'b')).toEqual(['a', 'b']);
+  expect(levelPlayOrder(levelChapters, levelList, 'x')).toEqual(['x', 'y']);
+  expect(levelPlayOrder(levelChapters, levelList, 'zz')).toEqual([]);
+});
+
+it('opens the first challenge of every level and nothing past it', () => {
+  expect(isUnlocked(levelPlayOrder(levelChapters, levelList, 'x'), new Set(), 'x')).toBe(true);
+  expect(isUnlocked(levelPlayOrder(levelChapters, levelList, 'y'), new Set(['b']), 'y')).toBe(false);
+  expect(isUnlocked(levelPlayOrder(levelChapters, levelList, 'y'), new Set(['x']), 'y')).toBe(true);
+});
+
+it('numbers challenges and links the next one inside their level', () => {
+  const p = challengePlaces(ARCADE_LEVELS, levelChapters, levelList);
+  expect(p.b).toEqual({ level: 'co-ban', levelName: 'Cơ bản', chapterNumber: 1, n: 2, total: 2, nextId: null });
+  expect(p.x).toEqual({ level: 'trung-cap', levelName: 'Trung cấp', chapterNumber: 1, n: 1, total: 2, nextId: 'y' });
+});
+
+it('puts every declared chapter in a declared level', () => {
+  for (const c of ARCADE_CHAPTERS) expect(ARCADE_LEVELS.map(l => l.id), c.id).toContain(c.level);
 });

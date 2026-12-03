@@ -7,8 +7,8 @@ import type { PublicChallenge, PublicTest, TestResult } from '../src/lib/arcade-
 import type { ArcadeChapter } from '../src/data/arcade';
 
 const chapters: ArcadeChapter[] = [
-  { id: '2-1', title: 'Một', lesson: 'l', size: 2 },
-  { id: '2-2', title: 'Hai', lesson: 'l', size: 1 },
+  { id: '2-1', level: 'co-ban', title: 'Một', lesson: 'l', size: 2 },
+  { id: '2-2', level: 'co-ban', title: 'Hai', lesson: 'l', size: 1 },
 ];
 const challenges: ChallengeCard[] = [
   { id: 'a', chapter: '2-1', order: 1, title: 'A', difficulty: 'de' },
