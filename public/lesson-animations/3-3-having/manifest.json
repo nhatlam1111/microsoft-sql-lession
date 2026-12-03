@@ -1,7 +1,8 @@
 {
-  "fingerprint": "3e0bcfa94d5453c7a2ce4144a5b7809aae46ff14dc3036b836698fd2f613ccf2",
+  "fingerprint": "872648adba05e1170c1f849cbff4743aefbe26c1dfa58465de854f1bc1f8420a",
   "sources": [
     "scripts/animations/level-three/3-3-having.mts",
+    "scripts/animations/level-three/filter-scenes.mts",
     "scripts/animations/level-three/story-types.mts",
     "scripts/animations/level-three/scene.html",
     "scripts/animations/render-level-three.mts",
@@ -17,49 +18,55 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 1000,
   "files": {
-    "animation.gif": "01c4d5b07b94fe58ef77df1f7fbf5267c1046f1ef8fcdc6603273e5dfe4f2fbe",
-    "poster.png": "e7c4fbbe9c558fe485dae9584a7d2ac4d7525b1f6e3f7a3f69c6a7995e82c9c1",
-    "step-1.png": "e7c4fbbe9c558fe485dae9584a7d2ac4d7525b1f6e3f7a3f69c6a7995e82c9c1",
-    "step-2.png": "0187890b652c3a75ffe055549a88dcda1b7ee1f884a62c0cd88fec9ecde11565",
-    "step-3.png": "a12cb2f59434e35876788e2974d506b746763eff647d98abc4b1d3a656e67f32",
-    "step-4.png": "d914d3c90eda201c6d2170c904072d8703d18afd694a9bbb1840978fe690e20d",
-    "step-5.png": "926002abadc217742312206044c04df1cd75cb7da5f9d87abf0c4a8fc55d09dc",
-    "step-6.png": "81a06691669fb09d54c58247dab3c12993d31de80d0d24ad45eefb6b58c1393e"
+    "animation.gif": "77a4b1b6f412b4bb939e096cf7a38498559ed9c2565e1e6ceae9ae69968a90e6",
+    "poster.png": "3eefc50dae8a22e02dacf5744921e64437a32618acefb473adac5a587b284b14",
+    "step-1.png": "3eefc50dae8a22e02dacf5744921e64437a32618acefb473adac5a587b284b14",
+    "step-2.png": "2b846445fa4e5a781ffe76b76be54b49509ba28d00f5d3d705880fc15e0334f7",
+    "step-3-1.png": "b089039ff42692f534985cdfda71100d0bca2342b80d536faacd304eafbbac88",
+    "step-3.png": "376645ac1098689f69b067c9233e685e0540722ea2a40efa3ee80e1e97e91951",
+    "step-4.png": "839f7d393ed7c3f4b06c3ff2e7d44b81972cce9374150bd44b6f3476739ccef1",
+    "step-5.png": "8b410b141544cc6d6aa7910d3c0d9137ab32c58114ca4db9afad86ee52aeef52",
+    "step-6.png": "daf1f6341dbd7fe8864273ad77ec9ef16a8b1ba5c36b0348b75c5cb0242fb0f4"
   },
-  "alt": "WHERE loại NV020 đã nghỉ. GROUP BY gom các hồ sơ đang làm: KD có 13, IT có 10. HAVING giữ KD vì 13 lớn hơn 10, loại cả nhóm IT vì 10 không lớn hơn 10. SELECT cho KD và SoHoSo 13; ORDER BY giữ nguyên dòng duy nhất.",
-  "caption": "Nguồn trích 5 trong 48 hồ sơ. Cảnh GROUP BY trích 4 trong 45 hồ sơ qua WHERE. Dòng [...] đại diện cho các hồ sơ còn lại. Số đếm tính đủ 45 hồ sơ. Trước ORDER BY thứ tự có thể khác hình.",
+  "alt": "WHERE giữ 45 hồ sơ trên toàn bảng. Trong phần trích, 23 hồ sơ đi tiếp và NV020 bị loại. GROUP BY chuyển 23 hồ sơ vào hai nhóm KD, IT. Hai đường COUNT(*) nối KD tới 13 và IT tới 10 cùng lúc. HAVING chỉ giữ KD vì 13 > 10, còn 10 > 10 sai.",
+  "caption": "Hình trích 24 trong 48 hồ sơ, gồm đủ 23 hồ sơ đang làm của KD và IT cùng NV020 đã nghỉ. WHERE giữ 45 hồ sơ trên toàn bảng. GROUP BY tạo sáu nhóm, trong đó bốn phòng còn lại có 22 hồ sơ. Cột số đếm ở bảng sáu nhóm là cột tạm để xét nhóm, chưa phải cột kết quả. Thứ tự trước ORDER BY chỉ để minh họa.",
   "scenes": [
     {
       "step": 0,
       "file": "step-1.png",
-      "alt": "FROM. Nguồn có 48 hồ sơ; hình trích 5 hồ sơ."
+      "alt": "FROM. Nguồn có 48 hồ sơ; hình trích 24."
     },
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "WHERE. NV003 đang làm: đi tiếp; tổng cộng 45 hồ sơ."
+      "alt": "WHERE. Chuyển nguyên 23 dòng đạt sang kết quả WHERE."
+    },
+    {
+      "step": 2,
+      "file": "step-3-1.png",
+      "alt": "GROUP BY. Cùng MaPB vào cùng nhóm. Hình gom đủ hai nhóm KD và IT."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "GROUP BY. Gom 45 hồ sơ thành 6 nhóm theo mã phòng."
+      "alt": "GROUP BY. Đếm tạm từng nhóm để xét điều kiện; 22 hồ sơ còn lại thuộc bốn phòng khác."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "HAVING. Chỉ nhóm KD đi tiếp cùng 13 hồ sơ của nhóm."
+      "alt": "HAVING. Chỉ KD đi tiếp. IT có đúng 10, mà 10 > 10 sai."
     },
     {
       "step": 4,
       "file": "step-5.png",
-      "alt": "SELECT. SELECT đưa mã và số đếm vào MaPB, SoHoSo."
+      "alt": "SELECT. SELECT đưa mã KD và số đếm 13 ra hai cột."
     },
     {
       "step": 5,
       "file": "step-6.png",
-      "alt": "ORDER BY. ORDER BY: chỉ một dòng nên vị trí không đổi."
+      "alt": "ORDER BY. Chỉ một dòng nên ORDER BY không đổi vị trí."
     }
   ]
 }

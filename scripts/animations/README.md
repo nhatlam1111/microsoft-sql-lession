@@ -69,7 +69,9 @@ Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo.
 | 3.5 | `3-5-left-join` | Ba hợp đồng tạo ba cặp, hồ sơ thiếu cặp sinh `NULL` ở `MaHD` |
 | 3.6 | `3-6-multi-join` | Mã nhân viên, ngày hợp đồng và kỳ lương cùng quyết định dòng cuối |
 
-Kịch bản của từng bài nằm trong `scripts/animations/level-three`. Các cảnh mang chỉ số bước logic trong MDX. `move` chuyển một hàng, cột hoặc ô. `links` nối dữ liệu nguồn và `reveal` hiện kết quả khi phép nối hoàn tất. `reorder` đổi vị trí một hàng trong bảng phải. Lệnh dựng lấy bìa và ảnh cuối từng bước từ GIF đã mã hóa, rồi ghi hash vào manifest. Với một thay đổi trong bộ dựng chung, chạy lại cả sáu lệnh để cập nhật fingerprint.
+Kịch bản của từng bài nằm trong `scripts/animations/level-three`. Các cảnh mang chỉ số bước logic trong MDX. `move` chuyển một hàng, cột hoặc ô. `links` nối dữ liệu nguồn và `reveal` hiện kết quả khi phép nối hoàn tất. `reorder` đổi vị trí một hàng. `mergeColumn` gộp ô khóa của các dòng liền kề cùng giá trị. `parallelTables` đặt hai nhóm độc lập cạnh nhau và ẩn mũi tên giữa hai bảng. Lệnh dựng lấy bìa, ảnh cuối từng bước và ảnh của cảnh khai `still` từ GIF đã mã hóa, rồi ghi hash vào manifest. Với một thay đổi trong bộ dựng chung, chạy lại cả sáu lệnh để cập nhật fingerprint.
+
+Với `WHERE`, dùng `batchWhere` để tô các dòng đạt và gạch các dòng trượt, rồi chuyển toàn bộ dòng đạt cùng lúc. Kết quả mang cùng các cột với bảng nguồn. Với phép tổng hợp, mỗi phần tử trong `aggregates` ghi các dòng hoặc các ô nguồn ở `from`, ô nhận kết quả ở `to` và tên hàm ở `keyword`. Các nhóm dùng chung một cảnh để những đường nối và kết quả hiện đồng thời. Bài 3.2 dùng hai khung cho BGD và NS. Bài 3.3 tăng chiều cao khung để chứa đủ thành viên KD và IT trong cùng bảng. Nguồn dựng và ảnh kiểm theo mục 2.6a của quy ước.
 
 ## Kiểm sau khi dựng
 

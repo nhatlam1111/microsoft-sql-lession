@@ -36,10 +36,10 @@ const scenes = story.scenes.map((scene, index) => {
     assert(!table.weights || (table.weights.length === table.columns.length && table.weights.every(w => Number.isFinite(w) && w > 0)), table.title);
   }
   const transfers = [...(scene.move ? [scene.move] : []), ...(scene.moves ?? [])];
-  const moving = transfers.length > 0 || Boolean(scene.links?.length || scene.reorder);
+  const moving = transfers.length > 0 || Boolean(scene.links?.length || scene.reorder || scene.aggregates?.length);
   if (scene.reorder) {
-    const { table, from, to } = scene.reorder;
-    assert([from, to].every(index => Number.isInteger(index) && index >= 0 && index < (scene.right[table]?.rows.length ?? 0)) && from !== to,
+    const { side = 'right', table, from, to } = scene.reorder;
+    assert([from, to].every(index => Number.isInteger(index) && index >= 0 && index < (scene[side][table]?.rows.length ?? 0)) && from !== to,
       `Cảnh ${index + 1}: vị trí sắp xếp không tồn tại`);
   }
   const positions = moving ? 9 : 2;
@@ -47,8 +47,10 @@ const scenes = story.scenes.map((scene, index) => {
   const final = index === story.scenes.length - 1;
   const holdMs = final ? Math.max(2400, scene.holdMs ?? 0) : scene.holdMs ?? (moving ? 350 : 700);
   elapsed += leadMs + 100 * (positions - 2) + holdMs;
-  if (story.scenes[index + 1]?.step !== scene.step) {
-    stills.push({ step: scene.step, file: `step-${scene.step + 1}.png`, alt: `${step.clause}. ${scene.note}`, at: elapsed - 10 });
+  const lastOfStep = story.scenes[index + 1]?.step !== scene.step;
+  if (lastOfStep || scene.still) {
+    const extra = lastOfStep ? '' : `-${stills.filter(still => still.step === scene.step).length + 1}`;
+    stills.push({ step: scene.step, file: `step-${scene.step + 1}${extra}.png`, alt: `${step.clause}. ${scene.note}`, at: elapsed - 10 });
   }
   console.log(`${elapsed} ms · ${step.clause} · ${scene.note}`);
   return { ...scene, sql, clause: step.clause, transfers, positions, leadMs, holdMs };
@@ -61,7 +63,8 @@ const output = `public/lesson-animations/${id}`;
 const fonts = ['be-vietnam-pro', 'jetbrains-mono'].flatMap(family =>
   ['latin', 'vietnamese'].map(subset => `node_modules/@fontsource/${family}/files/${family}-${subset}-400-normal.woff`));
 const sources = [
-  script, 'scripts/animations/level-three/story-types.mts', html, 'scripts/animations/render-level-three.mts',
+  script, ...(story.scenes.some(scene => scene.accepted) ? ['scripts/animations/level-three/filter-scenes.mts'] : []),
+  'scripts/animations/level-three/story-types.mts', html, 'scripts/animations/render-level-three.mts',
   'scripts/animations/select.css', preview, `${skill}/lesson-units.mts`, `${skill}/encode-frames.py`, 'src/lib/run-flow.ts',
   'src/lib/sql-guard.ts', ...fonts,
 ];
@@ -69,7 +72,7 @@ const scratch = mkdtempSync(join(tmpdir(), `sql-animation-${id}-`));
 try {
   const data = join(scratch, 'story.json');
   const gifFile = join(scratch, 'animation.gif');
-  writeFileSync(data, JSON.stringify({ scenes }));
+  writeFileSync(data, JSON.stringify({ scenes, height: story.height }));
   execFileSync(process.execPath, [preview, '--data', data, '--scene', html, '--out', gifFile], { stdio: 'inherit' });
   const [width, height] = JSON.parse(execFileSync(process.env.PYTHON || 'python', ['-c', `
 import json

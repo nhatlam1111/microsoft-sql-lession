@@ -1,48 +1,45 @@
+import { batchWhere } from './filter-scenes.mts';
 import type { Lesson, Ref, Story } from './story-types.mts';
 
-// Dữ liệu và phạm vi theo AnimatedFlow bài 3.2; thứ tự trước ORDER BY chỉ là minh họa.
+// Bảy thành viên lấy từ ví dụ nhóm BGD, NS; NV020 bị lọc ở WHERE.
 export default function story({ steps }: Lesson): Story {
-  const [from, where, group, select, order] = steps;
-  const bgd = group.examples![0].table!;
-  const ns = group.examples![1].table!;
-  const source = { title: 'NhanVien', scope: 'Trích 5 / 48 hồ sơ', columns: from.columns, rows: from.rows, weights: [1, 0.8, 1.4] };
-  const passed = { title: 'Qua WHERE', scope: 'Trích 3 / 45 hồ sơ', columns: where.columns, rows: where.rows.slice(0, 3), weights: [1, 0.8, 1.4] };
-  const sampleRows = [...bgd.rows, ...ns.rows.slice(0, 2)];
-  const sample = { title: 'Hồ sơ qua WHERE', scope: 'Trích 4 / 45 hồ sơ', columns: bgd.columns, rows: [...sampleRows, ['[...]', '']], weights: [1, 1] };
-  const grouped = { title: 'Sáu nhóm', scope: '45 hồ sơ · 6 nhóm', columns: group.columns, rows: group.rows, weights: [1, 1.5] };
-  const all = { title: 'Sáu nhóm sau SELECT', scope: '45 hồ sơ · 6 nhóm', columns: select.columns, rows: select.rows, weights: [1, 1] };
-  const sorted = { title: 'Báo cáo đã sắp xếp', scope: '45 hồ sơ · 6 nhóm', columns: order.columns, rows: order.rows, weights: [1, 1] };
+  const [from, where, , select, order] = steps;
+  const sourceRows = from.rows;
+  const passedRows = where.rows;
+  const orderedRows = passedRows.map(([employee, department]) => [department, employee])
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  const source = { title: 'NhanVien', scope: 'Trích 8 / 48 hồ sơ', columns: from.columns, rows: sourceRows, weights: [1, 0.8, 1.4] };
+  const passed = { title: 'Qua WHERE', scope: 'Trích 7 / 45 hồ sơ', columns: where.columns, rows: passedRows, weights: [1, 0.8, 1.4] };
+  const grouped = { title: 'Hai nhóm sau GROUP BY', scope: 'Trích 2 / 6 nhóm · 7 / 45 hồ sơ', columns: ['MaPB', 'MaNV'], rows: orderedRows, weights: [1, 1], mergeColumn: 0 };
+  const all = { title: 'Sáu nhóm sau SELECT', scope: 'Toàn bộ 45 hồ sơ · 6 nhóm', columns: select.columns, rows: select.rows, weights: [1, 1] };
+  const sorted = { title: 'Báo cáo đã sắp xếp', scope: 'Toàn bộ 45 hồ sơ · 6 nhóm', columns: order.columns, rows: order.rows, weights: [1, 1] };
   const ref = (side: 'left' | 'right', row: number, col?: number): Ref => col === undefined ? [side, 0, row] : [side, 0, row, col];
-  const sampleGroups = sampleRows.map(row => group.rows.findIndex(([code]) => code === row[1]));
-  const markedGroups = [...new Set(sampleGroups)].map(i => ref('right', i));
+  const keys = passedRows.map((_, i) => ref('left', i, 1));
+  const joins = passedRows.map(([employee], i) => ({ from: ref('left', i, 0), to: ref('right', orderedRows.findIndex(row => row[1] === employee), 1) }));
   const ordered = [...select.rows];
   const sorting: Story['scenes'] = [];
   order.rows.forEach((row, to) => {
-    const from = ordered.findIndex(candidate => candidate[0] === row[0]);
-    if (from === to) return;
-    ordered.splice(to, 0, ordered.splice(from, 1)[0]);
-    sorting.push({ step: 4, note: `Đưa ${row[0]} (${row[1]} hồ sơ) vào vị trí ${to + 1}.`, left: [], right: [{ ...sorted, rows: [...ordered] }], reorder: { table: 0, from, to }, holdMs: 1000 });
+    const index = ordered.findIndex(candidate => candidate[0] === row[0]);
+    if (index === to) return;
+    ordered.splice(to, 0, ordered.splice(index, 1)[0]);
+    sorting.push({ step: 4, note: `Đưa ${row[0]} (${row[1]} hồ sơ) vào vị trí ${to + 1}.`, left: [], right: [{ ...sorted, title: 'Đang sắp xếp', rows: [...ordered] }], reorder: { table: 0, from: index, to }, holdMs: 1000 });
   });
   return {
-    alt: 'WHERE loại NV020 đã nghỉ; GROUP BY gom hồ sơ BGD và NS theo mã phòng. SELECT đếm từng nhóm; ORDER BY xếp sáu nhóm theo số hồ sơ giảm dần.',
-    caption: 'Bảng nguồn trích 5 trong 48 hồ sơ; bảng gom nhóm trích 4 trong 45 hồ sơ. Sáu nhóm được tính trên toàn bộ 45 hồ sơ. Trước ORDER BY thứ tự có thể khác hình.',
+    alt: 'NV020 đã nghỉ bị WHERE loại. GROUP BY chuyển đủ hai hồ sơ BGD và năm hồ sơ NS vào nhóm theo mã phòng; COUNT đếm riêng từng nhóm thành BGD, 2 và NS, 5. Sáu nhóm được sắp theo số hồ sơ.',
+    caption: 'Nguồn trích 8 trong 48 hồ sơ; sau lọc là đủ 7 hồ sơ của BGD và NS trong 45 hồ sơ đang làm. Bốn phòng còn lại có 38 hồ sơ, mỗi phòng cũng được đếm riêng. Thứ tự trước ORDER BY chỉ minh họa.',
     scenes: [
-      { step: 0, note: 'Nguồn có 48 hồ sơ; hình trích 5 hồ sơ.', left: [source], right: [], marks: [ref('left', -1)] },
-      { step: 1, note: 'Xét trạng thái NV001.', left: [source], right: [], marks: [ref('left', 0, 2)], holdMs: 700 },
-      { step: 1, note: 'NV001 đang làm: giữ.', left: [source], right: [{ ...passed, rows: passed.rows.slice(0, 1), scope: 'Đang xét phần trích' }], marks: [ref('left', 0, 2)], move: { from: ref('left', 0), to: ref('right', 0) }, holdMs: 800 },
-      { step: 1, note: 'Xét trạng thái NV002.', left: [source], right: [{ ...passed, rows: passed.rows.slice(0, 1), scope: 'Đang xét phần trích' }], marks: [ref('left', 1, 2)], holdMs: 700 },
-      { step: 1, note: 'NV002 đang làm: giữ.', left: [source], right: [{ ...passed, rows: passed.rows.slice(0, 2), scope: 'Đang xét phần trích' }], marks: [ref('left', 1, 2)], move: { from: ref('left', 1), to: ref('right', 1) }, holdMs: 800 },
-      { step: 1, note: 'Xét trạng thái NV020.', left: [source], right: [{ ...passed, rows: passed.rows.slice(0, 2), scope: 'Đang xét phần trích' }], marks: [ref('left', 2, 2)], holdMs: 700 },
-      { step: 1, note: 'NV020 đã nghỉ: loại.', left: [source], right: [{ ...passed, rows: passed.rows.slice(0, 2), scope: 'Đang xét phần trích' }], marks: [ref('left', 2, 2)], rejected: [ref('left', 2)], holdMs: 1000 },
-      { step: 1, note: 'Xét trạng thái NV003.', left: [source], right: [{ ...passed, rows: passed.rows.slice(0, 2), scope: 'Đang xét phần trích' }], marks: [ref('left', 3, 2)], rejected: [ref('left', 2)], holdMs: 700 },
-      { step: 1, note: 'NV003 đang làm: giữ.', left: [source], right: [passed], marks: [ref('left', 3, 2)], rejected: [ref('left', 2)], move: { from: ref('left', 3), to: ref('right', 2) }, holdMs: 800 },
-      { step: 1, note: 'Xét trạng thái NV033.', left: [source], right: [{ ...passed, rows: passed.rows.slice(0, 3), scope: 'Đang xét phần trích' }], marks: [ref('left', 4, 2)], rejected: [ref('left', 2)], holdMs: 700 },
-      { step: 1, note: 'NV033 đã nghỉ: loại.', left: [source], right: [passed], marks: [ref('left', 4, 2)], rejected: [ref('left', 2), ref('left', 4)], holdMs: 1000 },
-      { step: 2, note: 'Cùng mã vào một nhóm. BGD có 2, NS có 5 hồ sơ.', left: [sample], right: [grouped], marks: [...sampleRows.map((_, i) => ref('left', i, 1)), ...markedGroups], links: sampleGroups.map((groupIndex, i) => [ref('left', i, 1), ref('right', groupIndex, 0)]), holdMs: 3500 },
-      { step: 3, note: 'SELECT đưa mã chung của cả 6 nhóm ra kết quả.', left: [grouped], right: [{ ...all, columns: [select.columns[0], ''], rows: select.rows.map(row => [row[0], '']) }], move: { from: ['left', 0, 'all', 0], to: ['right', 0, 'all', 0] }, holdMs: 1500 },
-      { step: 3, note: 'COUNT(*) đếm riêng từng nhóm. AS đặt tên SoHoSo.', left: [grouped], right: [all], move: { from: ['left', 0, 'all', 1], to: ['right', 0, 'all', 1] }, holdMs: 2500 },
+      { step: 0, note: 'Nguồn có 48 hồ sơ; hình trích 8 hồ sơ.', left: [source], right: [], marks: [ref('left', -1)] },
+      ...batchWhere(source, passed, { mark: 'Bảy hồ sơ đang làm đạt điều kiện; NV020 đã nghỉ bị loại.', transfer: 'Chuyển cả bảy hồ sơ đạt sang bảng qua WHERE.' }),
+      { step: 2, note: 'GROUP BY xét MaPB trên từng hồ sơ đã qua WHERE.', left: [passed], right: [], marks: keys, holdMs: 1800 },
+      { step: 2, note: 'Cùng MaPB vào cùng nhóm; ô MaPB gộp lại, từng MaNV vẫn riêng.', left: [passed], right: [grouped], marks: keys, moves: joins, holdMs: 3500 },
+      { step: 3, note: 'COUNT(*) đếm riêng từng nhóm: BGD 2, NS 5. Bốn nhóm kia cũng đếm riêng, cộng 38 hồ sơ.', left: [grouped], right: [all],
+        aggregates: [
+          { keyword: 'COUNT(*)', from: [ref('left', 0), ref('left', 1)], to: ref('right', select.rows.findIndex(row => row[0] === 'BGD'), 1) },
+          { keyword: 'COUNT(*)', from: Array.from({ length: 5 }, (_, i) => ref('left', i + 2)), to: ref('right', select.rows.findIndex(row => row[0] === 'NS'), 1) },
+        ],
+        reveal: select.rows.map((_, i) => ref('right', i, 1)), holdMs: 3500 },
       ...sorting,
-      { step: 4, note: 'Số hồ sơ giảm dần; nếu bằng nhau, mã phòng tăng dần.', left: [all], right: [sorted], marks: [ref('right', -1), ref('right', 0), ref('right', 5)], holdMs: 3500 },
+      { step: 4, note: 'Số hồ sơ giảm dần. Sáu số đang khác nhau nên chưa cần xét mã phòng.', left: [all], right: [sorted], marks: [ref('right', -1)], holdMs: 3500 },
     ],
   };
 }

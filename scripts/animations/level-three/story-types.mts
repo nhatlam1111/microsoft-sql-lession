@@ -8,6 +8,9 @@ export interface Table {
   columns: string[];
   rows: FlowCell[][];
   weights?: number[];
+  /** Show one group key across consecutive member rows. */
+  mergeColumn?: number;
+  compactRows?: boolean;
 }
 
 interface Move {
@@ -22,11 +25,18 @@ export interface Scene {
   focus?: string;
   left: Table[];
   right: Table[];
+  /** Both panels show independent groups. */
+  parallelTables?: boolean;
+  /** Keep a still of this scene too; the last scene of a step always gets one. */
+  still?: boolean;
+  /** Each outlined range contributes to its own result in the same animation. */
+  aggregates?: { keyword: string; from: Ref[]; to: Ref }[];
+  accepted?: Ref[];
   marks?: Ref[];
   rejected?: Ref[];
   links?: [Ref, Ref][];
   reveal?: Ref[];
-  reorder?: { table: number; from: number; to: number };
+  reorder?: { side?: 'left' | 'right'; table: number; from: number; to: number };
   move?: Move;
   moves?: Move[];
   leadMs?: number;
@@ -34,6 +44,7 @@ export interface Scene {
 }
 
 export interface Story {
+  height?: number;
   alt: string;
   caption: string;
   scenes: Scene[];
