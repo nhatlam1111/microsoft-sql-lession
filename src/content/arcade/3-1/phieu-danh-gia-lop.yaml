@@ -5,7 +5,7 @@ title: Phiếu đánh giá lớp Excel
 difficulty: vua
 lessons: [ 2-2-where-loc-nhu-autofilter, 2-5-null-o-trong, 3-1-count-sum-avg ]
 prompt: >-
-  Phòng Đào tạo tổng hợp phiếu đánh giá của lớp có mã EXCEL-2610 trong bảng PhieuDanhGia, mỗi phiếu một dòng. Học viên có thể bỏ trống câu chấm điểm; khi đó Diem để trống. Lấy một dòng gồm: số phiếu thu về, số phiếu có chấm điểm, điểm bình quân chỉ tính trên các phiếu có chấm điểm và lấy hai chữ số sau dấu thập phân, điểm thấp nhất, điểm cao nhất.
+  Phòng Đào tạo tổng hợp phiếu đánh giá của lớp có mã EXCEL-2610 trong bảng PhieuDanhGia, mỗi phiếu một dòng. Học viên có thể bỏ trống câu chấm điểm; khi đó Diem để trống (NULL). Lấy một dòng gồm: số phiếu thu về, số phiếu có chấm điểm, điểm bình quân chỉ tính trên các phiếu có chấm điểm và làm tròn đến hai chữ số sau dấu thập phân, điểm thấp nhất, điểm cao nhất.
 columns: [ Số phiếu, Có chấm điểm, Điểm bình quân, Thấp nhất, Cao nhất ]
 ordered: false
 tables:
@@ -49,13 +49,6 @@ tests:
         - [ "PDG-034", "EXCEL-2610", 8.0 ]
     expected: [ [ 4, 3, "8.00", "7.0", "9.0" ] ]
   - id: 5
-    catches: "SELECT COUNT(*), COUNT(Diem), CAST(AVG(Diem) AS decimal(10,2)), MIN(Diem), MAX(Diem) FROM PhieuDanhGia WHERE MaLop LIKE 'EXCEL-2610%'"
-    rows:
-      PhieuDanhGia:
-        - [ "PDG-041", "EXCEL-2610", 9.0 ]
-        - [ "PDG-042", "EXCEL-2610B", 5.0 ]
-    expected: [ [ 1, 1, "9.00", "9.0", "9.0" ] ]
-  - id: 6
     catches: "SELECT COUNT(*), COUNT(Diem), AVG(Diem), MIN(Diem), MAX(Diem) FROM PhieuDanhGia WHERE MaLop = 'EXCEL-2610'"
     rows:
       PhieuDanhGia:

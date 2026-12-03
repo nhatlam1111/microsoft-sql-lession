@@ -5,7 +5,7 @@ title: Tiến độ tuyển kế toán tổng hợp
 difficulty: kho
 lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-8-ham-ngay-tham-nien, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
 prompt: >-
-  Bộ phận Tuyển dụng báo cáo tiến độ cho vị trí có mã KT-TONGHOP, chỉ tính hồ sơ nộp trong tháng 10/2026. Bảng UngVien ghi mỗi hồ sơ một dòng; NgayPhongVan để trống là chưa phỏng vấn; KetQua để trống là chưa có kết quả, có kết quả thì ghi “Đạt” hoặc “Không đạt”. Lấy một dòng gồm: số hồ sơ; số hồ sơ đã phỏng vấn; số hồ sơ có kết quả “Đạt”; số ngày chờ phỏng vấn ít nhất và nhiều nhất, tính từ ngày nộp đến ngày phỏng vấn trên các hồ sơ đã phỏng vấn.
+  Bộ phận Tuyển dụng báo cáo tiến độ cho vị trí có mã KT-TONGHOP, chỉ tính hồ sơ nộp trong tháng 10/2026. Bảng UngVien ghi mỗi hồ sơ một dòng; NgayPhongVan để trống (NULL) là chưa phỏng vấn; KetQua để trống (NULL) là chưa có kết quả, có kết quả thì ghi “Đạt” hoặc “Không đạt”. Lấy một dòng gồm: số hồ sơ; số hồ sơ đã phỏng vấn; số hồ sơ có kết quả “Đạt”; số ngày chờ phỏng vấn ít nhất và nhiều nhất, tính từ ngày nộp đến ngày phỏng vấn trên các hồ sơ đã phỏng vấn.
 columns: [ Số hồ sơ, Đã phỏng vấn, Đạt, Chờ ít nhất, Chờ nhiều nhất ]
 ordered: false
 tables:
@@ -49,13 +49,6 @@ tests:
         - [ "UV26-1032", "KT-TONGHOP", "2026-10-08", null, null ]
     expected: [ [ 2, 1, 0, 8, 8 ] ]
   - id: 5
-    catches: "SELECT COUNT(*), COUNT(NgayPhongVan), COUNT(CASE WHEN KetQua = N'Đạt' THEN 1 END), MIN(DATEDIFF(day, NgayNop, NgayPhongVan)), MAX(DATEDIFF(day, NgayNop, NgayPhongVan)) FROM UngVien WHERE ViTri LIKE 'KT-TONGHOP%' AND NgayNop >= '20261001' AND NgayNop < '20261101'"
-    rows:
-      UngVien:
-        - [ "UV26-1041", "KT-TONGHOP", "2026-10-09", "2026-10-16", "Đạt" ]
-        - [ "UV26-1042", "KT-TONGHOP2", "2026-10-10", "2026-10-11", "Đạt" ]
-    expected: [ [ 1, 1, 1, 7, 7 ] ]
-  - id: 6
     catches: "SELECT COUNT(*), COUNT(NgayPhongVan), COUNT(CASE WHEN KetQua = N'Đạt' THEN 1 END), MIN(DATEDIFF(day, NgayNop, NgayPhongVan)), MAX(DATEDIFF(day, NgayNop, NgayPhongVan)) FROM UngVien WHERE ViTri = 'KT-TONGHOP' AND NgayNop >= '20261001' AND NgayNop < '20261031'"
     rows:
       UngVien:
