@@ -139,10 +139,11 @@ export default function ArcadeHome({ levels, chapters, cards, apiBase }: Props) 
           <p>Hai cấp Cơ bản và Trung cấp mở riêng. Trong mỗi cấp, xong bài trước mới mở bài sau.</p>
           <p>Mỗi bài có test công khai để tự kiểm và test khóa chỉ chấm khi nộp. Đạt hết thì được thưởng coin; dùng coin để mở test khóa khi cần xem dữ liệu của nó.</p>
         </div>
-        {me && (
+        {/* Stays mounted while a new code loads, so the box can hand focus back to Đổi mã. */}
+        {code && (
           <div className="ac-stats">
-            {me.admin && <span className="ac-admin">Chế độ admin</span>}
-            <span className="ac-coin">{me.coins} coin</span>
+            {me?.admin && <span className="ac-admin">Chế độ admin</span>}
+            {me && <span className="ac-coin">{me.coins} coin</span>}
             <button type="button" className="ws-btn is-ghost" aria-haspopup="dialog" onClick={() => emit(EVENTS.openAccessCode)}>Đổi mã</button>
           </div>
         )}

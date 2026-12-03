@@ -21,6 +21,7 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
   const [code, setCode] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +46,8 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
     return () => clearTimeout(t);
   }, [message]);
 
-  const openCodeBox = () => { setOpen(false); setCode(loadAccessCode()); setCodeBox(true); };
+  // The menu item disappears with the menu, so the box hands focus back to the Tiến độ button when it closes.
+  const openCodeBox = () => { toggleRef.current?.focus(); setOpen(false); setCode(loadAccessCode()); setCodeBox(true); };
   const keepCode = (next: string | null) => { storeAccessCode(next); setCodeBox(false); };
 
   const exportFile = () => {
@@ -84,7 +86,7 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
 
   return (
     <div className="pm" ref={rootRef}>
-      <button type="button" className="top-btn pm-toggle" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(o => !o)}>
+      <button type="button" ref={toggleRef} className="top-btn pm-toggle" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(o => !o)}>
         Tiến độ
       </button>
       {open && (
