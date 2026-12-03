@@ -58,9 +58,9 @@ FROM NhanVien AS nv
 INNER JOIN PhongBan AS pb ON pb.MaPB = nv.MaPB
 ORDER BY nv.MaNV ASC;`} />
 
-Sơ đồ theo **thứ tự xử lý logic** của câu. SQL Server tự chọn cách thực thi. Bấm bước `INNER JOIN` để đối chiếu mã trên hồ sơ với danh mục. Trước `ORDER BY`, thứ tự các dòng trích có thể khác hình.
+Minh họa theo **thứ tự xử lý logic** của câu. SQL Server tự chọn cách thực thi. Mở **Xem từng bước**, đến `INNER JOIN` để đối chiếu mã trên hồ sơ với danh mục. Trước `ORDER BY`, thứ tự các dòng trích có thể khác hình.
 
-<RunFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaPB,
+<AnimatedFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaPB,
 \tpb.TenPB
 FROM NhanVien AS nv
 INNER JOIN PhongBan AS pb ON pb.MaPB = nv.MaPB
@@ -159,7 +159,7 @@ ORDER BY nv.MaNV ASC;`,
     total: 48,
     inputColumns: ["MaNV","HoTen","MaPB","TenPB"],
   },
-]} note="Số sau dấu + cho biết còn bao nhiêu dòng hoặc cột chưa hiện trong bảng trích của từng thẻ." />
+]} animation="3-4-inner-join" />
 
 Trong bộ mẫu, `NOT NULL` buộc mỗi hồ sơ có mã phòng và khóa ngoại buộc mã ấy có trong `PhongBan`. Vì `PhongBan.MaPB` là khóa chính, mỗi mã chỉ có một dòng danh mục. Mỗi hồ sơ tạo đúng một cặp, nên `48` hồ sơ cho `48` dòng.
 

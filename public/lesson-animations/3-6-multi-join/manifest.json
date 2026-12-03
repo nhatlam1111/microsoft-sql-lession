@@ -1,0 +1,59 @@
+{
+  "fingerprint": "bb03d7dafcc3a2d14978716972e6dae3e90c073425bc2c4efad40a8cd0b97102",
+  "sources": [
+    "scripts/animations/level-three/3-6-multi-join.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "b6618b766523ad975416f61f799e88a7930aeb3fe0b0c15aa8788a9b792e5e43",
+    "poster.png": "9762e1b19bb742a57e6db81e0b1b3191034fd9535d5e85dd8982ebafeb6bc671",
+    "step-1.png": "9f620da15f41730471d36eed35b40d273438aca2aac5ab61a1f519f16a6d5e3d",
+    "step-2.png": "7bdca60593cc05e7a8e21bebce68604ab33c041461415a4d84f01e87507700fb",
+    "step-3.png": "eeb99028bdb501d78d743fcbcd60fa70fad52901372383a03612a8702994ebd8",
+    "step-4.png": "83b00f18db755f5f5a7b1683cc8ff55050e6a2a7bfde7e78545ead92da08c56c",
+    "step-5.png": "eb0c09a4076ead5056709ff105191979f5e74906f70b4bd8f851b85474bee5d4"
+  },
+  "alt": "Theo NV021 qua hồ sơ, hợp đồng tại mốc và lương kỳ 2026-09, rồi chọn cột và xếp mã.",
+  "caption": "Các bảng là bản trích từ dữ liệu bài 3.6. NV021 có ba hợp đồng cùng mã nhưng chỉ HD2024-005 đạt điều kiện ngày; khoản 16457000 thuộc kỳ 2026-09.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. FROM: lấy hồ sơ; chưa xét hợp đồng hay kỳ lương."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "INNER JOIN. HD2024-005 bắt đầu trước mốc và chưa có ngày kết thúc: nhận cặp này."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "INNER JOIN. Cùng NV021, chỉ dòng lương kỳ 2026-09 được nhận."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. SELECT đưa cột ThucLinh ra kết quả; không xuất kỳ lương."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. ORDER BY xếp MaNV tăng dần, rồi MaHD nếu cùng MaNV."
+    }
+  ]
+}

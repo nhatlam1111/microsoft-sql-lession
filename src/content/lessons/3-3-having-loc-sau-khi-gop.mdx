@@ -40,6 +40,8 @@ Trong SQL, **`WHERE` lọc từng dòng** trước khi gộp. Giữ điều ki�
 
 **`HAVING` lọc cả nhóm** theo điều kiện viết sau từ khóa. Thêm `HAVING COUNT(*) > 10` sau `GROUP BY`. Với mỗi phòng, `COUNT(*)` đếm các hồ sơ trong nhóm đã qua `WHERE`, rồi `> 10` quyết định nhóm có vào báo cáo hay không.
 
+Hai chỗ lọc không đổi cho nhau được. Lúc `WHERE` xét, nhóm chưa hình thành nên chưa có số đếm để so. `HAVING` xét cả nhóm nên chỉ so được khóa nhóm hoặc kết quả tổng hợp, còn trạng thái của từng hồ sơ phải lọc ở `WHERE`.
+
 `AS [SoHoSo]` đặt **bí danh cột** ở bước `SELECT`. Theo thứ tự xử lý logic, `HAVING` xét điều kiện trước bước đó, nên viết biểu thức `COUNT(*)` ngay trong điều kiện. `ORDER BY` dùng được `[SoHoSo]` vì bước sắp xếp đứng sau `SELECT`.
 
 ### Đọc câu SQL qua các bước
@@ -51,9 +53,9 @@ GROUP BY MaPB
 HAVING COUNT(*) > 10
 ORDER BY [SoHoSo] DESC, MaPB ASC;`} />
 
-Sơ đồ theo **thứ tự xử lý logic** của câu. SQL Server tự chọn cách thực thi. Bấm `WHERE` và `HAVING` để xem từng lần lọc. Trước `ORDER BY`, các dòng có thể hiện theo thứ tự khác hình.
+Minh họa theo **thứ tự xử lý logic** của câu. SQL Server tự chọn cách thực thi. Mở **Xem từng bước**, đến `WHERE` và `HAVING` để xem từng lần lọc. Trước `ORDER BY`, các dòng có thể hiện theo thứ tự khác hình.
 
-<RunFlow query={`SELECT MaPB, COUNT(*) AS [SoHoSo]
+<AnimatedFlow query={`SELECT MaPB, COUNT(*) AS [SoHoSo]
 FROM NhanVien
 WHERE TrangThai = N'Đang làm'
 GROUP BY MaPB
@@ -65,7 +67,7 @@ ORDER BY [SoHoSo] DESC, MaPB ASC;`} steps={[
     focus: 'FROM NhanVien',
     input: 'Bảng `NhanVien` trong database.',
     meaning: '`FROM` chọn bảng hồ sơ làm nguồn, chưa lọc dòng, chưa chọn cột kết quả hoặc gom nhóm.',
-    detail: '`48` hồ sơ. Hình trích năm dòng và ba cột cần theo dõi, có cả hồ sơ đang làm và đã nghỉ.',
+    detail: '`48` hồ sơ. Hình trích `24` dòng và ba cột: đủ hồ sơ đang làm của `KD`, `IT` và `NV020` đã nghỉ. Bảng dưới đây là mẫu trích khác, có thêm phòng ngoài `KD`, `IT`.',
     sql: `SELECT MaNV, MaPB, TrangThai
 FROM NhanVien;`,
     columns: ['MaNV', 'MaPB', 'TrangThai'],
@@ -73,7 +75,7 @@ FROM NhanVien;`,
       ['NV001', 'KT', 'Đang làm'],
       ['NV002', 'KD', 'Đang làm'],
       ['NV020', 'KD', 'Đã nghỉ'],
-      ['NV033', 'VH', 'Đã nghỉ'],
+      ['NV007', 'IT', 'Đang làm'],
       ['NV003', 'KD', 'Đang làm'],
     ],
     total: 48,
@@ -87,7 +89,7 @@ FROM NhanVien;`,
     detail: 'Còn `45` hồ sơ đang làm, vẫn ba cột đang theo dõi. Mỗi dòng còn là một hồ sơ, chưa phải một dòng cho mỗi phòng.',
     checks: {
       conditions: ["TrangThai = N'Đang làm'"],
-      rows: [['NV001', true], ['NV002', true], ['NV020', false], ['NV033', false], ['NV003', true]],
+      rows: [['NV001', true], ['NV002', true], ['NV020', false], ['NV007', true], ['NV003', true]],
       totals: [45, 45],
     },
     sql: `SELECT MaNV, MaPB, TrangThai
@@ -113,7 +115,7 @@ WHERE TrangThai = N'Đang làm';`,
     title: 'Gom hồ sơ theo mã phòng.',
     focus: 'GROUP BY MaPB',
     inputColumns: ['MaNV', 'MaPB'],
-    meaning: '`GROUP BY` gom các hồ sơ cùng `MaPB` vào cùng nhóm. Minh họa hai nhóm `KD` và `IT` để theo dõi bước lọc sau; các bảng thành viên chỉ là trích, không phải bảng mới được lưu.',
+    meaning: '`GROUP BY` gom các hồ sơ cùng `MaPB` vào cùng nhóm. Hình gom đủ các hồ sơ `KD` và `IT`, rồi đối chiếu sáu nhóm và số hồ sơ của mỗi nhóm trước khi `HAVING` lọc.',
     examples: [
       {
         title: 'Nhóm KD',
@@ -200,7 +202,7 @@ ORDER BY [SoHoSo] DESC, MaPB ASC;`,
     rows: [['KD', 13]],
     total: 1,
   },
-]} />
+]} animation="3-3-having" />
 
 Trong `48` hồ sơ, `WHERE` loại các hồ sơ đã nghỉ như `NV020` của phòng `KD`. `45` hồ sơ qua lọc tạo thành `6` nhóm. `KD` có `13` nên qua `HAVING`, còn `IT` có đúng `10` nên bị loại.
 
@@ -216,7 +218,7 @@ Bạn có thể báo chị Hạnh rằng theo mã phòng hiện lưu, chỉ `KD`
 
 **So hai cận của một khoảng.** Nếu yêu cầu là *từ `10` trở lên*, dùng `>=` để giữ thêm nhóm `IT` có đúng `10`. Nếu yêu cầu là *tối đa `10`*, dùng `<=` để giữ các nhóm có số đếm nhỏ hơn hoặc bằng `10`. Khi có cả cận dưới lẫn cận trên, so `COUNT(*)` với mỗi cận rồi nối hai điều kiện bằng `AND` trong `HAVING`. Nhóm chỉ được giữ khi cả hai điều kiện đều đúng.
 
-**Lọc theo chỉ tiêu được hỏi.** Ở bài 3.1, `COUNT(*)` đếm số đơn và `SUM` cộng số ngày. Khi nhóm theo loại, hai chỉ tiêu vẫn có thể cùng hiện trong `SELECT` như ở bài 3.2. Nếu ngưỡng áp dụng cho tổng số ngày, dùng phép `SUM` tương ứng trong `HAVING`. Điều kiện trạng thái và hai mốc ngày bắt đầu vẫn đặt trong `WHERE` như ví dụ tháng 9 ở bài 3.1.
+**Lọc theo chỉ tiêu được hỏi.** Với đơn nghỉ `DonNghiPhep` ở bài 3.1, `COUNT(*)` đếm số đơn và `SUM(SoNgay)` cộng số ngày. Khi nhóm theo `LoaiNghi`, hai chỉ tiêu vẫn có thể cùng hiện trong `SELECT` như ở bài 3.2. Nếu ngưỡng áp dụng cho tổng số ngày, viết `SUM(SoNgay)` trong `HAVING`. Điều kiện trạng thái và hai mốc ngày bắt đầu vẫn đặt trong `WHERE` như ví dụ tháng 9 ở bài 3.1.
 
 **Đổi độ chi tiết của nhóm.** Khi cần xem từng chức danh trong mỗi phòng, ghi cả hai cột khóa sau `GROUP BY` và chọn cả hai trong `SELECT`, như cách nhóm theo cặp ở bài 3.2. `HAVING` lúc này xét số đếm của từng cặp phòng và chức danh. Một phòng có thể đạt ngưỡng khi đếm chung nhưng có các cặp bị loại khi đếm riêng.
 

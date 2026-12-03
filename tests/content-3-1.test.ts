@@ -85,7 +85,7 @@ it('3.1 teaches aggregation before the runnable statement and covers empty input
   expect(teaching).toMatch(/mẫu số/);
   expect(walkthrough.match(/<Sql\b/g)).toHaveLength(1);
   expect(walkthrough.match(/<Sql code=\{`([\s\S]*?)`\}/)?.[1]).toBe(
-    walkthrough.match(/<RunFlow query=\{`([\s\S]*?)`\}/)?.[1],
+    walkthrough.match(/<(?:RunFlow|AnimatedFlow) query=\{`([\s\S]*?)`\}/)?.[1],
   );
   expect(practice).toMatch(/không có dòng/i);
   expect(practice).toContain('SUM(CASE WHEN SoNgay >= 2 THEN 1 ELSE 0 END)');

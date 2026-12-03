@@ -1,0 +1,53 @@
+{
+  "fingerprint": "59eec8f7d540121aad01daf41f138a63b40744f16516adb7007a4ea0cc0e4b75",
+  "sources": [
+    "scripts/animations/level-three/3-4-inner-join.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "d321502b5123503e9275d0d7dd1391fd8bbce1b2819bb2bfc870339d19dd4f3d",
+    "poster.png": "f27870e8863654f4bccb9293869bd944c51c4a0ec8ee869851d573977ede73f9",
+    "step-1.png": "f27870e8863654f4bccb9293869bd944c51c4a0ec8ee869851d573977ede73f9",
+    "step-2.png": "82b755362d4b003a83f843832be8973656c1f335f32a00ffb57c02a8b0b40495",
+    "step-3.png": "93f249cf2ea051521a3ee8a0978e16e23c7abe5a9155578e519c0fcf91eae83d",
+    "step-4.png": "30996cb3b612455cfd3a06d5b725e7cbc8ea14866be50feb79cfb5b8edd94aa3"
+  },
+  "alt": "INNER JOIN đối chiếu mã phòng của NV001: KT khác KD, khớp KT và lấy Kế toán; SELECT chọn bốn cột, ORDER BY xếp mã nhân viên tăng dần.",
+  "caption": "Trích 5 trong 48 hồ sơ và 2 trong 6 phòng; lần riêng NV001. Trước ORDER BY thứ tự dòng có thể khác hình.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. FROM lấy hồ sơ và mã phòng."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "INNER JOIN. Tên phòng đến từ dòng KT vừa khớp."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. SELECT đưa cột TenPB ra kết quả."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Đưa NV004 về vị trí 4."
+    }
+  ]
+}

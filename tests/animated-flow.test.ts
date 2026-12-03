@@ -4,14 +4,148 @@ import { experimental_AstroContainer } from 'astro/container';
 import AnimatedFlow from '../src/components/lesson/AnimatedFlow.astro';
 import { readAnimation } from '../src/lib/animation-assets';
 import { lessonBlocks } from './helpers/lesson-blocks';
+import { seedRows } from './helpers/hrm-seed';
 import { selectStory } from '../scripts/animations/select-story';
 import { storyboard } from '../scripts/animations/storyboard.mts';
 import { orderTopStory } from '../scripts/animations/order-top-story.mts';
+import aggregateStory from '../scripts/animations/level-three/3-1-aggregate.mts';
+import groupByStory from '../scripts/animations/level-three/3-2-group-by.mts';
+import havingStory from '../scripts/animations/level-three/3-3-having.mts';
 import { readLessonFiles } from './helpers/lessons';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const lesson = lessonBlocks('2-1-chon-cot-dat-ten-cot');
+
+it('keeps the nine inputs and prior results visible when drawing each aggregate', () => {
+  const lesson = lessonBlocks('3-1-count-sum-avg');
+  const inputs = lesson.steps[1].rows.map(([id, , days]) => [id, days]);
+  const results = lesson.steps[2];
+  const scenes = aggregateStory(lesson).scenes.filter(scene => scene.step === 2);
+  for (const scene of scenes) {
+    expect(scene.left[0].columns).toEqual(['MaDon', 'CASE cho COUNT', 'SoNgay', 'CASE cho SUM']);
+    expect(scene.left[0].rows.map(row => [row[0], row[2]])).toEqual(inputs);
+    expect(scene.right[0].rows.map(row => row[0])).toEqual(results.columns);
+  }
+  const operations = scenes.filter(scene => scene.aggregates?.length);
+  expect(operations.map(scene => scene.aggregates![0].keyword)).toEqual(['COUNT(*)', 'SUM', 'AVG', 'MIN', 'MAX', 'COUNT', 'SUM']);
+  operations.forEach((scene, index) => {
+    const column = [undefined, 2, 2, 2, 2, 1, 3][index];
+    expect(scene.aggregates![0].from).toEqual(inputs.map((_, row) =>
+      column === undefined ? ['left', 0, row] : ['left', 0, row, column]));
+    expect(scene.aggregates![0].to).toEqual(['right', 0, index, 1]);
+    expect(scene.right[0].rows.slice(0, index + 1).map(row => row[1])).toEqual(results.rows[0].slice(0, index + 1));
+  });
+  expect(operations[5].left[0].rows.map(row => row[1])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? 1 : null));
+  expect(operations[6].left[0].rows.map(row => row[3])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? days : '0.0'));
+  const copies = scenes.flatMap(scene => scene.moves ?? []);
+  expect(copies).toHaveLength(4);
+  for (const { from, to } of copies) expect(Math.abs(Number(to[3]) - Number(from[3]))).toBe(1);
+});
+
+it.each([
+  { slug: '3-1-count-sum-avg', build: aggregateStory, rejectedIds: ['DP010', 'DP018', 'DP008'] },
+  { slug: '3-2-group-by-pivottable', build: groupByStory, rejectedIds: ['NV020'] },
+  { slug: '3-3-having-loc-sau-khi-gop', build: havingStory, rejectedIds: ['NV020'] },
+])('$slug marks the entire WHERE excerpt, then transfers all passing rows together', ({ slug, build, rejectedIds }) => {
+  const scenes = build(lessonBlocks(slug)).scenes.filter(scene => scene.step === 1);
+  expect(scenes).toHaveLength(2);
+  const [verdict, transfer] = scenes;
+  expect(verdict.moves).toBeUndefined();
+  const source = verdict.left[0];
+  const rejected = (row: unknown[]) => rejectedIds.includes(String(row[0]));
+  const passing = source.rows.flatMap((row, i) => rejected(row) ? [] : [['left', 0, i]]);
+  expect(source.rows.filter(rejected).map(row => row[0]).sort()).toEqual([...rejectedIds].sort());
+  expect(verdict.accepted).toEqual(passing);
+  expect(verdict.rejected).toEqual(source.rows.flatMap((row, i) => rejected(row) ? [['left', 0, i]] : []));
+  expect(transfer.left).toEqual(verdict.left);
+  expect(transfer.moves?.map(move => move.from)).toEqual(passing);
+  expect(transfer.moves?.map(move => move.to)).toEqual(passing.map((_, i) => ['right', 0, i]));
+  expect(transfer.right[0].columns).toEqual(source.columns);
+  expect(transfer.right[0].rows).toEqual(source.rows.filter(row => !rejected(row)));
+});
+
+it.each([
+  { slug: '3-2-group-by-pivottable', build: groupByStory, shown: ['BGD', 'NS'] },
+  { slug: '3-3-having-loc-sau-khi-gop', build: havingStory, shown: ['KD', 'IT'] },
+])('$slug draws each COUNT(*) from exactly the active members of that group', ({ slug, build, shown }) => {
+  const lesson = lessonBlocks(slug);
+  const scenes = build(lesson).scenes;
+  const employees = seedRows('NhanVien').filter(row => row.TrangThai === 'Đang làm');
+  const counts = scenes.filter(scene => scene.aggregates?.some(op => op.keyword === 'COUNT(*)'));
+  expect(counts).toHaveLength(1);
+  const [scene] = counts;
+  const table = scene.left[0];
+  expect(table.mergeColumn).toBe(0);
+  expect(table.columns[0]).toBe('MaPB');
+  expect(table.title).toBe('Hai nhóm sau GROUP BY');
+  const passing = scenes.filter(item => item.step === 1).at(-1)!.right[0];
+  const grouping = scenes.find(item => item.step === 2 && item.moves)!;
+  expect(grouping.left[0]).toEqual(passing);
+  expect(grouping.right[0]).toEqual(table);
+  expect(grouping.aggregates).toBeUndefined();
+  expect(grouping.moves).toHaveLength(passing.rows.length);
+  for (const [i, { from, to }] of grouping.moves!.entries()) {
+    expect(from).toEqual(['left', 0, i, 0]);
+    expect(to[3]).toBe(1);
+    expect(table.rows[Number(to[2])]).toEqual([passing.rows[i][1], passing.rows[i][0]]);
+  }
+  expect(new Set(grouping.moves!.map(move => move.to[2])).size).toBe(passing.rows.length);
+  expect(scene.aggregates).toHaveLength(shown.length);
+  expect(scene.reveal).toEqual(scene.right[0].rows.map((_, i) => ['right', 0, i, 1]));
+  for (const [index, { from, to, keyword }] of scene.aggregates!.entries()) {
+    expect(keyword).toBe('COUNT(*)');
+    const group = shown[index];
+    expect(from.every(ref => ref[0] === 'left' && ref[1] === 0)).toBe(true);
+    expect(to[0]).toBe('right');
+    expect(to[3]).toBe(1);
+    const rows = [...new Set(from.map(ref => ref[2]))].map(row => table.rows[Number(row)]);
+    const ids = rows.map(row => row[table.columns.indexOf('MaNV')]);
+    expect(ids.sort()).toEqual(employees.filter(row => row.MaPB === group).map(row => row.MaNV).sort());
+    expect(scene.right[to[1]].rows[Number(to[2])]).toEqual([group, ids.length]);
+  }
+  expect(scenes.at(-1)!.right[0].rows).toEqual(lesson.steps.at(-1)!.rows);
+});
+
+it('lessons 3.1–3.6 have a current GIF and a still for every logical step', () => {
+  const lessons = readLessonFiles().filter(lesson => /^3-[1-6]-/.test(lesson.slug));
+  expect(lessons).toHaveLength(6);
+  for (const { slug } of lessons) {
+    const { body, query, steps } = lessonBlocks(slug);
+    const id = body.match(/<AnimatedFlow\b[^]*?\banimation="(3-[1-6]-[^"\s]+)"/)?.[1];
+    expect(id, slug).toBeTruthy();
+    const manifest = readAnimation(id!, query, steps);
+    const gif = readFileSync(`public/lesson-animations/${id}/animation.gif`);
+    expect([manifest.width, manifest.height], slug).toEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)]);
+    expect([...new Set(manifest.scenes.map(scene => scene.step))], slug).toEqual(steps.map((_, i) => i));
+  }
+});
+
+it('lesson 3.1 keeps still pictures of AVG, the NULL-skipping COUNT and the final SUM', () => {
+  const { query, steps } = lessonBlocks('3-1-count-sum-avg');
+  const stills = readAnimation('3-1-aggregate', query, steps).scenes.filter(scene => scene.step === 2);
+  expect(stills.map(scene => scene.alt)).toEqual(['AVG tính', 'COUNT bỏ', 'SUM cộng'].map(text => expect.stringContaining(text)));
+});
+
+it('lesson 3.2 does not call the table sorted until the last row has moved', () => {
+  const scenes = groupByStory(lessonBlocks('3-2-group-by-pivottable')).scenes.filter(scene => scene.step === 4);
+  const moving = scenes.slice(0, -1);
+  expect(moving.length).toBeGreaterThan(0);
+  expect(moving.map(scene => scene.right[0].title)).toEqual(moving.map(() => 'Đang sắp xếp'));
+  expect(scenes.at(-1)!.right[0].title).toBe('Báo cáo đã sắp xếp');
+});
+
+it('lesson 3.3 states the boundary on the picture and labels HAVING checks as groups', async () => {
+  const lesson = lessonBlocks('3-3-having-loc-sau-khi-gop');
+  const having = havingStory(lesson).scenes.filter(scene => scene.step === 3);
+  for (const scene of having) expect(scene.note).toContain('10 > 10');
+  const container = await experimental_AstroContainer.create();
+  const html = await container.renderToString(AnimatedFlow, { props: { query: lesson.query, steps: lesson.steps, animation: '3-3-having' } });
+  const section = (label: string) => html.split(`aria-label="${label}"`)[1].split('</section>')[0];
+  expect(section('Bước 4: HAVING')).toMatch(/<th scope="col"[^>]*>Nhóm<\/th>/);
+  expect(section('Bước 4: HAVING')).toMatch(/<th scope="row"[^>]*>Cả 6 nhóm<\/th>/);
+  expect(section('Bước 2: WHERE')).toMatch(/<th scope="col"[^>]*>Hồ sơ<\/th>/);
+});
 
 it('all nine animations carry the preceding result into the next step and ship with fresh images', () => {
   const lessons = readLessonFiles().filter(lesson => /^2-[1-9]-/.test(lesson.slug));

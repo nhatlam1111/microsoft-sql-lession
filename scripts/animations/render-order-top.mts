@@ -37,7 +37,7 @@ const alt = [
 let elapsed = 0;
 const stills = story.timings.flatMap(timing => {
   elapsed += timing.leadMs + 100 * (timing.positions - 2) + timing.holdMs;
-  return 'still' in timing ? [{ file: timing.still, at: elapsed - 10 }] : [];
+  return 'still' in timing && timing.still !== undefined ? [{ file: timing.still, at: elapsed - 10 }] : [];
 });
 
 const scratch = mkdtempSync(join(tmpdir(), `${id}-`));

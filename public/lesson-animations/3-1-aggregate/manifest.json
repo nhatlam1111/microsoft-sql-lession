@@ -1,0 +1,60 @@
+{
+  "fingerprint": "750fcacb6af420945821a56e796abfcbbea875f151cad91ef47d7c87c7649543",
+  "sources": [
+    "scripts/animations/level-three/3-1-aggregate.mts",
+    "scripts/animations/level-three/filter-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "339dab2f5201ededec42a5369da4ab34ce1184b525c049c3738e6b4799abd63a",
+    "poster.png": "22121eb4b61ef6f5c391c9cdda19f673f9edd5ca0cc81dbc427f409943e01232",
+    "step-1.png": "22121eb4b61ef6f5c391c9cdda19f673f9edd5ca0cc81dbc427f409943e01232",
+    "step-2.png": "c66308725b5ae529de1318ae223d0def46003980e0394c7e104722c817fd698a",
+    "step-3-1.png": "7baad00200a6c1e1a3bea724a1da58cbe58a7ec53077c425507efb3d47a00169",
+    "step-3-2.png": "1958384b08f7b1fdf86394ae6c054efc39643c159f3d8a221e099ea6d3b41e61",
+    "step-3.png": "bfaa84cd99e666c409146c23a5934c89086d5efc7a3ae1428f064e410a5c1816"
+  },
+  "alt": "Chín đơn đã duyệt bắt đầu tháng 9 được tổng hợp thành một dòng bảy chỉ tiêu; CASE phân biệt đơn từ hai ngày.",
+  "caption": "FROM trích 12 trong 20 đơn: chín đơn đạt và ba đơn bị loại. SELECT dùng đủ 9 đơn. Hai cột CASE là giá trị trung gian để minh họa, không có trong kết quả. Bảng kết quả xoay dọc chỉ để dễ đọc.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Trích 12 đơn: 9 đơn sẽ đạt và 3 đơn sẽ bị loại."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Chuyển nguyên chín dòng đạt sang kết quả WHERE."
+    },
+    {
+      "step": 2,
+      "file": "step-3-1.png",
+      "alt": "SELECT. AVG tính 16.0 ÷ 9 ≈ 1.777…; CAST làm tròn thành 1.78."
+    },
+    {
+      "step": 2,
+      "file": "step-3-2.png",
+      "alt": "SELECT. COUNT bỏ 4 NULL, đếm 5 giá trị 1."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. SUM cộng cả 9 giá trị: 4 × 0.0 + 3 × 2.0 + 2 × 3.0 = 12.0."
+    }
+  ]
+}

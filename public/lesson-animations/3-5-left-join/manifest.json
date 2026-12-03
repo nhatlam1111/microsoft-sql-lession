@@ -1,0 +1,59 @@
+{
+  "fingerprint": "9af57f1b70f2ddcabe0c032fd07f531e717e1eefc75cb7520ed0e99d38fb4b57",
+  "sources": [
+    "scripts/animations/level-three/3-5-left-join.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "cb088286b61001e2c6b0485f051be646d7b72618b0e8a3c8b9e96a699a0a16ba",
+    "poster.png": "68b8f38c9c8b43d9a7bfd65e25250c2f41ceee5a2b0b6427fb3df99dc71ab5ca",
+    "step-1.png": "68b8f38c9c8b43d9a7bfd65e25250c2f41ceee5a2b0b6427fb3df99dc71ab5ca",
+    "step-2.png": "f4dcaa75ec1c2894f0079c3180745b7a5a00beeadb1d4e2376dba711cdf8b918",
+    "step-3.png": "7480d7672f180e1cc1689f5671a369d00fe84e6e9899ca8b178c9df089de698d",
+    "step-4.png": "b9a9fb17a35adcb7486ba6ecf0475c7b53857e1709944770d06d7154005e42be",
+    "step-5.png": "a762a341759341adc2b3fb68773606df8e8b19bcc25ba8c5f4129d545970bd89"
+  },
+  "alt": "LEFT JOIN ghép ba hợp đồng của NV021, giữ NV047 với MaHD NULL; WHERE giữ hai dòng thiếu hợp đồng, SELECT chọn bốn cột và ORDER BY xếp mã tăng dần.",
+  "caption": "Trích hồ sơ và ba trong 55 hợp đồng của NV021; hai hồ sơ không có hợp đồng là NV047 và NV048. Thứ tự trước ORDER BY chỉ để minh họa.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. FROM lấy danh sách hồ sơ gốc."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "LEFT JOIN. Giữ hồ sơ NV047; MaHD phía hợp đồng là NULL."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "WHERE. NV047 có MaHD NULL cũng đi tiếp."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. SELECT đưa cột NgayVaoLam ra kết quả."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. Nhấc cả dòng NV047 lên trước NV048."
+    }
+  ]
+}

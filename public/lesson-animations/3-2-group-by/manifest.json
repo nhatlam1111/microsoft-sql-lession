@@ -1,0 +1,60 @@
+{
+  "fingerprint": "895d1d649fd526cfce40549f98841b441bd4b301c27bd57fbe596d75cb083b8b",
+  "sources": [
+    "scripts/animations/level-three/3-2-group-by.mts",
+    "scripts/animations/level-three/filter-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "27d9cbf7a52261cf56000198d278a096525bf2fba5c63d57f6ceffed39d197e1",
+    "poster.png": "73f0e018b15570da63bb503aa4839cd4f766b89e440e2036c9f353cc20e26d38",
+    "step-1.png": "73f0e018b15570da63bb503aa4839cd4f766b89e440e2036c9f353cc20e26d38",
+    "step-2.png": "3cec157822ba2028617446cbd833db776bd3ae9c49d38fe78b1f0ec695fd712a",
+    "step-3.png": "c9eafbd33e1469f6a8fdf614d9887388ae2f0e68b4966f7a405985c9d1cf4918",
+    "step-4.png": "84504d55f380fb40c95bb751411e2dbb30fe77cd6d9d376b89e1cc25d65032df",
+    "step-5.png": "0d120b8e4633f98ec6112a8b18d72d4386063d1c06432449ae4f76026b24a5e8"
+  },
+  "alt": "NV020 đã nghỉ bị WHERE loại. GROUP BY chuyển đủ hai hồ sơ BGD và năm hồ sơ NS vào nhóm theo mã phòng; COUNT đếm riêng từng nhóm thành BGD, 2 và NS, 5. Sáu nhóm được sắp theo số hồ sơ.",
+  "caption": "Nguồn trích 8 trong 48 hồ sơ; sau lọc là đủ 7 hồ sơ của BGD và NS trong 45 hồ sơ đang làm. Bốn phòng còn lại có 38 hồ sơ, mỗi phòng cũng được đếm riêng. Thứ tự trước ORDER BY chỉ minh họa.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Nguồn có 48 hồ sơ; hình trích 8 hồ sơ."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Chuyển cả bảy hồ sơ đạt sang bảng qua WHERE."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "GROUP BY. Cùng MaPB vào cùng nhóm; ô MaPB gộp lại, từng MaNV vẫn riêng."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. COUNT(*) đếm riêng từng nhóm: BGD 2, NS 5. Bốn nhóm kia cũng đếm riêng, cộng 38 hồ sơ."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. Số hồ sơ giảm dần. Sáu số đang khác nhau nên chưa cần xét mã phòng."
+    }
+  ]
+}

@@ -58,9 +58,9 @@ LEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV
 WHERE hd.MaHD IS NULL
 ORDER BY nv.MaNV ASC;`} />
 
-Sơ đồ theo **thứ tự xử lý logic**. SQL Server tự chọn cách thực thi, và thứ tự dòng trước `ORDER BY` có thể khác hình. Mở `LEFT JOIN` để xem các mã hợp đồng khớp, rồi mở `WHERE` để soi dòng nào được giữ.
+Minh họa theo **thứ tự xử lý logic**. SQL Server tự chọn cách thực thi, và thứ tự dòng trước `ORDER BY` có thể khác hình. Mở **Xem từng bước**, đến `LEFT JOIN` để xem các mã hợp đồng khớp và `WHERE` để soi dòng nào được giữ.
 
-<RunFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaPB, nv.NgayVaoLam
+<AnimatedFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaPB, nv.NgayVaoLam
 FROM NhanVien AS nv
 LEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV
 WHERE hd.MaHD IS NULL
@@ -175,7 +175,7 @@ ORDER BY nv.MaNV ASC;`,
     total: 2,
     inputColumns: ["MaNV","HoTen","MaPB","NgayVaoLam"],
   },
-]} note="Số sau dấu + cho biết còn bao nhiêu dòng hoặc cột chưa hiện trong bảng trích của từng thẻ." />
+]} animation="3-5-left-join" />
 
 Mỗi hợp đồng trong bộ mẫu khớp một hồ sơ, nên có `55` cặp. Hai hồ sơ thiếu hợp đồng góp thêm mỗi hồ sơ một dòng, thành `57` dòng. Chỉ hai dòng thêm này có `hd.MaHD` là `NULL`, nên chúng đi qua bộ lọc. Bảng dưới đánh dấu cả hai hồ sơ theo thứ tự mã.
 
