@@ -7,16 +7,21 @@ import { loadExercises } from './exercises-data';
 import { handleArcadeRun, handleChallenge, handleMe, handleOpen, handleSubmit, type ArcadeDeps } from './arcade';
 import { arcadeServices } from './arcade-config';
 import { loadChallenges } from './arcade-data';
+import { readCodes } from './codes';
+import { ARCADE_CHAPTERS } from '../../src/data/arcade';
 
 const runner = createRunner(configFromEnv(process.env));
+const { codes, adminCodes } = readCodes(process.env);
 const deps: Deps = {
-  codes: (process.env.ACCESS_CODES ?? '').split(',').map(s => s.trim()).filter(Boolean),
+  codes,
   exercises: loadExercises(),
   allow: createLimiter(),
   run: runner.run,
 };
 const arcade: ArcadeDeps = {
   codes: deps.codes,
+  adminCodes,
+  chapters: ARCADE_CHAPTERS,
   allow: deps.allow,
   challenges: loadChallenges(),
   services: arcadeServices(process.env),

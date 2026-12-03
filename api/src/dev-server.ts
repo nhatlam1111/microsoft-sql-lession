@@ -1,4 +1,4 @@
-/** The API on this machine for trying the site: http://localhost:7071/api/…, access code "dev" unless ACCESS_CODES is set. */
+/** The API on this machine for trying the site: http://localhost:7071/api/…, access code "dev" unless ACCESS_CODES is set; ARCADE_ADMIN_CODES adds admin codes. */
 import { createServer, type IncomingMessage } from 'node:http';
 import { createRunner } from './runner';
 import { createLimiter } from './limiter';
@@ -8,15 +8,20 @@ import { handleArcadeRun, handleChallenge, handleMe, handleOpen, handleSubmit, t
 import { arcadeServices } from './arcade-config';
 import { loadChallenges } from './arcade-data';
 import { localConfig, localEnv } from './local-config';
+import { readCodes } from './codes';
+import { ARCADE_CHAPTERS } from '../../src/data/arcade';
 
 const runner = createRunner(localConfig());
+const { codes, adminCodes } = readCodes(localEnv(), 'dev');
 const deps: Deps = {
-  codes: (localEnv().ACCESS_CODES ?? 'dev').split(',').map(s => s.trim()).filter(Boolean),
+  codes,
   exercises: loadExercises(),
   allow: createLimiter(),
   run: runner.run,
 };
-const arcade: ArcadeDeps = { codes: deps.codes, allow: deps.allow, challenges: loadChallenges(), services: arcadeServices(localEnv()) };
+const arcade: ArcadeDeps = {
+  codes: deps.codes, adminCodes, chapters: ARCADE_CHAPTERS, allow: deps.allow, challenges: loadChallenges(), services: arcadeServices(localEnv()),
+};
 
 const CORS = {
   'Access-Control-Allow-Origin': 'http://localhost:4321',

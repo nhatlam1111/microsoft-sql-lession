@@ -4,16 +4,22 @@ import { handleArcadeRun, handleChallenge, handleMe, handleOpen, handleSubmit, l
 import type { RunOutcome } from '../api/src/core';
 import type { ArcadeRunResponse, ChallengeState, MeResponse, OpenResponse, SubmitResponse, TestResult } from '../src/lib/arcade-types';
 import type { LearnerState } from '../api/src/arcade-store';
+import type { ArcadeChapter } from '../src/data/arcade';
 import { fakeChallenge, fakeRun, fakeStore } from './helpers/arcade-fakes';
 
 const first = fakeChallenge('a', 1);
 const second = fakeChallenge('b', 2);
+const intro = { ...fakeChallenge('x', 1), chapter: '3-1' };
+const chapters: ArcadeChapter[] = [
+  { id: '2-1', level: 'co-ban', title: 'A', lesson: 'l', size: 2 },
+  { id: '3-1', level: 'trung-cap', title: 'B', lesson: 'l', size: 1 },
+];
 
 function world(state: Partial<LearnerState> = {}, script: Record<number, Partial<RunOutcome>> = {}) {
   const s = fakeStore(state);
   const r = fakeRun(first, script);
   const deps: ArcadeDeps = {
-    codes: ['abc'], allow: () => true, challenges: [first, second],
+    codes: ['abc', 'adm'], adminCodes: ['adm'], chapters, allow: () => true, challenges: [first, second, intro],
     services: () => ({ store: s.store, run: r.run }),
   };
   return { ...s, ...r, deps };
@@ -23,7 +29,7 @@ const wrong: Partial<RunOutcome> = { shape: { columns: [{ name: 'a', type: 'varc
 
 it('gives a new learner 20 coins', async () => {
   const { deps } = world();
-  expect((await handleMe('abc', deps)).body).toEqual({ ok: true, coins: 20, completed: [] } satisfies MeResponse);
+  expect((await handleMe('abc', deps)).body).toEqual({ ok: true, coins: 20, completed: [], admin: false } satisfies MeResponse);
 });
 
 it('refuses a wrong code and a blocked statement', async () => {
@@ -249,4 +255,52 @@ it('does not call a busy database a used-up allowance', async () => {
   const busy = { ...store, load: async () => { throw new Error('The request limit for the database is 30 and has been reached.'); } };
   const broken: ArcadeDeps = { ...deps, services: () => ({ store: busy, run: deps.services().run }) };
   expect(await handleMe('abc', broken)).toEqual({ status: 503, body: { ok: false, kind: 'unavailable' } });
+});
+
+it('tells the page whether the code is an admin', async () => {
+  const { deps } = world();
+  expect((await handleMe('adm', deps)).body).toEqual({ ok: true, coins: 20, completed: [], admin: true });
+});
+
+it('opens the first challenge of the next level without the levels before it', async () => {
+  const { deps } = world();
+  expect((await handleChallenge('x', 'abc', deps)).body).toMatchObject({ unlocked: true });
+});
+
+it('opens every challenge for an admin and shows every hidden test', async () => {
+  const { deps } = world();
+  const r = (await handleChallenge('b', 'adm', deps)).body as ChallengeState;
+  expect(r.unlocked).toBe(true);
+  expect(r.opened.map(t => t.id)).toEqual([3, 4, 5]);
+});
+
+it('runs and shows every test for an admin', async () => {
+  const { deps, calls } = world();
+  const r = (await handleArcadeRun(asked({ challenge: 'b' }), 'adm', deps)).body as ArcadeRunResponse;
+  expect(calls).toEqual([1, 2, 3, 4, 5]);
+  expect(r.tests.every(t => t.shown)).toBe(true);
+});
+
+it('shows an admin every test on submit and still records it', async () => {
+  const { deps, submissions } = world();
+  const r = (await handleSubmit(asked({ challenge: 'b' }), 'adm', deps)).body as SubmitResponse;
+  expect(r.tests.every(t => t.shown)).toBe(true);
+  expect(submissions).toHaveLength(1);
+});
+
+it('opens a hidden test for an admin without charging or saving it', async () => {
+  const { deps, state } = world();
+  const r = (await handleOpen({ challenge: 'b', test: 3 }, 'adm', deps)).body as OpenResponse;
+  expect(r).toMatchObject({ ok: true, coins: 20, test: { id: 3 } });
+  expect(state.opened).toEqual([]);
+  expect(state.coins).toBe(20);
+});
+
+it('never sends an answer or a catches statement, even to an admin', async () => {
+  const { deps } = world();
+  const replies = [
+    await handleChallenge('b', 'adm', deps), await handleArcadeRun(asked({ challenge: 'b' }), 'adm', deps),
+    await handleSubmit(asked({ challenge: 'b' }), 'adm', deps), await handleOpen({ challenge: 'b', test: 3 }, 'adm', deps),
+  ];
+  for (const r of replies) expect(JSON.stringify(r.body)).not.toMatch(/SELECT TOP 0|"answer"|"catches"/);
 });
