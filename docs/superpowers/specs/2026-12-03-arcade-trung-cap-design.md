@@ -205,3 +205,16 @@ Người dựng chọn tình huống, tên bài và dữ liệu cụ thể trong
 - Cách các island trên trang nhận mã mới (sự kiện trên `window` hay tải lại trang), miễn đúng hành vi ở 5.3.
 - Bố cục hai khối cấp trên trang Luyện SQL và kiểu dáng hộp thoại, theo `src/styles/tokens.css` và `DESIGN.md`.
 - Số dòng dữ liệu mỗi test và số test vượt mức tối thiểu.
+
+## 10. Hiện trạng (2026-12-05)
+
+Đợt 1 đã làm xong trên nhánh `feat/arcade-trung-cap` (rebase lên `origin/main` `3ed9c52`), chưa push. Đã qua kiểm bằng máy, review chương 3-1 và review tích hợp; còn bước người làm khóa học thử 6 bài ở máy (plan Task 10). Bằng chứng: [đợt 1](../../verification/2026-12-03-arcade-trung-cap-dot-1.md); xử lý review: [chương 3-1](../../reviews/2026-12-03-arcade-chuong-3-1-disposition.md), [tích hợp](../../reviews/2026-12-03-arcade-trung-cap-tich-hop-disposition.md).
+
+Những điểm đi xa hơn hoặc khác phần trên:
+
+- Bẫy "`ELSE 0` trong `COUNT(CASE …)`" không dùng được làm hidden test riêng ở 3-1: câu sai chỉ bằng câu đúng khi điều kiện đúng trên mọi dòng, nên unit test sẽ mất ví dụ. Các bài thay bằng bẫy khác cùng chương (đếm nhầm cột, `SUM` ra `NULL`, đổi chỗ hai chỉ tiêu).
+- Đề viết "để trống (NULL)", nói rõ "làm tròn" và giới hạn quy tắc "ghi 0" vào các dòng có trong phạm vi.
+- Mã được giữ trong bộ nhớ của trang khi trình duyệt chặn lưu, kèm thông báo; phản hồi về muộn sau khi đổi mã bị bỏ qua.
+- `check:dist` coi số trong unit test là đã công khai và kiểm cả số chỉ có trong hidden test.
+- `api/src/dev-server.ts` đọc `DEV_SITE_ORIGIN` để site của worktree chạy ở cổng khác 4321.
+- Khi push: hai workflow deploy chạy song song, nên trong vài phút trang 3-1 có thể báo `unknown-exercise` nếu site lên trước API.

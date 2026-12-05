@@ -473,11 +473,21 @@ Expected: bốn lệnh đầu PASS; `npm run check` chỉ còn lỗi đã biết
 
 ### Task 10: Người làm khóa học thử ở máy, rồi xin push
 
-- [ ] **Step 1:** Chạy lại hai server như Task 9 Step 2 với một mã admin dùng một lần; báo người làm khóa học địa chỉ `http://localhost:4321/microsoft-sql-lession/luyen-sql/` và mã đó.
+- [ ] **Step 1:** Chạy lại hai server như Task 9 Step 2 với một mã admin dùng một lần; báo người làm khóa học địa chỉ `http://localhost:4323/microsoft-sql-lession/luyen-sql/` và mã đó.
 - [ ] **Step 2:** Ghi nhận xét; sửa bài theo nhận xét (lặp Task 7 Step 4–7 cho bài bị sửa); ghi nhận xét về mức khó vào mục 2.8 quy ước.
 - [ ] **Step 3:** Cập nhật spec (thêm mục "Hiện trạng" như spec MVP mục 15), plan (mục "Sai khác so với plan" nếu có) và memory `project-course-status`. Commit.
 - [ ] **Step 4:** Nếu PR #15 (`fix/mobile-topnav`) đã merge, rebase nhánh lên `origin/main`, chạy lại Task 9 Step 1 và kiểm menu Tiến độ ở rộng 390 px.
 - [ ] **Step 5:** Khi người làm khóa học ưng: nhắc PR #14 phải merge trước và `ARCADE_ADMIN_CODES` phải được thêm vào Function App; hỏi đồng ý push nhánh và mở PR. Không push khi chưa có câu đồng ý.
+
+## Sai khác so với plan (cập nhật 05/12/2026)
+
+Ghi đủ trong ledger của lượt thực hiện; tóm tắt:
+
+- Task 4: hộp mã được gắn vào `document.body` qua portal; trang bài tải lại cả khi lưu lại đúng mã cũ.
+- Task 6: thêm test tự kiểm regex từ khóa; quy ước ghi bốn kiểu cột áp cho cả hai cấp (theo spec 6.1).
+- Task 7: bỏ các bẫy "`ELSE 0` trong `COUNT(CASE …)`" và "đảo tham số `DATEDIFF`" vì câu sai không thể qua unit test mà vẫn giữ ví dụ; thay bằng bẫy khác cùng chương (xem spec mục 10). Test ghim danh sách chương trong `tests/arcade-play.test.ts` thêm 3-1.
+- Task 8: theo review chương 3-1, sửa chữ ở năm đề, bỏ hai bẫy `LIKE` trùng kiểu, tách một hidden test gộp hai bẫy.
+- Task 9: sửa `scripts/check-dist.mjs` (báo nhầm số đã công khai, rồi theo review tích hợp kiểm cả số chỉ có trong hidden test); `dev-server` đọc `DEV_SITE_ORIGIN` vì cổng 4321 đang do phiên khác dùng, site của nhánh chạy ở 4323; hai bản sửa focus và các bản sửa theo review tích hợp (bỏ phản hồi về muộn, giữ mã khi bộ nhớ bị chặn, giữ bản nháp, focus sau Xóa mã, kéo chọn chữ); thêm test chặn từ khóa của bài sau trong cùng cấp. Nhánh được rebase lên `origin/main` `3ed9c52` sau khi PR #14 merge.
 
 ## Đợt 2 (sau khi đợt 1 phát hành)
 
