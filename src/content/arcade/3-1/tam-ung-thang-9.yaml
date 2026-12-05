@@ -1,0 +1,62 @@
+id: tam-ung-thang-9
+chapter: '3-1'
+order: 1
+title: Tạm ứng chi trong tháng 9
+difficulty: de
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like, 3-1-count-sum-avg ]
+prompt: >-
+  Kế toán đối chiếu sổ quỹ tháng 9/2026 với bảng PhieuTamUng, mỗi phiếu tạm ứng một dòng. Lấy một dòng gồm số phiếu và tổng số tiền của các phiếu có ngày chi từ 01/09/2026 đến hết 30/09/2026.
+columns: [ Số phiếu, Tổng tiền ]
+ordered: false
+tables:
+  PhieuTamUng:
+    MaPhieu: varchar(12) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    NgayChi: date NOT NULL
+    SoTien: decimal(12,0) NOT NULL
+answer: "SELECT COUNT(*) AS [Số phiếu], SUM(SoTien) AS [Tổng tiền] FROM PhieuTamUng WHERE NgayChi >= '20260901' AND NgayChi < '20261001'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      PhieuTamUng:
+        - [ "TU2609-001", "NV014", "2026-09-03", 3000000 ]
+        - [ "TU2609-002", "NV027", "2026-09-15", 1500000 ]
+    expected: [ [ 2, "4500000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      PhieuTamUng:
+        - [ "TU2609-005", "NV008", "2026-09-10", 2000000 ]
+        - [ "TU2609-006", "NV031", "2026-09-22", 5000000 ]
+        - [ "TU2609-007", "NV014", "2026-09-25", 800000 ]
+    expected: [ [ 3, "7800000" ] ]
+  - id: 3
+    catches: "SELECT COUNT(*), SUM(SoTien) FROM PhieuTamUng WHERE NgayChi >= '20260901' AND NgayChi < '20260930'"
+    rows:
+      PhieuTamUng:
+        - [ "TU2609-011", "NV002", "2026-09-30", 4200000 ]
+        - [ "TU2609-012", "NV019", "2026-09-12", 1000000 ]
+    expected: [ [ 2, "5200000" ] ]
+  - id: 4
+    catches: "SELECT COUNT(*), SUM(SoTien) FROM PhieuTamUng WHERE NgayChi >= '20260901' AND NgayChi <= '20261001'"
+    rows:
+      PhieuTamUng:
+        - [ "TU2610-001", "NV005", "2026-10-01", 2500000 ]
+        - [ "TU2609-021", "NV011", "2026-09-18", 1800000 ]
+    expected: [ [ 1, "1800000" ] ]
+  - id: 5
+    catches: "SELECT COUNT(*), SUM(SoTien) FROM PhieuTamUng"
+    rows:
+      PhieuTamUng:
+        - [ "TU2608-031", "NV020", "2026-08-31", 3500000 ]
+        - [ "TU2609-031", "NV020", "2026-09-01", 1200000 ]
+    expected: [ [ 1, "1200000" ] ]
+  - id: 6
+    catches: "SELECT COUNT(*), SUM(SoTien) FROM PhieuTamUng WHERE MONTH(NgayChi) = 9"
+    rows:
+      PhieuTamUng:
+        - [ "TU2509-041", "NV014", "2025-09-20", 2000000 ]
+        - [ "TU2609-041", "NV033", "2026-09-05", 600000 ]
+    expected: [ [ 1, "600000" ] ]
+resultTypes: [ "int", "decimal" ]

@@ -25,7 +25,7 @@ button { font: inherit; color: inherit; }
 :where(.top-search, .top-btn, .side-level, .side-lessons a, .btn-done, .btn-flag, .btn-link, .pn a,
   .toc a, .rp-btn, .rp-station button, .rp-lessons a, .rp-ghost, .pm-menu button, .mm-tool,
   .mm-area, .mm-lesson, .ld-close, .ld-pre button, .ld-go, .dbd-close, .sd-results li,
-  .ws-btn, .ws-code input, .ex-step, .exl-go, .rf-card, .rf-close, .sql-copy) {
+  .ws-btn, .ws-code input, .acd-body input, .ex-step, .exl-go, .rf-card, .rf-close, .sql-copy) {
   transition: background-color var(--motion-fast) var(--ease-ui), color var(--motion-fast) var(--ease-ui),
     border-color var(--motion-fast) var(--ease-ui), box-shadow var(--motion-fast) var(--ease-ui);
 }

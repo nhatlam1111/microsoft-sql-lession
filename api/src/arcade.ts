@@ -1,7 +1,7 @@
 /** Arcade's request handling, free of Azure and of the database driver so it can be tested with fakes. */
 import { createHash } from 'node:crypto';
-import { ARCADE_RULES } from '../../src/data/arcade';
-import { isUnlocked, publicTest } from '../../src/lib/arcade-play';
+import { ARCADE_RULES, type ArcadeChapter } from '../../src/data/arcade';
+import { isUnlocked, levelPlayOrder, publicTest } from '../../src/lib/arcade-play';
 import type {
   ArcadeRunResponse, Challenge, ChallengeState, ChallengeTest, MeResponse, OpenResponse, SubmitResponse, TestResult,
 } from '../../src/lib/arcade-types';
@@ -14,7 +14,12 @@ import type { LearnerState, Store } from './arcade-store';
 import { GRADED_ROWS, SHOWN_ROWS, fail, type Reply, type RunOutcome } from './core';
 
 export interface ArcadeDeps {
+  /** Every code that may call, admin codes included. */
   codes: string[];
+  /** Codes that see every challenge and every hidden test without paying. */
+  adminCodes: string[];
+  /** Each level unlocks on its own. */
+  chapters: ArcadeChapter[];
   allow: (code: string) => boolean;
   /** In play order. */
   challenges: Challenge[];
@@ -45,11 +50,16 @@ async function guarded<T>(work: () => Promise<Reply<T>>): Promise<Reply<T>> {
   }
 }
 
-const unlocked = (deps: ArcadeDeps, state: LearnerState, id: string) =>
-  isUnlocked(deps.challenges.map(c => c.id), new Set(state.completed), id);
+const isAdmin = (deps: ArcadeDeps, code: string) => deps.adminCodes.includes(code);
 
-const openedIn = (state: LearnerState, challenge: string) =>
-  new Set(state.opened.filter(o => o.challenge === challenge).map(o => o.test));
+const unlocked = (deps: ArcadeDeps, code: string, state: LearnerState, id: string) =>
+  isAdmin(deps, code) || isUnlocked(levelPlayOrder(deps.chapters, deps.challenges, id), new Set(state.completed), id);
+
+/** The hidden tests this code may see: the ones it opened, or all of them for an admin. */
+const openedIn = (deps: ArcadeDeps, code: string, state: LearnerState, challenge: Challenge) =>
+  isAdmin(deps, code)
+    ? new Set(challenge.tests.filter(t => !t.visible).map(t => t.id))
+    : new Set(state.opened.filter(o => o.challenge === challenge.id).map(o => o.test));
 
 function readStatement(body: unknown, code: string | null, deps: ArcadeDeps): Failure | { challenge: Challenge; sql: string } {
   const b = body as { challenge?: unknown; sql?: unknown } | null;
@@ -100,7 +110,7 @@ export function handleMe(code: string | null, deps: ArcadeDeps): Promise<Reply<M
     const refused = admit(code, deps);
     if (refused) return refused;
     const { coins, completed } = await deps.services().store.load(learnerId(code!));
-    return { status: 200, body: { ok: true, coins, completed } };
+    return { status: 200, body: { ok: true, coins, completed, admin: isAdmin(deps, code!) } };
   });
 }
 
@@ -113,11 +123,11 @@ export function handleChallenge(id: string, code: string | null, deps: ArcadeDep
     const { store } = deps.services();
     const learner = learnerId(code!);
     const state = await store.load(learner);
-    if (!unlocked(deps, state, id)) {
+    if (!unlocked(deps, code!, state, id)) {
       return { status: 200, body: { ok: true, unlocked: false, completed: false, coins: state.coins, lastSql: null, lastFailed: null, opened: [] } };
     }
     const last = await store.lastSubmission(learner, id);
-    const opened = openedIn(state, id);
+    const opened = openedIn(deps, code!, state, challenge);
     return {
       status: 200,
       body: {
@@ -136,8 +146,8 @@ export function handleArcadeRun(body: unknown, code: string | null, deps: Arcade
     const { challenge } = p;
     const { store, run } = deps.services();
     const state = await store.load(learnerId(code!));
-    if (!unlocked(deps, state, challenge.id)) return fail('locked');
-    const opened = openedIn(state, challenge.id);
+    if (!unlocked(deps, code!, state, challenge.id)) return fail('locked');
+    const opened = openedIn(deps, code!, state, challenge);
     const tests = challenge.tests.filter(t => t.visible || opened.has(t.id));
     const results = await runTests(challenge, tests, p.sql, run, () => true);
     return Array.isArray(results) ? { status: 200, body: { ok: true, tests: results } } : results;
@@ -152,8 +162,8 @@ export function handleSubmit(body: unknown, code: string | null, deps: ArcadeDep
     const { store, run } = deps.services();
     const learner = learnerId(code!);
     const state = await store.load(learner);
-    if (!unlocked(deps, state, challenge.id)) return fail('locked');
-    const opened = openedIn(state, challenge.id);
+    if (!unlocked(deps, code!, state, challenge.id)) return fail('locked');
+    const opened = openedIn(deps, code!, state, challenge);
     const results = await runTests(challenge, challenge.tests, sql, run, t => t.visible || opened.has(t.id));
     if (!Array.isArray(results)) return results;
     const failed = results.filter(r => !r.passed).map(r => r.id);
@@ -177,7 +187,9 @@ export function handleOpen(body: unknown, code: string | null, deps: ArcadeDeps)
     const { store } = deps.services();
     const learner = learnerId(code!);
     const state = await store.load(learner);
-    if (!unlocked(deps, state, challenge.id)) return fail('locked');
+    if (!unlocked(deps, code!, state, challenge.id)) return fail('locked');
+    // An admin sees every hidden test already; an old tab's Open button must not charge or save anything.
+    if (isAdmin(deps, code!)) return { status: 200, body: { ok: true, coins: state.coins, test: publicTest(test) } };
     const outcome = await store.open(learner, challenge.id, test.id, ARCADE_RULES.openCost);
     if (outcome === 'not-enough-coins') return fail('not-enough-coins');
     // Read again: another tab may have opened this test or spent coins since the first read.

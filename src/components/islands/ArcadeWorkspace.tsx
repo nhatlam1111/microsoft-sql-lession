@@ -5,6 +5,7 @@ import { arcadeUrl, testRows } from '../../lib/arcade-view';
 import { editorKeyAction } from '../../lib/editor-keys';
 import { ASK_CODE, MESSAGES, WAITING } from '../../lib/exercise-messages';
 import { loadAccessCode, loadArcadeDraft, saveAccessCode, saveArcadeDraft } from '../../lib/exercise-storage';
+import { STALE, createLatest, onAccessCodeChange, readAccessCode } from '../../lib/access-code';
 import type { ApiFailure } from '../../lib/exercise-types';
 import ArcadeTests from './ArcadeTests';
 import SqlEditor from './SqlEditor';
@@ -39,6 +40,20 @@ export default function ArcadeWorkspace({ challenge, apiBase, nextId }: Props) {
   const [submitted, setSubmitted] = useState<SubmitResponse | null>(null);
   const [selected, setSelected] = useState(challenge.tests[0]?.id ?? 1);
   const [opening, setOpening] = useState(false);
+  // Bumped when the code box saves, so saving the same code again still reloads.
+  const [reload, setReload] = useState(0);
+  // A run, submit or open still waiting when the code changes belongs to the old code: its reply is dropped.
+  const latest = useMemo(createLatest, []);
+
+  // A new code is another learner: drop what the old one saw, then load this challenge again for the new one.
+  useEffect(() => onAccessCodeChange(() => {
+    latest.reset();
+    setState(null); setResults(null); setRanSql(null); setSubmitted(null); setFailure(null);
+    setBusy(null); setSlow(false); setOpening(false);
+    // What the learner typed is saved as a draft; the new code's last submission must not replace it.
+    hadDraft.current = loadArcadeDraft(id) !== null;
+    setCode(readAccessCode()); setReload(n => n + 1);
+  }), [id, latest]);
 
   const refuse = (r: ApiFailure) => {
     if (r.kind === 'bad-code') { saveAccessCode(null); setCode(null); setState(null); }
@@ -59,7 +74,7 @@ export default function ArcadeWorkspace({ challenge, apiBase, nextId }: Props) {
       if (r.lastSql !== null && !hadDraft.current) setSql(r.lastSql);
     })();
     return () => { live = false; };
-  }, [client, id, code]);
+  }, [client, id, code, reload]);
 
   const change = (text: string) => { setSql(text); setSubmitted(null); saveArcadeDraft(id, text); };
 
@@ -68,7 +83,8 @@ export default function ArcadeWorkspace({ challenge, apiBase, nextId }: Props) {
     if (!code) { codeField.current?.focus(); return; }
     setBusy(action); setSlow(false); setFailure(null); setSubmitted(null);
     const onSlow = () => setSlow(true);
-    const r = action === 'run' ? await client.run(id, sql, code, onSlow) : await client.submit(id, sql, code, onSlow);
+    const r = await latest.run(() => (action === 'run' ? client.run(id, sql, code, onSlow) : client.submit(id, sql, code, onSlow)));
+    if (r === STALE) return;
     setBusy(null); setSlow(false);
     if (!r.ok) { refuse(r); return; }
     setResults(r.tests);
@@ -87,7 +103,8 @@ export default function ArcadeWorkspace({ challenge, apiBase, nextId }: Props) {
   async function open(test: number) {
     if (!code || opening) return;
     setOpening(true); setFailure(null);
-    const r = await client.open(id, test, code);
+    const r = await latest.run(() => client.open(id, test, code));
+    if (r === STALE) return;
     setOpening(false);
     if (!r.ok) { refuse(r); return; }
     setState(old => old && { ...old, coins: r.coins, opened: [...old.opened, r.test] });

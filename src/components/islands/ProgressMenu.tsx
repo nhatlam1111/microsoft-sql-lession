@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { onAccessCodeChange, readAccessCode, storeAccessCode } from '../../lib/access-code';
+import AccessCodeDialog from './AccessCodeDialog';
 import { actions } from '../../lib/progress-store';
 import { exportFileName } from '../../lib/progress';
 import { EVENTS, emit } from '../../lib/events';
@@ -9,12 +12,17 @@ const PROBLEM_TEXT = {
   corrupt: 'Không đọc được tiến độ đã lưu. Bản cũ vẫn được giữ lại trong trình duyệt; nếu có file đã xuất, hãy nhập lại.',
 };
 
+const CODE_NOT_SAVED = 'Trình duyệt đang chặn lưu dữ liệu, nên mã chỉ dùng được đến khi tải lại trang.';
+
 export default function ProgressMenu({ nums }: { nums: string[] }) {
   const { problem } = useProgress(nums);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [codeBox, setCodeBox] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -25,11 +33,26 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
     return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
   }, [open]);
 
+  // Luyện SQL's Đổi mã button opens the same box; the box reads the code again each time it opens.
+  useEffect(() => {
+    const onOpen = () => { setCode(readAccessCode()); setCodeBox(true); };
+    window.addEventListener(EVENTS.openAccessCode, onOpen);
+    const stop = onAccessCodeChange(() => setCode(readAccessCode()));
+    return () => { window.removeEventListener(EVENTS.openAccessCode, onOpen); stop(); };
+  }, []);
+
   useEffect(() => {
     if (!message) return;
     const t = setTimeout(() => setMessage(null), 5000);
     return () => clearTimeout(t);
   }, [message]);
+
+  // The menu item disappears with the menu, so the box hands focus back to the Tiến độ button when it closes.
+  const openCodeBox = () => { toggleRef.current?.focus(); setOpen(false); setCode(readAccessCode()); setCodeBox(true); };
+  const keepCode = (next: string | null) => {
+    if (!storeAccessCode(next) && next !== null) setMessage(CODE_NOT_SAVED);
+    setCodeBox(false);
+  };
 
   const exportFile = () => {
     setOpen(false);
@@ -67,11 +90,12 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
 
   return (
     <div className="pm" ref={rootRef}>
-      <button type="button" className="top-btn pm-toggle" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(o => !o)}>
+      <button type="button" ref={toggleRef} className="top-btn pm-toggle" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(o => !o)}>
         Tiến độ
       </button>
       {open && (
         <ul className="pm-menu" role="menu">
+          <li><button type="button" role="menuitem" onClick={openCodeBox}>Mã truy cập…</button></li>
           <li><button type="button" role="menuitem" onClick={exportFile}>Xuất tiến độ ra file</button></li>
           <li><button type="button" role="menuitem" onClick={() => { setOpen(false); fileRef.current?.click(); }}>Nhập tiến độ từ file</button></li>
           <li><button type="button" role="menuitem" onClick={loadDemo}>Xem thử với tiến độ mẫu</button></li>
@@ -80,6 +104,10 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
       )}
       <input ref={fileRef} type="file" accept=".json,application/json" hidden
         onChange={e => { void importFile(e.target.files?.[0]); e.target.value = ''; }} />
+      {codeBox && createPortal(
+        <AccessCodeDialog open code={code} onSave={keepCode} onForget={() => keepCode(null)} onClose={() => setCodeBox(false)} />,
+        document.body,
+      )}
       {message && <p className="pm-message" role="status">{message}</p>}
       {problem && <p className="pm-problem" role="alert">{PROBLEM_TEXT[problem]}</p>}
     </div>

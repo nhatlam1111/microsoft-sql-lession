@@ -256,6 +256,13 @@
 .dbd-head p { margin: 0; font-size: 13px; color: var(--ink-3); }
 .dbd-close { position: absolute; top: 14px; right: 16px; width: 36px; height: 36px; border: 0; border-radius: var(--radius-s); background: none; color: var(--ink-2); font-size: 22px; line-height: 1; cursor: pointer; }
 .dbd-close:hover { background: var(--surface-hover); color: var(--ink); }
+.acd { width: min(440px, 100%); }
+.acd-body { display: grid; gap: 10px; padding: 18px 24px 22px; font-size: 14px; }
+.acd-current { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; }
+.acd-current code { font-family: var(--font-code); letter-spacing: .04em; }
+.acd-body label { font-weight: 600; }
+.acd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.acd-note { margin: 0; font-size: 13px; color: var(--ink-3); }
 .dbd-scroll { overflow: auto; padding: 14px 20px 20px; }
 .dbd-scroll:focus-visible { outline-offset: -3px; }
 .er { position: relative; flex: none; font-family: var(--font-tool); }

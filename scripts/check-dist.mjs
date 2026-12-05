@@ -101,19 +101,20 @@ export function findAnswerLeaks(files, answers) {
   }).map(f => f.path);
 }
 
-const textCells = tests => tests
-  .flatMap(t => [...Object.values(t.rows ?? {}).flat(2), ...(t.expected ?? []).flat()])
-  .filter(v => typeof v === 'string');
+const cells = tests => tests.flatMap(t => [...Object.values(t.rows ?? {}).flat(2), ...(t.expected ?? []).flat()]);
+// Numbers count too: an amount such as 4200000 in a hidden test is as much a leak as a name.
+const textCells = tests => cells(tests).filter(v => typeof v === 'string' || typeof v === 'number').map(String);
 
 /**
  * Text that sits in a challenge's hidden tests and nowhere the learner may see it.
- * Short values and numbers are left out: they turn up in any page by chance. So this is a second line of defence;
+ * Values shorter than four characters are left out: they turn up in any page by chance. So this is a second line of defence;
  * the first is publicChallenge, which never hands hidden tests to a page.
  * @param {{ title: string; prompt: string; tests: { visible?: boolean; rows?: object; expected?: unknown[][] }[] }} challenge
  * @returns {string[]}
  */
 export function hiddenOnlyValues(challenge) {
-  const shown = new Set(textCells(challenge.tests.filter(t => t.visible)));
+  // A unit test may show an amount as a number that a hidden expected result holds as text, such as 350000 and "350000".
+  const shown = new Set(cells(challenge.tests.filter(t => t.visible)).filter(v => v !== null).map(String));
   const page = `${challenge.title} ${challenge.prompt}`;
   return [...new Set(textCells(challenge.tests.filter(t => !t.visible)))]
     .filter(v => v.length >= 4 && !shown.has(v) && !page.includes(v));

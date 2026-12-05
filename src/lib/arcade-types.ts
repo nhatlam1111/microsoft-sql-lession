@@ -43,7 +43,8 @@ export type TestResult =
   | { id: number; shown: true; passed: boolean; reason: string | null; columns: string[]; rows: Cell[][]; truncated: boolean; error: string | null; ms: number }
   | { id: number; shown: false; passed: boolean };
 
-export interface MeResponse { ok: true; coins: number; completed: string[] }
+/** `admin` only changes what the page shows; the API decides what an admin may do. */
+export interface MeResponse { ok: true; coins: number; completed: string[]; admin: boolean }
 
 export interface ChallengeState {
   ok: true;
