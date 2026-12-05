@@ -208,7 +208,7 @@ Người dựng chọn tình huống, tên bài và dữ liệu cụ thể trong
 
 ## 10. Hiện trạng (2026-12-05)
 
-Đợt 1 đã làm xong trên nhánh `feat/arcade-trung-cap` (rebase lên `origin/main` `3ed9c52`), chưa push. Đã qua kiểm bằng máy, review chương 3-1 và review tích hợp; còn bước người làm khóa học thử 6 bài ở máy (plan Task 10). Bằng chứng: [đợt 1](../../verification/2026-12-03-arcade-trung-cap-dot-1.md); xử lý review: [chương 3-1](../../reviews/2026-12-03-arcade-chuong-3-1-disposition.md), [tích hợp](../../reviews/2026-12-03-arcade-trung-cap-tich-hop-disposition.md).
+Đợt 1 đã làm xong trên nhánh `feat/arcade-trung-cap` (rebase lên `origin/main` `3ed9c52`), chưa push. Đã qua kiểm bằng máy, review chương 3-1 và review tích hợp. Ngày 05/12/2026 người làm khóa học thử 6 bài ở máy, duyệt không yêu cầu sửa, và đồng ý push nhánh để mở PR; merge vào `main` (đăng web) là bước riêng. Bằng chứng: [đợt 1](../../verification/2026-12-03-arcade-trung-cap-dot-1.md); xử lý review: [chương 3-1](../../reviews/2026-12-03-arcade-chuong-3-1-disposition.md), [tích hợp](../../reviews/2026-12-03-arcade-trung-cap-tich-hop-disposition.md).
 
 Những điểm đi xa hơn hoặc khác phần trên:
 

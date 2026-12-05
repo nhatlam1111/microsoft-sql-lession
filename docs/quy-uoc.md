@@ -131,6 +131,7 @@ Mọi quy ước khi viết bài, review bài và làm việc với database c�
 - **Cấp Trung cấp** ra đề khó, thách đố, nhưng công bằng:
     - Câu đầu đề nói ai cần gì, để làm gì (đối chiếu sổ, chốt danh sách, báo cáo kỳ); mã, tên, ngày, số tiền trông như dữ liệu thật. Không trùng 18 bài tập của bài 3.1–3.5.
     - Mỗi đề kết tối đa hai bảng; danh mục luôn khai `PRIMARY KEY`. Không dùng `COUNT(DISTINCT …)`, `RIGHT JOIN`, `FULL JOIN`, `EXISTS`, `ROUND`, `OVER`, subquery; `npm test` chặn các từ khóa này.
+    - Sáu bài chương 3-1 được người làm khóa học thử và duyệt ngày 05/12/2026; dùng làm mẫu mức khó cho các chương sau.
     - **Dễ:** cấu trúc mới của chương trên một yêu cầu thẳng. **Vừa:** thêm ít nhất một kiến thức chương trước, hidden test có ít nhất một bẫy chính của chương. **Khó:** phối ít nhất ba kiến thức đã học, học viên tự suy ra phạm vi dòng hoặc cách tính, hidden test bắt ít nhất hai bẫy khác nhau; mọi điều cần để làm đúng đều có trong đề.
 - Sau mỗi chương, chạy `npm --prefix api run check:arcade -- <chương>`, đọc lại `expected` bằng mắt, rồi review theo §4.5 như một bài: làm từng đề như người mới chỉ học tới chương đó, trước khi xem `answer`.
 
