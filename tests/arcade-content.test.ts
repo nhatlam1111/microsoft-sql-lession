@@ -48,6 +48,24 @@ it('uses no keyword the Trung cấp lessons have not taught yet', () => {
   }
 });
 
+// Keywords a later lesson of the same level teaches: 3.2 GROUP BY, 3.3 HAVING, 3.4 INNER JOIN, 3.5 LEFT JOIN.
+const LATER_IN_LEVEL: Record<string, RegExp> = {
+  '3-1': /\bGROUP\s+BY\b|\bHAVING\b|\bJOIN\b/i,
+  '3-2': /\bHAVING\b|\bJOIN\b/i,
+  '3-3': /\bJOIN\b/i,
+  '3-4': /\bLEFT\s+(OUTER\s+)?JOIN\b/i,
+};
+
+it('uses no keyword a later lesson of its level teaches', () => {
+  expect('SELECT MaPB, COUNT(*) FROM T GROUP BY MaPB').toMatch(LATER_IN_LEVEL['3-1']);
+  expect('SELECT a FROM T INNER JOIN U ON U.k = T.k').not.toMatch(LATER_IN_LEVEL['3-4']);
+  for (const c of readChallengeFiles()) {
+    const later = LATER_IN_LEVEL[c.chapter];
+    if (!later) continue;
+    for (const sql of [c.answer, ...c.tests.map(t => t.catches ?? '')]) expect(sql, c.id).not.toMatch(later);
+  }
+});
+
 it('the keyword guard catches what it is meant to catch', () => {
   for (const sql of ['SELECT COUNT(DISTINCT MaNV) FROM T', 'SELECT a FROM T RIGHT JOIN U ON 1 = 1', 'SELECT ROUND(a, 2) FROM T',
     'SELECT a FROM T WHERE EXISTS (SELECT 1 FROM U)', 'SELECT SUM(a) OVER () FROM T', 'SELECT a FROM (SELECT a FROM T) AS x']) {

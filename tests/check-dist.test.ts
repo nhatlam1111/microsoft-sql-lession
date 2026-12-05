@@ -81,7 +81,19 @@ it('does not count a hidden amount the unit tests already show as a number', () 
       { rows: { T: [['B', 420000]] }, expected: [['350000'], ['4200000']] },
     ],
   };
+  expect(hiddenOnlyValues(money)).toEqual(['420000', '4200000']);
+});
+
+it('also lists long numbers only hidden tests hold', () => {
+  const money = {
+    title: 't', prompt: 'p',
+    tests: [
+      { visible: true, rows: { T: [['A', 350000]] }, expected: [['350000']] },
+      { rows: { T: [['B', 4200000], ['C', 12]] }, expected: [['B']] },
+    ],
+  };
   expect(hiddenOnlyValues(money)).toEqual(['4200000']);
+  expect(findHiddenLeaks('<main><td>4200000</td></main>', ['4200000'])).toEqual(['4200000']);
 });
 
 it('finds a hidden value in a built page, however it was escaped', () => {

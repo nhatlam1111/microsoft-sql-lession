@@ -1,7 +1,7 @@
 import { it, expect, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { cleanCode, maskCode, storeAccessCode } from '../src/lib/access-code';
+import { STALE, cleanCode, createLatest, maskCode, readAccessCode, storeAccessCode } from '../src/lib/access-code';
 import { loadAccessCode } from '../src/lib/exercise-storage';
 import AccessCodeDialog from '../src/components/islands/AccessCodeDialog';
 
@@ -53,4 +53,27 @@ it('shows the code masked, and an empty box when there is none', () => {
   expect(html('abcdef12')).not.toContain('abcdef12');
   expect(html(null)).toContain('Chưa có mã');
   expect(html(null)).toMatch(/<button[^>]*disabled[^>]*>Xóa mã khỏi máy này/);
+});
+
+it('drops a reply that comes back after the code changed', async () => {
+  const latest = createLatest();
+  let finish!: (value: string) => void;
+  const pending = latest.run(() => new Promise<string>(done => { finish = done; }));
+  latest.reset();
+  finish('old');
+  expect(await pending).toBe(STALE);
+  expect(await latest.run(async () => 'new')).toBe('new');
+});
+
+it('says whether the code was kept, and keeps it for this page when storage is blocked', () => {
+  const fail = () => { throw new Error('blocked'); };
+  const blocked = { getItem: fail, setItem: fail, removeItem: fail } as unknown as Storage;
+  const storage = memoryStorage();
+  expect(storeAccessCode('k1', { storage, notify() {} })).toBe(true);
+  storage.removeItem('sqlserver-course:access-code');
+  expect(readAccessCode(storage)).toBeNull();
+  expect(storeAccessCode('k2', { storage: blocked, notify() {} })).toBe(false);
+  expect(readAccessCode(blocked)).toBe('k2');
+  storeAccessCode(null, { storage: blocked, notify() {} });
+  expect(readAccessCode(blocked)).toBeNull();
 });

@@ -102,11 +102,12 @@ export function findAnswerLeaks(files, answers) {
 }
 
 const cells = tests => tests.flatMap(t => [...Object.values(t.rows ?? {}).flat(2), ...(t.expected ?? []).flat()]);
-const textCells = tests => cells(tests).filter(v => typeof v === 'string');
+// Numbers count too: an amount such as 4200000 in a hidden test is as much a leak as a name.
+const textCells = tests => cells(tests).filter(v => typeof v === 'string' || typeof v === 'number').map(String);
 
 /**
  * Text that sits in a challenge's hidden tests and nowhere the learner may see it.
- * Short values and numbers are left out: they turn up in any page by chance. So this is a second line of defence;
+ * Values shorter than four characters are left out: they turn up in any page by chance. So this is a second line of defence;
  * the first is publicChallenge, which never hands hidden tests to a page.
  * @param {{ title: string; prompt: string; tests: { visible?: boolean; rows?: object; expected?: unknown[][] }[] }} challenge
  * @returns {string[]}

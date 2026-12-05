@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { ArcadeChapter, ArcadeLevel } from '../../data/arcade';
-import { onAccessCodeChange } from '../../lib/access-code';
+import { onAccessCodeChange, readAccessCode } from '../../lib/access-code';
 import { createArcadeClient } from '../../lib/arcade-client';
 import type { MeResponse } from '../../lib/arcade-types';
 import {
@@ -103,9 +103,21 @@ export default function ArcadeHome({ levels, chapters, cards, apiBase }: Props) 
   // Bumped when the code box saves, so saving the same code again still reloads.
   const [reload, setReload] = useState(0);
 
+  // Forgetting the code removes Đổi mã, which opened the box, so focus moves to the code field that takes its place.
+  const [focusField, setFocusField] = useState(false);
+  const codeField = useRef<HTMLInputElement>(null);
+
   useEffect(() => onAccessCodeChange(() => {
-    setMe(null); setFailure(null); setCode(loadAccessCode()); setReload(n => n + 1);
+    const next = readAccessCode();
+    setMe(null); setFailure(null); setCode(next); setReload(n => n + 1);
+    if (next === null) setFocusField(true);
   }), []);
+
+  useEffect(() => {
+    if (!focusField || code) return;
+    codeField.current?.focus();
+    setFocusField(false);
+  }, [focusField, code]);
 
   useEffect(() => {
     if (!code) return;
@@ -151,7 +163,7 @@ export default function ArcadeHome({ levels, chapters, cards, apiBase }: Props) 
       {!code && (
         <form className="ws-code" onSubmit={submitCode} noValidate>
           <label htmlFor="ac-code-input">{ASK_CODE}</label>
-          <input id="ac-code-input" value={codeInput} onChange={e => setCodeInput(e.target.value)} autoComplete="off" spellCheck={false} />
+          <input id="ac-code-input" ref={codeField} value={codeInput} onChange={e => setCodeInput(e.target.value)} autoComplete="off" spellCheck={false} />
           <button type="submit" className="ws-btn">Lưu mã</button>
         </form>
       )}

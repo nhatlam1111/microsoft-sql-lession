@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { onAccessCodeChange, storeAccessCode } from '../../lib/access-code';
-import { loadAccessCode } from '../../lib/exercise-storage';
+import { onAccessCodeChange, readAccessCode, storeAccessCode } from '../../lib/access-code';
 import AccessCodeDialog from './AccessCodeDialog';
 import { actions } from '../../lib/progress-store';
 import { exportFileName } from '../../lib/progress';
@@ -12,6 +11,8 @@ const PROBLEM_TEXT = {
   unavailable: 'Trình duyệt đang chặn lưu dữ liệu, nên tiến độ không được giữ lại khi chuyển trang hay đóng trang. Hãy dùng trình duyệt khác hoặc tắt chế độ ẩn danh.',
   corrupt: 'Không đọc được tiến độ đã lưu. Bản cũ vẫn được giữ lại trong trình duyệt; nếu có file đã xuất, hãy nhập lại.',
 };
+
+const CODE_NOT_SAVED = 'Trình duyệt đang chặn lưu dữ liệu, nên mã chỉ dùng được đến khi tải lại trang.';
 
 export default function ProgressMenu({ nums }: { nums: string[] }) {
   const { problem } = useProgress(nums);
@@ -32,11 +33,11 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
     return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
   }, [open]);
 
-  // Luyện SQL's Đổi mã button opens the same box; a wrong code cleared elsewhere shows here too.
+  // Luyện SQL's Đổi mã button opens the same box; the box reads the code again each time it opens.
   useEffect(() => {
-    const onOpen = () => { setCode(loadAccessCode()); setCodeBox(true); };
+    const onOpen = () => { setCode(readAccessCode()); setCodeBox(true); };
     window.addEventListener(EVENTS.openAccessCode, onOpen);
-    const stop = onAccessCodeChange(() => setCode(loadAccessCode()));
+    const stop = onAccessCodeChange(() => setCode(readAccessCode()));
     return () => { window.removeEventListener(EVENTS.openAccessCode, onOpen); stop(); };
   }, []);
 
@@ -47,8 +48,11 @@ export default function ProgressMenu({ nums }: { nums: string[] }) {
   }, [message]);
 
   // The menu item disappears with the menu, so the box hands focus back to the Tiến độ button when it closes.
-  const openCodeBox = () => { toggleRef.current?.focus(); setOpen(false); setCode(loadAccessCode()); setCodeBox(true); };
-  const keepCode = (next: string | null) => { storeAccessCode(next); setCodeBox(false); };
+  const openCodeBox = () => { toggleRef.current?.focus(); setOpen(false); setCode(readAccessCode()); setCodeBox(true); };
+  const keepCode = (next: string | null) => {
+    if (!storeAccessCode(next) && next !== null) setMessage(CODE_NOT_SAVED);
+    setCodeBox(false);
+  };
 
   const exportFile = () => {
     setOpen(false);

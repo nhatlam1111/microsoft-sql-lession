@@ -17,6 +17,8 @@ export default function AccessCodeDialog({ open, code, onSave, onForget, onClose
   const field = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState('');
   const [shown, setShown] = useState(false);
+  // A selection dragged out of the field ends on the backdrop; only a press that starts there closes the box.
+  const pressedBackdrop = useRef(false);
   // The parent hands a new onClose on every render; reading it through a ref keeps the effect from running again.
   const close = useRef(onClose);
   close.current = onClose;
@@ -57,7 +59,11 @@ export default function AccessCodeDialog({ open, code, onSave, onForget, onClose
   };
 
   return (
-    <div className="dbd-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div
+      className="dbd-backdrop"
+      onMouseDown={e => { pressedBackdrop.current = e.target === e.currentTarget; }}
+      onClick={e => { if (pressedBackdrop.current && e.target === e.currentTarget) onClose(); }}
+    >
       <div className="dbd acd" role="dialog" aria-modal="true" aria-labelledby="acd-title" tabIndex={-1} ref={ref} onKeyDown={keepTabInside}>
         <div className="dbd-head">
           <h2 id="acd-title">Mã truy cập</h2>
