@@ -1,0 +1,69 @@
+{
+  "fingerprint": "4a86edf8cca416b4eed7239de91a438117e32ac27d5919e6eae82b5eea6f3aab",
+  "sources": [
+    "scripts/animations/level-three/3-10-scalar-subquery.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/branch-scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 550,
+  "files": {
+    "animation.gif": "99dbe6f96c99a89671b530658f851f53b83acf87a54708f7533ceda5d2bc324a",
+    "poster.png": "6b2fb706b3d908cb950356ddd16115d3085214c48dad4721797a54821017695f",
+    "step-1.png": "6b2fb706b3d908cb950356ddd16115d3085214c48dad4721797a54821017695f",
+    "step-2-1.png": "0e864a760db2f9749e0c689d4936b9eae03a9fa56efc1a83ba76328ecaab52f1",
+    "step-2-2.png": "0b49c41f4853c389e56b25735a7f6797451053f67f2d2f25504eb1882eaa67bd",
+    "step-2-3.png": "2fce438549b028f312d571dbb021a97bdc3e68d78c8031ad82616d763b149eea",
+    "step-2.png": "4fcbb7b24b1c06fbc40f15d8d4377246d5fe5a9fbd7330a71a6751be3d716e42",
+    "step-3.png": "0339581850e1c93c62e872945045a91f889cbd9572d8519e10f3236dfc86454a"
+  },
+  "alt": "Ghim NV021, đếm ba hợp đồng và đưa 3 vào dòng NV021. Ghim NV047, đếm tập rỗng và đưa 0 vào dòng NV047. Sau đó chọn cột và sắp mã.",
+  "caption": "Phần trích hai hồ sơ minh họa câu con theo MaNV. Danh sách vẫn giữ cả 48 hồ sơ.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Câu ngoài xét toàn bộ 48 hồ sơ."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "SELECT. COUNT đưa 3 về ô cùng hàng NV021."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "SELECT. COUNT trên tập rỗng đưa 0 về ô cùng hàng NV047."
+    },
+    {
+      "step": 1,
+      "file": "step-2-3.png",
+      "alt": "SELECT. Hai ô đã có số. Thu MaPB ngoài danh sách chọn."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "SELECT. Đặt tên cột kết quả là SoHopDong."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "ORDER BY. Xếp mã tăng dần. Các số vẫn đi cùng đúng hồ sơ."
+    }
+  ]
+}

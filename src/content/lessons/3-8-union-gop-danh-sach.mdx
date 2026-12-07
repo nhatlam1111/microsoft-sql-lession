@@ -51,6 +51,8 @@ Dùng **UNION ALL** khi báo cáo cần giữ từng lần xuất hiện của m
 
 ### Đọc câu SQL qua các bước
 
+Hai nhánh cung cấp đầu vào độc lập cho phép gộp. Minh họa diễn giải luồng dữ liệu logic. SQL Server tự chọn cách thực thi. Mở **Xem từng bước** để xem các mã đạt điều kiện ở mỗi nhánh.
+
 <Sql code={`SELECT MaNV
 FROM DonNghiPhep
 WHERE TrangThai = N'Đã duyệt'
@@ -62,9 +64,7 @@ WHERE Ngay >= '20260901' AND Ngay < '20261001'
 \tAND GioVao > '08:00'
 ORDER BY MaNV;`} />
 
-Hai nhánh cung cấp đầu vào độc lập cho phép gộp. Sơ đồ mô tả luồng dữ liệu logic. SQL Server tự chọn cách thực thi. Mở mỗi nhánh để xem các mã đạt điều kiện.
-
-<RunFlow query={`SELECT MaNV
+<AnimatedFlow query={`SELECT MaNV
 FROM DonNghiPhep
 WHERE TrangThai = N'Đã duyệt'
 \tAND TuNgay >= '20260901' AND TuNgay < '20261001'
@@ -143,7 +143,7 @@ ORDER BY MaNV;`,
     rows: [["NV001"],["NV002"],["NV003"],["NV004"],["NV005"],["NV006"],["NV007"],["NV008"],["NV009"],["NV010"]],
     total: 41,
   }
-]} note="Hai thẻ SELECT là hai đầu vào độc lập. Các mũi tên cùng đi vào UNION; chỉ ORDER BY cuối câu bảo đảm thứ tự kết quả." />
+]} animation="3-8-union" />
 
 Nhánh đơn nghỉ trả `9` dòng, nhánh chấm công trả `76` dòng. `NV005` có mặt ở cả hai nhánh. Mỗi nhánh chỉ xuất `MaNV`, nên các lần xuất hiện của cùng mã thành một dòng khi qua `UNION`. Bước cuối sắp `41` mã còn lại.
 
@@ -153,7 +153,101 @@ Gửi chị Hạnh danh sách `41` mã khác nhau, bảng trên trích `10` dòn
 
 ### Vận dụng trên cùng tình huống
 
-Thay `UNION` bằng `UNION ALL` trong câu trên sẽ giữ `85` lần xuất hiện từ hai nhánh. Kết quả có thể lặp mã vì nhiều ngày chấm công hoặc vì mã có ở cả hai nguồn.
+Giữ nguyên hai nhánh và đổi sang `UNION ALL` để thấy từng lần xuất hiện.
+
+<Sql code={`SELECT MaNV
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001'
+UNION ALL
+SELECT MaNV
+FROM ChamCong
+WHERE Ngay >= '20260901' AND Ngay < '20261001'
+\tAND GioVao > '08:00'
+ORDER BY MaNV;`} />
+
+<AnimatedFlow query={`SELECT MaNV
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001'
+UNION ALL
+SELECT MaNV
+FROM ChamCong
+WHERE Ngay >= '20260901' AND Ngay < '20261001'
+\tAND GioVao > '08:00'
+ORDER BY MaNV;`} steps={[
+  {
+    clause: "SELECT",
+    title: "Nhánh đơn nghỉ: lấy mã sau lọc.",
+    focus: "SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'",
+    input: "Bảng `DonNghiPhep`; nhánh này tự lọc `TrangThai`, `TuNgay` rồi chọn mã.",
+    meaning: "`SELECT` trả cột `MaNV` sau khi `FROM` chọn nguồn và `WHERE` lọc đơn của nhánh này.",
+    detail: "`9` dòng, `1` cột `MaNV`; bảng dưới có đủ các mã của nhánh đơn nghỉ.",
+    sql: `SELECT MaNV
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001';`,
+    columns: ["MaNV"],
+    rows: [["NV013"],["NV016"],["NV022"],["NV005"],["NV024"],["NV037"],["NV012"],["NV027"],["NV032"]],
+    total: 9,
+  },
+  {
+    clause: "SELECT",
+    title: "Nhánh chấm công: lấy mã sau lọc.",
+    focus: "SELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00'",
+    input: "Bảng `ChamCong`; nhánh này tự lọc `Ngay`, `GioVao` rồi chọn mã.",
+    meaning: "`SELECT` của nhánh chấm công chọn cột mã từ nguồn riêng; không lấy kết quả nhánh đơn nghỉ làm đầu vào.",
+    detail: "`76` dòng, `1` cột `MaNV`, có thể lặp mã theo ngày; bảng trích `7` dòng, có `NV005` và hai trong `19` lần xuất hiện của `NV017`.",
+    sql: `SELECT MaNV
+FROM ChamCong
+WHERE Ngay >= '20260901' AND Ngay < '20261001'
+\tAND GioVao > '08:00';`,
+    columns: ["MaNV"],
+    rows: [["NV001"],["NV005"],["NV017"],["NV017"],["NV002"],["NV003"],["NV004"]],
+    total: 76,
+  },
+  {
+    clause: "UNION ALL",
+    title: "Chồng hai danh sách và giữ mọi lần xuất hiện.",
+    focus: "UNION ALL",
+    meaning: "`UNION ALL` giữ tất cả dòng đầu vào, kể cả mã lặp trong cùng nhánh hoặc ở cả hai nhánh.",
+    detail: "`85` lần xuất hiện. Bảng trích có hai lần `NV005` và hai trong `19` lần `NV017`; bước này chưa bảo đảm thứ tự.",
+    sql: `SELECT MaNV
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001'
+UNION ALL
+SELECT MaNV
+FROM ChamCong
+WHERE Ngay >= '20260901' AND Ngay < '20261001'
+\tAND GioVao > '08:00';`,
+    columns: ["MaNV"],
+    rows: [["NV013"],["NV005"],["NV012"],["NV001"],["NV005"],["NV017"],["NV017"]],
+    total: 85,
+  },
+  {
+    clause: "ORDER BY",
+    title: "Sắp các lần xuất hiện theo mã.",
+    focus: "ORDER BY MaNV",
+    meaning: "`ORDER BY` áp dụng cho toàn bộ bảng sau khi gộp và giữ nguyên số lần xuất hiện của mỗi mã.",
+    detail: "Vẫn `85` lần xuất hiện; bảng trích `10` dòng đầu theo mã tăng dần.",
+    sql: `SELECT MaNV
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001'
+UNION ALL
+SELECT MaNV
+FROM ChamCong
+WHERE Ngay >= '20260901' AND Ngay < '20261001'
+\tAND GioVao > '08:00'
+ORDER BY MaNV;`,
+    columns: ["MaNV"],
+    rows: [["NV001"],["NV002"],["NV003"],["NV004"],["NV005"],["NV005"],["NV006"],["NV007"],["NV008"],["NV009"]],
+    total: 85,
+  }
+]} animation="3-8-union-all" />
+
+Hai dòng `NV005` đến từ hai nhánh. Riêng `NV017` có cả `19` lần ở nhánh chấm công và đều được giữ. `ORDER BY` cuối sắp cả `85` dòng theo mã.
 
 `UNION` xét trùng theo **toàn bộ cột được chọn**. Nếu cần nguồn ở bài tập, thêm `N'Đơn nghỉ' AS [Nguon]` sau `MaNV` ở nhánh đầu, `N'Giờ vào'` ở cùng vị trí nhánh sau; tên cột chung lấy từ nhánh đầu và `ORDER BY` cuối dùng tên đó. Với phạm vi đang xét, kết quả có `49` cặp mã–nguồn: `NV005` với `Đơn nghỉ` khác `NV005` với `Giờ vào`, nên giữ cả hai. Các lần cùng mã, cùng nguồn mới gộp lại.
 

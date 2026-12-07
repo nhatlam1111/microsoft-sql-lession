@@ -1,41 +1,56 @@
-import type { Lesson, Story, Table } from './story-types.mts';
+import assert from 'node:assert/strict';
+import type { Lesson, Ref, Scene, Story } from './story-types.mts';
+import { filterInPlace } from './group-scenes.mts';
+import { arrive, example, project, rowAt, settle, sortInPlace, stepTable, table, takeRows } from './join-scenes.mts';
 
-// Nguồn: các bước và bảng ví dụ của bài 3.5; thứ tự trước ORDER BY chỉ là minh họa.
 export default function story({ steps }: Lesson): Story {
   const [from, join, where, select, order] = steps;
-  const nv021 = from.rows.find(row => row[0] === 'NV021')!;
-  const nv047 = from.rows.find(row => row[0] === 'NV047')!;
-  const contracts = join.examples![0].table!;
-  const joined = join.rows;
-  const matches = contracts.rows.map(contract => joined.find(row => row[2] === contract[1])!);
-  const missing = joined.find(row => row[0] === 'NV047')!;
-  const person = (row: typeof nv021): Table => ({ title: 'NhanVien · nv', columns: from.columns, rows: [row], weights: [1, 2, 0.8, 1.5] });
-  const hd: Table = { title: 'HopDong · hd', scope: '3 / 55 hợp đồng · đều thuộc NV021', columns: contracts.columns, rows: contracts.rows, weights: [1, 1.7] };
-  const compact = (rows: typeof joined, title: string, scope?: string): Table => ({ title, scope, columns: join.columns.slice(0, 3), rows: rows.map(row => row.slice(0, 3)), weights: [1, 1.8, 1.55] });
-  const full = (rows: typeof select.rows, title: string): Table => ({ title, columns: select.columns, rows, weights: [1, 2, 0.8, 1.5] });
-  const scenes: Story['scenes'] = [
-    { step: 0, note: 'FROM lấy danh sách hồ sơ gốc.', left: [{ ...full(from.rows, 'NhanVien · nv'), scope: 'Trích 5 / 48 hồ sơ' }], right: [], marks: [['left', 0, -1]] },
-    { step: 1, note: 'Đối chiếu MaNV: NV021 khớp ba hợp đồng.', left: [person(nv021), hd], right: [], marks: [['left', 0, 0, 0], ['left', 1, 0, 0], ['left', 1, 1, 0], ['left', 1, 2, 0]], links: [[['left', 0, 0, 0], ['left', 1, 0, 0]], [['left', 0, 0, 0], ['left', 1, 1, 0]], [['left', 0, 0, 0], ['left', 1, 2, 0]]], holdMs: 1500 },
-  ];
-  for (let i = 0; i < matches.length; i++) {
-    scenes.push({ step: 1, note: `Cặp ${i + 1}: lấy MaHD từ hợp đồng khớp.`, left: [person(nv021), hd], right: [compact(matches.slice(0, i + 1), 'Các cặp của NV021')], marks: [['left', 0, 0, 0], ['left', 1, i, 0]], links: [[['left', 0, 0, 0], ['left', 1, i, 0]]], move: { from: ['left', 1, i, 1], to: ['right', 0, i, 2] }, holdMs: 1000 });
-  }
-  scenes.push(
-    { step: 1, note: 'NV047 không có hợp đồng khớp trong toàn bảng.', left: [person(nv047), hd], right: [], marks: [['left', 0, 0, 0]], rejected: [['left', 1, 0, 0], ['left', 1, 1, 0], ['left', 1, 2, 0]], holdMs: 1500 },
-    { step: 1, note: 'Giữ hồ sơ NV047; MaHD phía hợp đồng là NULL.', left: [person(nv047)], right: [compact([missing], 'Dòng được giữ'), full([nv047], 'Thông tin hồ sơ giữ lại')], move: { from: ['left', 0, 0, [0, 1]], to: ['right', 0, 0, [0, 1]] }, reveal: [['right', 0, 0, 2]], holdMs: 1700 },
-    { step: 2, note: 'Kiểm MaHD từng dòng: NULL mới được giữ.', left: [compact(joined, 'Sau LEFT JOIN', 'Trích 5 / 57 dòng')], right: [], marks: [['left', 0, 1, 2], ['left', 0, 2, 2]], rejected: [['left', 0, 0, 2], ['left', 0, 3, 2], ['left', 0, 4, 2]], holdMs: 1500 },
-    { step: 2, note: 'NV048 có MaHD NULL đi tiếp.', left: [compact(joined, 'Sau LEFT JOIN', 'Trích 5 / 57 dòng')], right: [compact(where.rows.slice(0, 1), 'Sau WHERE', '1 / 2 dòng')], move: { from: ['left', 0, 1], to: ['right', 0, 0] }, holdMs: 900 },
-    { step: 2, note: 'NV047 có MaHD NULL cũng đi tiếp.', left: [compact(joined, 'Sau LEFT JOIN', 'Trích 5 / 57 dòng')], right: [compact(where.rows, 'Sau WHERE', 'Đủ 2 / 2 dòng')], move: { from: ['left', 0, 2], to: ['right', 0, 1] }, holdMs: 1300 },
-    {
-      step: 3, note: 'SELECT đưa bốn cột của hai hồ sơ qua WHERE ra kết quả cùng lúc.',
-      left: [{ title: 'Sau WHERE · 2 dòng', columns: where.columns, rows: where.rows, weights: [1, 1.8, 0.8, 0.7, 1.5] }],
-      right: [full(select.rows, 'Bốn cột được chọn')],
-      rejected: [['left', 0, 'all', 2]],
-      moves: [0, 1, 3, 4].map((column, i) => ({ from: ['left', 0, 'all', column], to: ['right', 0, 'all', i] })),
-      holdMs: 1800,
-    },
-    { step: 4, note: 'So MaNV: NV047 đứng trước NV048.', left: [], right: [full(select.rows, 'Trước ORDER BY')], marks: [['right', 0, 0, 0], ['right', 0, 1, 0]], holdMs: 1300 },
-    { step: 4, note: 'Nhấc cả dòng NV047 lên trước NV048.', left: [], right: [full(order.rows, 'Tăng dần theo MaNV')], reorder: { table: 0, from: 1, to: 0 }, holdMs: 2500 },
-  );
-  return { alt: 'LEFT JOIN ghép ba hợp đồng của NV021, giữ NV047 với MaHD NULL; WHERE giữ hai dòng thiếu hợp đồng, SELECT chọn bốn cột và ORDER BY xếp mã tăng dần.', caption: 'Trích hồ sơ và ba trong 55 hợp đồng của NV021; hai hồ sơ không có hợp đồng là NV047 và NV048. Thứ tự trước ORDER BY chỉ để minh họa.', scenes };
+  const employees = ['NV021', ...where.rows.map(row => row[0])];
+  const source = stepTable(from, 'NhanVien AS nv', employees.map(id => from.rows[rowAt(from, 0, id)]));
+  const contracts = table(example(join, 'MaHD'), 'HopDong AS hd', 'Trích 3 / 55 hợp đồng của NV021', ['MaNV', 'MaHD']);
+  const pairs = contracts.rows.map(([, id]) => join.rows[rowAt(join, 2, id)]);
+  assert.equal(pairs.length, 3);
+  assert.deepEqual(where.rows, join.rows.filter(row => row[2] === null));
+  const joined = stepTable(join, 'Sau LEFT JOIN', [...pairs, ...where.rows], ['MaNV', 'MaHD']);
+  const matches = takeRows(joined, [0, 1, 2], '3 cặp khớp trong phần trích');
+  const filtered = stepTable(where, 'Sau WHERE', where.rows, ['MaNV', 'MaHD']);
+  const projected = project(filtered, select);
+  const accepted: Ref[] = [['left', 0, 0], ...contracts.rows.map((_, i): Ref => ['right', 0, i])];
+  const links: [Ref, Ref][] = contracts.rows.map((_, i) => [['left', 0, 0, 0], ['right', 0, i, 0]]);
+  const joinInputs = { step: 1, left: [source], right: [contracts] };
+  const matched = pairs.map(([, , contract], index): Scene => {
+    const count = index + 1;
+    const target = takeRows(matches, [...Array(count).keys()], `Đã có ${count} / 3 cặp khớp trong phần trích`);
+    return { ...joinInputs, joinTable: target, accepted,
+      note: `NV021 đi cùng ${contract} vào dòng ${count}.`,
+      inFlightScope: `Đã có ${index} / 3 cặp khớp trong phần trích`,
+      ...arrive(source, contracts, target, index,
+        [[['left', 0, 0, 1, 2, 3], [0, 1, 3, 4]], [['right', index, 1], [2]]]),
+      leadMs: index === 0 ? 240 : 160, holdMs: count === 3 ? 1100 : 380, still: count === 3 };
+  });
+  const missing = where.rows.map(([id], index): Scene => {
+    const target = index === 0 ? takeRows(joined, [0, 1, 2, 3], 'Đã có 4 / 5 dòng trong phần trích') : joined;
+    return { ...joinInputs, joinTable: target, note: `${id} thiếu hợp đồng. Khi hồ sơ tới, MaHD hiện NULL.`,
+      inFlightScope: `Đã có ${3 + index} / 5 dòng trong phần trích`,
+      ...arrive(source, undefined, target, 3 + index, [[['left', rowAt(source, 0, id), 0, 1, 2, 3], [0, 1, 3, 4]]], [2]),
+      leadMs: 440, holdMs: 1450, still: true };
+  });
+
+  return {
+    layout: 'join', height: 750,
+    alt: 'Ba hợp đồng của NV021 tạo ba cặp. NV048 và NV047 vào sau, mỗi dòng nhận MaHD NULL. WHERE giữ hai dòng, SELECT thu MaHD, ORDER BY đưa NV047 lên trước.',
+    caption: 'Nguồn trích 3 / 48 hồ sơ và toàn bộ 3 hợp đồng của NV021 trong 55 hợp đồng. Hình theo 5 / 57 dòng sau LEFT JOIN. Trước ORDER BY, thứ tự chỉ để minh họa.',
+    scenes: [
+      { step: 0, note: 'Theo hồ sơ NV021, NV048 và NV047 từ phía nhân viên.', left: [source], right: [], holdMs: 1500 },
+      { ...joinInputs, focus: 'hd.MaNV = nv.MaNV', note: 'Ba hợp đồng cùng MaNV với NV021. Hai hồ sơ còn lại chưa có cặp.',
+        accepted, links, marks: links.flat(), holdMs: 2100, still: true },
+      ...matched,
+      ...missing,
+      settle(1, source, contracts, joined, 'Bảng vừa kết có năm dòng trích, gồm hai dòng thiếu cặp.'),
+      ...filterInPlace(2, joined, filtered, 'MaHD NULL đạt. Gạch ba dòng có mã hợp đồng.',
+        'Ba dòng có hợp đồng thu lại. Hai hồ sơ đạt dồn lên trong cùng bảng.'),
+      { step: 3, note: 'SELECT thu cột MaHD, giữ bốn cột hồ sơ.', left: [filtered], right: [], to: projected, holdMs: 1750 },
+      ...sortInPlace(4, projected, order.rows, 'NV047 đứng trước NV048.'),
+    ],
+  };
 }

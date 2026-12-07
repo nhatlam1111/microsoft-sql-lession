@@ -1,0 +1,57 @@
+{
+  "fingerprint": "c36723b7fb1412fc4bb74abfe1c792d7998b9dbe130c933beb926c9a609178e1",
+  "sources": [
+    "scripts/animations/level-three/3-19-date-order.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 483,
+  "files": {
+    "animation.gif": "8717a7ef03c0231662dc43ecfafd8be476bd77118be870068ee66beb96406db4",
+    "poster.png": "f6f7c59498c82d6d21d0cbb99ef995c81829f85d7d3f46c2557fdf868b8779e8",
+    "step-1.png": "f6f7c59498c82d6d21d0cbb99ef995c81829f85d7d3f46c2557fdf868b8779e8",
+    "step-2.png": "519418818c94d4154e9d71dd145074228dd17ea4dc685a601e5c3be1f72cf1a5",
+    "step-3.png": "a198ba7e027ce0fb507975b0b83d1fb36c9ca8b636e5ed399909e1f1c8b2e7c6",
+    "step-4.png": "590bf0fc435f9b48c82701e078ed30dd7c4c10c7b7a920e5464d9143cf087dd0"
+  },
+  "alt": "HD2025-003 đạt vì ngày kết thúc 28 tháng 2 năm 2025 trước ngày bắt đầu 1 tháng 3. Ngày kết thúc sau ngày bắt đầu hoặc ngày kết thúc NULL đều bị loại. Còn một hợp đồng.",
+  "caption": "Trích ba trong 55 hợp đồng ở mọi trạng thái. Câu SQL trả một hợp đồng có ngày kết thúc đứng trước ngày bắt đầu.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Đọc mã hợp đồng, mã nhân viên và hai ngày. Hình theo dõi ba hợp đồng."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. WHERE chỉ giữ phép so sánh cho Đúng. Thu dòng nhận Sai và dòng nhận UNKNOWN."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. SELECT giữ cả hai mã và hai ngày cho người giữ hợp đồng đối chiếu."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. ORDER BY không đổi vị trí của dòng duy nhất. Kết quả là 1 hợp đồng."
+    }
+  ]
+}

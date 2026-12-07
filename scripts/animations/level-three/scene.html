@@ -22,6 +22,7 @@ pre.long { font-size: 18px; line-height: 1.18; }
 .tables { grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr); height: 100%; }
 .tables.with-operation { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); }
 .lane { display: flex; flex-direction: column; gap: 10px; }
+.lane[hidden] { display: none; }
 .data-card { padding: 11px 12px; }
 .data-card h2 { font-size: 19px; font-weight: 400; }
 .data-card .meta { margin: 3px 0 7px; }
@@ -55,6 +56,41 @@ table.compact th, table.compact tbody tr td { height: 24px; padding-block: 1px; 
 .token.column span + span { border-left: 0; border-top: 1px solid #527b84; }
 .sorting { position: relative; z-index: 1; outline: 1.5px solid var(--animation-cyan); box-shadow: 0 4px 12px #070715a6; }
 .sorting td { background: #193138; }
+.tables.single { grid-template-columns: minmax(0, 1fr); }
+.tables.single #right, .tables.single .bridge { display: none; }
+.tables.single #left { max-width: 820px; }
+.tables.aggregate { grid-template-columns: minmax(0, 1.55fr) 120px minmax(0, 1fr); }
+.tables.join { grid-template-columns: minmax(0, var(--join-left, 1.35fr)) 46px minmax(0, 1fr); grid-auto-rows: max-content; gap: 10px 0; }
+.join .bridge { display: none; }
+.join #right { grid-column: 3; grid-row: 1; }
+.join #working, .join:not(.pair) #left { grid-column: 1 / -1; }
+.join #working:empty, .join:not(.pair) #right { display: none; }
+.join #left { grid-row: 1; }
+.join #working { grid-row: 2; position: relative; }
+.join #working .flight-label { position: relative; width: fit-content; }
+.join #working h2.flight-label { font-size: 17px; line-height: 26.6px; }
+.join .in-place td { font-family: UI; }
+.join .in-place td:has(span[data-code]) { font-family: Code; }
+.join .in-place td:has(span[data-null]) { color: var(--animation-cyan); }
+.token.join-entry { width: max-content; white-space: nowrap; }
+.token.join-entry span { overflow-wrap: normal; }
+.token.join-entry.unmatched { background: #29243c; border-color: #81799a; }
+.in-place { position: relative; display: block; }
+.in-place thead, .in-place tbody { display: block; }
+.in-place tr { position: absolute; left: 0; width: 100%; }
+.in-place th, .in-place td, .in-place:has(tbody tr:nth-child(6)) td {
+  position: absolute; top: 0; display: flex; align-items: center; width: 0;
+  padding: 0 8px; min-height: 0; overflow: hidden; white-space: nowrap;
+}
+.in-place td { background: var(--animation-grid); }
+.in-place td.key { background: #26233f; color: var(--animation-accent); }
+.in-place td.accepted { background: #20534b; }
+.in-place td.excluded { background: #171529; }
+.in-place td.marked { background: #193138; }
+.in-place td.total { background: #19383b; color: var(--animation-cyan); }
+.in-place td.entering { box-shadow: inset 3px 0 var(--animation-accent); }
+.in-place .contribution { color: var(--animation-cyan); margin-left: auto; font: 14px Code; }
+.in-place-caption { margin: 7px 0 0; color: var(--animation-muted); font-size: 15px; }
 </style>
 <main>
   <pre id="sql"></pre>
@@ -63,6 +99,7 @@ table.compact th, table.compact tbody tr td { height: 24px; padding-block: 1px; 
     <div id="left" class="lane"></div>
     <span class="bridge"></span>
     <div id="right" class="lane"></div>
+    <div id="working" class="lane" hidden></div>
   </div>
   <svg id="links" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720">
     <defs><marker id="aggregate-tip" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><polygon class="arrowhead" points="0,0 12,6 0,12"/></marker></defs>
@@ -72,19 +109,32 @@ table.compact th, table.compact tbody tr td { height: 24px; padding-block: 1px; 
 </main>
 <script>
 const panes = Object.fromEntries(['left', 'right'].map(side => [side, document.getElementById(side)]));
+const working = document.getElementById('working');
 const sql = document.getElementById('sql');
 const links = document.getElementById('strokes');
 const tokens = document.getElementById('tokens');
 const logicalCells = new WeakMap();
 let story;
+let drawInPlace;
 
-window.prepare = data => {
+window.prepare = async data => {
   story = data;
   const height = data.height ?? 720;
   const overlay = document.getElementById('links');
   overlay.style.height = `${height}px`;
   overlay.setAttribute('viewBox', `0 0 1080 ${height}`);
   document.querySelector('.tables').classList.toggle('with-operation', data.scenes.some(scene => scene.aggregates?.length));
+  if (data.layout) {
+    document.querySelector('.tables').classList.add(data.layout);
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = './in-place-table.mjs';
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    drawInPlace = window.drawInPlace;
+  }
   return { width: 1080, height, scenes: data.scenes };
 };
 
@@ -141,7 +191,8 @@ function tableCard(data) {
 }
 
 function cells([side, table, row, column]) {
-  const rows = panes[side].children[table]?.querySelector('table')?.rows;
+  const pane = side === 'working' ? working : panes[side];
+  const rows = pane.children[table]?.querySelector('table')?.rows;
   const selected = row === 'all' && rows ? Array.from(rows) : [rows?.[row + 1]];
   const found = selected.flatMap(item => {
     if (!item) throw Error(`Không thấy hàng tham chiếu ${side}[${table}][${row}]`);
@@ -171,8 +222,9 @@ function drawLink(from, to, p) {
   const b = bounds(target);
   let path;
   if (from[0] !== to[0]) {
-    const x1 = from[0] === 'left' ? a.right : a.x;
-    const x2 = to[0] === 'right' ? b.x : b.right;
+    const acrossJoin = story.layout === 'join' && from[0] === 'left' && to[0] === 'right';
+    const x1 = acrossJoin ? source[0].closest('.data-card').getBoundingClientRect().right : from[0] === 'left' ? a.right : a.x;
+    const x2 = acrossJoin ? target[0].closest('.data-card').getBoundingClientRect().left : to[0] === 'right' ? b.x : b.right;
     const mid = (x1 + x2) / 2;
     const y1 = a.y + a.h / 2;
     const y2 = b.y + b.h / 2;
@@ -234,7 +286,8 @@ function drawAggregate({ keyword, from, to }, p) {
   const laneX = gutter.x + gutter.width / 2;
   const endY = row.y + row.height / 2;
   const lead = insideTable ? `V${exitY} H${gutter.x}` : `H${gutter.x}`;
-  const d = `M${startX},${startY} ${lead} C${laneX},${exitY} ${laneX},${endY} ${gutter.right},${endY} H${row.x - 3}`;
+  const endX = story.layout === 'aggregate' ? value.getBoundingClientRect().left : row.x - 3;
+  const d = `M${startX},${startY} ${lead} C${laneX},${exitY} ${laneX},${endY} ${gutter.right},${endY} H${endX}`;
   const line = svgNode('path', { class: 'aggregate-path', d, pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 - p });
   if (p === 1) {
     line.setAttribute('marker-end', 'url(#aggregate-tip)');
@@ -260,23 +313,67 @@ function drawMove(move, p) {
   const b = bounds(target);
   const ease = p * p * (3 - 2 * p);
   const mix = (start, end) => start + (end - start) * ease;
-  const token = node('div', 'token');
+  const intoJoin = move.to[0] === 'working';
+  const token = node('div', intoJoin ? 'token join-entry' : 'token');
+  if (intoJoin && !source.some(cell => cell.classList.contains('accepted'))) token.classList.add('unmatched');
   const width = mix(a.w, b.w);
   const tokenWidth = move.text === undefined ? width : Math.max(width, 90);
-  token.style.left = `${Math.min(mix(a.x, b.x), 1070 - tokenWidth)}px`;
+  if (!intoJoin) token.style.width = `${tokenWidth}px`;
   token.style.top = `${mix(a.y, b.y)}px`;
   token.style.minHeight = `${mix(a.h, b.h)}px`;
-  token.style.width = `${tokenWidth}px`;
   if (move.to[2] === 'all' && move.text === undefined) {
     token.classList.add('column');
     token.style.gridTemplateRows = target.map(cell => `minmax(0, ${cell.offsetHeight}fr)`).join(' ');
-  } else if (move.text === undefined) {
+  } else if (move.text === undefined && !intoJoin) {
     token.style.gridTemplateColumns = target.map(cell => `minmax(0, ${cell.offsetWidth}fr)`).join(' ');
   }
   for (const text of move.text === undefined ? target.map(cell => cell.textContent) : [move.text]) {
     token.append(node('span', '', text));
   }
   tokens.append(token);
+  // JOIN cells fit their text and line up with the result columns before they reach the header.
+  const align = Math.min(1, p * 3);
+  const x = intoJoin ? a.x + (b.x - a.x) * align * align * (3 - 2 * align) : mix(a.x, b.x);
+  token.style.left = `${Math.min(x, 1070 - (intoJoin ? token.offsetWidth : tokenWidth))}px`;
+}
+
+function drawJoin(scene, progress) {
+  const pair = scene.right.length > 0;
+  const layout = document.querySelector('.tables');
+  layout.classList.toggle('pair', pair);
+  const ratio = scene.right[0]?.columns.length >= 5 ? 0.48 : 1.35;
+  layout.style.setProperty('--join-left', `${ratio}fr`);
+  working.hidden = !scene.joinTable;
+  working.style.transform = '';
+  for (const [side, pane] of Object.entries(panes)) {
+    pane.style.opacity = '';
+    pane.replaceChildren(...(pair ? scene[side].map(tableCard) :
+      side === 'left' ? [drawInPlace(scene, progress, node, logicalCells)] : []));
+  }
+  const rendered = scene.joinTable && { ...scene.joinTable,
+    scope: progress < 1 ? scene.inFlightScope ?? scene.joinTable.scope : scene.joinTable.scope };
+  working.replaceChildren(...(rendered ? [drawInPlace({ left: [rendered] }, 1, node, logicalCells)] : []));
+  if (scene.settleJoin) {
+    const p = progress * progress * (3 - 2 * progress);
+    const offset = working.offsetTop - layout.offsetTop;
+    working.style.transform = `translateY(${-offset * p}px)`;
+    for (const pane of Object.values(panes)) pane.style.opacity = String(1 - p);
+  }
+}
+
+function placeJoinLabels() {
+  const top = sql.getBoundingClientRect();
+  let x = top.left;
+  // The margin above SQL fits both labels without changing either table's position.
+  for (const label of working.querySelectorAll('h2, .meta')) {
+    label.classList.add('flight-label');
+    const box = label.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(label);
+    const ink = text.getBoundingClientRect();
+    label.style.transform = `translate(${x - box.x}px, ${(top.y - ink.height) / 2 - ink.y}px)`;
+    x += box.width + 14;
+  }
 }
 
 window.draw = async (index, progress) => {
@@ -285,12 +382,22 @@ window.draw = async (index, progress) => {
   sql.classList.toggle('long', sql.textContent.split('\n').length > 7);
   document.getElementById('clause').textContent = scene.clause;
   document.getElementById('note').textContent = scene.note;
-  for (const side of ['left', 'right']) panes[side].replaceChildren(...scene[side].map(tableCard));
+  if (story.layout === 'join') {
+    drawJoin(scene, progress);
+  } else if (drawInPlace) {
+    panes.left.replaceChildren(drawInPlace(scene, progress, node, logicalCells));
+    panes.right.replaceChildren(...scene.right.map(tableCard));
+  } else {
+    for (const side of ['left', 'right']) panes[side].replaceChildren(...scene[side].map(tableCard));
+  }
   document.querySelector('.bridge').textContent = scene.left.length && scene.right.length && !scene.parallelTables && !scene.aggregates?.length ? '→' : '';
   links.replaceChildren();
   tokens.replaceChildren();
 
   await document.fonts.ready;
+  if (story.layout === 'join' && scene.transfers.some(move => move.to[0] === 'working')) {
+    placeJoinLabels();
+  }
   if (story.height > 720) {
     // In a tall frame the tables stay at the top, so keep the arrow beside them instead of mid-frame.
     const bridge = document.querySelector('.bridge');
@@ -315,10 +422,13 @@ window.draw = async (index, progress) => {
   for (const aggregate of scene.aggregates ?? []) drawAggregate(aggregate, progress);
   for (const move of scene.transfers) drawMove(move, progress);
   if (scene.reorder) drawReorder(scene.reorder, progress);
-  const broken = [...document.querySelectorAll('pre, th, td')].find(el =>
-    el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2);
+  const broken = [...document.querySelectorAll('pre, th, td')].find(el => !el.hasAttribute('data-resizing') &&
+    (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2));
   if (broken) throw Error(`Cảnh ${index + 1} · ${scene.clause}: chữ vượt ô “${broken.textContent}”`);
-  if (Math.max(panes.left.scrollHeight, panes.right.scrollHeight) > document.querySelector('.tables').clientHeight + 2)
-    throw Error(`Cảnh ${index + 1} · ${scene.clause}: các bảng cao hơn khung`);
+  const availableHeight = document.querySelector('.tables').clientHeight;
+  const usedHeight = working.hidden ? Math.max(panes.left.scrollHeight, panes.right.scrollHeight) :
+    working.getBoundingClientRect().bottom - document.querySelector('.tables').getBoundingClientRect().top;
+  if (usedHeight > availableHeight + 2)
+    throw Error(`Cảnh ${index + 1} · ${scene.clause}: các bảng cao hơn khung (${usedHeight} / ${availableHeight} px)`);
 };
 </script>

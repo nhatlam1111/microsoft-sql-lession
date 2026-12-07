@@ -1,49 +1,58 @@
 {
-  "fingerprint": "8398dce98a12a012b2e290f63955bb4de2f86f5488507a1c88b5e156c9cf76f1",
+  "fingerprint": "78fb34ba476edf3aa944fbb13368da020db06b55c8c7ff7f82f4916ededf7a3f",
   "sources": [
-    "scripts/animations/select.css",
-    "scripts/animations/render-flow.mts",
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
     "scripts/animations/storyboard.mts",
     "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
     "src/lib/run-flow.ts",
-    "scripts/animations/sheet_to_gif.py",
+    "src/lib/sql-guard.ts",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/expression-table-story.mts",
+    "scripts/animations/render-dates.mts"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 660,
   "files": {
-    "animation.gif": "506ce0adbe912c2c3b718e33618b0118a53aa819cc49226f3298d61a3d93793d",
-    "poster.png": "7961179bed7a64c4fd8231d409e1a256d22be9022a6b96300f0a61ad321d0a6f",
-    "from.png": "7efaeec6cbd7756c57db742b86b47fad714467c32c03c4d865fc3a6caf33672f",
-    "where.png": "7ac9837b93d74a7c690472f5d5127031321165f1fb3118843076c45821a62059",
-    "select.png": "4321685ba5c018f74523b941a4496261a9ea4afa377ac70db004fc7ed98457bb",
-    "order.png": "27b37989b73f30358cfc42c0d04e7135360ad048ff279c023b82a6bd3df94999"
+    "animation.gif": "abf66b693e967fb471865ffd4e76d4bbabe733955ac99503032c252401460916",
+    "from.png": "7dc968c61a026c08d6ed93191d60445e9cf9893fa090075a2a9d57fa73228da2",
+    "where.png": "40265005c28724ede839f229dae9d1f6a99bb20ff8b002bce9890eab69f68f74",
+    "select.png": "498b5aa1b71f617de4becf3f6ff9e89357e5dbed2b27d1d5878cfa03aac838d7",
+    "order.png": "5ea9429fc39faee2e1c870cbcb1b87ea113809a447638ee556f84ba32f47cae8",
+    "poster.png": "7dc968c61a026c08d6ed93191d60445e9cf9893fa090075a2a9d57fa73228da2"
   },
-  "caption": "Minh họa xử lý logic. Bảng trái là đầu vào của bước đang xem. Số dòng và cột trích được ghi ở mỗi bảng.",
-  "alt": "Minh họa FROM → WHERE → SELECT → ORDER BY. WHERE giữ các dòng minh họa HD2024-008, HD2025-014. Kết quả có 3 dòng.",
+  "caption": "Trích sáu hợp đồng, gồm cả ba hợp đồng có ngày kết thúc từ 2026-10-21 đến 2026-11-20.",
+  "alt": "WHERE giữ ba hợp đồng trong khoảng ngày cố định, tính cả hai đầu. DATEDIFF ghi số ngày lên từng dòng. Kết quả xếp theo ngày kết thúc, lần lượt còn 10, 23 và 24 ngày.",
   "scenes": [
     {
       "step": 0,
       "file": "from.png",
-      "alt": "Chọn nguồn là các dòng hợp đồng. Bảng nguồn còn đầy đủ dòng và cột."
+      "alt": "Bảng HopDong, trích 6 dòng và 4 cột để theo dõi."
     },
     {
       "step": 1,
       "file": "where.png",
-      "alt": "Giữ ngày kết thúc trong hai mốc đã chốt. Giữ 3 trong 55 dòng. Các cột giữ nguyên."
+      "alt": "WHERE giữ HD2024-008, HD2025-014, HD2026-004 trong phần trích, cùng các cột đầu vào."
     },
     {
       "step": 2,
       "file": "select.png",
-      "alt": "Lấy các cột cần gửi và tính số ngày còn lại. Giữ 3 dòng · Kết quả SELECT có 5 cột."
+      "alt": "3 dòng trong hình có đủ 5 cột SELECT và các giá trị vừa tính."
     },
     {
       "step": 3,
       "file": "order.png",
-      "alt": "Xếp ngày gần nhất trước, cùng ngày thì xếp mã. Xếp tại chỗ theo NgayKetThuc tăng dần. Nếu bằng nhau, xếp theo MaHD tăng dần. Vẫn 3 dòng. Chỉ thứ tự dòng thay đổi."
+      "alt": "Kết quả xếp NgayKetThuc rồi MaHD tăng dần. Các dòng trong hình là HD2025-014, HD2026-004, HD2024-008."
     }
   ]
 }

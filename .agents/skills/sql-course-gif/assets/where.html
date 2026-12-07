@@ -1,51 +1,120 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><title>2.2 · WHERE</title>
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>2.2 · WHERE</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101024;color:#faf6ff;font:22px/1.4 "Segoe UI",sans-serif}
-main{padding:24px}pre{min-height:82px;white-space:pre-wrap;margin:0;color:#ffb1db;font:20px/1.4 Consolas,monospace}
-table{width:100%;border-spacing:0 4px;table-layout:fixed}col:nth-child(2){width:33%}th,td{text-align:left;padding:6px;line-height:1.25}th{color:#b8bbd7;font-size:18px;height:44px}td{background:#222138}td:first-child{font-family:Consolas,monospace}
-.kept td{background:#173038}.tested{outline:2px solid #6de7d9;outline-offset:-3px}.alias{color:#85efda;border-top:2px solid}.old{display:block;font:13px Consolas,monospace;color:#d0c6d9}
-</style><main><pre></pre><table><colgroup><col><col><col><col></colgroup><thead></thead><tbody></tbody></table></main>
+* { box-sizing: border-box; }
+body { margin: 0; background: #101024; color: #faf6ff; font: 16px/1.4 "Segoe UI", sans-serif; }
+main { padding: 22px; }
+pre { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #403c60; border-radius: 8px; font: 16px/1.4 Consolas, monospace; white-space: pre-wrap; }
+mark { background: #57324b; color: #ffd2e8; }
+#cue { margin: 0 0 10px; }
+.pane { overflow: hidden; border: 1px solid #403c60; border-radius: 8px; }
+h2 { margin: 0; padding: 8px 10px; font-size: 16px; }
+#scope { margin-left: 12px; color: #d0c6d9; font-size: 14px; font-weight: normal; }
+.row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 110px 128px var(--extra-width); height: 36px; overflow: hidden; }
+.cell { display: grid; align-items: center; height: 36px; min-width: 0; padding: 0 10px; overflow: hidden; background: #222138; border: 1px solid #373454; font-size: 16px; white-space: nowrap; }
+.header .cell { color: #e1d7e9; font-weight: 600; }
+.cell span { grid-area: 1 / 1; }
+.kept .cell { background: #20534b; }
+.rejected .cell { color: #c4bdd9; text-decoration: line-through; }
+.extra .cell:last-child { opacity: var(--extra-opacity); }
+</style>
+<main>
+  <pre></pre>
+  <p id="cue"></p>
+  <section class="pane"><h2>NhanVien<span id="scope"></span></h2><div id="rows"></div></section>
+</main>
 <script>
-const cols=['MaNV','HoTen','MaPB','TrangThai'];
-let source,filtered,selected,roster,passed;
+const rows = document.querySelector('#rows');
+const sql = document.querySelector('pre');
+let query, source, filtered, selected, cols, roster, passed;
+
+function row(values, style = '', aliases, progress = 0) {
+  const element = document.createElement('div');
+  element.className = `row ${style}`;
+  for (const [index, value] of values.entries()) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (aliases) {
+      const oldName = document.createElement('span');
+      oldName.textContent = value;
+      oldName.style.opacity = Math.max(0, 1 - 2 * progress);
+      const newName = document.createElement('span');
+      newName.textContent = aliases[index];
+      newName.style.opacity = Math.max(0, 2 * progress - 1);
+      cell.append(oldName, newName);
+    } else {
+      cell.textContent = value ?? 'NULL';
+    }
+    element.append(cell);
+  }
+  return element;
+}
+
 window.prepare = data => {
   if (data.id !== '2-2-where') throw Error('Ví dụ dùng unit 2-2-where. Tạo scene riêng cho bài khác.');
-  [source,filtered,selected]=data.steps;
-  roster=source.rows.map(row=>cols.map(c=>row[source.columns.indexOf(c)]));
-  passed=new Set(filtered.rows.map(row=>row[filtered.columns.indexOf('MaNV')]));
-  return {width:720,height:370,scenes:[
-    {positions:10,leadMs:800,holdMs:2000},{positions:10,leadMs:800,holdMs:2000}
+  query = data.query;
+  [source, filtered, selected] = data.steps;
+  cols = [...selected.inputColumns, 'GioiTinh'];
+  roster = source.rows.map(values => cols.map(c => values[source.columns.indexOf(c)]));
+  const keyIndex = filtered.columns.indexOf('MaNV');
+  passed = new Set(filtered.rows.map(values => values[keyIndex]));
+  return {width: 720, height: 430, scenes: [
+    {positions: 2, leadMs: 900, holdMs: 300},
+    {positions: 2, leadMs: 1800, holdMs: 400},
+    {positions: 9, leadMs: 300, holdMs: 900},
+    {positions: 9, leadMs: 400, holdMs: 600},
+    {positions: 8, leadMs: 400, holdMs: 2000},
   ]};
 };
-window.draw = (scene,p) => {
-  const selecting=scene===1;
-  document.querySelector('pre').textContent=selecting ? selected.focus : (p===0 ? source.focus : filtered.focus);
-  const headers=document.querySelector('thead'),body=document.querySelector('tbody');
-  headers.replaceChildren();body.replaceChildren();
-  const head=headers.insertRow();
-  cols.forEach((name,i)=>{
-    const th=document.createElement('th');th.textContent=name;
-    if(selecting && p>i/cols.length) {
-      th.classList.add('alias');
-      th.textContent=selected.columns[i];
-      if(p<1){
-        const old=document.createElement('span');old.className='old';old.textContent=name+' ↓';th.prepend(old);
-      }
+
+window.draw = (scene, p) => {
+  sql.replaceChildren();
+  for (const [index, line] of query.split('\n').entries()) {
+    if (index > 0) sql.append('\n');
+    const active = scene === 0 ? line.startsWith('FROM ') :
+      scene < 3 ? line.startsWith('WHERE ') : index < 2;
+    if (active) {
+      const mark = document.createElement('mark');
+      mark.textContent = line;
+      sql.append(mark);
+    } else {
+      sql.append(line);
     }
-    head.append(th);
-  });
-  const rows=selecting ? selected.rows : roster;
-  rows.forEach((values,i)=>{
-    const tr=body.insertRow();
-    const keep=passed.has(values[0]);
-    const visited=!selecting && p>i/roster.length;
-    if(visited && keep) tr.classList.add('kept');
-    if(visited && !keep){ tr.style.opacity=String(1-.68*p);tr.style.textDecoration='line-through'; }
-    values.forEach((v,j)=>{
-      const cell=tr.insertCell();cell.textContent=v??'NULL';
-      if(visited && keep && cols[j]==='MaPB')cell.classList.add('tested');
-      if(selecting && p>j/cols.length)cell.style.borderLeft='2px solid #57998d';
-    });
-  });
+  }
+
+  document.querySelector('#cue').textContent = [
+    'Lấy hồ sơ từ NhanVien.',
+    'Ba dòng mã KD đạt. Dòng mã KT bị gạch.',
+    'Dòng mã KT mờ dần, ba dòng KD dồn lên.',
+    'Thu cột GioiTinh và giữ bốn cột được chọn.',
+    'Đổi tiêu đề theo bí danh trong SELECT.',
+  ][scene];
+  const rowFade = scene === 2 ? p : Number(scene > 2);
+  const columnFade = scene === 3 ? p : Number(scene > 3);
+  const hasExtra = columnFade < 1;
+  const visible = hasExtra ? cols.length : selected.columns.length;
+  rows.className = hasExtra ? 'extra' : '';
+  rows.style.setProperty('--extra-width', `${94 * (1 - columnFade)}px`);
+  rows.style.setProperty('--extra-opacity', 1 - columnFade);
+  document.querySelector('#scope').textContent = rowFade === 1 ?
+    `Trích ${passed.size}/${filtered.total} hồ sơ đạt` : `Trích ${roster.length}/${source.total} hồ sơ`;
+
+  const names = scene === 4 && p === 1 ? selected.columns : cols.slice(0, visible);
+  const aliases = scene === 4 && p > 0 && p < 1 ? selected.columns : undefined;
+  rows.replaceChildren(row(names, 'header', aliases, p));
+  for (const values of roster) {
+    const kept = passed.has(values[0]);
+    if (!kept && rowFade === 1) continue;
+    const style = scene === 0 ? '' : kept ? 'kept' : 'rejected';
+    const line = row(values.slice(0, visible), style);
+    if (!kept) {
+      line.style.opacity = 1 - rowFade;
+      line.style.height = `${36 * (1 - rowFade)}px`;
+    }
+    rows.append(line);
+  }
 };
 </script>
+</html>

@@ -1,7 +1,11 @@
 {
-  "fingerprint": "9f6d248f036876fdab5adbcbf6855890dba8cb4a9fe49b692f1dc25fd47a8442",
+  "fingerprint": "cf1621e058bbba2c5cc330f0d242e5f9338d7daf11265a929f8b81b8f2282362",
   "sources": [
     "scripts/animations/where-scene.html",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/single-table-scene.mjs",
+    "scripts/animations/render-single-table.mts",
     "scripts/animations/render-where.mts",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
@@ -16,14 +20,14 @@
   "width": 1080,
   "height": 540,
   "files": {
-    "animation.gif": "6299bd420440a81e0fb427183d9622cc79a3a897bdff5715cc29971a886da701",
-    "from.png": "009a51ecd3e601b11db60112377d2501a4bc63260cb96d79b39b66eea4166dcf",
-    "where.png": "32896f4474fb82e4668dca349fc57ecffd6c0b048fe525be7bfce0a90e9453ea",
-    "select.png": "cb78302c6309e91197d784fbf2f6a21d1c479ff47cb42b4f480919e3db8dbb60",
-    "poster.png": "009a51ecd3e601b11db60112377d2501a4bc63260cb96d79b39b66eea4166dcf"
+    "animation.gif": "3cbb591fe87d4eda9162a1644f20e8e76501f1ae378b3f9fca219af398a71335",
+    "from.png": "e466d0175b71c329a51105582fbca1502f7804b312b1a179633fcc39c4de6cb7",
+    "where.png": "fab8a879d763a58d3bc3907182db4ab0722eec83abe8777c23d18ef9ad4a0f8f",
+    "select.png": "d122b996e9a2a1e92adf08c11ca364e64aabeca449adf20ecb1e3deb4a3f8e7f",
+    "poster.png": "e466d0175b71c329a51105582fbca1502f7804b312b1a179633fcc39c4de6cb7"
   },
   "caption": "Hình trích bốn hồ sơ và năm cột để theo dõi cách lọc theo mã phòng rồi chọn cột kết quả.",
-  "alt": "FROM chọn NhanVien. WHERE loại NV001 mã KT và giữ NV020 mã KD dù đã nghỉ. SELECT lấy bốn cột từ 14 hồ sơ.",
+  "alt": "FROM chọn NhanVien. WHERE thu NV001 mã KT và dồn các dòng mã KD lên, gồm NV020 đã nghỉ. SELECT giữ bốn cột và đổi tiêu đề ngay trong bảng. Toàn bộ kết quả có 14 hồ sơ.",
   "scenes": [
     {
       "step": 0,
@@ -33,7 +37,7 @@
     {
       "step": 1,
       "file": "where.png",
-      "alt": "WHERE giữ 14 trong 48 hồ sơ. NV001 có mã KT bị loại. NV020 có mã KD giữ nguyên trạng thái Đã nghỉ."
+      "alt": "WHERE giữ 14 trong 48 hồ sơ. NV001 có mã KT bị loại và các dòng đạt dồn lên. NV020 có mã KD và vẫn mang trạng thái Đã nghỉ."
     },
     {
       "step": 2,

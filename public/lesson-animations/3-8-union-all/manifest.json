@@ -1,0 +1,58 @@
+{
+  "fingerprint": "14bb55274e5dfea67b388a82fcc8f963aec24a998e99305aec685c820853f5e4",
+  "sources": [
+    "scripts/animations/level-three/3-8-union-all.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/union-story.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/branch-scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "b558edb743a0621990e0c6840c66c5e2578e665a7ffc77a91da24de42aa6f2ea",
+    "poster.png": "4093d9ea7ad518d482515f7672c4e0d33c75706aac2685143973194ea77bf6ee",
+    "step-1.png": "4093d9ea7ad518d482515f7672c4e0d33c75706aac2685143973194ea77bf6ee",
+    "step-2.png": "15119263d09ac96832631a4900692fc2e43f4f42b0f70cfc767dd99ae37222db",
+    "step-3.png": "e9f8055ff1ffa1e751d580fa11201993017889ba52e1859603f7f0e0e7f68b23",
+    "step-4.png": "bfd2d2106ffaeb8abe0d85d680af97ce8358171d11a3b2098c82431f8c1c2293"
+  },
+  "alt": "Hai nhánh 9 và 76 dòng chồng vào một bảng. Giữ cả hai NV005, cả 19 lần NV017, rồi sắp 85 dòng theo mã.",
+  "caption": "Phần trích truy dấu hai lần NV005 từ hai nguồn và hai trong 19 lần NV017 của chấm công.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "SELECT. Đơn nghỉ trả 9 dòng. Theo dõi mã NV005."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "SELECT. Chấm công trả 76 dòng. NV005 có ở cả hai nhánh; NV017 lặp 19 lần ở chấm công."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "UNION ALL. Giữ mọi lần xuất hiện. Cả bảng có 85 dòng trước khi sắp."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Xếp theo MaNV tăng dần trên cả bảng chung."
+    }
+  ]
+}

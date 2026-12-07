@@ -1,46 +1,105 @@
-import type { Lesson, Ref, Story, Table } from './story-types.mts';
-import { batchWhere } from './filter-scenes.mts';
+import assert from 'node:assert/strict';
+import { expandedGroups, filterInPlace, grouping } from './group-scenes.mts';
+import type { Lesson, Scene, Story, Table } from './story-types.mts';
 
-// Mã bổ sung đã đối chiếu HRM_Demo.sql; kiểm live riêng khi dữ liệu thay đổi.
 export default function story({ steps }: Lesson): Story {
-  const [, , group, having, select, order] = steps;
-  const kd = [...group.examples![0].table!.rows.map(r => String(r[0])), 'NV023', 'NV025', 'NV028', 'NV032', 'NV036', 'NV038', 'NV040', 'NV045'];
-  const it = [...group.examples![1].table!.rows.map(r => String(r[0])), 'NV035', 'NV039', 'NV043', 'NV046', 'NV048'];
-  const ref = (side: 'left' | 'right', row: number, col?: number): Ref => col === undefined ? [side, 0, row] : [side, 0, row, col];
-  const passedRows = [...kd.map(id => [id, 'KD', 'Đang làm']), ...it.map(id => [id, 'IT', 'Đang làm'])].sort((a, b) => a[0].localeCompare(b[0]));
-  const sourceRows = [...passedRows, ['NV020', 'KD', 'Đã nghỉ']].sort((a, b) => a[0].localeCompare(b[0]));
-  const source: Table = { title: 'NhanVien', scope: 'Trích 24 / 48 hồ sơ', columns: ['MaNV', 'MaPB', 'TrangThai'], rows: sourceRows, weights: [1, .8, 1.5], compactRows: true };
-  const passed: Table = { title: 'Qua WHERE', scope: 'Trích 23 / 45 hồ sơ', columns: source.columns, rows: passedRows, weights: source.weights, compactRows: true };
-  const grouped: Table = { title: 'Hai nhóm sau GROUP BY', scope: 'Trích 2 / 6 nhóm · đủ 13 KD và 10 IT', columns: ['MaPB', 'MaNV'], rows: [...kd.map(id => ['KD', id]), ...it.map(id => ['IT', id])], mergeColumn: 0, compactRows: true };
-  const sizes: Table = { title: 'Sáu nhóm', scope: 'Cột đếm tạm · 22 hồ sơ ở bốn phòng khác', columns: group.columns, rows: group.rows, weights: [1, 1.7] };
-  const survivors: Table = { title: 'Qua HAVING', scope: '1 / 6 nhóm · 13 hồ sơ KD', columns: having.columns, rows: having.rows, weights: [1, 1.7] };
-  const result: Table = { title: 'Báo cáo', scope: '1 nhóm · 2 cột', columns: select.columns, rows: select.rows, weights: survivors.weights };
-  const beforeAlias = { ...result, columns: survivors.columns };
-  const judged: Table = { ...sizes, scope: '6 nhóm · 45 hồ sơ · cột đếm tạm' };
-  const keys = passedRows.map((_, i) => ref('left', i, 1));
-  const joins = passedRows.map(([employee], i) => ({ from: ref('left', i, 0), to: ref('right', grouped.rows.findIndex(row => row[1] === employee), 1) }));
-  const kdIndex = sizes.rows.findIndex(row => row[0] === 'KD');
-  const itIndex = sizes.rows.findIndex(row => row[0] === 'IT');
+  const [from, where, group, having, select, order] = steps;
+  const passedRows = where.animationRows;
+  const rejected = from.rows.find(row => row[0] === 'NV020');
+  assert(passedRows && rejected, 'Cần dữ liệu minh họa của WHERE và dòng NV020 từ FROM.');
+  const sourceRows = [...passedRows, rejected]
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  const source: Table = {
+    title: 'NhanVien', scope: 'Trích 24 / 48 hồ sơ', columns: from.columns, rows: sourceRows,
+    weights: [1.4, 1, 1.5], compactRows: true,
+  };
+  const passed: Table = { ...source, title: 'Qua WHERE', scope: 'Trích 23 / 45 hồ sơ', rows: passedRows };
+  const { groupScenes, compact: compactGroups } = grouping(passed, ['KD', 'IT'], group.rows);
+  const [moveKey, arrange, merge] = groupScenes;
+  const grouped = merge.to!;
+  const arrangeScenes: Scene[] = [];
+  let arranging = arrange.left[0];
+  for (const [target, key] of grouped.rowKeys!.entries()) {
+    const rowKeys = [...arranging.rowKeys!];
+    const index = rowKeys.indexOf(key);
+    if (index === target) continue;
+    const rows = [...arranging.rows];
+    rowKeys.splice(target, 0, ...rowKeys.splice(index, 1));
+    rows.splice(target, 0, ...rows.splice(index, 1));
+    const next = { ...arrange.to!, rows, rowKeys };
+    const first = arrangeScenes.length === 0;
+    arrangeScenes.push({
+      ...arrange, left: [arranging], to: next, movingRow: key,
+      note: first ? `Đưa cả dòng ${key} về cạnh các hồ sơ KD. Các dòng IT dịch xuống để nhường chỗ.` : arrange.note,
+      leadMs: first ? 700 : 100, holdMs: first ? 1100 : 100,
+    });
+    arranging = next;
+  }
+  const compact = { ...compactGroups, compactRows: false };
+  const countScenes: Scene[] = [];
+  let current = grouped;
+  for (const [index, [key, total]] of compact.rows.entries()) {
+    const members = grouped.rows.filter(row => row[0] === key).map(row => [...row, '']);
+    const memberKeys = members.map(row => String(row[1]));
+    assert.equal(memberKeys.length, total, `Hình cần đủ thành viên nhóm ${key}.`);
+    const previous = compact.rows.slice(0, index).map(([department, count]) => [department, '', '', count]);
+    const previousKeys = compact.rowKeys!.slice(0, index);
+    const totalKey = `total-${key}`;
+    const counting: Table = {
+      ...grouped, title: `Đếm hồ sơ nhóm ${key}`, compactRows: false,
+      scope: index === 0 ? `Trích 1 / 6 nhóm · đủ ${total} hồ sơ ${key}` : `Trích 2 / 6 nhóm · đã đếm KD, đủ ${total} hồ sơ IT`,
+      columns: [...grouped.columns, 'COUNT(*)'], weights: [1, 1.4, 1.5, 1.05],
+      rows: [...previous, ...members], rowKeys: [...previousKeys, ...memberKeys],
+      totals: previousKeys, omitted: index === 0 ? '[… còn 5 nhóm khác]' : grouped.omitted,
+    };
+    const counted: Table = {
+      ...counting, rows: [...counting.rows, [key, '', '', total]],
+      rowKeys: [...counting.rowKeys!, totalKey], totals: [...previousKeys, totalKey],
+    };
+    const subtotal: Table = index === 0 ? {
+      ...counting, title: 'Nhóm KD đã đếm', scope: 'Trích 1 / 6 nhóm · 13 hồ sơ KD',
+      rows: [[key, '', '', total]], rowKeys: [totalKey], totals: [totalKey],
+    } : compact;
+    const start = index === 0
+      ? 'Xem riêng nhóm KD. Nhóm IT sẽ đến lượt ngay sau đó.'
+      : 'Giữ số đếm của KD, mở đủ mười hồ sơ để đếm nhóm IT.';
+    countScenes.push(
+      { step: 2, note: start, left: [current], right: [], to: counting, holdMs: 1800 },
+      { step: 2, note: `Mỗi hồ sơ nhóm ${key} góp 1. Chèn dòng đếm ${total} dưới các thành viên.`,
+        left: [counting], right: [], to: counted, countedRows: memberKeys, leadMs: 500, holdMs: 3300, still: true },
+      { step: 2, note: `Thu các dòng chi tiết nhóm ${key}, giữ số đếm ${total} trên dòng nhóm.`,
+        left: [counted], right: [], to: subtotal, holdMs: 1600 },
+    );
+    current = subtotal;
+  }
+  const expanded = expandedGroups(compact, group.rows, 'Sáu nhóm trước HAVING');
+  const survivors: Table = {
+    ...expanded, title: 'Qua HAVING', scope: '1 / 6 nhóm · 13 hồ sơ KD',
+    rows: having.rows, rowKeys: having.rows.map(row => `total-${row[0]}`),
+  };
+  const result = { ...survivors, title: 'Báo cáo', columns: select.columns, columnKeys: survivors.columns, rows: select.rows };
+
   return {
-    height: 1000,
-    alt: 'WHERE giữ 45 hồ sơ trên toàn bảng. Trong phần trích, 23 hồ sơ đi tiếp và NV020 bị loại. GROUP BY chuyển 23 hồ sơ vào hai nhóm KD, IT. Hai đường COUNT(*) nối KD tới 13 và IT tới 10 cùng lúc. HAVING chỉ giữ KD vì 13 > 10, còn 10 > 10 sai.',
-    caption: 'Hình trích 24 trong 48 hồ sơ, gồm đủ 23 hồ sơ đang làm của KD và IT cùng NV020 đã nghỉ. WHERE giữ 45 hồ sơ trên toàn bảng. GROUP BY tạo sáu nhóm, trong đó bốn phòng còn lại có 22 hồ sơ. Cột số đếm ở bảng sáu nhóm là cột tạm để xét nhóm, chưa phải cột kết quả. Thứ tự trước ORDER BY chỉ để minh họa.',
+    layout: 'single',
+    height: 1090,
+    alt: 'WHERE loại NV020 khỏi bảng chi tiết. KD có 13 hồ sơ và IT có 10. Bốn nhóm khác vào bảng, rồi HAVING chỉ giữ KD vì 13 > 10, còn 10 > 10 sai.',
+    caption: 'Hình trích 24 trong 48 hồ sơ, gồm đủ 23 hồ sơ đang làm của KD và IT cùng NV020 đã nghỉ. WHERE giữ 45 hồ sơ trên toàn bảng. Bốn nhóm ngoài phần trích có tổng 22 hồ sơ. COUNT(*) trước HAVING là số đếm để xét nhóm. Thứ tự trước ORDER BY chỉ để minh họa.',
     scenes: [
-      { step: 0, note: 'Nguồn có 48 hồ sơ; hình trích 24.', left: [source], right: [], holdMs: 2500 },
-      ...batchWhere(source, passed, { mark: '23 hồ sơ đang làm được giữ; NV020 đã nghỉ bị loại.', transfer: 'Chuyển nguyên 23 dòng đạt sang kết quả WHERE.' }),
-      { step: 2, note: 'GROUP BY xét MaPB trên từng hồ sơ đã qua WHERE.', left: [passed], right: [], marks: keys, holdMs: 1800 },
-      { step: 2, note: 'Cùng MaPB vào cùng nhóm. Hình gom đủ hai nhóm KD và IT.', left: [passed], right: [grouped], marks: keys, moves: joins, holdMs: 2500, still: true },
-      { step: 2, note: 'Đếm tạm từng nhóm để xét điều kiện; 22 hồ sơ còn lại thuộc bốn phòng khác.', left: [grouped], right: [sizes], aggregates: [
-        { keyword: 'COUNT(*)', from: kd.map((_, i) => ref('left', i)), to: ref('right', kdIndex, 1) },
-        { keyword: 'COUNT(*)', from: it.map((_, i) => ref('left', kd.length + i)), to: ref('right', itIndex, 1) },
-      ], reveal: sizes.rows.map((_, i) => ref('right', i, 1)), holdMs: 4500 },
-      { step: 3, note: 'KD: 13 > 10 đúng, giữ. IT: 10 > 10 sai, loại như bốn nhóm còn lại.', left: [judged], right: [], marks: [ref('left', kdIndex)], rejected: judged.rows.flatMap((_, i) => i === kdIndex ? [] : [ref('left', i)]), holdMs: 3500 },
-      { step: 3, note: 'Chỉ KD đi tiếp. IT có đúng 10, mà 10 > 10 sai.', left: [judged], right: [survivors], marks: [ref('left', kdIndex)], rejected: judged.rows.flatMap((_, i) => i === kdIndex ? [] : [ref('left', i)]), move: { from: ref('left', kdIndex), to: ref('right', 0) }, holdMs: 3000 },
-      { step: 4, note: 'SELECT đưa mã KD và số đếm 13 ra hai cột cùng lúc.', left: [survivors], right: [beforeAlias],
-        moves: [0, 1].map(column => ({ from: ['left', 0, 'all', column], to: ['right', 0, 'all', column] })), holdMs: 1800 },
-      { step: 4, focus: 'AS [SoHoSo]', note: 'AS đặt tiêu đề SoHoSo cho cột số đếm.', left: [survivors], right: [result],
-        marks: [['right', 0, -1, 1]], holdMs: 2000 },
-      { step: 5, note: 'Chỉ một dòng nên ORDER BY không đổi vị trí.', left: [result], right: [{ ...result, columns: order.columns, rows: order.rows }], holdMs: 3500 },
+      { step: 0, note: 'Nguồn có 48 hồ sơ. Hình trích 24 hồ sơ.', left: [source], right: [], holdMs: 2300 },
+      ...filterInPlace(1, source, passed, 'Giữ 23 hồ sơ đang làm. Gạch NV020 vì trạng thái Đã nghỉ.',
+        'Thu NV020 trước khi gom phòng. Dòng đạt vẫn giữ ba cột.'),
+      moveKey, ...arrangeScenes, merge,
+      ...countScenes,
+      { step: 2, note: 'Đưa bốn nhóm đã đếm từ 22 hồ sơ ngoài phần trích vào bảng, ngay dưới KD và IT.',
+        left: [compact], right: [], to: expanded, holdMs: 2600 },
+      ...filterInPlace(3, expanded, survivors, 'KD: 13 > 10 đúng. IT: 10 > 10 sai, cùng bốn nhóm dưới ngưỡng.',
+        'Thu năm dòng nhóm không đạt. IT có đúng 10 nên 10 > 10 sai.'),
+      { step: 4, focus: 'SELECT MaPB, COUNT(*)', note: 'Đưa mã KD và số đếm 13 vào báo cáo trên cùng dòng.',
+        left: [survivors], right: [], holdMs: 1200 },
+      { step: 4, focus: 'AS [SoHoSo]', note: 'AS đổi tên cột COUNT(*) thành SoHoSo.',
+        left: [survivors], right: [], to: result, holdMs: 1900 },
+      { step: 5, note: 'Chỉ một dòng nên vị trí của KD giữ nguyên.',
+        left: [{ ...result, columns: order.columns, rows: order.rows }], right: [], holdMs: 3500 },
     ],
   };
 }

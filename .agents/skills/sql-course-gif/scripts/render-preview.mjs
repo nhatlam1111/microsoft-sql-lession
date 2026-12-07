@@ -6,8 +6,10 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const { values: opt } = parseArgs({ options: Object.fromEntries(
-  ['scene', 'out', 'lesson', 'unit', 'data'].map(key => [key, { type: 'string' }])) });
+const { values: opt } = parseArgs({ options: {
+  ...Object.fromEntries(['scene', 'out', 'lesson', 'unit', 'data', 'timeline'].map(key => [key, { type: 'string' }])),
+  'course-fonts': { type: 'boolean' },
+} });
 if (!opt.scene || !opt.out?.toLowerCase().endsWith('.gif') || !!opt.lesson === !!opt.data || (opt.unit && !opt.lesson)) {
   throw Error('Dùng --scene file.html --out file.gif và một trong --lesson 2.2 [--unit id] hoặc --data file.json.');
 }
@@ -48,12 +50,32 @@ try {
   if (![width,height].every(v=>Number.isSafeInteger(v) && v>0) || !Array.isArray(scenes) || !scenes.length)
     throw Error('prepare() cần width, height dương và scenes có ít nhất một cảnh.');
   await page.setViewportSize({width,height});
+  await page.evaluate(async required => {
+    const fonts = document.fonts;
+    if (!required && ![...fonts].some(face => ['UI', 'Code'].includes(face.family))) return;
+    for (const [family, label] of [['UI', 'Be Vietnam Pro'], ['Code', 'JetBrains Mono']]) {
+      const load = async (subset, sample) => {
+        const message = `Không tải được font ${family} (${label}), subset ${subset}.`;
+        const faces = await fonts.load(`400 20px ${family}`, sample).catch(() => { throw Error(message); });
+        if (!faces.length || faces.some(face => face.status !== 'loaded')) throw Error(message);
+        return faces;
+      };
+      const latin = await load('Latin', "'KD' 0123456789");
+      const vietnamese = await load('Vietnamese', 'Đệỗư');
+      if (vietnamese.every(face => latin.includes(face)))
+        throw Error(`Không tìm thấy face riêng cho font ${family} (${label}), subset Vietnamese.`);
+    }
+  }, opt['course-fonts']);
   const delays = [];
+  const timeline = new Map();
+  let elapsed = 0;
   for (const [index, scene] of scenes.entries()) {
-    const {positions, leadMs, holdMs} = scene;
+    const {positions, leadMs, holdMs, state} = scene;
     if (!Number.isSafeInteger(positions) || positions<2 || ![leadMs,holdMs].every(v=>Number.isSafeInteger(v) && v>=10 && v%10===0))
       throw Error(`Cảnh ${index+1}: cần positions >= 2 và thời gian đầu/cuối theo bội 10 ms.`);
+    const start = elapsed;
     for (let n=0; n<positions; n++) {
+      const last = n === positions - 1;
       await page.evaluate(async ([s,p]) => {
         await window.draw(s,p);
         await document.fonts.ready;
@@ -62,7 +84,10 @@ try {
           throw Error('Nội dung tràn khỏi khung. Kiểm lại kích thước hoặc các cột hiển thị.');
       }, [index, n/(positions-1)]);
       await page.screenshot({ path: join(stage, delays.length+'.png'), animations:'disabled' });
-      delays.push(n===0 ? leadMs : n===positions-1 ? holdMs : 100);
+      if (last && state) timeline.set(state, { start, settled: elapsed });
+      const delay = n===0 ? leadMs : last ? holdMs : 100;
+      delays.push(delay);
+      elapsed += delay;
     }
   }
   await writeFile(join(stage,'frames.json'), JSON.stringify(delays));
@@ -70,7 +95,8 @@ try {
   const encoder = fileURLToPath(new URL('./encode-frames.py', import.meta.url));
   execFileSync(process.env.PYTHON || 'python', [encoder, stage, gif], {stdio:'inherit'});
   await rename(gif,out);
-  console.log(`${out} · ${scenes.length} cảnh · ${delays.length} ảnh nguồn · ${delays.reduce((a,b)=>a+b,0)} ms`);
+  if (opt.timeline) await writeFile(opt.timeline, JSON.stringify(Object.fromEntries(timeline)));
+  console.log(`${out} · ${scenes.length} cảnh · ${delays.length} ảnh nguồn · ${elapsed} ms`);
 } finally {
   try { await browser?.close(); } finally {
     if (dirname(stage)===dirname(out) && basename(stage).startsWith('.gif-preview-'))

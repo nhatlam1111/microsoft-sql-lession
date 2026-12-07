@@ -1,11 +1,16 @@
 {
-  "fingerprint": "b3206ae780d81c38f0738ffe03680e4200af725b5a7bb6615eecfc28f858cf6b",
+  "fingerprint": "96c74ac10b15720eaed2fcc4221bd9d772ac6b45ceedfce92779e25bd70f26d7",
   "sources": [
     "scripts/animations/level-three/3-5-left-join.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/join-scenes.mts",
     "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
     "scripts/animations/level-three/scene.html",
     "scripts/animations/render-level-three.mts",
     "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
@@ -17,43 +22,67 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 750,
   "files": {
-    "animation.gif": "13ed70b1ee22486effcdbc0f21513ba2c7572f5d6ea19ed097d0321a31d4e2d2",
-    "poster.png": "3d2210439e823c9754b36283bafa25f448f757863453749108a9742ad02b353a",
-    "step-1.png": "3d2210439e823c9754b36283bafa25f448f757863453749108a9742ad02b353a",
-    "step-2.png": "dea43b8efd1ade68d20109c88581c49eb59a44d6f952ee51708555d1b280650c",
-    "step-3.png": "24d102e9db999f3384244dd8ea3122e3caf630d53cfa553d0be28895e867d370",
-    "step-4.png": "8dafb4ab1fe00f1d34909e39279a8ccf87dce79092b5ade3b5c4bdd7911b35da",
-    "step-5.png": "5700628dfcf2fc759d6a0ff348f9de3f28d05281204a2b3959a0caa12d265ca1"
+    "animation.gif": "05ed4d14e2ed89208075c86550dd7bcad66f45479a5e5616c2c4776cf44d172e",
+    "poster.png": "22b2185fec0d4a37906f4fbf7adbe5b5176e5cbad52e5f3f3e6a2917f12e4aa8",
+    "step-1.png": "22b2185fec0d4a37906f4fbf7adbe5b5176e5cbad52e5f3f3e6a2917f12e4aa8",
+    "step-2-1.png": "507e0ccbd95a07cc4bb761fd57e0cf1c42360be2fb3c1ff3285aea58ebdb8b6b",
+    "step-2-2.png": "f0f991a08ca239cfb6805ad159baf960d5fcf8e4140acf3c118b5c15b45dc961",
+    "step-2-3.png": "5fd23f14485d01268fd14dc44c4397db8fc43b801bf867bb609d1c60b7a5a176",
+    "step-2-4.png": "333096125f31c5ac5ee9050131de6efe41af58695412200331db301014529d31",
+    "step-2.png": "b2cde0b4d6097c9e861a0e9c8257ab88886584b3e092584eb0ce05680219f651",
+    "step-3.png": "f1364bcc56bef35c3271cb62be9f6452077c14586ef6f73ddbd3747c7cf9e58c",
+    "step-4.png": "903daaf188c3528a5b1bfdea6d1c005feb2b3feb2dd26037ca1092e1ae6104ec",
+    "step-5.png": "1a42f6a7b66a8791ea4cf502184eb6c8c4b264d2dddaf3415cdc92a9d79c61d4"
   },
-  "alt": "LEFT JOIN ghép ba hợp đồng của NV021, giữ NV047 với MaHD NULL; WHERE giữ hai dòng thiếu hợp đồng, SELECT chọn bốn cột và ORDER BY xếp mã tăng dần.",
-  "caption": "Trích hồ sơ và ba trong 55 hợp đồng của NV021; hai hồ sơ không có hợp đồng là NV047 và NV048. Thứ tự trước ORDER BY chỉ để minh họa.",
+  "alt": "Ba hợp đồng của NV021 tạo ba cặp. NV048 và NV047 vào sau, mỗi dòng nhận MaHD NULL. WHERE giữ hai dòng, SELECT thu MaHD, ORDER BY đưa NV047 lên trước.",
+  "caption": "Nguồn trích 3 / 48 hồ sơ và toàn bộ 3 hợp đồng của NV021 trong 55 hợp đồng. Hình theo 5 / 57 dòng sau LEFT JOIN. Trước ORDER BY, thứ tự chỉ để minh họa.",
   "scenes": [
     {
       "step": 0,
       "file": "step-1.png",
-      "alt": "FROM. FROM lấy danh sách hồ sơ gốc."
+      "alt": "FROM. Theo hồ sơ NV021, NV048 và NV047 từ phía nhân viên."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "LEFT JOIN. Ba hợp đồng cùng MaNV với NV021. Hai hồ sơ còn lại chưa có cặp."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "LEFT JOIN. NV021 đi cùng HD2024-005 vào dòng 3."
+    },
+    {
+      "step": 1,
+      "file": "step-2-3.png",
+      "alt": "LEFT JOIN. NV048 thiếu hợp đồng. Khi hồ sơ tới, MaHD hiện NULL."
+    },
+    {
+      "step": 1,
+      "file": "step-2-4.png",
+      "alt": "LEFT JOIN. NV047 thiếu hợp đồng. Khi hồ sơ tới, MaHD hiện NULL."
     },
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "LEFT JOIN. Giữ hồ sơ NV047; MaHD phía hợp đồng là NULL."
+      "alt": "LEFT JOIN. Bảng vừa kết có năm dòng trích, gồm hai dòng thiếu cặp."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "WHERE. NV047 có MaHD NULL cũng đi tiếp."
+      "alt": "WHERE. Ba dòng có hợp đồng thu lại. Hai hồ sơ đạt dồn lên trong cùng bảng."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "SELECT. SELECT đưa bốn cột của hai hồ sơ qua WHERE ra kết quả cùng lúc."
+      "alt": "SELECT. SELECT thu cột MaHD, giữ bốn cột hồ sơ."
     },
     {
       "step": 4,
       "file": "step-5.png",
-      "alt": "ORDER BY. Nhấc cả dòng NV047 lên trước NV048."
+      "alt": "ORDER BY. NV047 đứng trước NV048."
     }
   ]
 }

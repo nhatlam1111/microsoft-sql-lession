@@ -1,12 +1,15 @@
 {
-  "fingerprint": "895d1d649fd526cfce40549f98841b441bd4b301c27bd57fbe596d75cb083b8b",
+  "fingerprint": "6f3699dd732377de08d795581470ce06dfc5f0c730ac738f5c092ca2690db5c3",
   "sources": [
     "scripts/animations/level-three/3-2-group-by.mts",
-    "scripts/animations/level-three/filter-scenes.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
     "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
     "scripts/animations/level-three/scene.html",
     "scripts/animations/render-level-three.mts",
     "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
@@ -20,41 +23,59 @@
   "width": 1080,
   "height": 720,
   "files": {
-    "animation.gif": "27d9cbf7a52261cf56000198d278a096525bf2fba5c63d57f6ceffed39d197e1",
-    "poster.png": "73f0e018b15570da63bb503aa4839cd4f766b89e440e2036c9f353cc20e26d38",
-    "step-1.png": "73f0e018b15570da63bb503aa4839cd4f766b89e440e2036c9f353cc20e26d38",
-    "step-2.png": "3cec157822ba2028617446cbd833db776bd3ae9c49d38fe78b1f0ec695fd712a",
-    "step-3.png": "c9eafbd33e1469f6a8fdf614d9887388ae2f0e68b4966f7a405985c9d1cf4918",
-    "step-4.png": "84504d55f380fb40c95bb751411e2dbb30fe77cd6d9d376b89e1cc25d65032df",
-    "step-5.png": "0d120b8e4633f98ec6112a8b18d72d4386063d1c06432449ae4f76026b24a5e8"
+    "animation.gif": "3046d0b9e0e8bc2dfafe912843631731fb5bfad73a9c7a00bc4ed5c2b6505c91",
+    "poster.png": "95966b90f4ef2196380b4f56357a9658a562de2e11e8c4f0fa08163816676849",
+    "step-1.png": "95966b90f4ef2196380b4f56357a9658a562de2e11e8c4f0fa08163816676849",
+    "step-2.png": "31e0f230a26806f6e95b3ce94569853f5e4fbe7d51029d0a174875f307fde89d",
+    "step-3.png": "f1a187e31290435720f3c4a4cafdfeb9d8d9407ab86ad14f7312c73298644a2b",
+    "step-4-1.png": "44d3bf4098d70b60accda580eb595249256f1a058cfb1747f3fdaa5be6df13a4",
+    "step-4-2.png": "2db2271bb3deccb79036531690550f0a4e54697659a7c58b4680b4ec0c87ea3d",
+    "step-4-3.png": "8503dce0563756593a8245d88bceee95ee9ce7939d7c5217f5df0e18114a2fdf",
+    "step-4.png": "bdc3d72c945ac213cc5c671b444481f3cdb2025b02fdc07f1227f6ad6bf2bb9d",
+    "step-5.png": "a25d7b16e0033142851154d93897dbfe4133c549a8a3cafd130211c05f08f366"
   },
-  "alt": "NV020 đã nghỉ bị WHERE loại. GROUP BY chuyển đủ hai hồ sơ BGD và năm hồ sơ NS vào nhóm theo mã phòng; COUNT đếm riêng từng nhóm thành BGD, 2 và NS, 5. Sáu nhóm được sắp theo số hồ sơ.",
-  "caption": "Nguồn trích 8 trong 48 hồ sơ; sau lọc là đủ 7 hồ sơ của BGD và NS trong 45 hồ sơ đang làm. Bốn phòng còn lại có 38 hồ sơ, mỗi phòng cũng được đếm riêng. Thứ tự trước ORDER BY chỉ minh họa.",
+  "alt": "NV020 bị loại. BGD và NS gom thành hai nhóm. COUNT(*) chèn dòng cuối mỗi nhóm và đếm BGD 2, NS 5. Bốn nhóm còn lại vào cùng bảng, rồi sáu nhóm được xếp theo số hồ sơ giảm dần.",
+  "caption": "Nguồn trích 8 trong 48 hồ sơ. Sau lọc có đủ 7 hồ sơ của BGD và NS trong 45 hồ sơ đang làm. Bốn phòng còn lại có 38 hồ sơ và mỗi phòng được đếm riêng. Thứ tự trước ORDER BY chỉ để minh họa.",
   "scenes": [
     {
       "step": 0,
       "file": "step-1.png",
-      "alt": "FROM. Nguồn có 48 hồ sơ; hình trích 8 hồ sơ."
+      "alt": "FROM. Nguồn có 48 hồ sơ. Hình trích 8 hồ sơ."
     },
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "WHERE. Chuyển cả bảy hồ sơ đạt sang bảng qua WHERE."
+      "alt": "WHERE. Thu NV020. Các dòng còn lại dồn lên, giữ nguyên ba cột."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "GROUP BY. Cùng MaPB vào cùng nhóm; ô MaPB gộp lại, từng MaNV vẫn riêng."
+      "alt": "GROUP BY. Gộp dọc MaPB. Mỗi hồ sơ vẫn có một dòng chi tiết."
+    },
+    {
+      "step": 3,
+      "file": "step-4-1.png",
+      "alt": "SELECT. Đếm dưới từng nhóm. Hai hồ sơ BGD cho 2, năm hồ sơ NS cho 5."
+    },
+    {
+      "step": 3,
+      "file": "step-4-2.png",
+      "alt": "SELECT. Thu các dòng chi tiết, giữ số đã đếm thành một dòng cho mỗi phòng."
+    },
+    {
+      "step": 3,
+      "file": "step-4-3.png",
+      "alt": "SELECT. Thêm bốn nhóm đã đếm từ 38 hồ sơ ngoài phần trích. BGD và NS giữ chỗ."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "SELECT. COUNT(*) đếm riêng từng nhóm: BGD 2, NS 5. Bốn nhóm kia cũng đếm riêng, cộng 38 hồ sơ."
+      "alt": "SELECT. AS đổi tên cột COUNT(*) thành SoHoSo."
     },
     {
       "step": 4,
       "file": "step-5.png",
-      "alt": "ORDER BY. Số hồ sơ giảm dần. Sáu số đang khác nhau nên chưa cần xét mã phòng."
+      "alt": "ORDER BY. Số hồ sơ giảm dần. Sáu số khác nhau nên chưa cần xét mã phòng."
     }
   ]
 }

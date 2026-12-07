@@ -1,104 +1,94 @@
-# Mẫu chuyển động quan sát từ SQL Concepts
+# Observed motion in the SQL Concepts video
 
-Nguồn tham chiếu là video 1080 × 1920, 516 frame ở 30 fps. Tra một keyword và ảnh các mốc tương ứng. Các con số, kích thước poster, badge và caption bên dưới mô tả nguyên bản. Khi dựng cho học viên, dùng bố cục ít chữ và nhịp trong SKILL.md.
+This is a frame study of the 1080 × 1920 reference video. Use a keyword and its linked contact sheet to identify an observable gesture. For course GIFs, choose table layout, movement and handoffs from the [course operation patterns](authoring.md#operation-patterns). In particular the video sends WHERE results across to another table, while the [course WHERE example](authoring.md#worked-timing-for-lesson-22) collapses rejected rows in place. Its LEFT JOIN card also colors unmatched rows earlier than the [course join example](authoring.md#worked-join-for-lesson-35).
 
-## 1. Khung chung, lớp hình, chất liệu
+## Composition of the original
 
-- **Canvas và camera.** 1080 × 1920 px, dọc 9:16. Nền ngoài đen. Poster xanh đêm chiếm khoảng x=47–1025, y=74–1811 (tọa độ tính từ góc trên trái). Giữ rìa đen, tiêu đề, đường chân tiêu đề và lưới đứng yên suốt 17,2 giây. Khi chuyển keyword, đổi viền sáng tại vị trí thẻ mới. Các thẻ khác vẫn nhìn thấy ở trạng thái kết quả, giảm độ sáng. Không phóng camera vào thẻ.
-- **Phân cấp chữ.** Trên cùng, hàng chữ trắng rất đậm “10 SQL CONCEPTS”; riêng “CONCEPTS” nằm trên viên chữ nhật tím điện bo góc. Dòng phụ trắng “Every Developer Should Know”, canh giữa; dưới có nét tím mảnh, ngắn. Tiêu đề thẻ dùng sans đậm, số thứ tự màu tím nhạt. SQL, tên cột, số và giá trị dùng monospace. Không xác định được tên font từ video; khi dựng chọn mặt chữ có số 1, chữ I, chữ l phân biệt được.
-- **Lưới.** Hai cột × năm hàng. Đọc từ trái sang phải rồi xuống hàng. Hai mép trái thẻ x≈82 và 553; năm mép trên y≈372, 649, 926, 1203, 1480. Mỗi thẻ khoảng 435 × 264 px. Sắp SELECT | WHERE, ORDER BY | GROUP BY, HAVING | INNER JOIN, LEFT JOIN | INSERT, UPDATE | DELETE. Dùng cùng kích thước và đường cơ sở của chữ trên cả mười thẻ.
-- **Bên trong thẻ.** Lấy hệ tọa độ cục bộ của thẻ. Góc trên trái đặt số và keyword. Góc trên phải đặt pill trạng thái. Vùng thao tác nằm giữa, bắt đầu khoảng y=63 và kết thúc trước y=192. Bên dưới là dải SQL gần đen, mép trái có vạch hồng, SQL một hoặc hai dòng, pill tên thao tác nằm sát mép trên bên phải của dải. Dưới dải SQL chỉ còn caption một dòng. Bảng dùng hàng thấp xếp sát, đầu cột tím than và viền mảnh; để vùng đích trống từ đầu nhưng đã có header. JOIN cần 3 cụm ngang; DML dành nửa phải cho số dòng bị tác động.
-- **Màu và ánh sáng.** Nền ngoài đen; điểm nền poster khoảng `#06091D`; nền thẻ khoảng `#0B0B30`; lõi viền thẻ đang sáng khoảng `#D3C0FF`; phần tô cột quan sát được quanh `#0E4867`. Đây là các màu xấp xỉ trên ảnh H.264 đã giải mã. Dùng trắng lạnh cho chữ chính, tím/lavender cho khung, hồng cho cụm SQL, cyan cho dữ liệu đang tham gia, mint cho kết quả/thêm, tím cho sửa, đỏ san hô cho xóa. Nền bên trong có ô lưới rất mờ. Glow tập trung sát viền và mũi tên, không phủ lên chữ nhỏ.
-- **Thứ tự lớp khi ghép.** Poster và 9 thẻ phụ → viền thẻ hiện hành → khung bảng/đầu cột → hàng tĩnh → ô/hàng sáng và đường nối → bản sao hàng đang di chuyển → nhãn trạng thái và dải SQL. Khi một hàng đang bay, giữ mã và giá trị trên cùng một miếng để người xem nhận ra nó ở đích.
-- **Ba nhịp nhìn thấy.** QUERY: pill hồng, cụm SQL mục tiêu được phủ/tô hồng nổi bật. EXECUTION: pill xanh lam, phần tô trên SQL rút về viền mảnh; chuyển động xuất hiện đúng trên dữ liệu. RESULT: pill xanh ngọc, hoàn tất chuyển động còn dở rồi giữ kết quả trong những frame cuối. Các đường ngang chuyển bảng có mũi tên cyan và các hình vuông rỗng bo góc nhỏ chạy dọc đường. Dùng chi tiết này ở những cảnh thực sự chuyển giữa hai bảng.
+- **Camera.** Fixed portrait frame, 1080 × 1920. A midnight-blue poster spans approximately x=47–1025, y=74–1811, measured from top left. The black margin, title, underline and grid stay fixed for 17.2 s. The active card's border lights up on a keyword change. The other nine cards remain visible with dimmed results.
+- **Typography.** Heavy white “10 SQL CONCEPTS”, with “CONCEPTS” on an electric-purple rounded rectangle. Centered white subtitle “Every Developer Should Know” and a short purple rule. Card headings use bold sans, their numbers are lavender, and data and SQL use monospace. The exact fonts could not be identified from the source.
+- **Grid.** Two columns by five rows, read across each row. Card left edges are near x=82 and 553. Top edges are near y=372, 649, 926, 1203 and 1480. Each card measures roughly 435 × 264 px. The table below gives the keyword order.
+- **Card.** The keyword sits at upper left and a phase badge at upper right. The action occupies local y≈63–192. A dark SQL strip below has a pink left rule, one or two lines of SQL, and an operation badge. A single caption sits beneath it. Compact tables use dark purple headers and fine borders. An empty destination has headers from the beginning. JOIN uses three regions across the card. DML reserves the right half for the affected count.
+- **Palette.** Approximate decoded H.264 samples are `#06091D` for the poster, `#0B0B30` for the card, `#D3C0FF` for the bright border and `#0E4867` for column fill. Data glows cyan, SQL pink, results/additions mint, edits purple and deletions coral. Glow hugs borders and arrows so small type remains legible.
+- **Layers.** Poster and inactive cards, active border, fixed table outlines and headers, stationary rows, highlights and connectors, traveling row copies, then badges and SQL. A traveling strip carries the ID and values together.
+- **Phase cues.** QUERY highlights the clause and badge in pink. EXECUTION uses a blue badge, subdues the SQL highlight and starts the data motion. RESULT turns the badge mint, lets the movement finish and holds the result. Cross-table arrows are cyan with small outlined squares traveling along them.
 
-## 2. Timing gốc đã đo trên từng frame
+## Measured timing
 
-Master 30 fps, f0000–f0515, tổng 516 khung, mỗi khung dài 1/30 giây. Các khoảng trong bảng **bao gồm cả hai đầu**. Chia pha theo chữ hiện thật trong pill. Một hàng có thể đang di chuyển khi pill đã báo RESULT. Các mốc động tác trong phần 3 là tư thế nhìn thấy tại frame đó; xem ảnh các mốc ở cuối từng mục để chọn tư thế chuyển tiếp. Viền sáng có vài frame chuyển giao giữa hai thẻ. f0000 bắt đầu lượt SELECT khi viền DELETE của cuối vòng còn sáng.
+The master has 516 frames at 30 fps, indexed 0–515. Both ends of each range below are inclusive. Phase boundaries follow the visible badge. A row can still be traveling when RESULT appears. At frame 0 the SELECT sequence starts while the DELETE border from the previous loop still glows.
 
-| Vị trí | Keyword | QUERY | EXECUTION | RESULT | Bắt đầu (s) |
+| Card | Keyword | QUERY | EXECUTION | RESULT | Start (s) |
 |---|---|---|---|---|---:|
-| H1 trái | SELECT | 0–16 | 17–33 | 34–51 | 0,000 |
-| H1 phải | WHERE | 52–68 | 69–85 | 86–102 | 1,733 |
-| H2 trái | ORDER BY | 103–119 | 120–137 | 138–154 | 3,433 |
-| H2 phải | GROUP BY | 155–171 | 172–188 | 189–205 | 5,167 |
-| H3 trái | HAVING | 206–223 | 224–240 | 241–257 | 6,867 |
-| H3 phải | INNER JOIN | 258–274 | 275–291 | 292–309 | 8,600 |
-| H4 trái | LEFT JOIN | 310–326 | 327–343 | 344–360 | 10,333 |
-| H4 phải | INSERT | 361–377 | 378–395 | 396–412 | 12,033 |
-| H5 trái | UPDATE | 413–429 | 430–446 | 447–463 | 13,767 |
-| H5 phải | DELETE | 464–481 | 482–498 | 499–515 | 15,467 |
+| 1 left | SELECT | 0–16 | 17–33 | 34–51 | 0.000 |
+| 1 right | WHERE | 52–68 | 69–85 | 86–102 | 1.733 |
+| 2 left | ORDER BY | 103–119 | 120–137 | 138–154 | 3.433 |
+| 2 right | GROUP BY | 155–171 | 172–188 | 189–205 | 5.167 |
+| 3 left | HAVING | 206–223 | 224–240 | 241–257 | 6.867 |
+| 3 right | INNER JOIN | 258–274 | 275–291 | 292–309 | 8.600 |
+| 4 left | LEFT JOIN | 310–326 | 327–343 | 344–360 | 10.333 |
+| 4 right | INSERT | 361–377 | 378–395 | 396–412 | 12.033 |
+| 5 left | UPDATE | 413–429 | 430–446 | 447–463 | 13.767 |
+| 5 right | DELETE | 464–481 | 482–498 | 499–515 | 15.467 |
 
-**Dữ liệu dùng lại.** Bảng `users(id,name,city)` có thứ tự trên hình là `3 Cara London`, `1 Ava London`, `4 Dev Rome`, `2 Ben Paris`. Bảng `orders(order_id,user_id)` gồm `101 1`, `102 1`, `103 2`. Mỗi thẻ minh họa riêng từ dữ liệu gốc: Eli chỉ xuất hiện ở INSERT, Paris đổi thành Rome chỉ ở UPDATE, Dev mất đi chỉ ở DELETE. Thứ tự hàng trên hình là lựa chọn minh họa; chỉ ORDER BY yêu cầu thứ tự bằng SQL.
+Each card starts from its own copy of the example. The displayed `users(id,name,city)` rows are `3 Cara London`, `1 Ava London`, `4 Dev Rome`, `2 Ben Paris`. The `orders(order_id,user_id)` rows are `101 1`, `102 1`, `103 2`. Eli appears only on INSERT, Ben changes city only on UPDATE, and Dev disappears only on DELETE. The original row order is a drawing choice until ORDER BY supplies an ordering.
 
-## 3. Đạo diễn từng keyword
+## The ten cards
 
 ### 01 · SELECT — Retrieve selected columns
 
-- **Style.** Hồng trên `SELECT name`; một hình chữ nhật cyan cao, hẹp bao trọn header `name` và bốn giá trị. Giảm sáng hai cột `id`, `city`.
-- **Bố cục.** Bảng ba cột nằm trái. Bảng một cột `name` bên phải, cùng độ cao header. Dành hành lang giữa hai bảng cho đường chuyển. SQL: `SELECT name FROM users;`
-- **Animation.** f0008 bảng đích mới có header. f0019 cột giữa sáng dọc. f0024 mũi tên mọc ngang. f0029 các thanh tên tách khỏi nguồn và trượt lệch nhịp; Cara đi trước, Ben đi cuối. f0034 Cara gần/đến đích, các tên còn lại vẫn trên đường. f0040 Ben còn lệch, f0048 đủ Cara, Ava, Dev, Ben tại đích.
-- **Điểm học hỏi.** Hình dạng vùng sáng tự cho biết đây là thao tác trên cột. Giữ vị trí tương đối của bốn tên giúp người xem thấy số dòng được bảo toàn. [9 mốc nhìn](details/01-select.jpg)
+`SELECT name FROM users;` A tall cyan outline surrounds the name header and four values. The other columns dim. The three-column source and one-column destination have aligned headers and a transfer lane between them.
+
+At f0008 only the destination header is present. The name column lights at f0019 and an arrow grows at f0024. At f0029 the four names move horizontally with staggered starts. Cara is at or near her slot by f0034 while other names are traveling. Ben is still offset at f0040. At f0048 the output reads Cara, Ava, Dev, Ben. The column-shaped highlight and preserved row alignment make projection visible. [Nine sampled frames](details/01-select.jpg)
 
 ### 02 · WHERE — Filter matching rows
 
-- **Style.** Dùng cùng cyan như SELECT nhưng khung quét thấp và rộng bằng **cả dòng**. Hai dòng trượt đi có đủ id, name, city.
-- **Bố cục.** Hai bảng ba cột đối diện, header tương ứng. Hồng trên `WHERE city = 'London'` ở dải SQL. SQL: `SELECT * FROM users WHERE city = 'London';`
-- **Animation.** f0066 dữ liệu đủ bốn dòng. f0071 khung quét ở dòng đầu; f0076 ở vùng giữa; f0081 tới dòng Ben cuối bảng. Đây là nhịp kiểm, dòng đang quét chưa phải dòng đạt. f0086 hai dòng London cùng sáng, Rome và Paris mờ. f0092 hai thanh `3 Cara London`, `1 Ava London` băng ngang. f0100 cả hai nằm ở đích.
-- **Điểm học hỏi.** Tách “đang xét” khỏi “được giữ” bằng hai động tác khác nhau. Việc mang nguyên hàng sang bên phải phân biệt WHERE với SELECT ngay cả khi bỏ caption. [9 mốc nhìn](details/02-where.jpg)
+`SELECT * FROM users WHERE city = 'London';` The two three-column tables face each other. The predicate glows pink. A wide, shallow cyan scan frame spans a whole row.
+
+All four records are present at f0066. The scanner reaches the first row at f0071, the middle at f0076 and Ben at f0081. The scan indicates evaluation. At f0086 the two London rows light together while Rome and Paris dim. At f0092 Cara and Ava cross the lane with all three fields intact. Both arrive at f0100. The change from scanning to marking distinguishes a row under examination from a passing row. [Nine sampled frames](details/02-where.jpg)
 
 ### 03 · ORDER BY — Sort query results
 
-- **Style.** Mũi tên hướng lên cyan lớn, chữ `ASC` hồng phía dưới. Cuối cảnh, viền dọc khóa `name` sáng lên.
-- **Bố cục.** Một bảng làm việc bên trái, biểu tượng chiều xếp đứng riêng bên phải. SQL: `SELECT name FROM users ORDER BY name ASC;` Hình giữ cả id và city để theo dấu từng dòng; bảng này minh họa việc xếp trên dữ liệu nguồn.
-- **Animation.** f0117 thứ tự Cara, Ava, Dev, Ben. f0122 mũi tên ASC hiện. f0127 các hàng đang vượt qua nhau theo trục dọc, có lúc che nhau. f0132 Ava và Ben đã lên trên. f0137 bốn hàng ở thứ tự Ava, Ben, Cara, Dev. f0143–0151 khóa name được khoanh, id và city vẫn đi cùng tên.
-- **Điểm học hỏi.** Giữ một bảng đứng yên và trượt cả dòng theo chiều dọc. Nếu chỉ tráo chữ ở cột name, hình sẽ dạy sai quan hệ giữa các ô. [9 mốc nhìn](details/03-order-by.jpg)
+`SELECT name FROM users ORDER BY name ASC;` The working table retains id and city to track the records. A large cyan up-arrow and pink ASC sit on the right. The name column is outlined at the end.
+
+At f0117 the order is Cara, Ava, Dev, Ben. ASC appears at f0122. At f0127 whole rows pass each other vertically and sometimes overlap. By f0132 Ava and Ben have risen. At f0137 the order is Ava, Ben, Cara, Dev. At f0143–0151 their IDs and cities are still paired with the names. [Nine sampled frames](details/03-order-by.jpg)
 
 ### 04 · GROUP BY — Group rows for aggregation
 
-- **Style.** Mỗi dòng thành phố là một thanh nhỏ; glow cyan phủ lên các thanh sau khi chúng được sắp gần nhau. Số đếm nằm ở một cột riêng bên phải.
-- **Bố cục.** Nguồn một cột `city` gồm London, London, Rome, Paris. Đích có `city | COUNT(*)`, đủ chỗ cho ba hàng. SQL: `SELECT city, COUNT(*) FROM users GROUP BY city;`
-- **Animation.** f0169 thấy đủ bốn mục. f0174–0179 Rome và Paris đổi vị trí trong bố cục minh họa. f0184 thấy London, London, Paris, Rome được tô; f0189 mũi tên nối hai bảng. f0195 các hàng tổng hợp lần lượt tới đích. f0203 hiện London 2, Paris 1, Rome 1.
-- **Điểm học hỏi.** Đặt hai London cùng tầm nhìn với London 2 để thấy **hai dòng góp một nhóm**. Thứ tự Paris/Rome trên hình chỉ phục vụ trình bày. [9 mốc nhìn](details/04-group-by.jpg)
+`SELECT city, COUNT(*) FROM users GROUP BY city;` Four city strips form the input. The destination has columns for city and count, with room for three groups.
+
+At f0169 all four members are visible. Rome and Paris exchange display positions at f0174–0179. At f0184 London, London, Paris, Rome are highlighted. An arrow appears at f0189 and the group rows arrive at staggered times around f0195. At f0203 the results are London 2, Paris 1, Rome 1. Both London members can be traced to the same count. [Nine sampled frames](details/04-group-by.jpg)
 
 ### 05 · HAVING — Filter grouped results
 
-- **Style.** Dùng cặp thành phố–số đếm làm một đơn vị. Hai nhóm bị loại mờ dần; dòng ghi chú nhỏ màu hồng cho biết Paris, Rome có count = 1. London sáng cyan.
-- **Bố cục.** Hai bảng cùng header `city | COUNT(*)`. Bảng trái bắt đầu với London 2, Paris 1, Rome 1. SQL: `SELECT city, COUNT(*) FROM users GROUP BY city HAVING COUNT(*) > 1;` Tô vào điều kiện HAVING.
-- **Animation.** f0225 còn ba nhóm. f0230 xuất hiện ghi chú loại. f0235 Paris và Rome đang chìm vào nền. f0240 chỉ còn London 2 sáng ở trái. f0246 bản sao London 2 đang qua đường nối. f0254 nhóm này đã nằm bên phải.
-- **Điểm học hỏi.** WHERE và HAVING dùng chung động tác lọc. Đổi đầu vào từ hồ sơ thành bảng **đã có số đếm** giúp người xem nhận ra HAVING xét cả nhóm. [9 mốc nhìn](details/05-having.jpg)
+`SELECT city, COUNT(*) FROM users GROUP BY city HAVING COUNT(*) > 1;` Both tables have city and count headers. London 2, Paris 1 and Rome 1 begin as complete group rows.
+
+All three groups remain at f0225. A pink rejection note appears at f0230. Paris and Rome fade at f0235, leaving London highlighted at f0240. A copy of London 2 crosses at f0246 and is settled on the right by f0254. The count stays attached to the group throughout the predicate test. [Nine sampled frames](details/05-having.jpg)
 
 ### 06 · INNER JOIN — Return matching combinations
 
-- **Style.** Nét cyan mảnh nối các hàng có khóa bằng nhau. Chỉ nguồn khớp sáng, các hàng thiếu cặp mờ; đường nối tồn tại đủ lâu để đếm.
-- **Bố cục.** Ba cụm cố định: `users(id,name)` trái, `orders(order_id,user_id)` giữa, `result (3 rows)` phải với `name | order_id`. SQL: `SELECT name, order_id FROM users INNER JOIN orders ON users.id = orders.user_id;`
-- **Animation.** f0272 ba bảng, đích trống. f0277 các nét bắt đầu hiện giữa users và orders. f0282 thấy Ava/id 1 tách hai nhánh tới 101, 102; Ben/id 2 nối 103. f0287 Cara và Dev mờ. f0292 chuyển RESULT; f0298 các thanh kết quả còn đang vào vị trí. f0306 đủ Ava 101, Ava 102, Ben 103.
-- **Điểm học hỏi.** Phải nhìn ra Ava xuất hiện hai lần từ **hai đường nối**. Phần hình cần giữ khóa ở bảng giữa dù bảng kết quả chỉ lấy tên và mã đơn. [9 mốc nhìn](details/06-inner-join.jpg)
+`SELECT name, order_id FROM users INNER JOIN orders ON users.id = orders.user_id;` Users, orders and a two-column result occupy fixed left, center and right regions. Fine cyan lines connect matching keys. The result has three slots.
+
+At f0272 the result is empty. Lines emerge at f0277. At f0282 Ava/id 1 branches to 101 and 102, and Ben/id 2 connects to 103. Cara and Dev dim at f0287. RESULT appears at f0292 while strips are still settling at f0298. At f0306 the rows are Ava 101, Ava 102, Ben 103. The two connections explain Ava's two output rows. [Nine sampled frames](details/06-inner-join.jpg)
 
 ### 07 · LEFT JOIN — Keep all left-table rows
 
-- **Style.** Giữ nét cyan cho cặp khớp; thêm màu hồng trên hàng Cara và Dev cùng chữ `NULL` ở kết quả. Màu hồng nối ý nghĩa giữa hai vị trí dù không có đường khớp.
-- **Bố cục.** Dùng nguyên layout ba bảng của INNER JOIN để học viên chỉ việc nhìn phần thay đổi. Dành sẵn năm vị trí ở `result (5 rows)`. SQL: `SELECT name, order_id FROM users LEFT JOIN orders ON users.id = orders.user_id;`
-- **Animation.** f0324 ba bảng ở đầu lượt. f0329 nét nối khóa khớp xuất hiện. f0334–0339 Cara và Dev sáng hồng ở bảng trái. f0344 nhãn RESULT đã đổi, vùng đích còn trống. f0350 nhiều thanh đang vào đích lệch nhịp. f0358 thấy Cara NULL, Ava 101, Ava 102, Dev NULL, Ben 103.
-- **Điểm học hỏi.** Đặt cạnh INNER JOIN dùng cùng dữ liệu, cùng góc nhìn. Hai dòng hồng tăng số dòng đích từ ba lên năm; không vẽ đường nối giả từ Cara hoặc Dev tới một đơn hàng. [9 mốc nhìn](details/07-left-join.jpg)
+`SELECT name, order_id FROM users LEFT JOIN orders ON users.id = orders.user_id;` The same three regions now include five result slots. Cyan denotes matched pairs, while pink links the appearance of an unmatched user to a NULL result.
+
+At f0324 the inputs are visible and at f0329 matching lines appear. Cara and Dev turn pink at f0334–0339. At f0344 the RESULT badge is showing over an empty destination. Rows travel with a stagger at f0350. At f0358 the result reads Cara NULL, Ava 101, Ava 102, Dev NULL, Ben 103. Cara and Dev have no connector to an order. [Nine sampled frames](details/07-left-join.jpg)
 
 ### 08 · INSERT — Add new database records
 
-- **Style.** Hàng mới dùng xanh mint, pill kết quả `1 ROW INSERTED` cùng màu. Bốn hàng cũ giữ màu nền ban đầu.
-- **Bố cục.** Một bảng `id | name | city` trái, dành chỗ cho hàng thứ năm phía dưới. Nửa phải cho pill. SQL: `INSERT INTO users (id, name, city) VALUES (5, 'Eli', 'Berlin');` Cụm được nhấn là INSERT INTO.
-- **Animation.** f0375 có bốn hàng. f0380 bắt đầu chuyển động. f0385 hàng `5 Eli Berlin` đi xuống qua vùng hàng giữa, tạm che hàng cũ. f0390 gần đáy. f0395 hàng mới đã ở dưới Ben. f0401–0409 hàng này và pill mint cùng sáng.
-- **Điểm học hỏi.** Kết thúc bằng hai tín hiệu trùng nhau: bảng tăng từ bốn lên năm dòng và pill ghi đúng một dòng thêm. Đây là vị trí minh họa trên hình. [9 mốc nhìn](details/08-insert.jpg)
+`INSERT INTO users (id, name, city) VALUES (5, 'Eli', 'Berlin');` The left table has room below Ben. The result badge on the right shares the new row's mint color.
+
+At f0375 four rows are visible. Motion starts at f0380. At f0385 the Eli strip moves downward, briefly covering an existing row. It nears the bottom at f0390 and is below Ben at f0395. At f0401–0409 the new row and “1 ROW INSERTED” are lit. The fifth slot is an illustrative display position. [Nine sampled frames](details/08-insert.jpg)
 
 ### 09 · UPDATE — Modify existing records
 
-- **Style.** Khung tím tập trung vào duy nhất ô city của Ben. Dùng tím nhạt cho ghi chú `Paris → Rome` và pill `1 ROW UPDATED`.
-- **Bố cục.** Bảng trái với cùng bốn id; phần phải có chỗ cho ghi chú và pill. SQL: `UPDATE users SET city = 'Rome' WHERE id = 2;` Cụm hồng ở dải SQL là `SET city = 'Rome'`.
-- **Animation.** f0427 vẫn thấy Paris. f0432 ô Paris có viền tím. f0437 chữ cũ/mới chồng mờ trong cùng ô và mũi tên Paris → Rome hiện bên phải. f0442 giá trị mới Rome đã đọc được ở hàng id 2. f0447 pill báo cập nhật. f0461 vẫn bốn dòng, ô sửa còn viền tím.
-- **Điểm học hỏi.** Giữ id và tên đứng yên trong lúc thay chữ ngay trong ô. Chỉ một giá trị chéo mờ giúp mắt phân biệt cập nhật với xóa rồi thêm hàng. [9 mốc nhìn](details/09-update.jpg)
+`UPDATE users SET city = 'Rome' WHERE id = 2;` A purple outline isolates Ben's city cell. The note “Paris → Rome” and the “1 ROW UPDATED” badge occupy the right side.
+
+Paris remains at f0427. The cell is outlined at f0432. At f0437 the old and new lettering overlap as their opacity changes and the note appears. Rome is legible at f0442 on the same id 2 row. The badge appears at f0447. At f0461 there are still four rows, with the changed cell outlined. [Nine sampled frames](details/09-update.jpg)
 
 ### 10 · DELETE — Remove matching records
 
-- **Style.** Viền và nền đỏ san hô phủ cả hàng Dev. Màu đỏ theo sang pill `1 ROW DELETED`.
-- **Bố cục.** Bảng trái bốn hàng; chip kết quả bên phải. SQL: `DELETE FROM users WHERE id = 4;` Cụm DELETE FROM sáng trong dải SQL.
-- **Animation.** f0481 là cuối QUERY. f0483, f0488 hàng `4 Dev Rome` sáng đỏ. f0493 chữ yếu đi; f0498 còn khối đỏ nhạt ở vị trí cũ. f0504 hàng Dev biến mất, hàng Ben còn ở dưới khe hở. f0512 Ben đã dồn lên sát Ava, pill hiện đủ. f0514 và f0515 là hai hình RGB giống nhau ở hai thời điểm liên tiếp.
-- **Điểm học hỏi.** Cho thấy ba trạng thái theo đúng trật tự: chọn đúng hàng, làm hàng ấy biến mất, rồi khép khoảng trống. Nếu dồn hàng quá sớm, người xem dễ tưởng đã sửa dữ liệu của Ben. [9 mốc nhìn](details/10-delete.jpg)
+`DELETE FROM users WHERE id = 4;` A coral border and fill mark Dev's whole row and match the “1 ROW DELETED” badge.
+
+QUERY ends at f0481. `4 Dev Rome` is highlighted at f0483 and f0488. The text fades at f0493 and a pale block remains at f0498. At f0504 Dev has gone, with Ben still below the gap. At f0512 Ben has moved up next to Ava and the badge is fully visible. Frames f0514 and f0515 have identical RGB content. The interval between disappearance and gap closure shows which record was removed. [Nine sampled frames](details/10-delete.jpg)

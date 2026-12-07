@@ -14,11 +14,136 @@ import havingStory from '../scripts/animations/level-three/3-3-having.mts';
 import innerJoinStory from '../scripts/animations/level-three/3-4-inner-join.mts';
 import leftJoinStory from '../scripts/animations/level-three/3-5-left-join.mts';
 import multiJoinStory from '../scripts/animations/level-three/3-6-multi-join.mts';
+import selfJoinStory from '../scripts/animations/level-three/3-7-self-join.mts';
+import unionStory from '../scripts/animations/level-three/union-story.mts';
+import subqueryInStory from '../scripts/animations/level-three/3-9-subquery-in.mts';
+import scalarSubqueryStory from '../scripts/animations/level-three/3-10-scalar-subquery.mts';
+import rowNumberStory from '../scripts/animations/level-three/3-13-row-number.mts';
+import windowOffsetsStory from '../scripts/animations/level-three/3-14-window-offsets.mts';
+import filterAfterLeadStory from '../scripts/animations/level-three/3-14-filter-after-lead.mts';
+import windowAggregateStory from '../scripts/animations/level-three/3-15-window-aggregate.mts';
+import { readLevelThreeUnit } from '../scripts/animations/level-three/lesson.mts';
+import { batchWhere } from '../scripts/animations/level-three/filter-scenes.mts';
 import { readLessonFiles } from './helpers/lessons';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const lesson = lessonBlocks('2-1-chon-cot-dat-ten-cot');
+
+it('keeps every sampled contract through ROW_NUMBER, then removes only rows whose number exceeds one', () => {
+  const { scenes } = rowNumberStory(readLevelThreeUnit('3-13-row-number'));
+  const numbering = scenes.find(scene => scene.focus === 'ROW_NUMBER()')!;
+  expect(numbering.to!.rowKeys).toEqual(numbering.left[0].rowKeys);
+  expect(numbering.to!.rows.map(row => [row[0], row[3]])).toEqual([
+    ['NV021', 1], ['NV021', 2], ['NV021', 3], ['NV004', 1],
+  ]);
+  const filter = scenes.find(scene => scene.step === 1 && scene.to)!;
+  expect(filter.left[0]).toEqual(numbering.to);
+  expect(filter.to!.rows.map(row => row[1])).toEqual(['HD2024-005', 'HD2015-001']);
+});
+
+it('moves window values inside the same employee and reads LEAD before removing September', () => {
+  const { scenes } = windowOffsetsStory(readLevelThreeUnit('3-14-window-offsets'));
+  const offsets = scenes.filter(scene => scene.move).map(scene => {
+    const { from, to } = scene.move!;
+    const table = scene.left[0];
+    expect(from[2]).not.toBe('all');
+    expect(to[2]).not.toBe('all');
+    const logicalColumn = (ref: typeof from) => Number(ref[3]) + (ref[2] === 1 ? 1 : 0);
+    const source = table.rows[Number(from[2])];
+    const target = table.rows[Number(to[2])];
+    expect(source[0]).toBe(target[0]);
+    expect(source[logicalColumn(from)]).toBe(target[logicalColumn(to)]);
+    expect(scene.reveal).toContainEqual(to);
+    return [source[1], target[1], target[logicalColumn(to)]];
+  });
+  expect(offsets).toEqual([
+    ['2026-08', '2026-09', 21], ['2026-09', '2026-08', 19],
+    ['2026-08', '2026-09', 21], ['2026-09', '2026-08', 19],
+  ]);
+  const filter = filterAfterLeadStory(readLevelThreeUnit('3-14-filter-after-lead')).scenes;
+  const computed = filter.find(scene => scene.moves)!.left[0];
+  const collapsed = filter.find(scene => scene.step === 1 && scene.to)!;
+  expect(computed.rows).toHaveLength(5);
+  expect(collapsed.left[0]).toEqual(computed);
+  expect(collapsed.to!.rows).toEqual(computed.rows.filter(row => row[1] === '2026-08'));
+  expect(collapsed.to!.rows[0]).toEqual(['NV001', '2026-08', 21, 19]);
+});
+
+it.each([
+  ['3-8-union', 1, 1],
+  ['3-8-union-all', 2, 2],
+] as const)('%s sends each branch occurrence to its own slot and retains the right copies', (id, same, repeated) => {
+  const unit = readLevelThreeUnit(id);
+  const { scenes } = unionStory(unit);
+  const assembly = scenes.find(scene => scene.joinTable)!;
+  expect(assembly.left[0].rows).toContainEqual(['NV005']);
+  expect(assembly.right[0].rows).toContainEqual(['NV005']);
+  expect(assembly.right[0].rows.filter(([code]) => code === 'NV017')).toHaveLength(2);
+  expect(new Set(assembly.joinTable!.rowKeys).size).toBe(assembly.joinTable!.rows.length);
+  expect(assembly.moves!.map(({ from, to }) => {
+    expect(to[0]).toBe('working');
+    const source = from[0] === 'left' ? assembly.left[0] : assembly.right[0];
+    expect(assembly.joinTable!.rows[Number(to[2])]).toEqual(source.rows[Number(from[2])]);
+    return to[2];
+  })).toEqual(assembly.joinTable!.rows.map((_, i) => i));
+  const order = scenes.at(-1)!;
+  expect(order.left[0].rows.filter(([code]) => code === 'NV005')).toHaveLength(same);
+  expect(order.left[0].rows.filter(([code]) => code === 'NV017')).toHaveLength(repeated);
+  expect(order.to!.rows.map(([code]) => code)).toEqual(order.left[0].rows.map(([code]) => code).sort());
+});
+
+it('shows both independent inputs in the accessible HTML of each set operation', async () => {
+  const container = await experimental_AstroContainer.create();
+  for (const id of ['3-8-union', '3-8-union-all']) {
+    const { query, steps } = readLevelThreeUnit(id);
+    const html = await container.renderToString(AnimatedFlow, { props: { query, steps, animation: id } });
+    const sections = html.split(/<section\b[^>]*\bclass="af-step"[^>]*>/);
+    const tables = (fragment: string, step: number) =>
+      [...fragment.matchAll(new RegExp(`aria-label="Đầu vào bước ${step}"[^>]*>\\s*<table\\b[^>]*>([\\s\\S]*?)<\\/table>`, 'g'))];
+    expect(tables(sections[1], 1)).toHaveLength(0);
+    expect(tables(sections[2], 2)).toHaveLength(0);
+    const inputs = tables(sections[3], 3);
+    expect(inputs).toHaveLength(2);
+    expect(inputs[0][1]).toMatch(/5 trong 9 dòng[\s\S]*NV005/);
+    expect(inputs[1][1]).toMatch(/5 trong 76 dòng[\s\S]*NV005/);
+    expect(tables(sections[4], 4)).toHaveLength(1);
+  }
+});
+
+it('uses the IN child list to mark matching keys without copying rows out of the child', () => {
+  const { scenes } = subqueryInStory(readLevelThreeUnit('3-9-subquery-in'));
+  const comparison = scenes.find(scene => scene.links)!;
+  expect(comparison.right[0].rows).toHaveLength(9);
+  expect(comparison.links!.map(([outer, child]) => {
+    const a = comparison.left[0].rows[Number(outer[2])][0];
+    expect(comparison.right[0].rows[Number(child[2])][0]).toBe(a);
+    return a;
+  })).toContain('NV005');
+  expect(comparison.rejectedRows).toContain('NV001');
+  const collapse = scenes.find(scene => scene.rejectedRows && scene.to)!;
+  expect(collapse.to!.rows.map(([code]) => code)).toEqual(
+    comparison.left[0].rows.map(([code]) => code).filter(code => comparison.keptRows!.includes(String(code))),
+  );
+  expect(collapse.to!.rows.map(([code]) => code)).not.toContain('NV001');
+});
+
+it('places both scalar counts on their original outer rows before removing columns', () => {
+  const { scenes } = scalarSubqueryStory(readLevelThreeUnit('3-10-scalar-subquery'));
+  const counts = scenes.filter(scene => scene.counting);
+  expect(counts.map(scene => {
+    const { to, text } = scene.move!;
+    const row = scene.left[0].rows[Number(to[2])];
+    expect(scene.marks).toContainEqual(['left', 0, to[2], 0]);
+    expect(text).toBe(String(row[Number(to[3])]));
+    expect(scene.left[0].columns).toContain('MaPB');
+    return [row[0], scene.right[0].rows.length, row[Number(to[3])]];
+  })).toEqual([['NV021', 3, 3], ['NV047', 0, 0]]);
+  const projection = scenes.find(scene => scene.to && !scene.to.columns.includes('MaPB'))!;
+  expect(scenes.indexOf(projection)).toBeGreaterThan(scenes.indexOf(counts[1]));
+  expect(projection.left[0].rows).toEqual(counts[1].left[0].rows);
+  expect(projection.to!.rows.map(row => [row[0], row[2]])).toEqual([['NV047', 0], ['NV021', 3]]);
+});
 
 it.each([
   ['2-5-null-o-trong', '2-5-null', [2, 1, 1]],
@@ -33,63 +158,175 @@ it.each([
   const batches = moveBatches(select);
   expect(batches.map(batch => batch.length)).toEqual(sizes);
   expect(batches.flat()).toEqual(select.moves);
-  for (const scene of scenes.filter(scene => scene !== select)) {
+  for (const scene of scenes.filter(scene => !['SELECT', 'WHERE'].includes(scene.clause))) {
     expect(moveBatches(scene)).toEqual(scene.moves.map(move => [move]));
   }
+});
+
+it.each([
+  ['2-5-null-o-trong', '2-5-null', ['NV044', 'NV008']],
+  ['2-7-ham-chuoi-tieng-viet', '2-7-strings', ['NV011', 'NV007']],
+  ['2-8-ham-ngay-tham-nien', '2-8-dates', ['HD2024-008', 'HD2025-014']],
+  ['2-9-case-when-ham-if', '2-9-case', ['NV003', 'NV045', 'NV025']],
+] as const)('%s groups the entire WHERE result into one transfer', (slug, id, keys) => {
+  const { query, steps } = lessonBlocks(slug);
+  const scene = storyboard(id, query, steps).find(item => item.clause === 'WHERE')!;
+  const batches = moveBatches(scene);
+  expect(batches).toHaveLength(1);
+  expect(batches[0].map(move => {
+    expect(move.from).toHaveProperty('row');
+    const row = scene.left.rows[(move.from as { row: number }).row];
+    expect(scene.right!.rows[(move.to as { row: number }).row]).toEqual(row);
+    return row[0];
+  })).toEqual(keys);
+  expect(scene.right!.columns).toEqual(scene.left.columns);
+});
+
+it('batchWhere matches complete rows when a JOIN repeats the leading key', () => {
+  const columns = ['MaNV', 'MaHD'];
+  const source = { title: 'Sau LEFT JOIN', columns, rows: [['X', 'HD01'], ['X', null], ['Y', 'HD02']] };
+  const passed = { title: 'Sau WHERE', columns, rows: [['X', null]] };
+  const phases = batchWhere(source, passed, { mark: 'Xét IS NULL', transfer: 'Chuyển dòng đạt' });
+  expect(phases.map(scene => scene.accepted)).toEqual([[['left', 0, 1]], [['left', 0, 1]]]);
+  expect(phases[0].rejected).toEqual([['left', 0, 0], ['left', 0, 2]]);
+  expect(phases[1].moves).toEqual([{ from: ['left', 0, 1], to: ['right', 0, 0] }]);
+});
+
+it('3.5 adds matched pairs one at a time before unmatched employees, then filters and projects in place', () => {
+  const { scenes } = leftJoinStory(lessonBlocks('3-5-left-join'));
+  const joins = scenes.filter(scene => scene.step === 1 && scene.moves?.length);
+  expect(joins).toHaveLength(5);
+  const matched = joins.slice(0, 3);
+  const unmatched = joins.slice(3);
+  const contracts = ['HD2021-001', 'HD2021-002', 'HD2024-005'];
+  matched.forEach((scene, index) => {
+    expect(scene.joinTable!.rows.map(row => row[2])).toEqual(contracts.slice(0, index + 1));
+    expect(scene.moves!.map(move => move.to[2])).toEqual(Array(5).fill(index));
+    expect(scene.inFlightScope).toContain(`${index} / 3`);
+    expect(scene.joinTable!.scope).toContain(`${index + 1} / 3`);
+  });
+  expect(unmatched.map(scene => scene.joinTable!.rows.at(-1)!.slice(0, 3))).toEqual([
+    ['NV048', 'Đỗ Minh Quân', null], ['NV047', 'Phạm Ngọc Ánh', null],
+  ]);
+  expect(unmatched.map(scene => scene.reveal?.[0][3])).toEqual([2, 2]);
+  expect(unmatched.map(scene => scene.inFlightScope)).toEqual([
+    'Đã có 3 / 5 dòng trong phần trích', 'Đã có 4 / 5 dòng trong phần trích',
+  ]);
+  const [verdict, collapse] = scenes.filter(scene => scene.step === 2);
+  expect(verdict.right).toEqual([]);
+  expect(verdict.left[0]).toEqual(joins.at(-1)!.joinTable);
+  expect(verdict.keptRows).toHaveLength(2);
+  expect(verdict.rejectedRows).toHaveLength(3);
+  expect(collapse.to!.columns).toEqual(verdict.left[0].columns);
+  expect(collapse.to!.rows.map(row => [row[0], row[2]])).toEqual([['NV048', null], ['NV047', null]]);
+  const projection = scenes.find(scene => scene.step === 3)!;
+  expect(projection.left[0]).toEqual(collapse.to);
+  expect(projection.right).toEqual([]);
+  expect(projection.to!.columns).not.toContain('MaHD');
 });
 
 it.each([
   ['3-4-inner-join-vlookup', innerJoinStory, [0, 1, 2, 3]],
   ['3-5-left-join', leftJoinStory, [0, 1, 3, 4]],
   ['3-6-ket-nhieu-bang', multiJoinStory, [0, 1, 2, 3, 5]],
-] as const)('%s transfers its selected columns together in output order', (slug, build, sourceIndexes) => {
+] as const)('%s keeps selected rows in one table in output column order', (slug, build, sourceIndexes) => {
   const data = lessonBlocks(slug);
   const index = data.steps.findIndex(step => step.clause === 'SELECT');
   const story = build(data);
   const scenes = story.scenes.filter(scene => scene.step === index);
   expect(scenes).toHaveLength(1);
   const [scene] = scenes;
-  expect(scene.moves).toEqual(sourceIndexes.map((column, i) => ({
-    from: ['left', 0, 'all', column], to: ['right', 0, 'all', i],
-  })));
-  expect(scene.right[0].columns).toEqual(data.steps[index].columns);
-  expect(scene.right[0].rows).toEqual(scene.left[0].rows.map(row => sourceIndexes.map(column => row[column])));
-  for (const row of scene.right[0].rows) expect(data.steps[index].rows).toContainEqual(row);
+  expect(scene.right).toEqual([]);
+  expect(scene.to!.columns).toEqual(data.steps[index].columns);
+  expect(scene.to!.rows).toEqual(scene.left[0].rows.map(row => sourceIndexes.map(column => row[column])));
+  for (const row of scene.to!.rows) expect(data.steps[index].rows).toContainEqual(row);
   if (slug === '3-6-ket-nhieu-bang') {
-    const joined = story.scenes.findLast(item => item.step === index - 1)!;
-    expect(joined.right[0].columns).toEqual(scene.left[0].columns);
-    expect(joined.right[0].rows).toEqual(scene.left[0].rows);
-    const contract = story.scenes.findLast(item => item.step === index - 2)!;
-    expect(contract.right[0].columns).toEqual(['MaNV', 'HoTen', 'MaHD', 'LoaiHD']);
-    expect(joined.left[0]).toEqual(contract.right[0]);
-    expect(joined.right[0].rows[0].slice(0, 4)).toEqual(contract.right[0].rows[0]);
+    const payout = story.scenes.findLast(item => item.step === index - 1 && item.moves?.length)!;
+    const contract = story.scenes.findLast(item => item.step === index - 2 && item.moves?.length)!;
+    expect(payout.joinTable).toEqual(scene.left[0]);
+    expect(payout.left[0]).toEqual(contract.joinTable);
+    expect(payout.right[0].columns).toEqual(['MaNV', 'KyLuong', 'ThucLinh']);
+    expect(payout.joinTable!.rows[0].slice(0, 4)).toEqual(contract.joinTable!.rows.find(row => row[0] === 'NV021'));
+    expect(payout.joinTable!.scope).toContain('43');
+    expect(contract.joinTable!.scope).toContain('45');
   }
 });
 
-it('3.3 transfers both headers and changes the count alias after the transfer', () => {
-  const data = lessonBlocks('3-3-having-loc-sau-khi-gop');
-  const index = data.steps.findIndex(step => step.clause === 'SELECT');
-  const scenes = havingStory(data).scenes.filter(scene => scene.step === index);
-  expect(scenes).toHaveLength(2);
-  const [transfer, alias] = scenes;
-  expect(transfer.moves).toEqual([0, 1].map(column => ({
-    from: ['left', 0, 'all', column], to: ['right', 0, 'all', column],
-  })));
-  expect(transfer.right[0].columns).toEqual(transfer.left[0].columns);
+it.each([
+  ['3-4-inner-join', innerJoinStory, 1, [0, 2, 3], [
+    ['NV005', 'KT', 'Kế toán'], ['NV004', 'BGD', 'Ban Giám đốc'], ['NV003', 'KD', 'Kinh doanh'],
+    ['NV002', 'KD', 'Kinh doanh'], ['NV001', 'KT', 'Kế toán'],
+  ]],
+  ['3-6-multi-join', multiJoinStory, 1, [0, 2], [
+    ['NV041', 'HD2020-001'], ['NV021', 'HD2024-005'], ['NV001', 'HD2024-018'],
+  ]],
+  ['3-6-multi-join', multiJoinStory, 2, [0, 2, 4, 5], [
+    ['NV021', 'HD2024-005', '2026-09', '16457000'], ['NV001', 'HD2024-018', '2026-09', '13285000'],
+  ]],
+  ['3-15-window-aggregate', windowAggregateStory, 1, [0, 1, 2], [
+    ['IT', 'NV007', '2026-09'], ['KT', 'NV001', '2026-09'], ['KT', 'NV001', '2026-08'],
+    ['BGD', 'NV004', '2026-09'], ['BGD', 'NV004', '2026-08'], ['IT', 'NV046', '2026-09'],
+    ['IT', 'NV043', '2026-09'], ['IT', 'NV039', '2026-09'],
+  ]],
+] as const)('%s places one whole JOIN pair at a time', (id, build, step, columns, expected) => {
+  const { scenes } = build(readLevelThreeUnit(id));
+  const arrivals = scenes.filter(scene => scene.step === step && scene.joinTable && scene.moves?.length);
+  expect(arrivals).toHaveLength(expected.length);
+  arrivals.forEach((scene, index) => {
+    expect(scene.joinTable!.rows.map(row => columns.map(column => row[column]))).toEqual(expected.slice(0, index + 1));
+    expect(scene.moves!.every(move => move.to[0] === 'working' && move.to[2] === index)).toBe(true);
+    expect(scene.moves!.map(move => move.to[3]).sort((a, b) => Number(a) - Number(b))).toEqual(
+      [...scene.joinTable!.columns.keys()],
+    );
+  });
+});
+
+it('3.7 shows both manager pairs through MaQuanLy before copying their names', () => {
+  const { scenes } = selfJoinStory(lessonBlocks('3-7-self-join-quan-ly'));
+  const firstTransfer = scenes.findIndex(scene => scene.moves?.length);
+  const { left, right, links } = scenes.slice(0, firstTransfer).findLast(scene => scene.links?.length)!;
+  expect(links!.map(([[, , nv, from], [, , ql, to]]) => [
+    left[0].rows[nv as number][0], left[0].columns[from as number],
+    right[0].rows[ql as number][0], right[0].columns[to as number],
+  ])).toEqual([['NV005', 'MaQuanLy', 'NV004', 'MaNV'], ['NV001', 'MaQuanLy', 'NV005', 'MaNV']]);
+  const transfers = scenes.filter(scene => scene.moves?.length && scene.joinTable);
+  expect(transfers.map(scene => scene.joinTable!.rows.map(row => [row[0], row[3], row[4]]))).toEqual([
+    [['NV005', 'NV004', 'Hoàng Minh Tuấn']],
+    [['NV005', 'NV004', 'Hoàng Minh Tuấn'], ['NV001', 'NV005', 'Vũ Thị Lan']],
+    [['NV005', 'NV004', 'Hoàng Minh Tuấn'], ['NV001', 'NV005', 'Vũ Thị Lan'], ['NV004', null, null]],
+  ]);
+});
+
+it('3.3 filters the full group table before renaming the count in place', () => {
+  const lesson = lessonBlocks('3-3-having-loc-sau-khi-gop');
+  const scenes = havingStory(lesson).scenes;
+  const [verdict, collapse] = scenes.filter(scene => scene.step === 3);
+  expect(verdict.left[0].rows).toHaveLength(6);
+  expect(verdict.keptRows).toEqual(['total-KD']);
+  expect(verdict.rejectedRows).toHaveLength(5);
+  expect(verdict.rejectedRows).toContain('total-IT');
+  expect(collapse.left[0]).toEqual(verdict.left[0]);
+  expect(collapse.to!.rows).toEqual([['KD', 13]]);
+  const [projection, alias] = scenes.filter(scene => scene.step === 4);
+  expect(projection.left[0]).toEqual(collapse.to);
+  expect(alias.left[0]).toEqual(projection.left[0]);
   expect(alias.focus).toBe('AS [SoHoSo]');
-  expect(alias.right[0].columns).toEqual(data.steps[index].columns);
-  expect(alias.right[0].rows).toEqual(transfer.right[0].rows);
+  expect(alias.to!.columns).toEqual(lesson.steps[4].columns);
+  expect(alias.to!.rows).toEqual(projection.left[0].rows);
 });
 
 it('keeps the nine inputs and prior results visible when drawing each aggregate', () => {
   const lesson = lessonBlocks('3-1-count-sum-avg');
   const inputs = lesson.steps[1].rows.map(([id, , days]) => [id, days]);
   const results = lesson.steps[2];
-  const scenes = aggregateStory(lesson).scenes.filter(scene => scene.step === 2);
+  const story = aggregateStory(lesson);
+  const [setup, ...scenes] = story.scenes.filter(scene => scene.step === 2);
+  expect(setup.left[0]).toEqual(story.scenes.findLast(scene => scene.step === 1)!.to);
+  expect(setup.to).toEqual(scenes[0].left[0]);
   for (const scene of scenes) {
     expect(scene.left[0].columns).toEqual(['MaDon', 'CASE cho COUNT', 'SoNgay', 'CASE cho SUM']);
     expect(scene.left[0].rows.map(row => [row[0], row[2]])).toEqual(inputs);
-    expect(scene.right[0].rows.map(row => row[0])).toEqual(results.columns);
+    expect(scene.right[0].rows.map(row => row[1])).toEqual(results.columns);
   }
   const operations = scenes.filter(scene => scene.aggregates?.length);
   expect(operations.map(scene => scene.aggregates![0].keyword)).toEqual(['COUNT(*)', 'SUM', 'AVG', 'MIN', 'MAX', 'COUNT', 'SUM']);
@@ -97,8 +334,8 @@ it('keeps the nine inputs and prior results visible when drawing each aggregate'
     const column = [undefined, 2, 2, 2, 2, 1, 3][index];
     expect(scene.aggregates![0].from).toEqual(inputs.map((_, row) =>
       column === undefined ? ['left', 0, row] : ['left', 0, row, column]));
-    expect(scene.aggregates![0].to).toEqual(['right', 0, index, 1]);
-    expect(scene.right[0].rows.slice(0, index + 1).map(row => row[1])).toEqual(results.rows[0].slice(0, index + 1));
+    expect(scene.aggregates![0].to).toEqual(['right', 0, index, 0]);
+    expect(scene.right[0].rows.slice(0, index + 1).map(row => row[0])).toEqual(results.rows[0].slice(0, index + 1));
   });
   expect(operations[5].left[0].rows.map(row => row[1])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? 1 : null));
   expect(operations[6].left[0].rows.map(row => row[3])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? days : '0.0'));
@@ -111,72 +348,94 @@ it.each([
   { slug: '3-1-count-sum-avg', build: aggregateStory, rejectedIds: ['DP010', 'DP018', 'DP008'] },
   { slug: '3-2-group-by-pivottable', build: groupByStory, rejectedIds: ['NV020'] },
   { slug: '3-3-having-loc-sau-khi-gop', build: havingStory, rejectedIds: ['NV020'] },
-])('$slug marks the entire WHERE excerpt, then transfers all passing rows together', ({ slug, build, rejectedIds }) => {
-  const scenes = build(lessonBlocks(slug)).scenes.filter(scene => scene.step === 1);
-  expect(scenes).toHaveLength(2);
-  const [verdict, transfer] = scenes;
-  expect(verdict.moves).toBeUndefined();
+])('$slug marks all WHERE outcomes, then collapses rejected rows in place', ({ slug, build, rejectedIds }) => {
+  const scenes = build(lessonBlocks(slug)).scenes;
+  const [verdict, collapse] = scenes.filter(scene => scene.step === 1);
   const source = verdict.left[0];
-  const rejected = (row: unknown[]) => rejectedIds.includes(String(row[0]));
-  const passing = source.rows.flatMap((row, i) => rejected(row) ? [] : [['left', 0, i]]);
-  expect(source.rows.filter(rejected).map(row => row[0]).sort()).toEqual([...rejectedIds].sort());
-  expect(verdict.accepted).toEqual(passing);
-  expect(verdict.rejected).toEqual(source.rows.flatMap((row, i) => rejected(row) ? [['left', 0, i]] : []));
-  expect(transfer.left).toEqual(verdict.left);
-  expect(transfer.moves?.map(move => move.from)).toEqual(passing);
-  expect(transfer.moves?.map(move => move.to)).toEqual(passing.map((_, i) => ['right', 0, i]));
-  expect(transfer.right[0].columns).toEqual(source.columns);
-  expect(transfer.right[0].rows).toEqual(source.rows.filter(row => !rejected(row)));
+  const passing = source.rows.filter(row => !rejectedIds.includes(String(row[0])));
+  expect(verdict.keptRows).toEqual(passing.map(row => row[0]));
+  expect(verdict.rejectedRows!.sort()).toEqual([...rejectedIds].sort());
+  expect(collapse.left[0]).toEqual(source);
+  expect(collapse.right).toEqual([]);
+  expect(collapse.to!.columns).toEqual(source.columns);
+  expect(collapse.to!.rows).toEqual(passing);
+  expect(scenes.find(scene => scene.step === 2)!.left[0]).toEqual(collapse.to);
 });
 
-it.each([
-  { slug: '3-2-group-by-pivottable', build: groupByStory, shown: ['BGD', 'NS'] },
-  { slug: '3-3-having-loc-sau-khi-gop', build: havingStory, shown: ['KD', 'IT'] },
-])('$slug draws each COUNT(*) from exactly the active members of that group', ({ slug, build, shown }) => {
-  const lesson = lessonBlocks(slug);
-  const scenes = build(lesson).scenes;
+it('3.2 inserts each COUNT(*) directly under every member of that group', () => {
+  const lesson = lessonBlocks('3-2-group-by-pivottable');
+  const scenes = groupByStory(lesson).scenes;
   const employees = seedRows('NhanVien').filter(row => row.TrangThai === 'Đang làm');
-  const counts = scenes.filter(scene => scene.aggregates?.some(op => op.keyword === 'COUNT(*)'));
-  expect(counts).toHaveLength(1);
-  const [scene] = counts;
-  const table = scene.left[0];
-  expect(table.mergeColumn).toBe(0);
-  expect(table.columns[0]).toBe('MaPB');
-  expect(table.title).toBe('Hai nhóm sau GROUP BY');
-  const passing = scenes.filter(item => item.step === 1).at(-1)!.right[0];
-  const grouping = scenes.find(item => item.step === 2 && item.moves)!;
-  expect(grouping.left[0]).toEqual(passing);
-  expect(grouping.right[0]).toEqual(table);
-  expect(grouping.aggregates).toBeUndefined();
-  expect(grouping.moves).toHaveLength(passing.rows.length);
-  for (const [i, { from, to }] of grouping.moves!.entries()) {
-    expect(from).toEqual(['left', 0, i, 0]);
-    expect(to[3]).toBe(1);
-    expect(table.rows[Number(to[2])]).toEqual([passing.rows[i][1], passing.rows[i][0]]);
+  const insert = scenes.find(scene => scene.to?.totals && !scene.left[0].totals)!;
+  const members = insert.left[0];
+  expect(members.mergeColumn).toBe(0);
+  expect(members.columns).toEqual(['MaPB', 'MaNV', 'TrangThai', 'COUNT(*)']);
+  expect(insert.to!.mergeColumn).toBe(members.mergeColumn);
+  expect(insert.countedRows).toEqual(members.rowKeys);
+  let row = 0;
+  for (const group of ['BGD', 'NS']) {
+    const expected = employees.filter(employee => employee.MaPB === group).map(employee => employee.MaNV).sort();
+    const inserted = insert.to!.rows.slice(row, row + expected.length + 1);
+    expect(inserted.slice(0, -1).map(item => item[1]).sort()).toEqual(expected);
+    expect(inserted.at(-1)).toEqual([group, '', '', expected.length]);
+    expect(insert.to!.rowKeys![row + expected.length]).toBe('total-' + group);
+    row += inserted.length;
   }
-  expect(new Set(grouping.moves!.map(move => move.to[2])).size).toBe(passing.rows.length);
-  expect(scene.aggregates).toHaveLength(shown.length);
-  expect(scene.reveal).toEqual(scene.right[0].rows.map((_, i) => ['right', 0, i, 1]));
-  for (const [index, { from, to, keyword }] of scene.aggregates!.entries()) {
-    expect(keyword).toBe('COUNT(*)');
-    const group = shown[index];
-    expect(from.every(ref => ref[0] === 'left' && ref[1] === 0)).toBe(true);
-    expect(to[0]).toBe('right');
-    expect(to[3]).toBe(1);
-    const rows = [...new Set(from.map(ref => ref[2]))].map(row => table.rows[Number(row)]);
-    const ids = rows.map(row => row[table.columns.indexOf('MaNV')]);
-    expect(ids.sort()).toEqual(employees.filter(row => row.MaPB === group).map(row => row.MaNV).sort());
-    expect(scene.right[to[1]].rows[Number(to[2])]).toEqual([group, ids.length]);
-  }
-  expect(scenes.at(-1)!.right[0].rows).toEqual(lesson.steps.at(-1)!.rows);
+  const compact = scenes[scenes.indexOf(insert) + 1];
+  expect(compact.left[0]).toEqual(insert.to);
+  expect(compact.to!.rows).toEqual(insert.to!.rows.filter(item => item[1] === '').map(item => [item[0], item[3]]));
+  const expand = scenes[scenes.indexOf(compact) + 1];
+  expect(expand.left[0]).toEqual(compact.to);
+  expect(expand.to!.rows.slice(0, 2)).toEqual(compact.to!.rows);
+  expect(expand.to!.rows).toHaveLength(6);
+  expect(expand.left[0].omitted).toMatch(/4 nhóm/);
+  expect(expand.to!.scope).toMatch(/6 \/ 6 nhóm/);
+  expect(scenes.at(-1)!.left[0].rows).toEqual(lesson.steps.at(-1)!.rows);
 });
 
-it('lessons 3.1–3.6 have a current GIF and a still for every logical step', () => {
-  const lessons = readLessonFiles().filter(lesson => /^3-[1-6]-/.test(lesson.slug));
-  expect(lessons).toHaveLength(6);
+it('3.3 regroups complete rows one at a time and preserves their order within each department', () => {
+  const lesson = lessonBlocks('3-3-having-loc-sau-khi-gop');
+  const moves = havingStory(lesson).scenes.filter(scene => scene.step === 2 && scene.movingRow);
+  expect(moves[0]?.movingRow).toBe('NV013');
+  for (const [index, move] of moves.entries()) {
+    const [from] = move.left;
+    const to = move.to!;
+    if (index > 0) expect(from).toEqual(moves[index - 1].to);
+    const rest = (keys: string[]) => keys.filter(key => key !== move.movingRow);
+    expect(rest(to.rowKeys!)).toEqual(rest(from.rowKeys!));
+    expect(to.rows.toSorted()).toEqual(from.rows.toSorted());
+  }
+  const expected = ['KD', 'IT'].flatMap(key => lesson.steps[1].animationRows!
+    .filter(row => row[1] === key).map(([id, department, status]) => [department, id, status]));
+  expect(moves.at(-1)!.to!.rows).toEqual(expected);
+});
+
+it('3.3 counts the shared WHERE rows in two separate beats before adding four other groups', () => {
+  const lesson = lessonBlocks('3-3-having-loc-sau-khi-gop');
+  const { scenes } = havingStory(lesson);
+  expect(scenes.findLast(scene => scene.step === 1)!.to!.rows).toEqual(lesson.steps[1].animationRows);
+  const counts = scenes.filter(scene => scene.countedRows?.length && scene.to?.totals?.some(key => !scene.left[0].totals?.includes(key)));
+  expect(counts.map(scene => scene.to!.totals)).toEqual([['total-KD'], ['total-KD', 'total-IT']]);
+  for (const [index, [key, total]] of [['KD', 13], ['IT', 10]].entries()) {
+    const scene = counts[index];
+    const [input] = scene.left;
+    const members = lesson.steps[1].animationRows!.filter(row => row[1] === key).map(([id]) => id);
+    expect(scene.countedRows).toEqual(members);
+    expect(input.rows.filter(row => row[1] !== '').map(row => row[1])).toEqual(members);
+    expect(scene.to!.mergeColumn).toBe(0);
+    expect(scene.to!.rows.at(-1)).toEqual([key, '', '', total]);
+  }
+  const expanded = scenes.findLast(scene => scene.step === 2)!;
+  expect(expanded.left[0].rows).toEqual([['KD', 13], ['IT', 10]]);
+  expect(expanded.to!.rows.toSorted()).toEqual(lesson.steps[2].rows.toSorted());
+  expect(scenes.find(scene => scene.step === 3)!.left[0]).toEqual(expanded.to);
+});
+it('lessons 3.1–3.7 have a current GIF and a still for every logical step', () => {
+  const lessons = readLessonFiles().filter(lesson => /^3-[1-7]-/.test(lesson.slug));
+  expect(lessons).toHaveLength(7);
   for (const { slug } of lessons) {
     const { body, query, steps } = lessonBlocks(slug);
-    const id = body.match(/<AnimatedFlow\b[^]*?\banimation="(3-[1-6]-[^"\s]+)"/)?.[1];
+    const id = body.match(/<AnimatedFlow\b[^]*?\banimation="(3-[1-7]-[^"\s]+)"/)?.[1];
     expect(id, slug).toBeTruthy();
     const manifest = readAnimation(id!, query, steps);
     const gif = readFileSync(`public/lesson-animations/${id}/animation.gif`);
@@ -195,8 +454,8 @@ it('lesson 3.2 does not call the table sorted until the last row has moved', () 
   const scenes = groupByStory(lessonBlocks('3-2-group-by-pivottable')).scenes.filter(scene => scene.step === 4);
   const moving = scenes.slice(0, -1);
   expect(moving.length).toBeGreaterThan(0);
-  expect(moving.map(scene => scene.right[0].title)).toEqual(moving.map(() => 'Đang sắp xếp'));
-  expect(scenes.at(-1)!.right[0].title).toBe('Báo cáo đã sắp xếp');
+  expect(moving.map(scene => scene.to!.title)).toEqual(moving.map(() => 'Đang sắp xếp'));
+  expect(scenes.at(-1)!.left[0].title).toBe('Báo cáo đã sắp xếp');
 });
 
 it('lesson 3.3 states the boundary on the picture and labels HAVING checks as groups', async () => {
@@ -209,6 +468,14 @@ it('lesson 3.3 states the boundary on the picture and labels HAVING checks as gr
   expect(section('Bước 4: HAVING')).toMatch(/<th scope="col"[^>]*>Nhóm<\/th>/);
   expect(section('Bước 4: HAVING')).toMatch(/<th scope="row"[^>]*>Cả 6 nhóm<\/th>/);
   expect(section('Bước 2: WHERE')).toMatch(/<th scope="col"[^>]*>Hồ sơ<\/th>/);
+  const grouped = section('Bước 3: GROUP BY');
+  for (const key of ['KD', 'IT']) {
+    const table = grouped.split(`aria-label="Thành viên nhóm ${key}"`)[1].split('</table>')[0];
+    const rows = [...table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)]
+      .map(([, row]) => [...row.matchAll(/<td\b[^>]*>([^<]*)<\/td>/g)].map(([, value]) => value))
+      .filter(row => row.length > 0);
+    expect(rows).toEqual(lesson.steps[1].animationRows!.filter(row => row[1] === key));
+  }
 });
 
 it('all nine animations carry the preceding result into the next step and ship with fresh images', () => {
@@ -249,12 +516,30 @@ it('carries the same lesson 2.4 sample through filter, projection, sort and TOP'
   const story = orderTopStory(query, steps);
   expect(story.excludedKey).toBe('NV020');
   expect(story.eligible).toEqual(story.source.filter(row => row.at(-1) === 'Đang làm'));
-  expect(story.moves[0].before).toEqual(story.eligible.map(row => row.slice(0, -1)));
-  expect(story.moves.at(-1)?.after).toEqual(steps[3].rows.slice(0, 6));
+  const sorting = story.timings.filter(beat => beat.sorted && beat.focus === steps[3].focus);
+  expect(sorting[0].state.rows).toEqual(story.eligible.map(row => row.slice(0, -1)));
+  expect(sorting.at(-1)?.to?.rows).toEqual(steps[3].rows.slice(0, 6));
   expect(story.tie).toEqual([['NV044', '2025-08-04'], ['NV040', '2025-08-04']]);
   expect(story.result).toEqual(story.ranked.slice(0, 5));
   expect(story.result.at(-1)?.[0]).toBe('NV044');
   expect(story.ranked[5][0]).toBe('NV040');
+});
+
+it('fingerprints the entrypoint of each site animation rendered by render-table-flow', () => {
+  const entrypoints = [
+    ['2-4-sap-xep-va-top', '2-4-order-top', 'render-order-top.mts'],
+    ['2-5-null-o-trong', '2-5-null', 'render-null.mts'],
+    ['2-6-distinct-bo-dong-trung', '2-6-distinct', 'render-distinct.mts'],
+    ['2-7-ham-chuoi-tieng-viet', '2-7-strings', 'render-strings.mts'],
+    ['2-8-ham-ngay-tham-nien', '2-8-dates', 'render-dates.mts'],
+    ['2-9-case-when-ham-if', '2-9-case', 'render-case.mts'],
+  ];
+  for (const [slug, id, entrypoint] of entrypoints) {
+    const { query, steps } = lessonBlocks(slug);
+    const manifest = readAnimation(id, query, steps);
+    const path = `scripts/animations/${entrypoint}`;
+    expect(manifest.sources, id).toContain(path);
+  }
 });
 it('the storyboard rejects unsupported semantics even when query and steps change together', () => {
   expect(selectStory(lesson.query, lesson.steps).names).toEqual(['MaNV', 'HoTen', 'NgayVaoLam']);

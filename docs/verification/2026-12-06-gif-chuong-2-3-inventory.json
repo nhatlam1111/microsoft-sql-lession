@@ -1,0 +1,758 @@
+{
+  "counts": {
+    "siteLessons": 28,
+    "lessonsWithGif": 27,
+    "GIFs": 36,
+    "stepStills": 212,
+    "steps": 148,
+    "changedGifFiles": [
+      "3-15-window-aggregate",
+      "3-3-having",
+      "3-4-inner-join",
+      "3-5-left-join",
+      "3-6-multi-join",
+      "3-7-self-join"
+    ]
+  },
+  "siteGates": {
+    "tests": {
+      "passed": 673,
+      "files": 72
+    },
+    "typecheck": {
+      "errors": 0,
+      "warnings": 0,
+      "hints": 10
+    },
+    "build": {
+      "pages": 204
+    },
+    "distribution": {
+      "pages": 286,
+      "links": 4764
+    },
+    "sql": {
+      "lesson33Comparisons": 7,
+      "supplementaryComparisons": 4
+    }
+  },
+  "nativeNarrowViewport": [
+    {
+      "id": "2-1-select",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-2-where",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-3-conditions",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-4-order-top",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-5-null",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-6-distinct",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-7-strings",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-8-dates",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "2-9-case",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-1-aggregate",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-10-scalar-subquery",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-11-derived-table",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-12-cte",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-13-row-number",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-13-nv021-rank",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-13-ranking-ties",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-14-window-offsets",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-14-filter-after-lead",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-15-window-aggregate",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-16-monthly-input",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-16-running-total",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-18-pivot-input",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-18-pivot-case",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-18-pivot-sum",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-19-duplicate-ids",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-19-missing-email",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-19-date-order",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-2-group-by",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-3-having",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-4-inner-join",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-5-left-join",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-6-multi-join",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-7-self-join",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-8-union",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-8-union-all",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    },
+    {
+      "id": "3-9-subquery-in",
+      "figureWidth": 424,
+      "posterWidth": 1080,
+      "openedFinalTableByKeyboard": true,
+      "firstValueInVisualViewport": true
+    }
+  ],
+  "evidenceSha256": {
+    "test.log": "140c5b10e88350126d8c4ecc90213581191e92dce24be3a6a682e3306705806f",
+    "check.log": "e980ea6912dfe7619433a419a2eb7a052abc1cc2578f31522ccf566a10ad5110",
+    "build.log": "2e8fe211d7e7718b98979322d4951a3f9e38b3cd85196719face0faa2698bb73",
+    "check-dist.log": "d534dc8525978d0d7a01b6fab0c11a1064018259b0a75681d2d3ab2f4f86e495",
+    "encoded-final.log": "36dd0a0c4bae8f68410d7beb746ed61ca72d3cdad497a7493d6c4ca1063e401e",
+    "browser-2.1-2.2-2.3-2.4-2.5-2.6-2.7-2.8-2.9-3.1-3.2-3.3-3.4-3.5-3.6-3.7.json": "7a4fdc3322ca5557ae7a9e3818a24729a464242fe7ec5016785c78b9166b63e6",
+    "browser-3.8-3.9-3.10-3.11-3.12-3.13-3.14-3.15-3.16-3.18-3.19.json": "5a92ef40d01fef86857b5ba788849d1cf2e8c4af07bcad37368b1d24cecc8625",
+    "native-result.json": "dd798c35ff0f814b17a79d26693252694e8761129b2fd53d86dcfb67722241d1",
+    "sql-result-3.3.json": "2fb38086cd894b07231502927d885d931e7ad69bf9860b483f6d248fc2c447e3",
+    "supplement-result.json": "69ac4bbd555eec7261f0d4ee517b0fff916dc87d49246a59236e13ef05225a69",
+    "render-diff.json": "5c4583f36ecb147dad3c5955598034cb2488c33ae0f9ce58ce91d437fa2576bb"
+  },
+  "chapter2": [
+    {
+      "number": "2.1",
+      "slug": "2-1-chon-cot-dat-ten-cot",
+      "units": [
+        {
+          "id": "2-1-select",
+          "steps": 2,
+          "stills": 3,
+          "gifSha256": "c532b1149bcbd8b6277f19dce3f27b238e246dba4b737e314cb00c7ef3dd54ac",
+          "fingerprint": "829f3e46a1af3f12db262db07545ef3e29e95475d0efcef1c9ae7b0a01bc1da2"
+        }
+      ],
+      "htmlSha256": "ad5b2f027a16117d95726f347899fabc2f7431b853c1c4cb914135468c267c57"
+    },
+    {
+      "number": "2.2",
+      "slug": "2-2-where-loc-nhu-autofilter",
+      "units": [
+        {
+          "id": "2-2-where",
+          "steps": 3,
+          "stills": 3,
+          "gifSha256": "3cbb591fe87d4eda9162a1644f20e8e76501f1ae378b3f9fca219af398a71335",
+          "fingerprint": "cf1621e058bbba2c5cc330f0d242e5f9338d7daf11265a929f8b81b8f2282362"
+        }
+      ],
+      "htmlSha256": "f10b5acc1690030f2d878866bf8b511f828162c1754ac22b9243db07d3d34612"
+    },
+    {
+      "number": "2.3",
+      "slug": "2-3-and-or-in-between-like",
+      "units": [
+        {
+          "id": "2-3-conditions",
+          "steps": 3,
+          "stills": 3,
+          "gifSha256": "9c48429fbe0a2a351d253704d695f6fe4a54dcd1aba325ec888c835bac700804",
+          "fingerprint": "cdae408c1eed0811f60808c804b415895fd5c1675fc36b96b840f037ff72ba8c"
+        }
+      ],
+      "htmlSha256": "6338fcb1be4252064bbacf93e4153f727f4cb5289704245eeecf3e4cf00f6d7c"
+    },
+    {
+      "number": "2.4",
+      "slug": "2-4-sap-xep-va-top",
+      "units": [
+        {
+          "id": "2-4-order-top",
+          "steps": 5,
+          "stills": 5,
+          "gifSha256": "596af106de9e1a1afee8bcc916fe5d3c9ce69b7a18e0324ae60fdd579912db23",
+          "fingerprint": "59366b934a596570460c154b3f1d91c79861453b27102d7ae87523db7dd656fa"
+        }
+      ],
+      "htmlSha256": "d999878cc76f9efa2acb298ad2d792cb13bca23b5400e01c5e41cf620f811bf3"
+    },
+    {
+      "number": "2.5",
+      "slug": "2-5-null-o-trong",
+      "units": [
+        {
+          "id": "2-5-null",
+          "steps": 4,
+          "stills": 4,
+          "gifSha256": "2bdd151cc1cb69d849efd656335841b85e5635015f59f641c46aaeba466648a1",
+          "fingerprint": "15d07b483e387cb697dcd7a80cb3272a0429f0d555b8ebdd1d4533b22d66950c"
+        }
+      ],
+      "htmlSha256": "5c48c51790bd1d8e60d598e0605213e0bd566f23c8b51e8383058778ec6c649d"
+    },
+    {
+      "number": "2.6",
+      "slug": "2-6-distinct-bo-dong-trung",
+      "units": [
+        {
+          "id": "2-6-distinct",
+          "steps": 4,
+          "stills": 4,
+          "gifSha256": "3f064c28e80a17dd3f15d9a37399502ddecb355d8056530360849f87d1377965",
+          "fingerprint": "c68e10cc0d9c9dca513f0b79ca6747a05c1c080308674b7a979fb57c40071640"
+        }
+      ],
+      "htmlSha256": "f0ec16af826c47731ec7fa4b5da5aaf5a8d3febf1fdba0c25f998e6afe09d280"
+    },
+    {
+      "number": "2.7",
+      "slug": "2-7-ham-chuoi-tieng-viet",
+      "units": [
+        {
+          "id": "2-7-strings",
+          "steps": 4,
+          "stills": 4,
+          "gifSha256": "d553f0a5fea57af1cb07a9d8fda9a0c1faadd4b912e1e80d9165e9e2f43f4c7d",
+          "fingerprint": "2912b38c85b8823363fdec32ce389e91a9c0f7903c83cf6658a26ade56e17d1f"
+        }
+      ],
+      "htmlSha256": "0e8d18f2d6cb05b5f53f2d69a61b666b107e3ec58ceac25ae171368c4f17d053"
+    },
+    {
+      "number": "2.8",
+      "slug": "2-8-ham-ngay-tham-nien",
+      "units": [
+        {
+          "id": "2-8-dates",
+          "steps": 4,
+          "stills": 4,
+          "gifSha256": "abf66b693e967fb471865ffd4e76d4bbabe733955ac99503032c252401460916",
+          "fingerprint": "78fb34ba476edf3aa944fbb13368da020db06b55c8c7ff7f82f4916ededf7a3f"
+        }
+      ],
+      "htmlSha256": "fb73662b43fbc13cf96607fb0d9ab3e81012cc40459c07b733420d24feda1d37"
+    },
+    {
+      "number": "2.9",
+      "slug": "2-9-case-when-ham-if",
+      "units": [
+        {
+          "id": "2-9-case",
+          "steps": 4,
+          "stills": 4,
+          "gifSha256": "6a52f2ead5466931b2b48693f10c69882d3617139a1db629693f1081eeea2017",
+          "fingerprint": "bad7539656495d2d56399543c22c47f46ba591e2f6a6d5826d7e1c860244abb6"
+        }
+      ],
+      "htmlSha256": "41cee4bcf4da632b296db9c196eb29609e6a4ec575c4a18470208918cff39cc5"
+    }
+  ],
+  "chapter3": [
+    {
+      "number": "3.1",
+      "slug": "3-1-count-sum-avg",
+      "units": [
+        {
+          "id": "3-1-aggregate",
+          "steps": 3,
+          "stills": 5,
+          "gifSha256": "368e923146ccc8ad944405942cf329abd38d4d67c204c4faf1510e1ed86cd7e3",
+          "fingerprint": "5799d66cedec71ae70e76d8fe09368387b0251f928c37e14e0904086eb016791"
+        }
+      ],
+      "htmlSha256": "e47ad6c7ed57e7fb15222b03ef0d8ae3327fabb8e8a14ece1def006fdcc2262c"
+    },
+    {
+      "number": "3.10",
+      "slug": "3-10-subquery-trong-select",
+      "units": [
+        {
+          "id": "3-10-scalar-subquery",
+          "steps": 3,
+          "stills": 6,
+          "gifSha256": "99dbe6f96c99a89671b530658f851f53b83acf87a54708f7533ceda5d2bc324a",
+          "fingerprint": "4a86edf8cca416b4eed7239de91a438117e32ac27d5919e6eae82b5eea6f3aab"
+        }
+      ],
+      "htmlSha256": "01c9530df51cac6374bc2f158d2e05feca0f4300b9f5482ee75a1957690500c5"
+    },
+    {
+      "number": "3.11",
+      "slug": "3-11-subquery-trong-from",
+      "units": [
+        {
+          "id": "3-11-derived-table",
+          "steps": 4,
+          "stills": 5,
+          "gifSha256": "4333910d76b6aefbea23016260167fb6295316d35b38640c554e4959c7a99f8a",
+          "fingerprint": "9dcbb9babe643cbd28913d2d3adaaf350a7143bbb3b73924bfef1b31d22317a4"
+        }
+      ],
+      "htmlSha256": "e525a16d4e54746ba3e682b0dfd85feeaa66ea6a23d9f0e9d7c4f8d977dbaea9"
+    },
+    {
+      "number": "3.12",
+      "slug": "3-12-cte-tung-buoc",
+      "units": [
+        {
+          "id": "3-12-cte",
+          "steps": 6,
+          "stills": 7,
+          "gifSha256": "39e5dd266e0f138d3490be9194f6ed96cb55a200c50b543d30fd78609a7de4c3",
+          "fingerprint": "eaaff8a6b1cfca86f2f69881991dc162ec14f369581ced3eb4a7d0e48be662fb"
+        }
+      ],
+      "htmlSha256": "da2eb2ac78f6eef2df66f53d8804c7cee7f74fd72e464885115f687c67118e24"
+    },
+    {
+      "number": "3.13",
+      "slug": "3-13-xep-hang-row-number-rank",
+      "units": [
+        {
+          "id": "3-13-row-number",
+          "steps": 4,
+          "stills": 5,
+          "gifSha256": "d6a034bbd2a2c6f3a8e335dbaacd053594ac88c2baea7cbafbc286ccf4cf11ef",
+          "fingerprint": "fbe7936a5725e082fd85a9f8bc0258c9cbde01296b3a69d7bc8795cc9be16961"
+        },
+        {
+          "id": "3-13-nv021-rank",
+          "steps": 3,
+          "stills": 3,
+          "gifSha256": "594b4fa7fc11295fb1d364b2ddf421e5fedc2dbac62e10e58e1422baa427a632",
+          "fingerprint": "77c525a271811c390efc90079f2a3f9c4ca169de175c5493b72e20390e72863b"
+        },
+        {
+          "id": "3-13-ranking-ties",
+          "steps": 3,
+          "stills": 6,
+          "gifSha256": "3972f07e3878252041a2acd44a685ecbdd43d6cfa8443afe83b55b6dabc000cb",
+          "fingerprint": "c2cffb4f83281eeb4c0f1275048ed7e2422b33c399bd36d4bcd92f5c5307dfdb"
+        }
+      ],
+      "htmlSha256": "600ba464ed66e7599074137695bda47e40dce9479c3a9c27261d62dc7989e757"
+    },
+    {
+      "number": "3.14",
+      "slug": "3-14-truy-xuat-dong",
+      "units": [
+        {
+          "id": "3-14-window-offsets",
+          "steps": 4,
+          "stills": 8,
+          "gifSha256": "19f0509af8f5605a0b7801cc7910484d8acf6475ed9e058f4d149b137e92ecd3",
+          "fingerprint": "9d4c4f5fddbedc86189800c05af33a67adfc3a6040834fcb7d3caf684dd656e2"
+        },
+        {
+          "id": "3-14-filter-after-lead",
+          "steps": 3,
+          "stills": 3,
+          "gifSha256": "fe968877e4fa39026e8044109ccd6d81914fce98378bc13d9654ab745b788d01",
+          "fingerprint": "aa2ce1bd1e5f88f0e72cdb65fe530beacefca23b305596957d6d9f26ce5d86a7"
+        }
+      ],
+      "htmlSha256": "4281f43dead28582fc6ceeed53d10bcff706cf2147c66c5fe74a2408beff486a"
+    },
+    {
+      "number": "3.15",
+      "slug": "3-15-tong-hop-voi-over",
+      "units": [
+        {
+          "id": "3-15-window-aggregate",
+          "steps": 5,
+          "stills": 10,
+          "gifSha256": "cfc2111df585bf39ae7b7451b23fc5498c336f4e892da4b254a6f9ec0d74199c",
+          "fingerprint": "a75fe3b65fe9c2f722c6676eeeaa4d3fc53c5cba6c04ccba126d01483b152463"
+        }
+      ],
+      "htmlSha256": "418e1941c4f7ad3643706486009c5652652ba5d78deee94f68a71747576bfed8"
+    },
+    {
+      "number": "3.16",
+      "slug": "3-16-luy-ke-so-thang-truoc",
+      "units": [
+        {
+          "id": "3-16-monthly-input",
+          "steps": 5,
+          "stills": 6,
+          "gifSha256": "d171dcbf1a78c599eb19737bf7e31a890314ea26f844fc5fd252a5c69c69e845",
+          "fingerprint": "d7b851caf58a04649b1ca13e0f53b4a3d1c78e3e516e195c35ec840e80d19b70"
+        },
+        {
+          "id": "3-16-running-total",
+          "steps": 5,
+          "stills": 12,
+          "gifSha256": "a658b28463a62b60336fe1b71c50f2584d6cc05c9f6bce0c1a5b49efa9551b16",
+          "fingerprint": "eb5d7f9a91839528f2d37d0dda271512c4a62469a52b5e195fca75d8be06edf4"
+        }
+      ],
+      "htmlSha256": "f42451db383e3bbb49027112e0eebff8475f722acdc6eeed4961720d3db90fd9"
+    },
+    {
+      "number": "3.17",
+      "slug": "3-17-thong-ke-cua-so",
+      "units": [],
+      "htmlSha256": "35e18b8b18e50d6d794b97f5b6db4c7bd56cfd0a383ed3931720c36d27a0a79b"
+    },
+    {
+      "number": "3.18",
+      "slug": "3-18-pivot-xoay-bang",
+      "units": [
+        {
+          "id": "3-18-pivot-input",
+          "steps": 4,
+          "stills": 5,
+          "gifSha256": "8172b5d438d055576798e5c5d6710bef7a7d2db3c71c2ce97b81408000575533",
+          "fingerprint": "4c4a50cb52474b7ab0d2fb845e4d9ea0c8371c56ba6ea35cf44e1fb94da68476"
+        },
+        {
+          "id": "3-18-pivot-case",
+          "steps": 5,
+          "stills": 9,
+          "gifSha256": "f53c39c65164f6ea265885ba2a3bc7f3e347add752421488db57267ee9acb559",
+          "fingerprint": "3614b5904a27932fed3e06129e2f9ac85cb65a18e53054e49e5bdf95df9d537e"
+        },
+        {
+          "id": "3-18-pivot-sum",
+          "steps": 4,
+          "stills": 7,
+          "gifSha256": "728cc85c9f23626f682c0bbbefa7b169a80c935ceaa90a84856111060b525e75",
+          "fingerprint": "e55ea494c5a1ff60c9b677aae5c1c4d7233de814f740edc481b1dba8a7cd127a"
+        }
+      ],
+      "htmlSha256": "bfa2d95aaf1777b49088d4dc2b561cd04233d101657fbb17387c9da6e55ebfca"
+    },
+    {
+      "number": "3.19",
+      "slug": "3-19-soi-chat-luong-du-lieu",
+      "units": [
+        {
+          "id": "3-19-duplicate-ids",
+          "steps": 5,
+          "stills": 7,
+          "gifSha256": "5f389cd1a596a62ddc905c4f8fe72ae940d445821055d0feed9e61c95f1cf621",
+          "fingerprint": "7cfdee4a84b9dea8d97e9afbd2006819ebd55315243219fff1af08ae1e956221"
+        },
+        {
+          "id": "3-19-missing-email",
+          "steps": 4,
+          "stills": 6,
+          "gifSha256": "049cd99329d6564ef9c9a6b913b54d147262c07e1b67688a0bc38367f76d206c",
+          "fingerprint": "758ffe44f5d343af37ce7f1d58847e3e15eaeb822e5e3a8e3a05aec7ff66f32f"
+        },
+        {
+          "id": "3-19-date-order",
+          "steps": 4,
+          "stills": 4,
+          "gifSha256": "8717a7ef03c0231662dc43ecfafd8be476bd77118be870068ee66beb96406db4",
+          "fingerprint": "c36723b7fb1412fc4bb74abfe1c792d7998b9dbe130c933beb926c9a609178e1"
+        }
+      ],
+      "htmlSha256": "3b4deca8b0c1a2b61594ecf5bd64ac4a4260c62537a5a913d00c311f3a5a6e7e"
+    },
+    {
+      "number": "3.2",
+      "slug": "3-2-group-by-pivottable",
+      "units": [
+        {
+          "id": "3-2-group-by",
+          "steps": 5,
+          "stills": 8,
+          "gifSha256": "3046d0b9e0e8bc2dfafe912843631731fb5bfad73a9c7a00bc4ed5c2b6505c91",
+          "fingerprint": "6f3699dd732377de08d795581470ce06dfc5f0c730ac738f5c092ca2690db5c3"
+        }
+      ],
+      "htmlSha256": "97675067bf19c565c575eea60e9d35a378d2e4089cb1cdc6667a7331bccd8351"
+    },
+    {
+      "number": "3.3",
+      "slug": "3-3-having-loc-sau-khi-gop",
+      "units": [
+        {
+          "id": "3-3-having",
+          "steps": 6,
+          "stills": 9,
+          "gifSha256": "9f8522ae028b6cf719215a269206614b3093c22b4d888f7427a53187d762328b",
+          "fingerprint": "11ff2ba3ae79bb88b4cc622bf4a3fe7521c79e7dfc82754ea761ea92a2487d25"
+        }
+      ],
+      "htmlSha256": "65a4ff0fa24ed179cff69f0d03afe288aa31a13625fa584f7faa1dc14c1a883e"
+    },
+    {
+      "number": "3.4",
+      "slug": "3-4-inner-join-vlookup",
+      "units": [
+        {
+          "id": "3-4-inner-join",
+          "steps": 4,
+          "stills": 6,
+          "gifSha256": "5b4acd44d9f3cf4c0f986b289fe421ba37c1a33787e766526e2d0d622d3f0635",
+          "fingerprint": "83a85645df114d8136e8931124452ae52a7b164bea0e109b95a189e3f4f58653"
+        }
+      ],
+      "htmlSha256": "1f6b3d521e7d2995d1178292e9c957422f23a854dfa5f56346a53542453a2d71"
+    },
+    {
+      "number": "3.5",
+      "slug": "3-5-left-join",
+      "units": [
+        {
+          "id": "3-5-left-join",
+          "steps": 5,
+          "stills": 9,
+          "gifSha256": "05ed4d14e2ed89208075c86550dd7bcad66f45479a5e5616c2c4776cf44d172e",
+          "fingerprint": "96c74ac10b15720eaed2fcc4221bd9d772ac6b45ceedfce92779e25bd70f26d7"
+        }
+      ],
+      "htmlSha256": "e0ab1e5090bb23d624fa57711a1cb6ee80d9a775e5ad90cf38329da613625a52"
+    },
+    {
+      "number": "3.6",
+      "slug": "3-6-ket-nhieu-bang",
+      "units": [
+        {
+          "id": "3-6-multi-join",
+          "steps": 5,
+          "stills": 7,
+          "gifSha256": "a174f2dce0cf20585364ac3f8fc4c2229d248fca5daf079b946a660ec2094bad",
+          "fingerprint": "07cf5ccf187681aa65d5a29c9c42182438bedb34f07bf568cd5a3f888c83b1b7"
+        }
+      ],
+      "htmlSha256": "3fd825d9c0f92696812e5e26843213625f38310c410e2a000e23a76425bdab00"
+    },
+    {
+      "number": "3.7",
+      "slug": "3-7-self-join-quan-ly",
+      "units": [
+        {
+          "id": "3-7-self-join",
+          "steps": 4,
+          "stills": 9,
+          "gifSha256": "cc8d41af7c04c65cad0b5586d8d6e5f24e1f2b846f92c6bfd433c473cbcc75f2",
+          "fingerprint": "72188ccf61d6eb91a5b49d48a3c22b853a95f423ada507d4d4c1c8ee113082c7"
+        }
+      ],
+      "htmlSha256": "40fe18454b801bfc1a0e56e4bdd72e20ae5f70a0d19e0dee9d79cc0b87c2f671"
+    },
+    {
+      "number": "3.8",
+      "slug": "3-8-union-gop-danh-sach",
+      "units": [
+        {
+          "id": "3-8-union",
+          "steps": 4,
+          "stills": 6,
+          "gifSha256": "37541c05e0c350211ccf81d51836696d1642648218339a6e66603bc8a9a951c9",
+          "fingerprint": "60806a1978fe26e41b6a8c0e023953d65c9f8862fddea85f885e1f1534435a7b"
+        },
+        {
+          "id": "3-8-union-all",
+          "steps": 4,
+          "stills": 4,
+          "gifSha256": "b558edb743a0621990e0c6840c66c5e2578e665a7ffc77a91da24de42aa6f2ea",
+          "fingerprint": "14bb55274e5dfea67b388a82fcc8f963aec24a998e99305aec685c820853f5e4"
+        }
+      ],
+      "htmlSha256": "e47cebfcad82e577219e0d686daeb171a163bc483129d0a94599aa607865bb32"
+    },
+    {
+      "number": "3.9",
+      "slug": "3-9-subquery",
+      "units": [
+        {
+          "id": "3-9-subquery-in",
+          "steps": 4,
+          "stills": 6,
+          "gifSha256": "1404d7211e76901bac6b5fa274a4f7c996089d81cb873418b06ee0583e3f3736",
+          "fingerprint": "ad733515f49652d00d61f4a489d48b69efcbb265120d37859a869761316ce2a6"
+        }
+      ],
+      "htmlSha256": "3cf8923dc4ae6e41f781a315dc0606c1db588ec2a683bebf08d8bc2e43adffcc"
+    }
+  ],
+  "reachableFromHome": 28
+}

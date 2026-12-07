@@ -1,0 +1,75 @@
+{
+  "fingerprint": "7cfdee4a84b9dea8d97e9afbd2006819ebd55315243219fff1af08ae1e956221",
+  "sources": [
+    "scripts/animations/level-three/3-19-duplicate-ids.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 590,
+  "files": {
+    "animation.gif": "5f389cd1a596a62ddc905c4f8fe72ae940d445821055d0feed9e61c95f1cf621",
+    "poster.png": "7aa9a24f2870ebba38a763f5e39de6002abc3e96b58232257921032a4b804554",
+    "step-1.png": "7aa9a24f2870ebba38a763f5e39de6002abc3e96b58232257921032a4b804554",
+    "step-2-1.png": "d85f579fe4fe2354685c66967d60ebf828022952fd7c47ecab58b761f47d8b12",
+    "step-2-2.png": "d3deed7fdd9b406a0c965e2c75ecc6367a9a9344bad6df4343b895e186414e34",
+    "step-2.png": "157e3ca169de91550288e057934b71f97f97f1f1f6da47341b2709486ee7e3bc",
+    "step-3.png": "bc8081b30d934a767cb7c5587523e061a3ac34af9344ceb99a14219bc58b4fff",
+    "step-4.png": "8e7592aebbf9716a819a7b41432b9b7d5d1a35525406b820b1f85747c1bedcfa",
+    "step-5.png": "d3b72a205b65fbdfe1f11ecc5f4334100142f093f9a3f7a559cbdbf67c6a8613"
+  },
+  "alt": "NV015 và NV038 vào cùng nhóm CCCD và mỗi hồ sơ góp một vào số đếm 2. Nhóm chỉ có NV016 đếm được 1 và bị loại. Còn một nhóm CCCD gồm hai hồ sơ.",
+  "caption": "Hình che tám chữ số đầu của CCCD. Hai nhóm minh họa có đủ thành viên, còn 45 nhóm ở ngoài phần trích. Câu SQL nhóm theo số đầy đủ và cho một dòng nhóm gồm hai hồ sơ.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Đọc mọi trạng thái của NhanVien. Theo dõi NV015, NV016 và NV038 theo mã hồ sơ."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "GROUP BY. Gộp dọc ô khóa chung. Hai hồ sơ vẫn còn hai dòng chi tiết."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "GROUP BY. Số đếm hiện dưới các thành viên: 1 + 1 = 2 cho nhóm chung, 1 cho nhóm NV016."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "GROUP BY. Thu các dòng hồ sơ và giữ một dòng đếm cho mỗi nhóm."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "HAVING. Thu nhóm mẫu có số đếm 1. Cả 45 nhóm ngoài phần trích cũng có số đếm 1."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. Đổi tên cột COUNT(*) thành SoHoSo. Số 2 vẫn là số hồ sơ trong nhóm."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. ORDER BY giữ nguyên vị trí của dòng duy nhất. Cần đối chiếu 2 hồ sơ của 1 nhóm CCCD."
+    }
+  ]
+}

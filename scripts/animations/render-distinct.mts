@@ -1,3 +1,3 @@
-import { renderFlow } from './render-flow.mts';
+import { renderTableFlow } from './render-table-flow.mts';
 
-await renderFlow('2-6-distinct');
+await renderTableFlow('2.6', '2-6-distinct', undefined, ['scripts/animations/render-distinct.mts']);

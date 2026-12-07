@@ -1,0 +1,69 @@
+{
+  "fingerprint": "ad733515f49652d00d61f4a489d48b69efcbb265120d37859a869761316ce2a6",
+  "sources": [
+    "scripts/animations/level-three/3-9-subquery-in.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/branch-scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 615,
+  "files": {
+    "animation.gif": "1404d7211e76901bac6b5fa274a4f7c996089d81cb873418b06ee0583e3f3736",
+    "poster.png": "13290ba66185cbcebb3433ef2ee9e230c006deafabfd0d93521796e1a19a0c61",
+    "step-1.png": "13290ba66185cbcebb3433ef2ee9e230c006deafabfd0d93521796e1a19a0c61",
+    "step-2-1.png": "bf77fe73e3eeaf1d5faeb71557d32c1a755ccca75d80bf1a7fafdc0852231299",
+    "step-2-2.png": "e03e9b02dd32d057500de30c3f22b997369b77daf9986438192a5c7475b29063",
+    "step-2.png": "7d3b4dabb645c600d9c407abf0f4daae8c6cb2740c3b9e408aa256fd583b1001",
+    "step-3.png": "f878f3d90211de4678b2c85998c5fd8866fd7f4f9f6afd6cfbbb20f5eac9cab7",
+    "step-4.png": "c630fdfe75d47309ca079dcc57468746abc70a0ecbe30756b0fa0cc56d05315d"
+  },
+  "alt": "Lấy danh sách mã đơn đã duyệt trong tháng 9. NV005 có trong danh sách và được giữ, NV001 bị loại. Kết quả có chín hồ sơ.",
+  "caption": "Trong phần trích, mỗi mã ngoài chỉ nhận một kết quả kiểm IN. Số đơn của cùng mã không nhân số hồ sơ.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Xét 48 hồ sơ trong NhanVien."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "WHERE. Câu con lấy các mã có đơn đã duyệt bắt đầu trong tháng 9."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "WHERE. NV005 có mã đối chiếu; NV001 thiếu mã nên bị gạch. Cả bảng giữ 9 hồ sơ."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Thu các hồ sơ trượt. Mỗi hồ sơ đạt giữ một dòng."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. Giữ MaNV, HoTen và MaPB của các hồ sơ đã qua IN."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Xếp MaNV tăng dần trong danh sách 9 hồ sơ."
+    }
+  ]
+}

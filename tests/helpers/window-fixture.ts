@@ -29,7 +29,8 @@ export function fixtureQuery(sql: string, overrides: Partial<Record<'NhanVien' |
 
 export function lessonExamples(slug: string) {
   const lesson = lessonBlocks(slug);
-  const pairs = [...lesson.body.matchAll(/<Sql\b[^>]*code=\{`([^`]*?)`\}[^>]*\/>\s*<Result columns=\{(\[[\s\S]*?\])\} rows=\{(\[[\s\S]*?\])\}([^>]*?)\/>/g)].map(m => ({
+  const body = lesson.body.replace(/^<AnimatedFlow\b[\s\S]*?\} animation="[^"]+" \/>$/gm, '');
+  const pairs = [...body.matchAll(/<Sql\b[^>]*code=\{`([^`]*?)`\}[^>]*\/>\s*<Result columns=\{(\[[\s\S]*?\])\} rows=\{(\[[\s\S]*?\])\}([^>]*?)\/>/g)].map(m => ({
     sql: runInNewContext('`' + m[1] + '`') as string,
     columns: JSON.parse(m[2]) as string[],
     rows: JSON.parse(m[3]) as (string | number | null)[][],

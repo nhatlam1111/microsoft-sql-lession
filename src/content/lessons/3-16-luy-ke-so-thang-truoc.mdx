@@ -32,7 +32,7 @@ Dùng `DonNghiPhep` có `TuNgay` từ `01/08/2026` đến hết `31/10/2026`, c�
 
 Trong Excel, đặt tổng ngày tháng vào cột `B`, từ dòng `2`. Công thức `=SUM($B$2:B2)` ở cột lũy kế cộng từ ô đầu cố định tới dòng đang đứng; kéo xuống dòng `3` thành `=SUM($B$2:B3)`. Với ba tổng `14.0`, `20.0`, `11.0`, lũy kế lần lượt là `14.0`, `34.0`, `45.0`.
 
-Trong SQL, dùng **`EOMONTH(TuNgay)`** đã học ở 2.8 để mọi ngày cùng tháng có chung một khóa: ngày cuối tháng. `GROUP BY EOMONTH(TuNgay)` tạo một dòng mỗi tháng, `SUM(SoNgay)` là tổng trên dòng đó. Cột `Thang` mang ngày cuối tháng chỉ để đại diện tháng, không nói rằng các đơn đều bắt đầu hôm ấy. Chốt bảng đầu vào cửa sổ trước:
+Trong SQL, dùng **`EOMONTH(TuNgay)`** đã học ở 2.8 để mọi ngày cùng tháng có chung một khóa: ngày cuối tháng. `GROUP BY EOMONTH(TuNgay)` tạo một dòng mỗi tháng, `SUM(SoNgay)` là tổng trên dòng đó. Cột `Thang` mang ngày cuối tháng chỉ để đại diện tháng, không nói rằng các đơn đều bắt đầu hôm ấy. Câu đầu kiểm tra bảng đầu vào cho cửa sổ.
 
 <Sql code={`WITH TongTheoThang AS (
 \tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]
@@ -44,9 +44,76 @@ SELECT Thang, TongNgay
 FROM TongTheoThang
 ORDER BY Thang ASC;`} />
 
-<Result columns={["Thang","TongNgay"]} rows={[["2026-08-31",14],["2026-09-30",20],["2026-10-31",11]]} total={3} />
+<AnimatedFlow query={`WITH TongTheoThang AS (
+\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]
+\tFROM DonNghiPhep
+\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
+\tGROUP BY EOMONTH(TuNgay)
+)
+SELECT Thang, TongNgay
+FROM TongTheoThang
+ORDER BY Thang ASC;`} steps={[
+  {
+    "clause": "FROM",
+    "title": "Đọc ngày bắt đầu và số ngày trên từng đơn",
+    "focus": "FROM DonNghiPhep",
+    "input": "`DonNghiPhep` lưu các đơn nghỉ. `MaDon` giúp theo dõi từng dòng.",
+    "meaning": "Đọc `TuNgay` và `SoNgay` trên đơn để cộng theo tháng bắt đầu.",
+    "detail": "Nguồn có `20` đơn. Bảng trích mười đơn theo ngày bắt đầu.",
+    "columns": ["MaDon","TuNgay","SoNgay"],
+    "total": 20,
+    "rows": [["DP007","2026-08-05",2],["DP012","2026-08-10",2],["DP005","2026-08-17",5],["DP006","2026-08-24",2],["DP018","2026-08-31",3],["DP011","2026-09-03",2],["DP001","2026-09-07",2],["DP017","2026-09-08",2],["DP004","2026-09-10",1],["DP019","2026-09-11",1]],
+    "sql": "SELECT MaDon, TuNgay, SoNgay\nFROM DonNghiPhep\nORDER BY TuNgay ASC, MaDon ASC;"
+  },
+  {
+    "clause": "WHERE",
+    "title": "Giữ các đơn bắt đầu trong tháng 8, 9, 10",
+    "focus": "WHERE TuNgay >= '20260801' AND TuNgay < '20261101'",
+    "meaning": "Giữ ngày bắt đầu từ 01/08 đến trước 01/11/2026, với mọi trạng thái đơn.",
+    "detail": "Cả `20` đơn của nguồn mẫu đều nằm trong khoảng này.",
+    "columns": ["MaDon","TuNgay","SoNgay"],
+    "total": 20,
+    "rows": [["DP007","2026-08-05",2],["DP012","2026-08-10",2],["DP005","2026-08-17",5],["DP006","2026-08-24",2],["DP018","2026-08-31",3],["DP011","2026-09-03",2],["DP001","2026-09-07",2],["DP017","2026-09-08",2],["DP004","2026-09-10",1],["DP019","2026-09-11",1]],
+    "sql": "SELECT MaDon, TuNgay, SoNgay\nFROM DonNghiPhep\nWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\nORDER BY TuNgay ASC, MaDon ASC;"
+  },
+  {
+    "clause": "GROUP BY",
+    "title": "Gom mỗi tháng thành một dòng trong TongTheoThang",
+    "focus": "GROUP BY EOMONTH(TuNgay)",
+    "meaning": "`EOMONTH(TuNgay)` đưa các ngày cùng tháng về cùng khóa. `SUM(SoNgay)` cộng nguyên số ngày của các đơn theo tháng bắt đầu.",
+    "detail": "Có `3` dòng tháng với tổng `14`, `20`, `11`.",
+    "columns": ["Thang","TongNgay"],
+    "total": 3,
+    "rows": [["2026-08-31",14],["2026-09-30",20],["2026-10-31",11]],
+    "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n)\nSELECT Thang, TongNgay\nFROM TongTheoThang\nORDER BY Thang ASC;"
+  },
+  {
+    "clause": "SELECT",
+    "title": "Lấy khóa tháng và tổng ngày",
+    "focus": "SELECT Thang, TongNgay\nFROM TongTheoThang",
+    "meaning": "Câu ngoài đọc `Thang` và `TongNgay` từ `TongTheoThang`.",
+    "detail": "Bảng có đủ `3` tháng, mỗi tháng một dòng với hai cột.",
+    "columns": ["Thang","TongNgay"],
+    "total": 3,
+    "rows": [["2026-08-31",14],["2026-09-30",20],["2026-10-31",11]],
+    "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n)\nSELECT Thang, TongNgay\nFROM TongTheoThang\nORDER BY Thang ASC;"
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Trình bày theo tháng tăng dần",
+    "focus": "ORDER BY Thang ASC;",
+    "meaning": "Xếp theo ngày cuối tháng từ tháng 8 đến tháng 10.",
+    "detail": "Bàn giao ba tổng tháng làm đầu vào cho phép tính cửa sổ.",
+    "columns": ["Thang","TongNgay"],
+    "total": 3,
+    "rows": [["2026-08-31",14],["2026-09-30",20],["2026-10-31",11]],
+    "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n)\nSELECT Thang, TongNgay\nFROM TongTheoThang\nORDER BY Thang ASC;"
+  }
+]} animation="3-16-monthly-input" />
 
 Tháng 8 nhận cả `3.0` ngày của `DP018`, dù đơn kéo sang tháng 9, vì `TuNgay` là `31/08`. Phạm vi này không có điều kiện trạng thái; khác các ví dụ đơn đã duyệt ở bài 3.12. Ba tổng trên là đầu vào của các phép tính tiếp theo.
+
+<Result columns={["Thang","TongNgay"]} rows={[["2026-08-31",14],["2026-09-30",20],["2026-10-31",11]]} total={3} />
 
 **`SUM(TongNgay) OVER (...)`** cộng trên các dòng tổng tháng, giữ nguyên mỗi tháng một dòng như các hàm cửa sổ ở 3.13. `ORDER BY Thang` trong `OVER` đặt tháng cũ trước. Phần **`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`** chọn khung từ dòng đầu của nhóm tính đến dòng hiện tại: `UNBOUNDED PRECEDING` là về tận đầu, `CURRENT ROW` là dòng đang tính.
 
@@ -87,15 +154,9 @@ SELECT ss.Thang, ss.TongNgay, ss.LuyKe, ss.KyTruoc,
 FROM SoSanh AS ss
 ORDER BY ss.Thang ASC;`} />
 
-<Result columns={["Thang","TongNgay","LuyKe","KyTruoc","ChenhLech"]} rows={[["2026-08-31",14,14,null,null],["2026-09-30",20,34,14,6],["2026-10-31",11,45,20,-9]]} total={3} />
+`TongTheoThang` cung cấp ba dòng tháng. `SoSanh` giữ ba dòng đó và tính hai cột cửa sổ. Câu ngoài dùng chúng để tính chênh lệch rồi sắp bảng. Minh họa theo luồng dữ liệu logic của câu truy vấn. SQL Server có thể thực thi theo kế hoạch khác.
 
-Chị Hạnh thấy tổng trên đơn của ba tháng là `14.0`, `20.0`, `11.0` ngày; cộng dồn đến tháng 10 là `45.0`. Tháng 9 tăng `6.0` ngày, tháng 10 giảm `9.0` ngày so với dòng tháng trước. Tháng 8 giữ `NULL` ở hai cột so sánh vì nằm đầu phạm vi; chưa có dữ liệu tháng 7 trong phép tính này để kết luận tăng hay giảm.
-
-### SQL Server chạy câu này thế nào
-
-`TongTheoThang` gom tháng, `SoSanh` tính cửa sổ trên các dòng tháng đó; sơ đồ chỉ diễn giải **SELECT ngoài** đọc `SoSanh`, thêm phép trừ rồi sắp bảng. Đây là thứ tự logic để hiểu nguồn và cột, không phải cam kết CTE được lưu hay thực thi tuần tự. Thẻ xem nhanh ba dòng, drawer có tổng thật.
-
-<RunFlow query={`WITH TongTheoThang AS (
+<AnimatedFlow query={`WITH TongTheoThang AS (
 \tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]
 \tFROM DonNghiPhep
 \tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
@@ -114,38 +175,37 @@ SELECT ss.Thang, ss.TongNgay, ss.LuyKe, ss.KyTruoc,
 FROM SoSanh AS ss
 ORDER BY ss.Thang ASC;`} steps={[
   {
+    "clause": "CTE",
+    "title": "TongTheoThang chuẩn bị một dòng mỗi tháng",
+    "focus": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n)",
+    "input": "`DonNghiPhep`, với phạm vi ngày bắt đầu từ 01/08 đến hết 31/10/2026.",
+    "meaning": "Gom theo tháng của `TuNgay` và cộng `SoNgay` trên mọi trạng thái đơn.",
+    "detail": "Ba dòng đầu vào của `SoSanh` chỉ có `Thang` và `TongNgay`, với các tổng `14`, `20`, `11` ngày.",
+    "columns": ["Thang","TongNgay"],
+    "total": 3,
+    "rows": [["2026-08-31",14],["2026-09-30",20],["2026-10-31",11]],
+    "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n)\nSELECT Thang, TongNgay\nFROM TongTheoThang\nORDER BY Thang ASC;"
+  },
+  {
+    "clause": "CTE",
+    "title": "SoSanh cộng lũy kế và lấy tổng ở dòng trước",
+    "focus": "SoSanh AS (\n\tSELECT Thang, TongNgay,\n\t\tSUM(TongNgay) OVER (\n\t\t\tORDER BY Thang\n\t\t\tROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n\t\t) AS [LuyKe],\n\t\tLAG(TongNgay) OVER (ORDER BY Thang) AS [KyTruoc]\n\tFROM TongTheoThang\n)",
+    "meaning": "`SUM` mở khung từ tháng đầu đến dòng hiện tại theo `Thang`. `LAG` lấy `TongNgay` ở dòng liền trước trong thứ tự đó.",
+    "detail": "Cả ba khóa tháng được giữ. `LuyKe` lần lượt là `14`, `34`, `45`. `KyTruoc` lần lượt là `NULL`, `14`, `20`.",
+    "columns": ["Thang","TongNgay","LuyKe","KyTruoc"],
+    "total": 3,
+    "rows": [["2026-08-31",14,14,null],["2026-09-30",20,34,14],["2026-10-31",11,45,20]],
+    "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n), SoSanh AS (\n\tSELECT Thang, TongNgay,\n\t\tSUM(TongNgay) OVER (\n\t\t\tORDER BY Thang\n\t\t\tROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n\t\t) AS [LuyKe],\n\t\tLAG(TongNgay) OVER (ORDER BY Thang) AS [KyTruoc]\n\tFROM TongTheoThang\n)\nSELECT ss.Thang, ss.TongNgay, ss.LuyKe, ss.KyTruoc\nFROM SoSanh AS ss\nORDER BY ss.Thang ASC;"
+  },
+  {
     "clause": "FROM",
     "title": "Đọc ba tháng đã tính cửa sổ",
     "focus": "FROM SoSanh AS ss",
-    "meaning": "`FROM` lấy kết quả CTE làm nguồn câu ngoài.",
+    "meaning": "`FROM` lấy ba dòng đã có `LuyKe` và `KyTruoc` từ `SoSanh` để câu ngoài dùng tiếp.",
     "detail": "CTE có tổng, lũy kế và giá trị dòng trước cho mỗi tháng. Dòng đầu có `KyTruoc` là `NULL`.",
     "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n), SoSanh AS (\n\tSELECT Thang, TongNgay,\n\t\tSUM(TongNgay) OVER (\n\t\t\tORDER BY Thang\n\t\t\tROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n\t\t) AS [LuyKe],\n\t\tLAG(TongNgay) OVER (ORDER BY Thang) AS [KyTruoc]\n\tFROM TongTheoThang\n)\nSELECT ss.Thang, ss.TongNgay, ss.LuyKe, ss.KyTruoc\nFROM SoSanh AS ss\nORDER BY ss.Thang ASC;",
-    "columns": [
-      "Thang",
-      "TongNgay",
-      "LuyKe",
-      "KyTruoc"
-    ],
-    "rows": [
-      [
-        "2026-08-31",
-        14,
-        14,
-        null
-      ],
-      [
-        "2026-09-30",
-        20,
-        34,
-        14
-      ],
-      [
-        "2026-10-31",
-        11,
-        45,
-        20
-      ]
-    ],
+    "columns": ["Thang","TongNgay","LuyKe","KyTruoc"],
+    "rows": [["2026-08-31",14,14,null],["2026-09-30",20,34,14],["2026-10-31",11,45,20]],
     "total": 3
   },
   {
@@ -155,36 +215,8 @@ ORDER BY ss.Thang ASC;`} steps={[
     "meaning": "`SELECT` lấy bốn cột từ nguồn và tính cột chênh lệch.",
     "detail": "Tháng 9 tăng `6.0`, tháng 10 giảm `9.0` ngày trên đơn so với dòng trước. Trừ với `NULL` vẫn là `NULL`.",
     "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n), SoSanh AS (\n\tSELECT Thang, TongNgay,\n\t\tSUM(TongNgay) OVER (\n\t\t\tORDER BY Thang\n\t\t\tROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n\t\t) AS [LuyKe],\n\t\tLAG(TongNgay) OVER (ORDER BY Thang) AS [KyTruoc]\n\tFROM TongTheoThang\n)\nSELECT ss.Thang, ss.TongNgay, ss.LuyKe, ss.KyTruoc,\n\tss.TongNgay - ss.KyTruoc AS [ChenhLech]\nFROM SoSanh AS ss\nORDER BY ss.Thang ASC;",
-    "columns": [
-      "Thang",
-      "TongNgay",
-      "LuyKe",
-      "KyTruoc",
-      "ChenhLech"
-    ],
-    "rows": [
-      [
-        "2026-08-31",
-        14,
-        14,
-        null,
-        null
-      ],
-      [
-        "2026-09-30",
-        20,
-        34,
-        14,
-        6
-      ],
-      [
-        "2026-10-31",
-        11,
-        45,
-        20,
-        -9
-      ]
-    ],
+    "columns": ["Thang","TongNgay","LuyKe","KyTruoc","ChenhLech"],
+    "rows": [["2026-08-31",14,14,null,null],["2026-09-30",20,34,14,6],["2026-10-31",11,45,20,-9]],
     "total": 3
   },
   {
@@ -194,39 +226,15 @@ ORDER BY ss.Thang ASC;`} steps={[
     "meaning": "`ORDER BY` ngoài sắp bảng trả về.",
     "detail": "Các tháng trong nguồn là liên tiếp ở ví dụ chính; phép `LAG` không tự bảo đảm điều đó cho nguồn khác.",
     "sql": "WITH TongTheoThang AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n\tGROUP BY EOMONTH(TuNgay)\n), SoSanh AS (\n\tSELECT Thang, TongNgay,\n\t\tSUM(TongNgay) OVER (\n\t\t\tORDER BY Thang\n\t\t\tROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n\t\t) AS [LuyKe],\n\t\tLAG(TongNgay) OVER (ORDER BY Thang) AS [KyTruoc]\n\tFROM TongTheoThang\n)\nSELECT ss.Thang, ss.TongNgay, ss.LuyKe, ss.KyTruoc,\n\tss.TongNgay - ss.KyTruoc AS [ChenhLech]\nFROM SoSanh AS ss\nORDER BY ss.Thang ASC;",
-    "columns": [
-      "Thang",
-      "TongNgay",
-      "LuyKe",
-      "KyTruoc",
-      "ChenhLech"
-    ],
-    "rows": [
-      [
-        "2026-08-31",
-        14,
-        14,
-        null,
-        null
-      ],
-      [
-        "2026-09-30",
-        20,
-        34,
-        14,
-        6
-      ],
-      [
-        "2026-10-31",
-        11,
-        45,
-        20,
-        -9
-      ]
-    ],
+    "columns": ["Thang","TongNgay","LuyKe","KyTruoc","ChenhLech"],
+    "rows": [["2026-08-31",14,14,null,null],["2026-09-30",20,34,14,6],["2026-10-31",11,45,20,-9]],
     "total": 3
   }
-]} />
+]} animation="3-16-running-total" />
+
+Chị Hạnh thấy tổng trên đơn của ba tháng là `14.0`, `20.0`, `11.0` ngày; cộng dồn đến tháng 10 là `45.0`. Tháng 9 tăng `6.0` ngày, tháng 10 giảm `9.0` ngày so với dòng tháng trước. Tháng 8 giữ `NULL` ở hai cột so sánh vì nằm đầu phạm vi; chưa có dữ liệu tháng 7 trong phép tính này để kết luận tăng hay giảm.
+
+<Result columns={["Thang","TongNgay","LuyKe","KyTruoc","ChenhLech"]} rows={[["2026-08-31",14,14,null,null],["2026-09-30",20,34,14,6],["2026-10-31",11,45,20,-9]]} total={3} />
 
 ## Hay nhầm ở đâu
 

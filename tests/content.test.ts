@@ -61,7 +61,7 @@ describe('lesson files', () => {
       if (PENDING_TWO_SUBSECTIONS.has(f.slug) && f.body.includes('<RunFlow')) expect(h3.slice(-2), f.slug).toEqual(['Câu lệnh cho tình huống', 'SQL Server chạy câu này thế nào']);
     }
   });
-  it('query lessons keep a single runnable statement, a coherent explanation, results and an answer', () => {
+  it('query lessons teach one runnable scenario statement and place animated variants in the application subsection', () => {
     for (const f of files) {
       const h3 = sqlSubheadings(f.body);
       if (PENDING_TWO_SUBSECTIONS.has(f.slug)) {
@@ -76,10 +76,16 @@ describe('lesson files', () => {
       } else expect(h3, f.slug).toHaveLength(2);
       // The scenario supplies the examples for each layout.
       const main = lessonMainSection(f.body);
-      const [first, second] = main.replaceAll('<AnimatedFlow', '<RunFlow').split(/^### /m).slice(1);
-      // One runnable statement; read-only excerpts are allowed by quy-uoc §2 and must disable copying.
-      const sqlBlocks = [...main.matchAll(/<Sql\b([\s\S]*?)\/>/g)];
+      const [core, variants = ''] = main.split(/^### Vận dụng trên cùng tình huống\s*$/m);
+      const [first, second] = core.replaceAll('<AnimatedFlow', '<RunFlow').split(/^### /m).slice(1);
+      const sqlBlocks = [...core.matchAll(/<Sql\b([\s\S]*?)\/>/g)];
       expect(sqlBlocks.filter(block => !/\bcopy=\{false\}/.test(block[1])), f.slug).toHaveLength(1);
+      for (const statement of variants.matchAll(/<Sql\b([\s\S]*?)\/>/g)) {
+        if (/\bcopy=\{false\}/.test(statement[1])) continue;
+        const animated = variants.slice(statement.index! + statement[0].length).match(/^\s*<AnimatedFlow query=\{`([\s\S]*?)`\}/);
+        expect(animated, f.slug).not.toBeNull();
+        expect(animated?.[1], f.slug).toBe(statement[1].match(/code=\{`([\s\S]*?)`\}/)?.[1]);
+      }
       if (structureFirst) {
         const excerpts = [...first.matchAll(/<Sql\b([\s\S]*?)\/>/g)];
         expect(excerpts.every(m => /copy=\{false\}/.test(m[1])), f.slug).toBe(true);
@@ -98,7 +104,7 @@ describe('lesson files', () => {
         expect(first.indexOf('<Excel'), f.slug).toBeLessThan(first.indexOf('<Sql'));
         expect(first.indexOf('<Sql'), f.slug).toBeLessThan(first.indexOf('<LineMap'));
       }
-      expect(main.replace(/<(?:RunFlow|AnimatedFlow)[\s\S]*?\]\}(?: (?:note|animation)="[^"]*")? \/>/, '').replace(/<Sql\b[\s\S]*?\/>/g, ''), f.slug).not.toMatch(/`SELECT [^`]*`/);
+      expect(main.replace(/<(?:RunFlow|AnimatedFlow)[\s\S]*?\]\}(?: (?:note|animation)="[^"]*")? \/>/g, '').replace(/<Sql\b[\s\S]*?\/>/g, ''), f.slug).not.toMatch(/`SELECT [^`]*`/);
       expect(second, f.slug).not.toContain('<Messages');
       if (second.includes('<RunFlow')) expect(second.indexOf('<RunFlow'), f.slug).toBeLessThan(second.indexOf('<Result'));
       expect(second.slice(second.lastIndexOf('<Result')), f.slug).toContain('chị Hạnh');
@@ -115,9 +121,10 @@ describe('lesson files', () => {
     const main = lessonMainSection(body);
     expect(sqlSubheadings(body).slice(0, 2)).toEqual(['Cấu trúc mới trong bài', 'Đọc câu SQL qua các bước']);
     expect(main).not.toContain('<LineMap');
-    const runnable = [...main.matchAll(/<Sql\b([\s\S]*?)\/>/g)].filter(m => !/copy=\{false\}/.test(m[1]));
+    const [core] = main.split(/^### Vận dụng trên cùng tình huống\s*$/m);
+    const runnable = [...core.matchAll(/<Sql\b([\s\S]*?)\/>/g)].filter(m => !/copy=\{false\}/.test(m[1]));
     expect(runnable).toHaveLength(1);
-    expect(runnable[0][1].match(/code=\{`([\s\S]*?)`\}/)?.[1]).toBe(main.match(/<(?:RunFlow|AnimatedFlow) query=\{`([\s\S]*?)`\}/)?.[1]);
+    expect(runnable[0][1].match(/code=\{`([\s\S]*?)`\}/)?.[1]).toBe(core.match(/<(?:RunFlow|AnimatedFlow) query=\{`([\s\S]*?)`\}/)?.[1]);
     // All compulsory teaching stays on the page; only self-check answers use details after Memo.
     expect(main).not.toContain('<details');
   });

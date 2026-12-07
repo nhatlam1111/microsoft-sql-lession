@@ -1,49 +1,58 @@
 {
-  "fingerprint": "868b5ffd3af55efe150480f2adaa76f35ad27b2c8c11eafe4500585348d55f3c",
+  "fingerprint": "bad7539656495d2d56399543c22c47f46ba591e2f6a6d5826d7e1c860244abb6",
   "sources": [
-    "scripts/animations/select.css",
-    "scripts/animations/render-flow.mts",
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
     "scripts/animations/storyboard.mts",
     "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
     "src/lib/run-flow.ts",
-    "scripts/animations/sheet_to_gif.py",
+    "src/lib/sql-guard.ts",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/expression-table-story.mts",
+    "scripts/animations/render-case.mts"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 685,
   "files": {
-    "animation.gif": "e5432e0ffd6bd29daca2353fb989d92598e09a74d07471eaa858df5f9742031c",
-    "poster.png": "2e7e41be30881489c1f4fbea0cf5377228c7094e76a631559616b64db26dd11e",
-    "from.png": "9ecfd9499a1fd0eca8df2c2670059dfe7dd3ff33a7db7719bcddd68771dc793a",
-    "where.png": "f876f8e961fa98f21c330b7f52327ff26a9881e5567b70ef40f2fc08d0e89e0c",
-    "select.png": "1f774e67ca7d4e064051794ea8f6fa4c65962ccb137618e0eeed29f33f484875",
-    "order.png": "bf3b34a09ac64de52a8fc0517dab916044d67f2a0984a5336596909815e59266"
+    "animation.gif": "6a52f2ead5466931b2b48693f10c69882d3617139a1db629693f1081eeea2017",
+    "from.png": "0b1fb2d06e30df64ade446143bc2526973edd8166aa212259a29baa374125c0d",
+    "where.png": "b5bc4273f11926ff7499db9333206511d49d44b7a94aef2019b1dc90b08d5b07",
+    "select.png": "469405d0824eca9dba124cffe912a6413cd0555d8bcf53db1e67f40578818792",
+    "order.png": "28260852c48edc9a9bf83549d28e79f78e5f7a3a2c43520adfdc54b85c2ea1b9",
+    "poster.png": "0b1fb2d06e30df64ade446143bc2526973edd8166aa212259a29baa374125c0d"
   },
-  "caption": "Minh họa xử lý logic. Bảng trái là đầu vào của bước đang xem. Số dòng và cột trích được ghi ở mỗi bảng.",
-  "alt": "Minh họa FROM → WHERE → SELECT → ORDER BY. WHERE giữ các dòng minh họa NV003, NV045, NV025. Kết quả có 45 dòng.",
+  "caption": "Trích bốn hồ sơ. Ba hồ sơ qua lọc minh họa ba đường đi từ điều kiện CASE đến nhãn trên từng dòng.",
+  "alt": "NV020 bị loại. NV003 nhận Từ 3 năm trở lên ở WHEN đầu tiên đúng. NV025 nhận Từ 1 đến dưới 3 năm ở WHEN kế tiếp, NV045 nhận Dưới 1 năm ở ELSE. Các dòng được xếp theo mã tăng dần.",
   "scenes": [
     {
       "step": 0,
       "file": "from.png",
-      "alt": "Lấy nguồn 48 hồ sơ. Bảng nguồn còn đầy đủ dòng và cột."
+      "alt": "Bảng NhanVien, trích 4 dòng và 4 cột để theo dõi."
     },
     {
       "step": 1,
       "file": "where.png",
-      "alt": "Giữ 45 hồ sơ trong phạm vi. Giữ 45 trong 48 dòng. Các cột giữ nguyên."
+      "alt": "WHERE giữ NV003, NV045, NV025 trong phần trích, cùng các cột đầu vào."
     },
     {
       "step": 2,
       "file": "select.png",
-      "alt": "Tính một nhãn cho mỗi hồ sơ. AS đặt tiêu đề cột. Các giá trị giữ nguyên."
+      "alt": "3 dòng trong hình có đủ 4 cột SELECT và các giá trị vừa tính."
     },
     {
       "step": 3,
       "file": "order.png",
-      "alt": "Xếp mã tăng dần. Xếp tại chỗ theo Mã nhân viên tăng dần. Vẫn 45 dòng. Chỉ thứ tự dòng thay đổi."
+      "alt": "Kết quả xếp MaNV tăng dần. Các dòng trong hình là NV003, NV025, NV045."
     }
   ]
 }

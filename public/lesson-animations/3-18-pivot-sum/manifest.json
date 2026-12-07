@@ -1,0 +1,76 @@
+{
+  "fingerprint": "e55ea494c5a1ff60c9b677aae5c1c4d7233de814f740edc481b1dba8a7cd127a",
+  "sources": [
+    "scripts/animations/level-three/3-18-pivot-sum.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/3-18-pivot-story.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/3-18-pivot-scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 1070,
+  "files": {
+    "animation.gif": "728cc85c9f23626f682c0bbbefa7b169a80c935ceaa90a84856111060b525e75",
+    "poster.png": "4ae4153707b2eedf3eba07a4e522517c69076a5b30686f465fcb8525e63877f3",
+    "step-1.png": "252af3866943b8212105d83dec6764b9860597f84175907a9a92e75ea8c3fca4",
+    "step-2-1.png": "94dd30b734b6ea377ca4c8be4e31ff24569986c6f3b06d8e676fac9479820103",
+    "step-2-2.png": "e55ce13443c1ee1c5aa0160f9b9d9a50a199eceff12a00ce10047d4eba8ff686",
+    "step-2-3.png": "9ef3cb8c2a61540a32fb76314eb5a74c052b036e01827c62fbdb79da11367c62",
+    "step-2.png": "3024982cde1d2706e6fd83afda1108b42e17db1b607aa38e76492d4b2e382639",
+    "step-3.png": "93e9c89caa6b5fc16411f18eb9a4af910d6970aae9dc17362e72a6221638cca3",
+    "step-4.png": "bb843c71a244c6d7e9f3b9321c6f3b1d25c1855b326170bc79cfecf5fffe7fb9"
+  },
+  "alt": "Hai mươi đơn của nguồn đi vào chín ô tháng và loại của PIVOT trong FROM. Phép năm tháng 8 là 12; Việc riêng tháng 8 và Nghỉ ốm tháng 10 là NULL.",
+  "caption": "Dùng cả 20 đơn đang lưu từ tháng 8 đến hết tháng 10/2026. Mỗi cảnh tính dùng đủ dòng của tháng đang xét. Báo cáo có đủ ba tháng, với hai ô NULL.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. Nguon có đủ 20 dòng. Mỗi đơn đưa nguyên SoNgay vào tháng bắt đầu."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "FROM. Tháng 8 · Phép năm: 5 + 3 + 2 + 2 = 12 ngày."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "FROM. Tháng 8 · Việc riêng: không có giá trị để cộng, ô nhận NULL."
+    },
+    {
+      "step": 1,
+      "file": "step-2-3.png",
+      "alt": "FROM. Tháng 10 · Nghỉ ốm: không có giá trị để cộng, ô nhận NULL."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "FROM. Tháng 10 · Việc riêng: 1 ngày."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. SELECT ngoài dùng p.Thang và đặt tên lại ba cột. Các ô giữ nguyên số ngày hoặc NULL."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. ORDER BY p.Thang trình bày tháng 8, 9, 10. Ba dòng khớp từng ô với SUM(CASE…)."
+    }
+  ]
+}

@@ -44,6 +44,8 @@ export interface FlowStep {
   sql: string;
   columns: string[];
   rows: FlowCell[][];
+  /** A separate animation excerpt using `columns` and a unique key in the first column. Include every member of each illustrated COUNT(*) group. */
+  animationRows?: FlowCell[][];
   /** Full row count when `rows` is an excerpt. */
   total?: number;
   /** Words for "Đầu vào": the source of a first step, or the other table of a join. Text between backticks is code. */
@@ -178,6 +180,46 @@ function checkExamples(step: FlowStep): string[] {
   return problems;
 }
 
+/** Detail rows for a following single-key GROUP BY that displays a COUNT(*) per group. */
+export function animationGroups(step: FlowStep, grouped: FlowStep) {
+  const keyColumn = grouped.columns[0];
+  const index = step.columns.indexOf(keyColumn);
+  if (!step.animationRows || grouped.clause !== 'GROUP BY' || index < 0
+    || grouped.focus.trim().replace(/\s+/g, ' ').toUpperCase() !== `GROUP BY ${keyColumn.toUpperCase()}`
+    || !/^\s*SELECT\s+[^,]+,\s*COUNT\s*\(\s*\*\s*\)/i.test(grouped.sql)) return [];
+
+  const groups = new Map<FlowCell, FlowCell[][]>();
+  for (const row of step.animationRows) {
+    const key = row[index];
+    const members = groups.get(key) ?? [];
+    members.push(row);
+    groups.set(key, members);
+  }
+  return [...groups].map(([key, rows]) => ({ key, rows, columns: step.columns }));
+}
+
+function checkAnimationRows(step: FlowStep, next?: FlowStep): string[] {
+  const rows = step.animationRows!;
+  if (!rows.length || rows.length > rowCount(step)) return [`dữ liệu hình cần từ 1 đến ${rowCount(step)} dòng`];
+  const problems: string[] = [];
+  const sample = new Map(step.rows.map(row => [row[0], row]));
+  const keys = new Set<FlowCell>();
+  for (const row of rows) {
+    const id = row[0];
+    if (row.length !== step.columns.length) problems.push(`dữ liệu hình: ${id} có ${row.length} ô, cần ${step.columns.length}`);
+    if (id == null || id === '') problems.push('dữ liệu hình: thiếu mã dòng ở cột đầu');
+    if (keys.has(id)) problems.push(`dữ liệu hình: trùng mã ${id}`);
+    keys.add(id);
+    if (sample.get(id)?.some((cell, i) => row[i] !== cell)) problems.push(`dữ liệu hình: ${id} khác bảng mẫu của bước`);
+  }
+  if (next) for (const { key, rows: members } of animationGroups(step, next)) {
+    const count = next.rows.find(row => row[0] === key)?.[1];
+    if (count === undefined) problems.push(`dữ liệu hình: nhóm ${key} không có trong GROUP BY`);
+    else if (members.length !== count) problems.push(`dữ liệu hình: nhóm ${key} có ${members.length} dòng, cần ${count}`);
+  }
+  return problems;
+}
+
 /** Every broken rule in a flow, as readable messages; empty when all is well. */
 export function checkFlow(steps: FlowStep[], query: string): string[] {
   if (steps.length < 2) return ['sơ đồ cần ít nhất 2 bước'];
@@ -201,6 +243,7 @@ export function checkFlow(steps: FlowStep[], query: string): string[] {
     if (step.total !== undefined && step.total < step.rows.length) problems.push(`${at} total nhỏ hơn số dòng đã ghi`);
     if (step.rows.length === 0 && rowCount(step) !== 0) problems.push(`${at} không ghi dòng nào thì total phải là 0`);
     if (step.rows.length > MAX_ROWS) problems.push(`${at} ghi tối đa ${MAX_ROWS} dòng, phần còn lại dùng total`);
+    if (step.animationRows) for (const p of checkAnimationRows(step, steps[i + 1])) problems.push(`${at} ${p}`);
     for (const c of step.preview ?? []) if (!step.columns.includes(c)) problems.push(`${at} preview có cột ${c} không nằm trong columns`);
     for (const c of step.inputColumns ?? []) if (!inputs[i].some(s => s.columns.includes(c))) problems.push(`${at} inputColumns có cột ${c} không nằm trong bước trước`);
     if (step.checks) for (const p of checkTable(step, inputs[i])) problems.push(`${at} ${p}`);

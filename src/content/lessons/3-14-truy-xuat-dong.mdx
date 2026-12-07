@@ -57,9 +57,9 @@ WHERE KyLuong IN ('2026-08', '2026-09')
 \tAND MaNV IN ('NV001', 'NV032', 'NV041')
 ORDER BY MaNV ASC, KyLuong ASC;`} />
 
-Sơ đồ chạy theo luồng dữ liệu logic. Mở bước `SELECT` để lần giá trị ngày công theo vị trí trong từng nhóm.
+Minh họa theo luồng dữ liệu logic. Mở **Xem từng bước**, đến bước `SELECT` để lần giá trị ngày công theo vị trí trong từng nhóm.
 
-<RunFlow query={`SELECT MaNV, KyLuong, NgayCongThucTe,
+<AnimatedFlow query={`SELECT MaNV, KyLuong, NgayCongThucTe,
 \tLAG(NgayCongThucTe) OVER (PARTITION BY MaNV ORDER BY KyLuong ASC) AS [CongKyTruoc],
 \tLEAD(NgayCongThucTe) OVER (PARTITION BY MaNV ORDER BY KyLuong ASC) AS [CongKySau],
 \tFIRST_VALUE(NgayCongThucTe) OVER (
@@ -222,7 +222,7 @@ ORDER BY MaNV ASC, KyLuong ASC;`} steps={[
     "rows": [["NV001","2026-08",21,null,19,21,19],["NV001","2026-09",19,21,null,21,19],["NV032","2026-08",21,null,19,21,19],["NV032","2026-09",19,21,null,21,19],["NV041","2026-08",10,null,null,10,10]],
     "total": 5
   }
-]} />
+]} animation="3-14-window-offsets" />
 
 `NV001` có `21` ngày ở tháng 8 và `19` ngày ở tháng 9. Từ dòng tháng 8, hàm đọc dòng sau lấy `19`, còn hàm đọc dòng trước trả `NULL`. Cả hai dòng của mã này cùng lấy `21` ở đầu và `19` ở cuối vì khung bao trọn nhóm. `NV041` chỉ có dòng tháng 8 nên đầu và cuối đều là `10`, còn trước và sau đều là `NULL`.
 
@@ -245,6 +245,51 @@ SELECT MaNV, KyLuong, NgayCongThucTe, CongKySau
 FROM CongTheoKy
 WHERE KyLuong = '2026-08'
 ORDER BY MaNV ASC;`} />
+
+<AnimatedFlow query={`WITH CongTheoKy AS (
+\tSELECT MaNV, KyLuong, NgayCongThucTe,
+\t\tLEAD(NgayCongThucTe) OVER (PARTITION BY MaNV ORDER BY KyLuong ASC) AS [CongKySau]
+\tFROM BangLuong
+\tWHERE KyLuong IN ('2026-08', '2026-09')
+\t\tAND MaNV IN ('NV001', 'NV032', 'NV041')
+)
+SELECT MaNV, KyLuong, NgayCongThucTe, CongKySau
+FROM CongTheoKy
+WHERE KyLuong = '2026-08'
+ORDER BY MaNV ASC;`} steps={[
+  {
+    "clause": "CTE",
+    "title": "Tính kỳ sau trên cả tháng 8 và tháng 9",
+    "focus": "WITH CongTheoKy AS (",
+    "meaning": "`LEAD` đọc ngày công của dòng sau trong cùng `MaNV`, khi cả hai kỳ vẫn còn.",
+    "detail": "Giữ đủ `5` dòng. Tháng 8 của `NV001` và `NV032` nhận `19`. `NV041` nhận `NULL`.",
+    "sql": "WITH CongTheoKy AS (\n\tSELECT MaNV, KyLuong, NgayCongThucTe,\n\t\tLEAD(NgayCongThucTe) OVER (PARTITION BY MaNV ORDER BY KyLuong ASC) AS [CongKySau]\n\tFROM BangLuong\n\tWHERE KyLuong IN ('2026-08', '2026-09')\n\t\tAND MaNV IN ('NV001', 'NV032', 'NV041')\n)\nSELECT MaNV, KyLuong, NgayCongThucTe, CongKySau\nFROM CongTheoKy\nORDER BY MaNV ASC, KyLuong ASC;",
+    "columns": ["MaNV","KyLuong","NgayCongThucTe","CongKySau"],
+    "rows": [["NV001","2026-08",21,19],["NV001","2026-09",19,null],["NV032","2026-08",21,19],["NV032","2026-09",19,null],["NV041","2026-08",10,null]],
+    "input": "Hai kỳ tháng 8 và tháng 9 của `NV001`, `NV032` và `NV041` trong `BangLuong`."
+  },
+  {
+    "clause": "WHERE",
+    "title": "Chỉ giữ các dòng tháng 8",
+    "focus": "WHERE KyLuong = '2026-08'",
+    "meaning": "Lọc kỳ hiển thị ở câu ngoài, sau khi cột `CongKySau` đã được tính.",
+    "detail": "Còn `3` dòng tháng 8. `CongKySau` của `NV001` vẫn là `19`.",
+    "sql": "WITH CongTheoKy AS (\n\tSELECT MaNV, KyLuong, NgayCongThucTe,\n\t\tLEAD(NgayCongThucTe) OVER (PARTITION BY MaNV ORDER BY KyLuong ASC) AS [CongKySau]\n\tFROM BangLuong\n\tWHERE KyLuong IN ('2026-08', '2026-09')\n\t\tAND MaNV IN ('NV001', 'NV032', 'NV041')\n)\nSELECT MaNV, KyLuong, NgayCongThucTe, CongKySau\nFROM CongTheoKy\nWHERE KyLuong = '2026-08'\nORDER BY MaNV ASC;",
+    "columns": ["MaNV","KyLuong","NgayCongThucTe","CongKySau"],
+    "rows": [["NV001","2026-08",21,19],["NV032","2026-08",21,19],["NV041","2026-08",10,null]],
+    "inputColumns": ["MaNV","KyLuong","NgayCongThucTe","CongKySau"]
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Trình bày theo mã nhân viên tăng dần",
+    "focus": "ORDER BY MaNV ASC;",
+    "meaning": "Sắp ba dòng kết quả theo `MaNV`.",
+    "detail": "`NV001`, `NV032`, `NV041` lần lượt có `CongKySau` là `19`, `19`, `NULL`.",
+    "sql": "WITH CongTheoKy AS (\n\tSELECT MaNV, KyLuong, NgayCongThucTe,\n\t\tLEAD(NgayCongThucTe) OVER (PARTITION BY MaNV ORDER BY KyLuong ASC) AS [CongKySau]\n\tFROM BangLuong\n\tWHERE KyLuong IN ('2026-08', '2026-09')\n\t\tAND MaNV IN ('NV001', 'NV032', 'NV041')\n)\nSELECT MaNV, KyLuong, NgayCongThucTe, CongKySau\nFROM CongTheoKy\nWHERE KyLuong = '2026-08'\nORDER BY MaNV ASC;",
+    "columns": ["MaNV","KyLuong","NgayCongThucTe","CongKySau"],
+    "rows": [["NV001","2026-08",21,19],["NV032","2026-08",21,19],["NV041","2026-08",10,null]]
+  }
+]} animation="3-14-filter-after-lead" />
 
 Khi đổi sang hợp đồng ở bài tập, hãy chọn thứ tự ngày bắt đầu rồi mã hợp đồng để phân định các dòng cùng ngày, như bài 3.13. Cột đưa vào hàm có thể là mã của dòng đầu hoặc cuối. Cột sắp xếp quyết định dòng nào được chọn.
 

@@ -1,0 +1,69 @@
+{
+  "fingerprint": "758ffe44f5d343af37ce7f1d58847e3e15eaeb822e5e3a8e3a05aec7ff66f32f",
+  "sources": [
+    "scripts/animations/level-three/3-19-missing-email.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 530,
+  "files": {
+    "animation.gif": "049cd99329d6564ef9c9a6b913b54d147262c07e1b67688a0bc38367f76d206c",
+    "poster.png": "e6c0a1bb8bdef364671a6f26937826f00fef7f34c6f161b3738c6ed93a6c903d",
+    "step-1.png": "e6c0a1bb8bdef364671a6f26937826f00fef7f34c6f161b3738c6ed93a6c903d",
+    "step-2-1.png": "045867af541f1fff0817d7da2a62e8f6b201e2b65fd907fb5ee689acd6e8462e",
+    "step-2-2.png": "087f77485c1c16726a7ec6a84306eeff06c5e993dee8c1ccda4814916ab29c9c",
+    "step-2.png": "945732d4f58347b798bea4ecce23c54190dcf7ecdf3d7f632742a671190e5285",
+    "step-3.png": "beac1bbb16c73c0ea99acf2fa43ea6acfd465a953cc753ec930075f9bdf56325",
+    "step-4.png": "4852d86ce45d0e098a5f49aaf0065cf81058b37c737293bd26cb66bbd1bb4755"
+  },
+  "alt": "IS NULL đúng ở NV044 và NV045. So TRIM với chuỗi rỗng cho UNKNOWN trên hai NULL. OR giữ hai hồ sơ, rồi xếp NV044 trước NV045.",
+  "caption": "Trích bốn trong 48 hồ sơ. Email có chữ được che. Hai hồ sơ thiếu của dữ liệu mẫu đều có SQL NULL. Nếu xuất hiện chuỗi rỗng hoặc chỉ có dấu cách, nhánh TRIM cũng nhận.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Đọc mọi hồ sơ ở mọi trạng thái. Hình theo dõi bốn mã, trong đó có NV044 và NV045."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "WHERE. IS NULL cho Đúng ở NV045 và NV044. Hai hồ sơ có email cho Sai."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "WHERE. TRIM bỏ dấu cách ở hai đầu. So NULL với chuỗi rỗng cho UNKNOWN."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Thu các cột dùng soi điều kiện. Bảng hồ sơ qua WHERE giữ MaNV, MaPB và Email."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. SELECT giữ ba cột theo đúng thứ tự đang thấy."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Cả dòng NV044 đi lên trước NV045. Kết quả có 2 hồ sơ thiếu email."
+    }
+  ]
+}

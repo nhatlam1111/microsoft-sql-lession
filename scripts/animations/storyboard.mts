@@ -46,6 +46,10 @@ type Calculation = (row: FlowCell[], result: FlowCell, key: FlowCell) => string[
 type Projection = string | { input: string[]; calculate: Calculation };
 
 export function moveBatches({ clause, moves }: Scene): Move[][] {
+  if (clause === 'WHERE') {
+    const kept = moves.filter(move => move.to);
+    return kept.length ? [kept] : [];
+  }
   if (clause !== 'SELECT') return moves.map(move => [move]);
   const isColumn = (target: Target | undefined) => target && 'column' in target && !('row' in target);
   const firstOther = moves.findIndex(move => !isColumn(move.from) || !isColumn(move.to));

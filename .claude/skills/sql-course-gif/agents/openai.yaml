@@ -1,4 +1,4 @@
 interface:
-  display_name: "GIF SQL cho BA/PM"
-  short_description: "Dựng GIF theo bài SQL từ dữ liệu đến kết quả"
-  default_prompt: "Dùng $sql-course-gif để dựng GIF bài 2.2 theo dữ liệu khóa học và kiểm bản đã xuất."
+  display_name: "SQL Server Lesson GIFs"
+  short_description: "Storyboard and verify SQL lesson animations"
+  default_prompt: "Use $sql-course-gif to animate lesson 2.2 with the course data and verify the exported GIF."

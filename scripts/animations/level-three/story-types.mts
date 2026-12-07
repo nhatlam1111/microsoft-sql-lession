@@ -1,6 +1,6 @@
 import type { FlowCell, FlowStep } from '../../../src/lib/run-flow.ts';
 
-export type Ref = ['left' | 'right', number, number | 'all', (number | number[])?];
+export type Ref = ['left' | 'right' | 'working', number, number | 'all', (number | number[])?];
 
 export interface Table {
   title: string;
@@ -11,6 +11,11 @@ export interface Table {
   /** Show one group key across consecutive member rows. */
   mergeColumn?: number;
   compactRows?: boolean;
+  /** Stable ids when detail rows and summary rows share the same table. */
+  rowKeys?: string[];
+  columnKeys?: string[];
+  totals?: string[];
+  omitted?: string;
 }
 
 interface Move {
@@ -25,6 +30,19 @@ export interface Scene {
   focus?: string;
   left: Table[];
   right: Table[];
+  /** One table receives cells from both JOIN sources. */
+  joinTable?: Table;
+  /** Scope of the working table while the arriving values are still hidden. */
+  inFlightScope?: string;
+  /** Move that entire table into the working position as its sources fade. */
+  settleJoin?: boolean;
+  /** Settle this state in the same left table, keyed by row and column. */
+  to?: Table;
+  keptRows?: string[];
+  rejectedRows?: string[];
+  countedRows?: string[];
+  keyColumn?: string;
+  movingRow?: string;
   /** Both panels show independent groups. */
   parallelTables?: boolean;
   /** Keep a still of this scene too; the last scene of a step always gets one. */
@@ -45,6 +63,7 @@ export interface Scene {
 
 export interface Story {
   height?: number;
+  layout?: 'single' | 'aggregate' | 'join';
   alt: string;
   caption: string;
   scenes: Scene[];

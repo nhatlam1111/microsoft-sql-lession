@@ -9,6 +9,18 @@ import { checkFlow, inputPreview } from '../src/lib/run-flow';
 const slug = '3-3-having-loc-sau-khi-gop';
 const active = seedRows('NhanVien').filter(r => r.TrangThai === 'Đang làm');
 const grouped = countsBy(active, ['MaPB']);
+const illustratedMembers = active.filter(row => row.MaPB === 'KD' || row.MaPB === 'IT')
+  .map(row => [row.MaNV, row.MaPB, row.TrangThai]);
+
+it.each([
+  ['duplicate employee', [...illustratedMembers, illustratedMembers[0]], /trùng.*NV/i],
+  ['missing employee', illustratedMembers.slice(0, -1), /IT.*9.*10/],
+  ['wrong department', illustratedMembers.map(row => row[0] === 'NV048' ? [row[0], 'KD', row[2]] : row), /KD.*14.*13/],
+] as const)('3.3 rejects a %s in the animation rows', (_case, rows, error) => {
+  const { steps, query } = lessonBlocks(slug);
+  expect(checkFlow(steps.map((step, i) => i === 1 ? { ...step, animationRows: [...rows] } : step), query))
+    .toEqual(expect.arrayContaining([expect.stringMatching(error)]));
+});
 
 it('3.3 teaches the group filter before the runnable query and explains the result outside the drawer', () => {
   const { body, query } = lessonBlocks(slug);
@@ -55,24 +67,21 @@ it('3.3 filters visible profiles first, then checks group counts without using t
   expect(checkFlow(steps, query)).toEqual([]);
 });
 
-it('3.3 uses bounded KD and IT excerpts and maps the retained group to its two SELECT cells', () => {
+it('3.3 illustrates all active KD and IT members and maps the retained group to both SELECT cells', () => {
   const { steps } = lessonBlocks(slug);
-  const groupExamples = steps[2].examples ?? [];
-  expect(groupExamples).toHaveLength(2);
-  expect(groupExamples.map(e => e.table?.rows[0][1])).toEqual(['KD', 'IT']);
-  for (const e of [...groupExamples, ...(steps[4].examples ?? [])]) {
-    const department = e.table!.rows[0][1];
-    const members = active.filter(r => r.MaPB === department);
-    expect(e.table?.columns).toEqual(['MaNV', 'MaPB']);
-    expect(e.table!.rows.length).toBeGreaterThan(0);
-    expect(e.table!.rows.length).toBeLessThanOrEqual(5);
-    expect(e.table!.rows.length).toBeLessThan(members.length);
-    for (const row of e.table!.rows) expect(members.some(m => m.MaNV === row[0] && m.MaPB === row[1])).toBe(true);
-    expect(e.note).toMatch(/trích/i);
-    expect(e.note).toContain(String(members.length));
-  }
+  const where = steps[1];
+  expect(where.animationRows?.toSorted()).toEqual(illustratedMembers.toSorted());
+  expect(where.rows).toHaveLength(10);
+  expect(where.total).toBe(45);
   const select = steps[4];
   expect(select.examples).toHaveLength(1);
+  const excerpt = select.examples![0].table!;
+  expect(excerpt.columns).toEqual(['MaNV', 'MaPB']);
+  expect(excerpt.rows).toHaveLength(5);
+  for (const [id, department] of excerpt.rows) {
+    expect(department).toBe('KD');
+    expect(where.animationRows).toContainEqual([id, department, 'Đang làm']);
+  }
   expect(select.examples?.[0].calculations?.map(c => [c.expression, c.column, c.value])).toEqual([
     ['MaPB', 'MaPB', 'KD'], ['COUNT(*)', 'SoHoSo', 13],
   ]);

@@ -1,12 +1,15 @@
 {
-  "fingerprint": "db94f01de598737b54b9f98823cabd7df8c1e9d6db0cdff9da9f2286c23bf1d7",
+  "fingerprint": "11ff2ba3ae79bb88b4cc622bf4a3fe7521c79e7dfc82754ea761ea92a2487d25",
   "sources": [
     "scripts/animations/level-three/3-3-having.mts",
-    "scripts/animations/level-three/filter-scenes.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
     "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
     "scripts/animations/level-three/scene.html",
     "scripts/animations/render-level-three.mts",
     "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
@@ -18,55 +21,67 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 1000,
+  "height": 1090,
   "files": {
-    "animation.gif": "c8d4a9a76624c02783f48e1025dbb8bce9bddb348ae89648a1fc522ade5f3f81",
-    "poster.png": "d53eed3bb6a7a07d7bc047a2667efd66d6c62fcb7f945f4b4c7009416ef9b74d",
-    "step-1.png": "d53eed3bb6a7a07d7bc047a2667efd66d6c62fcb7f945f4b4c7009416ef9b74d",
-    "step-2.png": "20e7b958836faa64855e6c9cf58022cdd94f6be27913e2da8371d547d2cacb8f",
-    "step-3-1.png": "5ad25fe15695f2ad65fde01d4cf2ff5ac9cebb87cbf4d05b5c5704dc354de7e3",
-    "step-3.png": "508f3ab641dced499c4c97926e5a5034171931333e577d1a740e05abb4760b68",
-    "step-4.png": "6d0c7f6dad88d6e1565fe47b2013a5e722733819a38e54d500479998e6ff260c",
-    "step-5.png": "cd74a89e8858dad042d6ecf97940934cf072d3e674dc8f26092be7a3ad20cc7f",
-    "step-6.png": "f9c88e9d041b25d9aa928d671fbd9f3c7c3120ef86a17ca9337db223af91378b"
+    "animation.gif": "9f8522ae028b6cf719215a269206614b3093c22b4d888f7427a53187d762328b",
+    "poster.png": "4fab15646e3d4b014a08b787be600f954aa043f374165318f03fa639ed26141d",
+    "step-1.png": "b8f42301faca510045d100c93ff7034a2a7a947f315eda254011c593cf15707a",
+    "step-2.png": "504bca23cb916e9e5deb066d9a35d8113ef4c37193c9c91b25771ee0336ff941",
+    "step-3-1.png": "94b643deda17b4cfeeb57dc514b75ead700bd546865feb8b5504359d24be782a",
+    "step-3-2.png": "59670c6e198254bbdf216d05539931d9bbaf9b053f0740373a50581ce3b0a710",
+    "step-3-3.png": "5dd78b7b9dc9bac63521b57f17315c72bc653c603aa8a3308720c8031cd46949",
+    "step-3.png": "8b91346b1eb37cacff50ef9aad635b56a4f284eb2d29b667e39854aa2929f731",
+    "step-4.png": "f4578412b206f8ca2563f42f4ff77f1fce806069f62e65d3dec472c3f4426172",
+    "step-5.png": "69b4477398eb5212c6678683fb9e65fd9314ed420c7abf252468ebb8262333de",
+    "step-6.png": "89e86a785981b6c63963554c156de4058532155b174b55aa51a8687ee84045d1"
   },
-  "alt": "WHERE giữ 45 hồ sơ trên toàn bảng. Trong phần trích, 23 hồ sơ đi tiếp và NV020 bị loại. GROUP BY chuyển 23 hồ sơ vào hai nhóm KD, IT. Hai đường COUNT(*) nối KD tới 13 và IT tới 10 cùng lúc. HAVING chỉ giữ KD vì 13 > 10, còn 10 > 10 sai.",
-  "caption": "Hình trích 24 trong 48 hồ sơ, gồm đủ 23 hồ sơ đang làm của KD và IT cùng NV020 đã nghỉ. WHERE giữ 45 hồ sơ trên toàn bảng. GROUP BY tạo sáu nhóm, trong đó bốn phòng còn lại có 22 hồ sơ. Cột số đếm ở bảng sáu nhóm là cột tạm để xét nhóm, chưa phải cột kết quả. Thứ tự trước ORDER BY chỉ để minh họa.",
+  "alt": "WHERE loại NV020 khỏi bảng chi tiết. KD có 13 hồ sơ và IT có 10. Bốn nhóm khác vào bảng, rồi HAVING chỉ giữ KD vì 13 > 10, còn 10 > 10 sai.",
+  "caption": "Hình trích 24 trong 48 hồ sơ, gồm đủ 23 hồ sơ đang làm của KD và IT cùng NV020 đã nghỉ. WHERE giữ 45 hồ sơ trên toàn bảng. Bốn nhóm ngoài phần trích có tổng 22 hồ sơ. COUNT(*) trước HAVING là số đếm để xét nhóm. Thứ tự trước ORDER BY chỉ để minh họa.",
   "scenes": [
     {
       "step": 0,
       "file": "step-1.png",
-      "alt": "FROM. Nguồn có 48 hồ sơ; hình trích 24."
+      "alt": "FROM. Nguồn có 48 hồ sơ. Hình trích 24 hồ sơ."
     },
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "WHERE. Chuyển nguyên 23 dòng đạt sang kết quả WHERE."
+      "alt": "WHERE. Thu NV020 trước khi gom phòng. Dòng đạt vẫn giữ ba cột."
     },
     {
       "step": 2,
       "file": "step-3-1.png",
-      "alt": "GROUP BY. Cùng MaPB vào cùng nhóm. Hình gom đủ hai nhóm KD và IT."
+      "alt": "GROUP BY. Gộp dọc MaPB. Mỗi hồ sơ vẫn có một dòng chi tiết."
+    },
+    {
+      "step": 2,
+      "file": "step-3-2.png",
+      "alt": "GROUP BY. Mỗi hồ sơ nhóm KD góp 1. Chèn dòng đếm 13 dưới các thành viên."
+    },
+    {
+      "step": 2,
+      "file": "step-3-3.png",
+      "alt": "GROUP BY. Mỗi hồ sơ nhóm IT góp 1. Chèn dòng đếm 10 dưới các thành viên."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "GROUP BY. Đếm tạm từng nhóm để xét điều kiện; 22 hồ sơ còn lại thuộc bốn phòng khác."
+      "alt": "GROUP BY. Đưa bốn nhóm đã đếm từ 22 hồ sơ ngoài phần trích vào bảng, ngay dưới KD và IT."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "HAVING. Chỉ KD đi tiếp. IT có đúng 10, mà 10 > 10 sai."
+      "alt": "HAVING. Thu năm dòng nhóm không đạt. IT có đúng 10 nên 10 > 10 sai."
     },
     {
       "step": 4,
       "file": "step-5.png",
-      "alt": "SELECT. AS đặt tiêu đề SoHoSo cho cột số đếm."
+      "alt": "SELECT. AS đổi tên cột COUNT(*) thành SoHoSo."
     },
     {
       "step": 5,
       "file": "step-6.png",
-      "alt": "ORDER BY. Chỉ một dòng nên ORDER BY không đổi vị trí."
+      "alt": "ORDER BY. Chỉ một dòng nên vị trí của KD giữ nguyên."
     }
   ]
 }

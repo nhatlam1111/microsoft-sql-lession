@@ -65,6 +65,50 @@ GROUP BY SoCCCD
 HAVING COUNT(*) > 1
 ORDER BY SoCCCD ASC;`} />
 
+<AnimatedFlow query={`SELECT SoCCCD, COUNT(*) AS [SoHoSo]
+FROM NhanVien
+GROUP BY SoCCCD
+HAVING COUNT(*) > 1
+ORDER BY SoCCCD ASC;`} steps={[
+  {
+    clause: 'FROM', focus: 'FROM NhanVien', title: 'Đọc các hồ sơ',
+    input: 'Toàn bộ NhanVien, ở mọi trạng thái.',
+    meaning: 'Theo dõi MaNV để phân biệt hồ sơ. Bảng minh họa che tám chữ số đầu của SoCCCD.',
+    detail: 'Trích ba trong 48 hồ sơ: NV015, NV016 và NV038.',
+    sql: "SELECT MaNV, CONCAT(N'********', RIGHT(SoCCCD, 4)) AS SoCCCD FROM NhanVien;",
+    columns: ['MaNV', 'SoCCCD'], rows: [['NV015', '********2242'], ['NV016', '********0161'], ['NV038', '********2242']], total: 48
+  },
+  {
+    clause: 'GROUP BY', focus: 'GROUP BY SoCCCD', title: 'Gom và đếm theo số CCCD',
+    meaning: 'Gom theo toàn bộ SoCCCD, rồi đếm mọi hồ sơ trong từng nhóm để xét HAVING. Bảng minh họa che tám chữ số đầu.',
+    detail: 'Hai nhóm minh họa có đầy đủ thành viên: NV015 và NV038 trong cùng nhóm, NV016 ở nhóm riêng. Còn 45 nhóm khác.',
+    sql: "SELECT CONCAT(N'********', RIGHT(SoCCCD, 4)) AS SoCCCD, COUNT(*) AS [COUNT(*)] FROM NhanVien GROUP BY SoCCCD;",
+    columns: ['SoCCCD', 'COUNT(*)'], rows: [['********2242', 2], ['********0161', 1]], total: 47
+  },
+  {
+    clause: 'HAVING', focus: 'HAVING COUNT(*) > 1', title: 'Giữ nhóm nhiều hơn một hồ sơ',
+    meaning: 'So COUNT(*) với 1 trên từng nhóm đã đếm.',
+    detail: 'Một trong 47 nhóm đạt điều kiện. Bảng bước này vẫn che tám chữ số đầu của số CCCD.',
+    sql: "SELECT CONCAT(N'********', RIGHT(SoCCCD, 4)) AS SoCCCD, COUNT(*) AS [COUNT(*)] FROM NhanVien GROUP BY SoCCCD HAVING COUNT(*) > 1;",
+    columns: ['SoCCCD', 'COUNT(*)'], rows: [['********2242', 2]]
+  },
+  {
+    clause: 'SELECT', focus: 'SELECT SoCCCD, COUNT(*) AS [SoHoSo]', title: 'Đặt tên số đếm là SoHoSo',
+    meaning: 'Lấy SoCCCD và số đếm của nhóm đã qua HAVING. AS đặt tên cột số đếm.',
+    detail: 'Kết quả SQL dưới đây hiển thị đầy đủ SoCCCD. Ảnh vẫn che tám chữ số đầu.',
+    sql: 'SELECT SoCCCD, COUNT(*) AS [SoHoSo] FROM NhanVien GROUP BY SoCCCD HAVING COUNT(*) > 1;',
+    columns: ['SoCCCD', 'SoHoSo'], rows: [['000092242242', 2]]
+  },
+  {
+    clause: 'ORDER BY', focus: 'ORDER BY SoCCCD ASC', title: 'Xếp nhóm theo SoCCCD tăng dần',
+    meaning: 'Xếp theo số CCCD đầy đủ.', detail: 'Có một nhóm nên vị trí giữ nguyên. SoHoSo = 2 là số hồ sơ trong nhóm.',
+    sql: 'SELECT SoCCCD, COUNT(*) AS [SoHoSo] FROM NhanVien GROUP BY SoCCCD HAVING COUNT(*) > 1 ORDER BY SoCCCD ASC;',
+    columns: ['SoCCCD', 'SoHoSo'], rows: [['000092242242', 2]]
+  }
+]} animation="3-19-duplicate-ids" />
+
+`HAVING` giữ nhóm có số đếm `2` vì `2 > 1`. Bảng kết quả có một dòng cho cả nhóm.
+
 <Result columns={["SoCCCD","SoHoSo"]} rows={[["000092242242",2]]} total={1} />
 
 Chị Hạnh nhận `1` nhóm CCCD, số `000092242242`, có `2` hồ sơ cần đối chiếu. Đây là số nhóm và số hồ sơ trong nhóm, chưa phải kết luận trùng người.
@@ -76,6 +120,48 @@ FROM NhanVien
 WHERE Email IS NULL OR TRIM(Email) = ''
 ORDER BY MaNV ASC;`} />
 
+<AnimatedFlow query={`SELECT MaNV, MaPB, Email
+FROM NhanVien
+WHERE Email IS NULL OR TRIM(Email) = ''
+ORDER BY MaNV ASC;`} steps={[
+  {
+    clause: 'FROM', focus: 'FROM NhanVien', title: 'Đọc hồ sơ để rà email',
+    input: 'Toàn bộ NhanVien, ở mọi trạng thái.',
+    meaning: 'Xem mã nhân viên, mã phòng và email. Bảng nguồn thay email có chữ bằng ký hiệu [đã ẩn] và giữ nguyên NULL.',
+    detail: 'Trích bốn trong 48 hồ sơ. Thứ tự ở các bước trước ORDER BY dùng để theo dõi minh họa.',
+    sql: "SELECT MaNV, MaPB, CASE WHEN Email IS NULL OR TRIM(Email) = '' THEN Email ELSE N'[đã ẩn]' END AS Email FROM NhanVien;",
+    columns: ['MaNV', 'MaPB', 'Email'], rows: [['NV043', 'IT', '[đã ẩn]'], ['NV045', 'KD', null], ['NV046', 'IT', '[đã ẩn]'], ['NV044', 'VH', null]], total: 48
+  },
+  {
+    clause: 'WHERE', focus: "WHERE Email IS NULL OR TRIM(Email) = ''", title: 'Giữ hồ sơ thiếu email theo một trong hai nhánh',
+    meaning: 'IS NULL nhận ô NULL. So với chuỗi rỗng sau TRIM nhận chuỗi rỗng hoặc chỉ có dấu cách thông thường.',
+    detail: 'Hai dòng khớp trên 48 hồ sơ đều có Email là NULL: NV044 và NV045.',
+    examples: [{
+      title: 'Hai nhánh OR trên dữ liệu mẫu', note: 'Ba trong bốn dòng minh họa, xét trên Email gốc.',
+      table: { columns: ['MaNV', 'IS NULL', "TRIM(Email) = ''", 'Kết quả OR'], rows: [
+        ['NV043', 'Sai', 'Sai', 'Sai'], ['NV045', 'Đúng', 'UNKNOWN', 'Đúng'], ['NV044', 'Đúng', 'UNKNOWN', 'Đúng']
+      ] }, conclusion: 'Đúng OR UNKNOWN cho Đúng. Cả hai giá trị NULL đi tiếp.'
+    }],
+    sql: "SELECT MaNV, MaPB, Email FROM NhanVien WHERE Email IS NULL OR TRIM(Email) = '';",
+    columns: ['MaNV', 'MaPB', 'Email'], rows: [['NV045', 'KD', null], ['NV044', 'VH', null]]
+  },
+  {
+    clause: 'SELECT', focus: 'SELECT MaNV, MaPB, Email', title: 'Lấy ba cột để bổ sung thông tin',
+    meaning: 'Giữ MaNV, MaPB và giá trị Email gốc trong danh sách cần rà.',
+    detail: 'Email của hai hồ sơ vẫn là NULL.',
+    sql: "SELECT MaNV, MaPB, Email FROM NhanVien WHERE Email IS NULL OR TRIM(Email) = '';",
+    columns: ['MaNV', 'MaPB', 'Email'], rows: [['NV045', 'KD', null], ['NV044', 'VH', null]]
+  },
+  {
+    clause: 'ORDER BY', focus: 'ORDER BY MaNV ASC', title: 'Xếp hồ sơ theo MaNV tăng dần',
+    meaning: 'Di chuyển nguyên dòng, giữ mã phòng và Email đi cùng mã hồ sơ.', detail: 'NV044 đứng trước NV045. Danh sách có hai hồ sơ.',
+    sql: "SELECT MaNV, MaPB, Email FROM NhanVien WHERE Email IS NULL OR TRIM(Email) = '' ORDER BY MaNV ASC;",
+    columns: ['MaNV', 'MaPB', 'Email'], rows: [['NV044', 'VH', null], ['NV045', 'KD', null]]
+  }
+]} animation="3-19-missing-email" />
+
+`Email IS NULL` đúng với cả `NV044` và `NV045`, nên `OR` giữ hai hồ sơ này.
+
 <Result columns={["MaNV","MaPB","Email"]} rows={[["NV044","VH",null],["NV045","KD",null]]} total={2} />
 
 Có `2` hồ sơ cần bổ sung hoặc xác minh email: `NV044` thuộc `VH`, `NV045` thuộc `KD`. Trong bộ mẫu, cả hai đang là `NULL`; điều kiện vẫn bao gồm chuỗi rỗng và chỉ có dấu cách nếu nguồn có những giá trị ấy.
@@ -86,6 +172,45 @@ Cuối cùng, lấy hợp đồng có ngày kết thúc trước ngày bắt đ�
 FROM HopDong
 WHERE NgayKetThuc < NgayBatDau
 ORDER BY MaHD ASC;`} />
+
+<AnimatedFlow query={`SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc
+FROM HopDong
+WHERE NgayKetThuc < NgayBatDau
+ORDER BY MaHD ASC;`} steps={[
+  {
+    clause: 'FROM', focus: 'FROM HopDong', title: 'Đọc các hợp đồng đang lưu',
+    input: 'Toàn bộ HopDong, ở mọi trạng thái.', meaning: 'Giữ hai mã và hai cột ngày cạnh nhau để so sánh.',
+    detail: 'Trích ba trong 55 hợp đồng, gồm một hợp đồng có ngày kết thúc là NULL.',
+    sql: 'SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc FROM HopDong;',
+    columns: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'], preview: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'],
+    rows: [['HD2015-001', 'NV004', '2015-01-05', null], ['HD2021-001', 'NV021', '2021-07-01', '2021-08-31'], ['HD2025-003', 'NV029', '2025-03-01', '2025-02-28']], total: 55
+  },
+  {
+    clause: 'WHERE', focus: 'WHERE NgayKetThuc < NgayBatDau', title: 'So ngày kết thúc với ngày bắt đầu',
+    meaning: 'Chỉ giữ phép so sánh cho Đúng. Ngày kết thúc bằng ngày bắt đầu cho Sai. So với NULL cho UNKNOWN.',
+    detail: 'Chỉ HD2025-003 đạt điều kiện trên 55 hợp đồng.',
+    checks: { conditions: ['NgayKetThuc < NgayBatDau'], rows: [['HD2015-001', null], ['HD2021-001', false], ['HD2025-003', true]], totals: [1, 1] },
+    sql: 'SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc FROM HopDong WHERE NgayKetThuc < NgayBatDau;',
+    columns: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'], preview: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'],
+    rows: [['HD2025-003', 'NV029', '2025-03-01', '2025-02-28']]
+  },
+  {
+    clause: 'SELECT', focus: 'SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc', title: 'Đưa đủ mã và hai ngày ra danh sách',
+    meaning: 'Giữ cả hai cột ngày để người rà đối chiếu bản hợp đồng.', detail: 'Giữ nguyên bốn ô của HD2025-003.',
+    sql: 'SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc FROM HopDong WHERE NgayKetThuc < NgayBatDau;',
+    columns: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'], preview: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'],
+    rows: [['HD2025-003', 'NV029', '2025-03-01', '2025-02-28']]
+  },
+  {
+    clause: 'ORDER BY', focus: 'ORDER BY MaHD ASC', title: 'Xếp theo MaHD tăng dần',
+    meaning: 'Xếp danh sách theo mã hợp đồng.', detail: 'Danh sách chỉ có HD2025-003 nên vị trí giữ nguyên.',
+    sql: 'SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc FROM HopDong WHERE NgayKetThuc < NgayBatDau ORDER BY MaHD ASC;',
+    columns: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'], preview: ['MaHD', 'MaNV', 'NgayBatDau', 'NgayKetThuc'],
+    rows: [['HD2025-003', 'NV029', '2025-03-01', '2025-02-28']]
+  }
+]} animation="3-19-date-order" />
+
+`WHERE` giữ `HD2025-003` vì `2025-02-28` đứng trước `2025-03-01`.
 
 <Result columns={["MaHD","MaNV","NgayBatDau","NgayKetThuc"]} rows={[["HD2025-003","NV029","2025-03-01","2025-02-28"]]} total={1} />
 

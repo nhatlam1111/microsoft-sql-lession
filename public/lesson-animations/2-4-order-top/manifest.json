@@ -1,9 +1,15 @@
 {
-  "fingerprint": "bc23a3d35fac66b0b5d702d285351af6373005462941417351075522f1fa2e6e",
+  "fingerprint": "59366b934a596570460c154b3f1d91c79861453b27102d7ae87523db7dd656fa",
   "sources": [
     "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
     "scripts/animations/order-top-story.mts",
-    "scripts/animations/render-order-top.mts",
+    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-story.ts",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
@@ -12,46 +18,47 @@
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/render-order-top.mts"
   ],
   "width": 1080,
   "height": 680,
   "files": {
-    "animation.gif": "d9b0dd66a3c7e4f80405c4901190a46a67559a879593354caf2fd92c7d756fb0",
-    "from.png": "fabbe7eccba0d60be1abb74c9ea32f639054996d286b8e67809646803486bab9",
-    "where.png": "857b8c625421c6ad1c37d8d7564ddcbd92d38e9d425f06a41da27d318ebf1904",
-    "select.png": "b062fce2b65232923881d004ebf9dcb17eba7106a01670b56dda67922670c307",
-    "order.png": "82300a5232b88d1800318f35a2f18a412c50afe0bf472023926dd52805e8c602",
-    "top.png": "2d34ea705673d1f7f9bd494c6c6c1230a6e3bbe60d45d26cb38b7b0e422903a3",
-    "poster.png": "fabbe7eccba0d60be1abb74c9ea32f639054996d286b8e67809646803486bab9"
+    "animation.gif": "596af106de9e1a1afee8bcc916fe5d3c9ce69b7a18e0324ae60fdd579912db23",
+    "from.png": "e90da18e75955113e721d8e4ac8e53eb6b37935d0db2cd2d46d0e810fdd05d95",
+    "where.png": "88e8cb9cd145f72143820eb7aeedbc36c52b18d75eb91866805ed24b701b9f6d",
+    "select.png": "1d206601ecc7f3dba20f9264290c71b81a8c3e4c2206c2873e68cccb744ff02e",
+    "order.png": "c9448a1f2a7b3591eeea2f1d1a6a947f7c953acb1d6518a6c48e59d4d10f123c",
+    "top.png": "2d7f72c904fb27797931791ffac79aaf6327288f14cc3914865ec01e3751cb4f",
+    "poster.png": "e90da18e75955113e721d8e4ac8e53eb6b37935d0db2cd2d46d0e810fdd05d95"
   },
-  "caption": "Hình theo dõi 7 hồ sơ trích từ NhanVien. Bảng “CÙNG NGÀY GIẢ ĐỊNH” minh họa cách xếp theo mã khi ngày trùng nhau. Kết quả TOP dùng ngày vào làm trong dữ liệu của bài.",
-  "alt": "WHERE loại NV020, SELECT đặt tiêu đề cho bốn cột, ORDER BY đưa ngày mới nhất lên đầu. TOP (5) dừng ở NV044 ngay trước NV040.",
+  "caption": "Hình trích bảy hồ sơ. Cảnh có nhãn giả định dùng một ngày trùng để so khóa phụ. Cảnh TOP dùng ngày thật trong bài.",
+  "alt": "WHERE thu NV020 đã nghỉ. ORDER BY xếp ngày mới nhất trước. Với ngày thật, TOP (5) giữ tới NV044, ngay trước NV040.",
   "scenes": [
     {
       "step": 0,
       "file": "from.png",
-      "alt": "FROM đọc NhanVien. Hình trích 7 hồ sơ và 5 cột."
+      "alt": "Hình trích bảy hồ sơ và năm cột."
     },
     {
       "step": 1,
       "file": "where.png",
-      "alt": "WHERE loại NV020 đã nghỉ. Trong toàn bảng, 45 trên 48 hồ sơ qua lọc."
+      "alt": "WHERE thu NV020. Giữ sáu dòng đạt và đủ năm cột trong hình."
     },
     {
       "step": 2,
       "file": "select.png",
-      "alt": "SELECT lấy bốn cột từ 6 hồ sơ qua lọc trong hình và đặt tiêu đề tiếng Việt bằng AS."
+      "alt": "SELECT đặt tiêu đề cho bốn cột, giữ số dòng qua lọc."
     },
     {
       "step": 3,
       "file": "order.png",
-      "alt": "ORDER BY xếp ngày mới nhất trước. Ở ví dụ giả định cùng ngày 2025-08-04, MaNV ASC đưa NV040 lên trước NV044."
+      "alt": "Ngày thật: NV044 đứng thứ 5 và NV040 đứng thứ 6."
     },
     {
       "step": 4,
       "file": "top.png",
-      "alt": "TOP (5) giữ 5 hồ sơ trên vạch. Với ngày thật, NV044 đứng thứ 5, NV040 đứng thứ 6."
+      "alt": "Năm hồ sơ đầu sau khi xếp theo ngày thật. Dòng cuối là NV044."
     }
   ]
 }

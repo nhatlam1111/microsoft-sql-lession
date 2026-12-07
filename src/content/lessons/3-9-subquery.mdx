@@ -67,7 +67,7 @@ ORDER BY nv.MaNV;`} />
 
 Sơ đồ diễn giải **luồng xử lý logic** của câu ngoài, không khẳng định câu con được thực thi lại từng dòng. Mở bước `WHERE` để xem danh sách mã và hồ sơ được giữ hoặc bị loại.
 
-<RunFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaPB
+<AnimatedFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaPB
 FROM NhanVien AS nv
 WHERE nv.MaNV IN (
 \tSELECT dp.MaNV
@@ -154,7 +154,7 @@ ORDER BY nv.MaNV;`,
     rows: [["NV005","Vũ Thị Lan","KT"],["NV012","Trịnh Thị Ngọc","NS"],["NV013","Mai Đức Anh","KD"],["NV016","Lâm Thị Kim","KD"],["NV022","Quách Thị Nga","NS"],["NV024","Võ Thị Thanh","VH"],["NV027","Đinh Công Hậu","VH"],["NV032","Từ Thị Hương","KD"],["NV037","Giang Văn Bình","VH"]],
     total: 9,
   },
-]} />
+]} animation="3-9-subquery-in" />
 
 Câu con cung cấp các mã có đơn đã duyệt bắt đầu tháng 9. Trong `48` hồ sơ, câu ngoài giữ `9` hồ sơ có mã thuộc danh sách đó, lấy ba cột hồ sơ rồi xếp mã tăng dần. `IN` kiểm mã có thuộc danh sách hay không, nên một người có nhiều đơn phù hợp cũng không làm dòng hồ sơ bị nhân lên.
 

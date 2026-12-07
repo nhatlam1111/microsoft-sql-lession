@@ -1,11 +1,16 @@
 {
-  "fingerprint": "4b48a8a2293ed1624842e2766b96bd2215bdfab33ac66e2b741ae8f95ca68484",
+  "fingerprint": "07cf5ccf187681aa65d5a29c9c42182438bedb34f07bf568cd5a3f888c83b1b7",
   "sources": [
     "scripts/animations/level-three/3-6-multi-join.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/join-scenes.mts",
     "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
     "scripts/animations/level-three/scene.html",
     "scripts/animations/render-level-three.mts",
     "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
@@ -17,43 +22,55 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 900,
   "files": {
-    "animation.gif": "9e1148687811ed6ff955d251c1cc5d173ffc0b45902b4e86df6f6c8545023494",
-    "poster.png": "d61ea3f51f55708a22712cb7f3c0188e2a810597a091f1d28865bc08c31348ff",
-    "step-1.png": "22b7fe346dbb2361d8012808769fc337f72e4eda0764bfeedae9deb4497b3b7d",
-    "step-2.png": "f483826e3f2ff9a10a70aada282ac3b5a8bc99eb7320be8555a7f45c6ca1a9e1",
-    "step-3.png": "19e417e565cc85bf74fb47bce4a1538d39a3cef116b615561334e1bf81932b0a",
-    "step-4.png": "bea5b9be60c4d037bdfa53ee2174cde385d99423105b3c084feef0aa5e5c2122",
-    "step-5.png": "31eb841e0d4787b67bf8f1d52a3f96286fe43bb63d6bbe7d6c875f6ee4efff5f"
+    "animation.gif": "a174f2dce0cf20585364ac3f8fc4c2229d248fca5daf079b946a660ec2094bad",
+    "poster.png": "0bdaef262c990092c68f9b672ca57d645d5abbf9e56aba39c3f98e756d04508e",
+    "step-1.png": "0bdaef262c990092c68f9b672ca57d645d5abbf9e56aba39c3f98e756d04508e",
+    "step-2-1.png": "694a964fa0c10d888976d7b5bc0da3ba96fb13d85139423d1b0bd15e3e4be94f",
+    "step-2.png": "0557d61840d129b1c02f6fbc23f2ae13d2c4b97022002ade254c036d6f200c61",
+    "step-3-1.png": "1d8ba072f8c3cb092425a98e807b25025fd9f562df58d359f31931e1b6c4e9f1",
+    "step-3.png": "476612ef49969058db44ce0a5eedebf0f03109a676bffafd6126a03bcbb81b62",
+    "step-4.png": "627e08dc818f8bb9b2f904cf88737944a294f182653182616e28fc4f1e685f74",
+    "step-5.png": "21768b1251e0c383180a09c615ae3705e20ae101099fead4474d7061a41d2eb7"
   },
-  "alt": "Theo NV021 qua hồ sơ, hợp đồng tại mốc và lương kỳ 2026-09, rồi chọn cột và xếp mã.",
-  "caption": "Các bảng là bản trích từ dữ liệu bài 3.6. NV021 có ba hợp đồng cùng mã nhưng chỉ HD2024-005 đạt điều kiện ngày; khoản 16457000 thuộc kỳ 2026-09.",
+  "alt": "NV021 có ba hợp đồng, hai hết hạn trước 30/09/2026. HD2024-005 tiếp tục vào JOIN lương. Chỉ kỳ 2026-09 khớp, NV021 nhận 16457000. Hai bước có 45 rồi 43 dòng.",
+  "caption": "Hình theo NV021 qua hai ON và đối chiếu thêm NV001, NV041, NV047. JOIN hợp đồng cho 45 cặp toàn bảng. JOIN lương kỳ 2026-09 còn 43. Hai dòng cuối hình là phần trích không liền kề.",
   "scenes": [
     {
       "step": 0,
       "file": "step-1.png",
-      "alt": "FROM. FROM: lấy hồ sơ; chưa xét hợp đồng hay kỳ lương."
+      "alt": "FROM. Nguồn có 48 hồ sơ. Theo NV021 qua hai phép kết."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "INNER JOIN. NV021 có hai hợp đồng hết hạn trước 30/09/2026. NV047 không có cặp."
     },
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "INNER JOIN. HD2024-005 bắt đầu trước mốc và chưa có ngày kết thúc: nhận cặp này."
+      "alt": "INNER JOIN. Kết hợp đồng được 45 cặp. Dùng chính các cặp này để kết lương."
+    },
+    {
+      "step": 2,
+      "file": "step-3-1.png",
+      "alt": "INNER JOIN. NV021 nhận dòng cùng mã và đúng kỳ 2026-09. NV041 chỉ có kỳ 2026-08."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "INNER JOIN. Cùng NV021, chỉ dòng lương kỳ 2026-09 được nhận."
+      "alt": "INNER JOIN. 45 cặp hợp đồng → 43 dòng sau khi đối chiếu kỳ lương."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "SELECT. SELECT chuyển năm cột cùng lúc và để kỳ lương ở nguồn."
+      "alt": "SELECT. SELECT thu KyLuong; ThucLinh giữ nguyên từ dòng lương đã kết."
     },
     {
       "step": 4,
       "file": "step-5.png",
-      "alt": "ORDER BY. ORDER BY xếp MaNV tăng dần, rồi MaHD nếu cùng MaNV."
+      "alt": "ORDER BY. Xếp MaNV trước, rồi MaHD khi mã nhân viên giống nhau."
     }
   ]
 }

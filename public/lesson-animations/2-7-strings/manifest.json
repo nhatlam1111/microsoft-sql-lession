@@ -1,49 +1,58 @@
 {
-  "fingerprint": "9ed64644d6df3b838e798073d9c774b3577d3dc6e45fb872c867bdc60da3c8a0",
+  "fingerprint": "2912b38c85b8823363fdec32ce389e91a9c0f7903c83cf6658a26ade56e17d1f",
   "sources": [
-    "scripts/animations/select.css",
-    "scripts/animations/render-flow.mts",
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
     "scripts/animations/storyboard.mts",
     "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
     "src/lib/run-flow.ts",
-    "scripts/animations/sheet_to_gif.py",
+    "src/lib/sql-guard.ts",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/expression-table-story.mts",
+    "scripts/animations/render-strings.mts"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 540,
   "files": {
-    "animation.gif": "9c8a95c65cab0a0a93b5152f7d592b42a142d4d1510a23786ee9003917b3ad8a",
-    "poster.png": "7d5070aeaf598b28151d2a01a59c730f93eed513d42247168161145551657ac7",
-    "from.png": "1aa30b9fc157654d6f7145030649686d49ecefc2b81a176bda792f67fdb3847a",
-    "where.png": "35dbaf6d546dd4d04c31e67be7bbdf7407052de3ac3f1a02e446b41a95ce9745",
-    "select.png": "df3e4a17095a88cc8745b18ef5a9e0f74a3077608ad49d70f8f07a4e2f6b5563",
-    "order.png": "a6ea10511c6a8af71bfad2d39d79ad5d1b001310089e5de4ee622bbc1e36b49f"
+    "animation.gif": "d553f0a5fea57af1cb07a9d8fda9a0c1faadd4b912e1e80d9165e9e2f43f4c7d",
+    "from.png": "8ba8b3de76c26658ab9ba84861046deaa0cf442a313a41fafed537319e7322ab",
+    "where.png": "027ae324dc6b81610cb7e2b2d7dae2184fd11b4255620fa0af7157338d48354f",
+    "select.png": "d28ee3e0da2e431dab64afd67a59d00b21e30873f4a9485df35a3e6f68cdcff8",
+    "order.png": "2e103f82af943fc4cc40dd2e97d67527ce3d0babaa79184c997dcb5e4e367d7c",
+    "poster.png": "8ba8b3de76c26658ab9ba84861046deaa0cf442a313a41fafed537319e7322ab"
   },
-  "caption": "Minh họa xử lý logic. Bảng trái là đầu vào của bước đang xem. Số dòng và cột trích được ghi ở mỗi bảng.",
-  "alt": "Minh họa FROM → WHERE → SELECT → ORDER BY. WHERE giữ các dòng minh họa NV011, NV007. Kết quả có 10 dòng.",
+  "caption": "Trích ba hồ sơ để lọc phòng IT và lần cách tạo nhãn ký nhận cùng số ký tự họ tên.",
+  "alt": "NV003 bị loại. NV011 nhận 011 - LÝ MINH KHOA và 12, NV007 nhận 007 - BÙI THANH SƠN và 13 ngay trên dòng của mình. NV007 lên trước khi xếp mã tăng dần.",
   "scenes": [
     {
       "step": 0,
       "file": "from.png",
-      "alt": "Lấy bảng nhân viên làm nguồn. Bảng nguồn còn đầy đủ dòng và cột."
+      "alt": "Bảng NhanVien, trích 3 dòng và 3 cột để theo dõi."
     },
     {
       "step": 1,
       "file": "where.png",
-      "alt": "Giữ hồ sơ có mã phòng IT. Giữ 10 trong 48 dòng. Các cột giữ nguyên."
+      "alt": "WHERE giữ NV011, NV007 trong phần trích, cùng các cột đầu vào."
     },
     {
       "step": 2,
       "file": "select.png",
-      "alt": "Lấy mã, tạo nhãn và đếm ký tự họ tên. AS đặt tiêu đề cột. Các giá trị giữ nguyên."
+      "alt": "2 dòng trong hình có đủ 3 cột SELECT và các giá trị vừa tính."
     },
     {
       "step": 3,
       "file": "order.png",
-      "alt": "Xếp kết quả theo mã tăng dần. Xếp tại chỗ theo Mã nhân viên tăng dần. Vẫn 10 dòng. Chỉ thứ tự dòng thay đổi."
+      "alt": "Kết quả xếp MaNV tăng dần. Các dòng trong hình là NV007, NV011."
     }
   ]
 }

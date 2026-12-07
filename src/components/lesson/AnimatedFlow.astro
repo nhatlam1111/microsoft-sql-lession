@@ -1,6 +1,6 @@
 ---
 import { readAnimation } from '../../lib/animation-assets';
-import { checkFlow, inputSteps, inputPreview, excerptNote, inlineCode, rowCount, checkCellText, checkKept, checkNote, type FlowStep } from '../../lib/run-flow';
+import { animationGroups, checkFlow, inputSteps, inputPreview, excerptNote, inlineCode, rowCount, checkCellText, checkKept, checkNote, type FlowStep } from '../../lib/run-flow';
 import { highlightTsql } from '../../lib/tsql-highlight';
 import FlowExamples from './FlowExamples.astro';
 
@@ -54,6 +54,14 @@ const inputs = inputSteps(steps);
           </table>
         </div>}
         {step.examples && <FlowExamples examples={step.examples} />}
+        {inputs[i].flatMap(from => animationGroups(from, step)).map(({ key, rows, columns }) => (
+          <div class="af-table" tabindex="0" role="region" aria-label={`Thành viên nhóm ${key}`}>
+            <table><caption>Đủ {rows.length} hồ sơ nhóm {key} sau WHERE</caption>
+              <thead><tr>{columns.map(c => <th scope="col">{c}</th>)}</tr></thead>
+              <tbody>{rows.map(row => <tr>{row.map(c => <td>{c ?? 'NULL'}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        ))}
         <h5>Kết quả</h5>
         <p>{inlineCode(step.detail).map(p => p.code ? <code>{p.text}</code> : p.text)}</p>
         <div class="af-table" tabindex="0" role="region" aria-label={`Kết quả bước ${i + 1}`}>

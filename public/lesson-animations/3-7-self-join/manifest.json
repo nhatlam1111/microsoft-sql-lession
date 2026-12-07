@@ -1,0 +1,88 @@
+{
+  "fingerprint": "72188ccf61d6eb91a5b49d48a3c22b853a95f423ada507d4d4c1c8ee113082c7",
+  "sources": [
+    "scripts/animations/level-three/3-7-self-join.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/join-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "cc8d41af7c04c65cad0b5586d8d6e5f24e1f2b846f92c6bfd433c473cbcc75f2",
+    "poster.png": "397320747cf30fa31008791c78a56704b36fe3eb4deb9947505950c7ce2bfb9d",
+    "step-1.png": "397320747cf30fa31008791c78a56704b36fe3eb4deb9947505950c7ce2bfb9d",
+    "step-2-1.png": "12a84eaa989a5a1c9d702e6b4b5ecdc07990851d6231f5e2bbc4be7eb4609960",
+    "step-2-2.png": "1162a5d595547c355a0bdf6752800624f8d23769bb0d667f63b44ff4b06dbbfa",
+    "step-2-3.png": "013ced766d09b265990963f4a72b3b294dbff6f400b18226e75eedc970d6e57e",
+    "step-2-4.png": "7b8765d40982d7ebdb7d50b7faa908c088a6f199a1f830f162f15197057943e6",
+    "step-2.png": "c768aed14777bc7ac31d0092fc99b4ac887bb3e9e93b166729b857e4f55ec15d",
+    "step-3-1.png": "0a7f91fb9c41e8af41b5c80249c71be016aad270d6b650a67146b870fc929b31",
+    "step-3.png": "6a49037bfc09599a4464cb16583a4623ac4664eb457654798cd5a51cdf4da278",
+    "step-4.png": "a9e69bf60e47118ad94ad9d3a64e55c8b4427a7aa382e3d3e8411f26d3aff165"
+  },
+  "alt": "Một bảng NhanVien đọc dưới hai vai trò. NV005 dùng nv.MaQuanLy là NV004 để lấy ql.HoTen. Hồ sơ NV004 có MaQuanLy NULL vẫn ở lại, phần quản lý nhận NULL.",
+  "caption": "Hình trích ba trong 48 hồ sơ của cùng bảng NhanVien qua hai bí danh nv và ql. LEFT JOIN giữ đủ 48 hồ sơ. Thứ tự trước ORDER BY chỉ để minh họa.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Vai trò nv lấy 48 hồ sơ. Mỗi hồ sơ có cột MaQuanLy."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "LEFT JOIN. Trên nv, đọc MaQuanLy của NV005. Dò NV004 trong ql.MaNV."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "LEFT JOIN. NV005 dò NV004. NV001 dò NV005 bằng đúng hai cột khóa ấy."
+    },
+    {
+      "step": 1,
+      "file": "step-2-3.png",
+      "alt": "LEFT JOIN. NV001 dùng mã NV005 và nhận Vũ Thị Lan từ ql."
+    },
+    {
+      "step": 1,
+      "file": "step-2-4.png",
+      "alt": "LEFT JOIN. NV004 có MaQuanLy NULL. Giữ hồ sơ, hai ô phía ql hiện NULL."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "LEFT JOIN. LEFT JOIN giữ đủ 48 hồ sơ."
+    },
+    {
+      "step": 2,
+      "file": "step-3-1.png",
+      "alt": "SELECT. Giữ tên từ ql và mã quản lý từ nv."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. AS đặt tên QuanLyTrucTiep cho cột lấy từ ql.HoTen."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Xếp theo MaNV phía nv. Hai cột quản lý của NV004 vẫn NULL."
+    }
+  ]
+}
