@@ -97,6 +97,7 @@ Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo. L
 | 3.15 | `3-15-window-aggregate` | Ghi tổng và số dòng của từng phòng cạnh đủ 16 khoản thực lĩnh |
 | 3.16 | `3-16-monthly-input` | Gom 20 đơn theo tháng bắt đầu thành ba tổng `14`, `20`, `11` |
 | 3.16 | `3-16-running-total` | Mở khung `ROWS`, lấy giá trị `LAG` rồi trừ ở câu ngoài |
+| 3.17 | `3-17-window-statistics` | Giữ hai dòng đồng hạng và lần các giá trị nguồn đến hai ngưỡng P75 |
 | 3.18 | `3-18-pivot-input` | Tạo nguồn có đúng `Thang`, `LoaiNghi`, `SoNgay` cho 20 đơn |
 | 3.18 | `3-18-pivot-case` | Cộng theo tháng và điều kiện từng loại. Giữ `NULL` khi không có dòng khớp |
 | 3.18 | `3-18-pivot-sum` | Xoay ở `FROM`, đưa tổng từng tháng và loại nghỉ vào đúng ô |
@@ -122,7 +123,7 @@ Bài 3.13–3.14 dùng năm lần gọi lệnh, mỗi lần cho một mã. [Phi�
 
 Bài 3.15–3.16 lần từ phân vùng phòng và nhóm tháng tới các phép tính vẫn giữ dòng chi tiết. [Phiếu cảnh 3.15–3.16](level-three/window-aggregate-scenes.md).
 
-Bài 3.17 có [storyboard phân vị](level-three/3-17-window-statistics.md) dành cho ví dụ giả định. Bản tích hợp đợi câu SQL, dữ liệu và kết quả của bài được kiểm.
+[Phiếu cảnh 3.17](level-three/3-17-window-statistics.md) ghi bốn dòng lương, các ô được đánh dấu và mốc nội suy P75.
 
 Bài 3.18 dùng ba unit từ ba câu SQL hoàn chỉnh. [Phiếu cảnh 3.18](level-three/3-18-pivot-scenes.md) ghi cách đưa từng nhóm nguồn vào một ô trong bảng xoay.
 

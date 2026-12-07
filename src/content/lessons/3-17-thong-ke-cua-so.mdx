@@ -4,25 +4,176 @@ title: "Hàm cửa sổ: thống kê"
 shortTitle: Thống kê cửa sổ
 level: 3
 area: A5
-kind: summary
-minutes: 15
+kind: full
+minutes: 25
 prerequisites:
   - "3.13"
   - "3.15"
-goal: bạn phân biệt vị trí tương đối, tỷ lệ tích lũy và ngưỡng phân vị
-excel: So vị trí của một giá trị với phân bố của cả nhóm
-summary: Đề cương CUME_DIST, PERCENT_RANK, PERCENTILE_CONT và PERCENTILE_DISC.
-noExercises: true
+goal: bạn tính được vị trí tương đối, tỷ lệ tích lũy và chọn cách lấy ngưỡng phân vị
+excel: So một giá trị với dãy đã sắp xếp rồi chọn ngưỡng phân vị
+summary: Đọc đồng hạng với CUME_DIST và PERCENT_RANK, tính ngưỡng với PERCENTILE_CONT và PERCENTILE_DISC.
 ---
 
-## Nội dung chính
+## Tình huống
 
-**Đề cương.** So sánh `CUME_DIST` với `PERCENT_RANK` và phân biệt ngưỡng từ `PERCENTILE_CONT` với `PERCENTILE_DISC`. Bài sẽ giải thích cách đọc các kết quả khi có giá trị bằng nhau.
+Tháng 10/2026, chị Hạnh đối chiếu một mẫu từ bảng lương tháng 9.
 
-## Liên hệ Excel
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="10:45" initial="H">
+Em lấy thực lĩnh của NV046, NV017, NV039 và NV035 trong kỳ tháng 9. Cho chị thấy mỗi mức đứng ở đâu trong bốn dòng này. Chị cần ngưỡng 75% theo hai cách, một cách cho phép tính giữa hai mức lương và một cách lấy mức có sẵn trong mẫu.
+</Chat>
 
-Đối chiếu vị trí tương đối của từng giá trị và đọc ngưỡng phân vị của cả nhóm.
+Mỗi dòng `BangLuong` là một mã trong một kỳ. Lấy `ThucLinh` bằng đồng của đúng bốn mã trong kỳ `2026-09`. Cả bốn dòng tính chung một lần.
 
-## Tình huống ví dụ
+<Key>Thêm vị trí tương đối, tỷ lệ tích lũy và hai ngưỡng vào từng dòng.</Key>
 
-Ví dụ dự kiến là so mức thực lĩnh của từng hồ sơ với phân bố trong cùng kỳ lương.
+## Đo vị trí của từng dòng và tìm ngưỡng của cả tập
+
+### Cấu trúc mới trong bài
+
+Sắp cột thực lĩnh trong Excel để đọc từ thấp đến cao. Hai dòng cùng mức tiền có cùng hạng như ở bài 3.13. Sau khi lọc còn bốn dòng, dãy tăng dần là **5.830.000, 15.693.000, 15.693.000, 17.266.000 đồng**.
+
+**Tỷ lệ tích lũy** cho biết bao nhiêu phần của tập có mức tiền nhỏ hơn hoặc bằng mức đang xét. `CUME_DIST() OVER (ORDER BY ThucLinh ASC)` đếm cả hai dòng bằng nhau. Với `NV017` ở mức `15.693.000`, có ba trong bốn dòng ở mức đó hoặc thấp hơn, nên kết quả là `3/4 = 0,75`.
+
+**Vị trí tương đối** của `PERCENT_RANK()` lấy hạng trong dãy theo cùng chiều tăng dần. Với tập từ hai dòng trở lên, lấy `hạng − 1` chia cho `số dòng − 1`. Hai dòng `15.693.000` cùng hạng `2`, nên mỗi dòng nhận `(2 − 1)/(4 − 1) = 1/3`. Dòng thấp nhất có vị trí `0`.
+
+**Phân vị 75%** (P75) là mức tiền ứng với mốc 75% khi đọc dãy từ thấp đến cao. Hai quy tắc dưới đây chuyển cùng mốc 75% thành hai ngưỡng có thể khác nhau. Với `PERCENTILE_CONT` và `PERCENTILE_DISC`, đặt mức `0.75` trong ngoặc của hàm và đặt chiều sắp xếp trong `WITHIN GROUP (ORDER BY ThucLinh ASC)`. `OVER ()` dùng cả bốn dòng sau lọc, nên mỗi ngưỡng lặp lại trên cả bốn dòng.
+
+- **`PERCENTILE_CONT`** đặt điểm P75 ở vị trí `1 + (4 − 1) × 0,75 = 3,25`. Đi một phần tư quãng từ dòng thứ ba đến dòng thứ tư cho `15.693.000 + 0,25 × (17.266.000 − 15.693.000) = 16.086.250` đồng. Cách tính giữa hai mức như vậy gọi là **nội suy**.
+- **`PERCENTILE_DISC`** chọn mức đầu tiên có tỷ lệ tích lũy đạt ít nhất `0,75`. Mức `15.693.000` có tỷ lệ đúng `0,75`, nên đây là ngưỡng lấy từ một giá trị thực tế trong mẫu.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`SELECT MaNV, ThucLinh,
+\tCUME_DIST() OVER (ORDER BY ThucLinh ASC) AS [TyLeTichLuy],
+\tPERCENT_RANK() OVER (ORDER BY ThucLinh ASC) AS [ViTriTuongDoi],
+\tPERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongLienTuc],
+\tPERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongRoiRac]
+FROM BangLuong
+WHERE KyLuong = '2026-09'
+\tAND MaNV IN ('NV046', 'NV017', 'NV039', 'NV035')
+ORDER BY ThucLinh ASC, MaNV ASC;`} />
+
+Theo dõi hai dòng cùng mức `15.693.000` qua bước `SELECT`. Bốn chỉ số dùng cùng tập dòng mà `WHERE` đã giữ.
+
+<AnimatedFlow query={`SELECT MaNV, ThucLinh,
+\tCUME_DIST() OVER (ORDER BY ThucLinh ASC) AS [TyLeTichLuy],
+\tPERCENT_RANK() OVER (ORDER BY ThucLinh ASC) AS [ViTriTuongDoi],
+\tPERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongLienTuc],
+\tPERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongRoiRac]
+FROM BangLuong
+WHERE KyLuong = '2026-09'
+\tAND MaNV IN ('NV046', 'NV017', 'NV039', 'NV035')
+ORDER BY ThucLinh ASC, MaNV ASC;`} steps={[
+  {
+    "clause": "FROM",
+    "title": "Đọc bảng lương.",
+    "focus": "FROM BangLuong",
+    "input": "Mỗi dòng `BangLuong` có mã nhân viên, kỳ lương và mức thực lĩnh.",
+    "meaning": "`FROM` lấy `BangLuong` làm nguồn.",
+    "detail": "Bảng có 86 dòng. Hình trích 6 dòng để theo dõi, trong đó NV017 có lương ở cả hai kỳ.",
+    "sql": "SELECT CONCAT(MaNV, '/', KyLuong) AS [DongLuong], MaNV, KyLuong, ThucLinh\nFROM BangLuong\nORDER BY CASE\n\t\tWHEN KyLuong = '2026-09' AND MaNV IN ('NV046', 'NV017', 'NV039', 'NV021') THEN 0\n\t\tWHEN KyLuong = '2026-08' AND MaNV = 'NV017' THEN 1\n\t\tWHEN KyLuong = '2026-09' AND MaNV = 'NV035' THEN 2\n\t\tELSE 3\n\tEND,\n\tThucLinh ASC, MaNV ASC, KyLuong ASC;",
+    "columns": ["DongLuong","MaNV","KyLuong","ThucLinh"],
+    "rows": [["NV046/2026-09","NV046","2026-09",5830000],["NV017/2026-09","NV017","2026-09",15693000],["NV039/2026-09","NV039","2026-09",15693000],["NV021/2026-09","NV021","2026-09",16457000],["NV017/2026-08","NV017","2026-08",16506000],["NV035/2026-09","NV035","2026-09",17266000]],
+    "total": 86,
+    "preview": ["MaNV","KyLuong","ThucLinh"]
+  },
+  {
+    "clause": "WHERE",
+    "title": "Giữ bốn dòng cần đối chiếu.",
+    "focus": "WHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV046', 'NV017', 'NV039', 'NV035')",
+    "meaning": "`WHERE` xét kỳ và mã trên từng dòng. Dòng chỉ qua khi cả hai điều kiện đúng.",
+    "detail": "Còn 4 dòng, mỗi dòng hiện mã, kỳ và mức thực lĩnh. NV021 tháng 9 sai mã còn NV017 tháng 8 sai kỳ. NV035 nằm ngoài năm dòng xem trước nhưng có trong kết quả.",
+    "sql": "SELECT CONCAT(MaNV, '/', KyLuong) AS [DongLuong], MaNV, KyLuong, ThucLinh\nFROM BangLuong\nWHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV046', 'NV017', 'NV039', 'NV035')\nORDER BY ThucLinh ASC, MaNV ASC;",
+    "columns": ["DongLuong","MaNV","KyLuong","ThucLinh"],
+    "rows": [["NV046/2026-09","NV046","2026-09",5830000],["NV017/2026-09","NV017","2026-09",15693000],["NV039/2026-09","NV039","2026-09",15693000],["NV035/2026-09","NV035","2026-09",17266000]],
+    "total": 4,
+    "preview": ["MaNV","KyLuong","ThucLinh"],
+    "inputColumns": ["DongLuong","KyLuong","MaNV","ThucLinh"],
+    "checks": {"conditions":["KyLuong = '2026-09'","MaNV IN ('NV046', 'NV017', 'NV039', 'NV035')"],"rows":[["NV046/2026-09",true,true],["NV017/2026-09",true,true],["NV039/2026-09",true,true],["NV021/2026-09",true,false],["NV017/2026-08",false,true]],"totals":[43,7,4]}
+  },
+  {
+    "clause": "SELECT",
+    "title": "Thêm bốn chỉ số vào từng dòng.",
+    "focus": "SELECT MaNV, ThucLinh,",
+    "meaning": "`SELECT` dùng mức thực lĩnh của bốn dòng qua lọc để tính vị trí và hai ngưỡng.",
+    "detail": "`NV017` và `NV039` cùng có tỷ lệ tích lũy `0,75` và vị trí tương đối gần `0,3333`. Cả 4 dòng đều nhận hai ngưỡng `16.086.250` và `15.693.000` đồng.",
+    "sql": "SELECT MaNV, ThucLinh,\n\tCUME_DIST() OVER (ORDER BY ThucLinh ASC) AS [TyLeTichLuy],\n\tPERCENT_RANK() OVER (ORDER BY ThucLinh ASC) AS [ViTriTuongDoi],\n\tPERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongLienTuc],\n\tPERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongRoiRac]\nFROM BangLuong\nWHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV046', 'NV017', 'NV039', 'NV035');",
+    "columns": ["MaNV","ThucLinh","TyLeTichLuy","ViTriTuongDoi","NguongLienTuc","NguongRoiRac"],
+    "rows": [["NV046",5830000,0.25,0,16086250,15693000],["NV017",15693000,0.75,0.3333333333333333,16086250,15693000],["NV039",15693000,0.75,0.3333333333333333,16086250,15693000],["NV035",17266000,1,1,16086250,15693000]],
+    "total": 4,
+    "inputColumns": ["MaNV","ThucLinh"],
+    "preview": ["MaNV","TyLeTichLuy","ViTriTuongDoi"]
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Xếp kết quả để đối chiếu.",
+    "focus": "ORDER BY ThucLinh ASC, MaNV ASC",
+    "meaning": "`ORDER BY` xếp theo mức thực lĩnh tăng dần. Khi bằng nhau, mã nhỏ đứng trước.",
+    "detail": "Bảng trả đủ 4 dòng và 6 cột. `NV017` đứng trước `NV039`, cùng mức `15.693.000` đồng.",
+    "sql": "SELECT MaNV, ThucLinh,\n\tCUME_DIST() OVER (ORDER BY ThucLinh ASC) AS [TyLeTichLuy],\n\tPERCENT_RANK() OVER (ORDER BY ThucLinh ASC) AS [ViTriTuongDoi],\n\tPERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongLienTuc],\n\tPERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongRoiRac]\nFROM BangLuong\nWHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV046', 'NV017', 'NV039', 'NV035')\nORDER BY ThucLinh ASC, MaNV ASC;",
+    "columns": ["MaNV","ThucLinh","TyLeTichLuy","ViTriTuongDoi","NguongLienTuc","NguongRoiRac"],
+    "rows": [["NV046",5830000,0.25,0,16086250,15693000],["NV017",15693000,0.75,0.3333333333333333,16086250,15693000],["NV039",15693000,0.75,0.3333333333333333,16086250,15693000],["NV035",17266000,1,1,16086250,15693000]],
+    "total": 4,
+    "preview": ["MaNV","NguongLienTuc","NguongRoiRac"]
+  }
+]} animation="3-17-window-statistics" />
+
+Hai dòng có cùng mức thực lĩnh nên cùng có ba dòng ở mức đó hoặc thấp hơn và cùng hạng 2. Vì vậy, tỷ lệ tích lũy là `0,75` còn vị trí tương đối gần `0,3333`. Hai ngưỡng dùng chung bốn dòng đầu vào, nên mỗi ngưỡng xuất hiện ở cả bốn dòng.
+
+<Result columns={["MaNV","ThucLinh","TyLeTichLuy","ViTriTuongDoi","NguongLienTuc","NguongRoiRac"]} rows={[["NV046",5830000,0.25,0,16086250,15693000],["NV017",15693000,0.75,0.3333333333333333,16086250,15693000],["NV039",15693000,0.75,0.3333333333333333,16086250,15693000],["NV035",17266000,1,1,16086250,15693000]]} total={4} />
+
+Trong bốn dòng chị Hạnh cần, ngưỡng P75 cho phép nội suy là **16.086.250 đồng**, còn ngưỡng lấy từ một mức có sẵn là **15.693.000 đồng**. Chỉ `NV035` cao hơn cả hai ngưỡng trong mẫu.
+
+### Vận dụng trên cùng tình huống
+
+Khi chị Hạnh cần tính vị trí hoặc ngưỡng của **cả kỳ**, giữ điều kiện `KyLuong` và bỏ điều kiện danh sách mã. Đổi `KyLuong` sang kỳ muốn xem. Khi tính **theo phòng**, kết `NhanVien` theo `MaNV` để lấy `MaPB` hiện lưu như ở bài 3.15. Lọc phòng cần đối chiếu rồi thay `OVER ()` bằng `OVER (PARTITION BY nv.MaPB)` ở cả hai hàm phân vị. Mỗi ngưỡng lúc đó tính trên các dòng lương thuộc một phòng qua lọc.
+
+Ở bài này chỉ cần biết chọn cách lấy ngưỡng theo yêu cầu và đọc ngưỡng trong đúng tập đã lọc. Bài 3.18 tiếp tục với cách xoay một báo cáo để so các nhóm trên nhiều cột.
+
+## Hay nhầm ở đâu
+
+- **Thêm mã vào thứ tự trong hai hàm đo vị trí.** Cặp `ThucLinh, MaNV` khác nhau cho `NV017` và `NV039`, khiến hai dòng mất đồng hạng theo tiền. Dùng `MaNV` trong `ORDER BY` cuối để ổn định thứ tự trình bày.
+- **Đọc P75 như một mức có sẵn trong mọi trường hợp.** `16.086.250` nằm giữa hai mức của mẫu. Chọn `PERCENTILE_DISC` nếu yêu cầu lấy một mức thực lĩnh có trong mẫu.
+- **Lấy ngưỡng của bốn dòng để nhận xét cả kỳ.** Cả hai P75 được tính sau khi lọc bốn mã. Muốn nhận xét cả kỳ, đưa toàn bộ dòng lương của kỳ vào tập tính.
+
+## Ứng dụng
+
+- Dùng tỷ lệ tích lũy để trả lời bao nhiêu phần số dòng có thực lĩnh bằng hoặc thấp hơn mức đang xem.
+- Đặt ngưỡng phân vị cạnh từng dòng để biết dòng nào nằm trên ngưỡng của nhóm đang đối chiếu.
+- Chọn ngưỡng rời rạc khi cần dò mức ngưỡng trở lại danh sách nguồn.
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Tỷ lệ dòng ở mức đang xét hoặc thấp hơn', 'CUME_DIST() OVER (ORDER BY ThucLinh ASC)'],
+  ['Vị trí tương đối tính từ hạng', 'PERCENT_RANK() OVER (ORDER BY ThucLinh ASC)'],
+  ['Ngưỡng cho phép nội suy', 'PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER ()'],
+  ['Ngưỡng là một giá trị có trong tập', 'PERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER ()'],
+]} />
+
+<details>
+<summary>Vì sao NV017 và NV039 cùng nhận <code>0,75</code> và <code>1/3</code>?</summary>
+
+Mỗi dòng có ba trong bốn dòng ở mức tiền đó hoặc thấp hơn, nên tỷ lệ tích lũy là `3/4`. Hai dòng cùng hạng 2 nên vị trí tương đối cùng là `(2 − 1)/(4 − 1)`.
+
+</details>
+
+<details>
+<summary>Trong hai ngưỡng P75, mức nào có sẵn trong bảng nguồn của mẫu?</summary>
+
+`15.693.000` đồng là mức đầu tiên có tỷ lệ tích lũy đạt `0,75`, nên `PERCENTILE_DISC` chọn mức đó. `PERCENTILE_CONT` nội suy giữa dòng thứ ba và dòng thứ tư, cho `16.086.250` đồng.
+
+</details>
+
+<details>
+<summary>Vì sao hai ngưỡng P75 lặp lại cạnh từng mã?</summary>
+
+`OVER ()` cho mỗi hàm dùng chung bốn dòng qua lọc. Từng dòng vẫn giữ mã và mức thực lĩnh riêng, kèm các ngưỡng của cùng tập đó.
+
+</details>
+
+## Bài tập
+
+Xác định tập cần tính trước khi viết hàm. Giữ mỗi dòng lương và đặt cột chỉ số theo thứ tự đề yêu cầu.
+
+<Exercises />

@@ -1,0 +1,59 @@
+lesson: 3-17-thong-ke-cua-so
+exercises:
+  - id: 3-17-1
+    title: Vị trí của mỗi mức thực lĩnh trong kỳ
+    summary: Tính tỷ lệ tích lũy và vị trí tương đối trên cả kỳ lương.
+    prompt: >-
+      Lấy mọi dòng BangLuong kỳ 2026-09. Dùng CUME_DIST và PERCENT_RANK
+      trên ThucLinh tăng dần của cả kỳ. Hai dòng bằng mức thực lĩnh có cùng vị trí.
+      Trả MaNV, ThucLinh, TyLeTichLuy, ViTriTuongDoi theo thứ tự này.
+      Xếp ThucLinh rồi MaNV tăng dần.
+    columns: [MaNV, ThucLinh, TyLeTichLuy, ViTriTuongDoi]
+    ordered: true
+    kind: query
+    answer: |-
+      SELECT MaNV, ThucLinh,
+          CUME_DIST() OVER (ORDER BY ThucLinh ASC) AS [TyLeTichLuy],
+          PERCENT_RANK() OVER (ORDER BY ThucLinh ASC) AS [ViTriTuongDoi]
+      FROM BangLuong
+      WHERE KyLuong = '2026-09'
+      ORDER BY ThucLinh ASC, MaNV ASC;
+  - id: 3-17-2
+    title: Hai ngưỡng P75 của kỳ tháng 8
+    summary: Hiện ngưỡng nội suy và ngưỡng có sẵn cạnh từng dòng lương.
+    prompt: >-
+      Lấy mọi dòng BangLuong kỳ 2026-08. Với ThucLinh tăng dần của cả kỳ,
+      dùng PERCENTILE_CONT và PERCENTILE_DISC ở mức 0.75.
+      Trả MaNV, ThucLinh, NguongLienTuc, NguongRoiRac theo thứ tự này.
+      Xếp ThucLinh rồi MaNV tăng dần.
+    columns: [MaNV, ThucLinh, NguongLienTuc, NguongRoiRac]
+    ordered: true
+    kind: query
+    answer: |-
+      SELECT MaNV, ThucLinh,
+          PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongLienTuc],
+          PERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY ThucLinh ASC) OVER () AS [NguongRoiRac]
+      FROM BangLuong
+      WHERE KyLuong = '2026-08'
+      ORDER BY ThucLinh ASC, MaNV ASC;
+  - id: 3-17-3
+    title: Hai ngưỡng P75 theo phòng
+    summary: Tính hai ngưỡng của từng phòng trên các dòng lương đã lọc.
+    prompt: >-
+      Lấy các dòng BangLuong kỳ 2026-09. Kết NhanVien theo MaNV và giữ hồ sơ
+      có MaPB hiện lưu là IT hoặc KT. Dùng PERCENTILE_CONT và PERCENTILE_DISC
+      ở mức 0.75 trên ThucLinh tăng dần trong từng MaPB. Giữ một dòng cho mỗi dòng lương.
+      Trả MaPB, MaNV, ThucLinh, NguongLienTuc, NguongRoiRac theo thứ tự này.
+      Xếp MaPB, ThucLinh rồi MaNV tăng dần.
+    columns: [MaPB, MaNV, ThucLinh, NguongLienTuc, NguongRoiRac]
+    ordered: true
+    kind: query
+    answer: |-
+      SELECT nv.MaPB, bl.MaNV, bl.ThucLinh,
+          PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY bl.ThucLinh ASC) OVER (PARTITION BY nv.MaPB) AS [NguongLienTuc],
+          PERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY bl.ThucLinh ASC) OVER (PARTITION BY nv.MaPB) AS [NguongRoiRac]
+      FROM BangLuong AS bl
+      INNER JOIN NhanVien AS nv ON nv.MaNV = bl.MaNV
+      WHERE bl.KyLuong = '2026-09'
+          AND nv.MaPB IN ('IT', 'KT')
+      ORDER BY nv.MaPB ASC, bl.ThucLinh ASC, bl.MaNV ASC;

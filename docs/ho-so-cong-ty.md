@@ -95,7 +95,7 @@ Các nhân vật là giả định, không phải hồ sơ trong bộ mẫu.
 
 | Nhân vật | Là ai | Xuất hiện |
 |---|---|---|
-| Chị Hạnh · Phòng Nhân sự | Người đưa yêu cầu trong mọi bài có tình huống; xưng "chị", gọi người học là "em" | 2.1–2.9, 3.1–3.16, 3.18–3.19, 4.8 |
+| Chị Hạnh · Phòng Nhân sự | Người đưa yêu cầu trong mọi bài có tình huống; xưng "chị", gọi người học là "em" | 2.1–2.9, 3.1–3.19, 4.8 |
 | Người học ("em", "bạn") | Người đọc và lấy dữ liệu từ hệ thống nhân sự cho chị Hạnh; có mã truy cập web hoặc tài khoản SSMS | từ bài 2.1 |
 | Bên IT | Quản trị hệ thống, cấp tên máy chủ và tài khoản, nhập file vào hệ thống, xóa dữ liệu theo yêu cầu | nhắc tới khi cần |
 | Kế toán | Người nhận các danh sách và bảng lương | 2.1 |
@@ -143,6 +143,7 @@ Dữ liệu mẫu có các lỗi cài sẵn. Bài 3.19 dùng các trường hợ
 | 3.14 | Chị Hạnh đối chiếu NgayCongThucTe trên bảng lương tháng 8–9/2026 của NV001, NV032, NV041. NV001 và NV032 mỗi mã có hai dòng với 21 và 19 ngày. NV041 có một dòng tháng 8 với 10 ngày, không có dòng tháng 9 trong phạm vi. So sánh theo các kỳ đã lưu. |
 | 3.15 | Chị Hạnh đọc thực lĩnh kỳ 2026-09 của hồ sơ hiện thuộc IT và KT. Có 16 dòng lương. IT có 9 dòng, tổng 153.745.000 đồng; KT có 7 dòng, tổng 110.206.000 đồng. Chỉ tiêu phòng được lặp cạnh mỗi dòng lương của phòng để đối chiếu. |
 | 3.16 | Chị Hạnh xem ngày trên mọi trạng thái đơn theo tháng TuNgay từ tháng 8 đến 10/2026: tổng 14/20/11, lũy kế 14/34/45, kỳ trước NULL/14/20, chênh lệch NULL/6/-9. Khóa Thang là EOMONTH; không chia ngày qua tháng, không suy ra thực nghỉ hoặc dữ liệu đủ kỳ. LAG lấy dòng có sẵn trước, không tự tạo tháng thiếu; lọc tháng hiển thị sau cửa sổ. |
+| 3.17 | Chị Hạnh đối chiếu thực lĩnh kỳ 2026-09 của NV046, NV017, NV039 và NV035. NV017/NV039 cùng mức 15.693.000 đồng, cùng tỷ lệ tích lũy 0,75 và vị trí tương đối 1/3. Trong mẫu bốn dòng, P75 liên tục là 16.086.250 đồng và P75 rời rạc là 15.693.000 đồng. Chỉ NV035 vượt cả hai ngưỡng của mẫu. |
 | 3.18 | Chị Hạnh xoay tổng ngày trên mọi trạng thái đơn bắt đầu tháng8–10/2026: mỗi tháng một dòng, cột Phép năm/Nghỉ ốm/Việc riêng. Tổng lần lượt12/2/NULL,12/5/3,10/NULL/1. PIVOT chỉ có ba cột nguồn cần thiết; SUM giữ ô thiếu NULL, COUNT khóa đơn cho0. Không phân bổ đơn qua tháng hoặc kết luận thực nghỉ. |
 | 3.19 | Chị Hạnh rà mọi trạng thái theo ba luật: CCCD lặp (1nhóm/2hồ sơ NV015,NV038), email thiếu (NV044/VH và NV045/KD, đềuNULL), hợp đồng đảo thứ tự ngày (HD2025-003/NV029). Kết quả chỉ là dấu hiệu để đối chiếu, không tự sửa/xóa. Ba đề đi từ nhóm ra hồ sơ, giữ phòng có0 và tổng theo mã luật2/2/1; không cộng thành người riêng biệt. |
 | 4.8 | Chị Hạnh thống nhất định nghĩa hồ sơ đang làm: MaNV/HoTen/MaPB/MaCD từ NhanVien, TrangThai Đang làm. Đề xuất view thường dbo.vw_HoSoDangLam; chưa tạo trong DB khóa học. Bài đọc hiểu, hai mẫu copy=false, không giả Result và không có YAML; năm câu ôn thay thực hành tạo đối tượng. |
