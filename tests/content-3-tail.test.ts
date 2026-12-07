@@ -6,6 +6,33 @@ import { seedRows } from './helpers/hrm-seed';
 import { checkFlow, inputPreview, inputSteps } from '../src/lib/run-flow';
 
 const slugs = ['3-8-union-gop-danh-sach', '3-9-subquery'];
+
+it('3.17 keeps the tied salary rows and shows both P75 thresholds in the flow and result', () => {
+  const { body, query, steps, results } = lessonBlocks('3-17-thong-ke-cua-so');
+  const columns = ['MaNV', 'ThucLinh', 'TyLeTichLuy', 'ViTriTuongDoi', 'NguongLienTuc', 'NguongRoiRac'];
+  const rows = [
+    ['NV046', 5830000, 0.25, 0, 16086250, 15693000],
+    ['NV017', 15693000, 0.75, 1 / 3, 16086250, 15693000],
+    ['NV039', 15693000, 0.75, 1 / 3, 16086250, 15693000],
+    ['NV035', 17266000, 1, 1, 16086250, 15693000],
+  ];
+  expect(results).toEqual([{ columns, rows, total: 4 }]);
+  expect(steps.at(-1)?.rows).toEqual(rows);
+  expect(checkFlow(steps, query)).toEqual([]);
+  expect(body.match(/<Sql code=\{\x60([\s\S]*?)\x60\} \/>/)?.[1].replaceAll('\\t', '\t')).toBe(query);
+});
+
+it('3.17 checks period and employee separately before keeping the four payroll rows', () => {
+  const { steps } = lessonBlocks('3-17-thong-ke-cua-so');
+  const { checks } = steps.find(step => step.clause === 'WHERE')!;
+  expect(checks?.rows).toEqual(expect.arrayContaining([
+    ['NV017/2026-09', true, true],
+    ['NV021/2026-09', true, false],
+    ['NV017/2026-08', false, true],
+  ]));
+  expect(checks?.totals).toEqual([43, 7, 4]);
+});
+
 describe('lessons 3.8 and 3.9: full lessons and supported practice', () => {
   it.each(slugs)('%s has full narrative, three self-checks before practice and three query exercises', slug => {
     const lesson = lessonBlocks(slug);

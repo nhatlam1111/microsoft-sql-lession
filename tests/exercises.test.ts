@@ -25,9 +25,9 @@ it('ships 3 exercises for 3.5 and 2 data-change exercises for 6.5', () => {
 
 it('ships three ordered read-only window exercises per newly completed lesson', () => {
   const byLesson = Object.fromEntries(readExerciseFiles().map(f => [f.lesson, f.exercises]));
-  for (const lesson of ['3-14-truy-xuat-dong', '3-15-tong-hop-voi-over']) {
+  for (const lesson of ['3-14-truy-xuat-dong', '3-15-tong-hop-voi-over', '3-17-thong-ke-cua-so']) {
     const idPrefix = lesson.split('-').slice(0, 2).join('-');
-    expect(byLesson[lesson].map(e => [e.id, e.kind, e.ordered])).toEqual(
+    expect(byLesson[lesson]?.map(e => [e.id, e.kind, e.ordered]), lesson).toEqual(
       [1, 2, 3].map(n => [`${idPrefix}-${n}`, 'query', true]),
     );
   }
