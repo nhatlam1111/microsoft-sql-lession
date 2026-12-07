@@ -1,0 +1,69 @@
+{
+  "fingerprint": "c2cffb4f83281eeb4c0f1275048ed7e2422b33c399bd36d4bcd92f5c5307dfdb",
+  "sources": [
+    "scripts/animations/level-three/3-13-ranking-ties.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 550,
+  "files": {
+    "animation.gif": "3972f07e3878252041a2acd44a685ecbdd43d6cfa8443afe83b55b6dabc000cb",
+    "poster.png": "cba79b369928a1faacc4c1382da41c39078a6c5ff01ff94cdaab7dfdba79b2ff",
+    "step-1.png": "cba79b369928a1faacc4c1382da41c39078a6c5ff01ff94cdaab7dfdba79b2ff",
+    "step-2-1.png": "b1dc45762b2a874d0e2c78b37c015fb9acd6e236fb9bf8a65435007c422ca977",
+    "step-2-2.png": "ac14e760a3893ee4c3a7a9051a242759100746e7800a65c313e7d0ff0b40d53b",
+    "step-2-3.png": "fa599afd0a9d46f1cae9880fe973e8d031cb619e87acaa6b1ab1d8a2e8eef22d",
+    "step-2.png": "cdd2e1f0e6fa2fe4e3314e542081a0cdca27acb1c772e653a2e32f9fac14c189",
+    "step-3.png": "317918a30a6d17292dbbec6e7018585c758299054f91f73c22de0b68a9487bbc"
+  },
+  "alt": "Bốn hợp đồng nhận số thứ tự 1, 2, 3, 4. Hai cặp cùng ngày nhận RANK 1, 1, 3, 3 và DENSE_RANK 1, 1, 2, 2. NTILE của bốn dòng lần lượt là 1, 1, 2, 3.",
+  "caption": "Bốn hợp đồng được chọn theo MaHD. Chúng được tính chung. RANK và DENSE_RANK so ngày bắt đầu, còn ROW_NUMBER và NTILE dùng thêm MaHD để phân định vị trí.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "WHERE. WHERE giữ đúng bốn mã hợp đồng. Mỗi ngày trong bảng có hai dòng."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "SELECT. Ngày giảm dần, cùng ngày dùng MaHD. Bốn dòng nhận số 1, 2, 3, 4."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "SELECT. So ngày: hai dòng đầu cùng hạng 1. Vị trí tiếp theo là 3, nên cặp sau cùng hạng 3."
+    },
+    {
+      "step": 1,
+      "file": "step-2-3.png",
+      "alt": "SELECT. Đếm ngày khác nhau: cặp đầu cùng hạng 1, cặp sau cùng hạng 2."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "SELECT. Chia theo vị trí thành 2 + 1 + 1 dòng. Cặp cùng ngày 2023-06-01 vào hai nhóm khác nhau."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "ORDER BY. Bảng trả về vẫn có bốn dòng, xếp ngày giảm dần rồi MaHD giảm dần."
+    }
+  ]
+}

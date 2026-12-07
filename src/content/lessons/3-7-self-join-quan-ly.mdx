@@ -55,9 +55,9 @@ FROM NhanVien AS nv
 LEFT JOIN NhanVien AS ql ON ql.MaNV = nv.MaQuanLy
 ORDER BY nv.MaNV ASC;`} />
 
-Sơ đồ đọc một cấp quản lý theo luồng logic. Mở bước kết để đối chiếu mã ở hai vai trò.
+Hình đọc một cấp quản lý theo luồng logic. Mở bước kết để đối chiếu mã ở hai vai trò.
 
-<RunFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy,
+<AnimatedFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy,
 \tql.HoTen AS [QuanLyTrucTiep]
 FROM NhanVien AS nv
 LEFT JOIN NhanVien AS ql ON ql.MaNV = nv.MaQuanLy
@@ -286,7 +286,7 @@ ORDER BY nv.MaNV ASC;`} steps={[
       4
     ]
   }
-]} />
+]} animation="3-7-self-join" />
 
 `NV001` mang `MaQuanLy = NV005`, nên tên ở cột quản lý lấy từ `ql.HoTen` của hồ sơ `NV005`. Khóa `ql.MaNV` chỉ cho tối đa một cặp với mỗi hồ sơ. `LEFT JOIN` giữ cả `NV004` dù mã quản lý chưa được gán, nên kết quả vẫn có `48` dòng.
 

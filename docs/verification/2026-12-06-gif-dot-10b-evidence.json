@@ -1,0 +1,362 @@
+{
+  "readOnly": true,
+  "originalsSha256": "1363bdada1685badfb6069ea2174c9b195f4b273156a8ce155af9f3d038449a9",
+  "populationSha256": "78b613b48428b5f1bf9f1d8f58621a9362b308c9c6f711a747ab25b236e21964",
+  "scope": {
+    "profiles": 48,
+    "idGroups": 47,
+    "contracts": 55
+  },
+  "duplicateMemberIds": [
+    "NV015",
+    "NV038"
+  ],
+  "units": [
+    {
+      "id": "3-19-duplicate-ids",
+      "originalQuerySha256": "6ea65baeda25c5ba6986739c19333a1932b2d4cf1f1014e32a9cb793ee4d085c",
+      "steps": [
+        {
+          "clause": "FROM",
+          "sha256": "2b7a1ba641ffa81f4f5b9be5d46239a3fc7c770f542b71ed697a4f082828acfe",
+          "columns": [
+            "MaNV",
+            "SoCCCD"
+          ],
+          "count": 48,
+          "verifiedSampleRows": 3,
+          "verifiesOrder": false,
+          "sampleKeys": [
+            "NV015",
+            "NV016",
+            "NV038"
+          ]
+        },
+        {
+          "clause": "GROUP BY",
+          "sha256": "d204f3cc7849c7fff009211984e9b1513acc4cefb29d6faf58dc2a22cb167c51",
+          "columns": [
+            "SoCCCD",
+            "COUNT(*)"
+          ],
+          "count": 47,
+          "verifiedSampleRows": 2,
+          "verifiesOrder": false
+        },
+        {
+          "clause": "HAVING",
+          "sha256": "ac3108589c45863554bcf3fe9f205e91134f8df92e3134ce10107616421b0d85",
+          "columns": [
+            "SoCCCD",
+            "COUNT(*)"
+          ],
+          "count": 1,
+          "verifiedSampleRows": 1,
+          "verifiesOrder": false
+        },
+        {
+          "clause": "SELECT",
+          "sha256": "8672a28cef3030ae0a292d15efb8775b6309bded0234838fa53836d517fb0684",
+          "columns": [
+            "SoCCCD",
+            "SoHoSo"
+          ],
+          "count": 1,
+          "verifiedSampleRows": 1,
+          "verifiesOrder": false
+        },
+        {
+          "clause": "ORDER BY",
+          "sha256": "4b5aeef078ebed43a20eb44f083369280ba6a5035319b3863cd6c71ab2e06845",
+          "columns": [
+            "SoCCCD",
+            "SoHoSo"
+          ],
+          "count": 1,
+          "verifiedSampleRows": 1,
+          "verifiesOrder": true
+        }
+      ],
+      "groupSizeHistogram": {
+        "singleton": 46,
+        "double": 1
+      }
+    },
+    {
+      "id": "3-19-missing-email",
+      "originalQuerySha256": "42bd8d1c00caad416d026547f7747c89c1a626c08e6a09c150d00209d1f1fccb",
+      "steps": [
+        {
+          "clause": "FROM",
+          "sha256": "bd2294162031f79286cc147be838f300be77c89900540bb4cb3909dfc2573aac",
+          "columns": [
+            "MaNV",
+            "MaPB",
+            "Email"
+          ],
+          "count": 48,
+          "verifiedSampleRows": 4,
+          "verifiesOrder": false,
+          "sampleKeys": [
+            "NV043",
+            "NV045",
+            "NV046",
+            "NV044"
+          ]
+        },
+        {
+          "clause": "WHERE",
+          "sha256": "703f092a6c7965452ebc7e446f0272a7b6374b3788b6380a1819541bd63cfebc",
+          "columns": [
+            "MaNV",
+            "MaPB",
+            "Email"
+          ],
+          "count": 2,
+          "verifiedSampleRows": 2,
+          "verifiesOrder": false,
+          "sampleKeys": [
+            "NV045",
+            "NV044"
+          ]
+        },
+        {
+          "clause": "SELECT",
+          "sha256": "703f092a6c7965452ebc7e446f0272a7b6374b3788b6380a1819541bd63cfebc",
+          "columns": [
+            "MaNV",
+            "MaPB",
+            "Email"
+          ],
+          "count": 2,
+          "verifiedSampleRows": 2,
+          "verifiesOrder": false,
+          "sampleKeys": [
+            "NV045",
+            "NV044"
+          ]
+        },
+        {
+          "clause": "ORDER BY",
+          "sha256": "494350bc13586d9b6a911756c4ac5bab8c91e574ab599e532177052419785835",
+          "columns": [
+            "MaNV",
+            "MaPB",
+            "Email"
+          ],
+          "count": 2,
+          "verifiedSampleRows": 2,
+          "verifiesOrder": true,
+          "sampleKeys": [
+            "NV044",
+            "NV045"
+          ]
+        }
+      ],
+      "sourceEmail": {
+        "null": 2,
+        "present": 46
+      }
+    },
+    {
+      "id": "3-19-date-order",
+      "originalQuerySha256": "32b3ee9fdfd7accb5d2cead6e70128047e6d0e26f8a894caabac6827bd0a51a7",
+      "steps": [
+        {
+          "clause": "FROM",
+          "sha256": "a38b79e5f9f2ef6385614ecc6e151d18576561db02afbe636912862dfc690c92",
+          "columns": [
+            "MaHD",
+            "MaNV",
+            "NgayBatDau",
+            "NgayKetThuc"
+          ],
+          "count": 55,
+          "verifiedSampleRows": 3,
+          "verifiesOrder": false,
+          "sampleKeys": [
+            "HD2015-001",
+            "HD2021-001",
+            "HD2025-003"
+          ]
+        },
+        {
+          "clause": "WHERE",
+          "sha256": "8e66cfa0243c6714799a1b78094560d6cb6c5aecda050725164f6aa3f10fc574",
+          "columns": [
+            "MaHD",
+            "MaNV",
+            "NgayBatDau",
+            "NgayKetThuc"
+          ],
+          "count": 1,
+          "verifiedSampleRows": 1,
+          "verifiesOrder": false,
+          "sampleKeys": [
+            "HD2025-003"
+          ]
+        },
+        {
+          "clause": "SELECT",
+          "sha256": "8e66cfa0243c6714799a1b78094560d6cb6c5aecda050725164f6aa3f10fc574",
+          "columns": [
+            "MaHD",
+            "MaNV",
+            "NgayBatDau",
+            "NgayKetThuc"
+          ],
+          "count": 1,
+          "verifiedSampleRows": 1,
+          "verifiesOrder": false,
+          "sampleKeys": [
+            "HD2025-003"
+          ]
+        },
+        {
+          "clause": "ORDER BY",
+          "sha256": "94689917575e5812a71eb8f9570c9ff7bcfd4d7afb48834ad4d9af5aac685d5a",
+          "columns": [
+            "MaHD",
+            "MaNV",
+            "NgayBatDau",
+            "NgayKetThuc"
+          ],
+          "count": 1,
+          "verifiedSampleRows": 1,
+          "verifiesOrder": true,
+          "sampleKeys": [
+            "HD2025-003"
+          ]
+        }
+      ]
+    }
+  ],
+  "emailPredicateChecks": {
+    "orderedKeys": [
+      "NV043",
+      "NV044",
+      "NV045",
+      "NV046"
+    ],
+    "columns": [
+      "IS NULL",
+      "TRIM(Email) = ''",
+      "OR"
+    ],
+    "values": [
+      [
+        false,
+        false,
+        false
+      ],
+      [
+        true,
+        null,
+        true
+      ],
+      [
+        true,
+        null,
+        true
+      ],
+      [
+        false,
+        false,
+        false
+      ]
+    ]
+  },
+  "datePredicateChecks": {
+    "orderedKeys": [
+      "HD2015-001",
+      "HD2021-001",
+      "HD2025-003"
+    ],
+    "values": [
+      null,
+      false,
+      true
+    ]
+  },
+  "verification": {
+    "source": {
+      "comparisonBase": "9d81ff1",
+      "lessonSha256": "9ce7e985b62c423bc376c1a9e6ea9e47db9bb74ba7c951c7e24aa565395f7d6e",
+      "exerciseYamlSha256": "5a097b210bfeb93bc9cec8ef861d89e4a4c499347c6cab2109fbc8374d6c3eb3"
+    },
+    "htmlSha256": "2f855a8bae4ce55b9127fc287b79f07e92253134f78f199b8ce6fc97da1242c6",
+    "localTests": 53,
+    "buildPages": 204,
+    "distribution": {
+      "pages": 286,
+      "links": 4764
+    },
+    "chrome": {
+      "desktopViewportWidth": 1440,
+      "testedSteps": 13,
+      "desktopAutoplay": true,
+      "keyboardStopRestartAndSteps": true,
+      "preservesSiblingPlayback": true,
+      "noJavaScriptTables": true,
+      "reducedMotion": true,
+      "gifLoadErrorAndManualRetry": true,
+      "servedAssetsMatchManifests": true,
+      "narrow": {
+        "viewportWidth": 390,
+        "originalImageWidth": 1080,
+        "flowWidthInPage": 424,
+        "isolatedContentWidth": 366,
+        "nativeTouchCssViewportWidth": 1024,
+        "nativePageHorizontallyReachable": true,
+        "nativeTableKeyVerified": "NV044"
+      }
+    },
+    "decodedAssets": [
+      {
+        "id": "3-19-duplicate-ids",
+        "steps": 5,
+        "stills": 7,
+        "gifSha256": "5f389cd1a596a62ddc905c4f8fe72ae940d445821055d0feed9e61c95f1cf621",
+        "fingerprint": "38859c3d823ce0c9fcdf60fd43268d82ba94642b52874990a4dbb68e83404a32",
+        "pixels": [
+          1080,
+          590
+        ],
+        "frames": 75,
+        "durationMs": 32600,
+        "posterIsOpeningFrame": true,
+        "stepStillsFromDecodedGif": true
+      },
+      {
+        "id": "3-19-missing-email",
+        "steps": 4,
+        "stills": 6,
+        "gifSha256": "049cd99329d6564ef9c9a6b913b54d147262c07e1b67688a0bc38367f76d206c",
+        "fingerprint": "70144147b20d6676adda7fee07a07a2c575dd6e9bebf9c2f34be9479842e9c9f",
+        "pixels": [
+          1080,
+          530
+        ],
+        "frames": 57,
+        "durationMs": 27250,
+        "posterIsOpeningFrame": true,
+        "stepStillsFromDecodedGif": true
+      },
+      {
+        "id": "3-19-date-order",
+        "steps": 4,
+        "stills": 4,
+        "gifSha256": "8717a7ef03c0231662dc43ecfafd8be476bd77118be870068ee66beb96406db4",
+        "fingerprint": "b5fbef750f8d2a2512fdc40c2f3b66f5e3d00fe0ca7bc9f08bbad004cc05257d",
+        "pixels": [
+          1080,
+          483
+        ],
+        "frames": 14,
+        "durationMs": 17350,
+        "posterIsOpeningFrame": true,
+        "stepStillsFromDecodedGif": true
+      }
+    ]
+  }
+}

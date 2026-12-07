@@ -1,12 +1,15 @@
 {
-  "fingerprint": "750fcacb6af420945821a56e796abfcbbea875f151cad91ef47d7c87c7649543",
+  "fingerprint": "5799d66cedec71ae70e76d8fe09368387b0251f928c37e14e0904086eb016791",
   "sources": [
     "scripts/animations/level-three/3-1-aggregate.mts",
-    "scripts/animations/level-three/filter-scenes.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
     "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
     "scripts/animations/level-three/scene.html",
     "scripts/animations/render-level-three.mts",
     "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
@@ -18,15 +21,15 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 760,
   "files": {
-    "animation.gif": "339dab2f5201ededec42a5369da4ab34ce1184b525c049c3738e6b4799abd63a",
-    "poster.png": "22121eb4b61ef6f5c391c9cdda19f673f9edd5ca0cc81dbc427f409943e01232",
-    "step-1.png": "22121eb4b61ef6f5c391c9cdda19f673f9edd5ca0cc81dbc427f409943e01232",
-    "step-2.png": "c66308725b5ae529de1318ae223d0def46003980e0394c7e104722c817fd698a",
-    "step-3-1.png": "7baad00200a6c1e1a3bea724a1da58cbe58a7ec53077c425507efb3d47a00169",
-    "step-3-2.png": "1958384b08f7b1fdf86394ae6c054efc39643c159f3d8a221e099ea6d3b41e61",
-    "step-3.png": "bfaa84cd99e666c409146c23a5934c89086d5efc7a3ae1428f064e410a5c1816"
+    "animation.gif": "368e923146ccc8ad944405942cf329abd38d4d67c204c4faf1510e1ed86cd7e3",
+    "poster.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
+    "step-1.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
+    "step-2.png": "23a86da8d1efd37674d52b81e2c8e36e195b40296bed7ad0bda205f5bb9eea01",
+    "step-3-1.png": "4eb995eb0f717908eb4271f5f127e3bf6a3048fb2bdf37022b33ca8ee9e9eb61",
+    "step-3-2.png": "8b040dd8f2fbb4c7f644605cf8fde0011b7392bb1ac56a54d9a2e32ca3085bbe",
+    "step-3.png": "d2dd1afa1dccdda2e0905906f36222d997c24927810a8836235a63d46479c47e"
   },
   "alt": "Chín đơn đã duyệt bắt đầu tháng 9 được tổng hợp thành một dòng bảy chỉ tiêu; CASE phân biệt đơn từ hai ngày.",
   "caption": "FROM trích 12 trong 20 đơn: chín đơn đạt và ba đơn bị loại. SELECT dùng đủ 9 đơn. Hai cột CASE là giá trị trung gian để minh họa, không có trong kết quả. Bảng kết quả xoay dọc chỉ để dễ đọc.",
@@ -39,7 +42,7 @@
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "WHERE. Chuyển nguyên chín dòng đạt sang kết quả WHERE."
+      "alt": "WHERE. Thu ba dòng trượt. Chín đơn đạt giữ nguyên thứ tự và bốn cột."
     },
     {
       "step": 2,

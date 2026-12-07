@@ -1,0 +1,105 @@
+{
+  "fingerprint": "eb5d7f9a91839528f2d37d0dda271512c4a62469a52b5e195fca75d8be06edf4",
+  "sources": [
+    "scripts/animations/level-three/3-16-running-total.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 740,
+  "files": {
+    "animation.gif": "a658b28463a62b60336fe1b71c50f2584d6cc05c9f6bce0c1a5b49efa9551b16",
+    "poster.png": "1a5c9e3747adc3be8296d641893ddbbd57ca2591e72abb343616fa47c21452e3",
+    "step-1.png": "1a5c9e3747adc3be8296d641893ddbbd57ca2591e72abb343616fa47c21452e3",
+    "step-2-1.png": "24453c06a585ebcd7270d2879dc6752d69bc0123db2b8bd46724e0fba6080370",
+    "step-2-2.png": "157fa3a26bd88859d5e0e114578c09dd82142f31db39aa45ecaf7d8c4efb4b72",
+    "step-2-3.png": "a166d6504da3be947fb3e7d8265ab166c559cbed17277a80ead378fad572bc40",
+    "step-2-4.png": "f37ae432691d47a5bf0b3fce7b4ab3311d6f22d52c288569941b30f64c310336",
+    "step-2-5.png": "c928df4051d556404f736033a35b1c4daab89220a19a0dee65df7944a7a7bc8d",
+    "step-2-6.png": "53ff16e617cef35ebe74c95999be7a31299bbf4457fe512bb20f43d5025d0b05",
+    "step-2.png": "4b2fb62f8c61b4bc9b90189f22e23c8b9813f059436231f75cde9d8ba6f5f295",
+    "step-3.png": "722059f5039d1c5182343adba51b2a372536520dcc4fcfd6576cf682380ad108",
+    "step-4-1.png": "9357e1fed7b8fa9dbffe015bbc80c2d69f019466c734d0bbd63e403f34b40a00",
+    "step-4.png": "6ad458ca14f9b3830d356568c4e63f039a7a4bc81f88664c4a93f92967188f9b",
+    "step-5.png": "4279379dc48325bbdb4fadb9b16c3320217288d00a48f6be9cbca4677fbaa7d4"
+  },
+  "alt": "TongTheoThang có 14, 20, 11. Tại SoSanh, khung mở rộng từ một đến ba dòng cho lũy kế 14, 34, 45. LAG lấy NULL, 14, 20. SELECT ngoài trả chênh lệch NULL, 6, -9.",
+  "caption": "Ba tháng liên tiếp trong ví dụ chính. Theo các ô TongNgay góp vào khung, rồi theo giá trị ở dòng trước sang KyTruoc. Câu ngoài trừ và giữ đủ ba tháng.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. TongTheoThang gom 20 đơn thành ba dòng có tổng 14, 20 và 11."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "CTE. Dòng hiện tại là tháng 8. Hai biên trùng nhau, khung chỉ có 14."
+    },
+    {
+      "step": 1,
+      "file": "step-2-2.png",
+      "alt": "CTE. Dòng hiện tại là tháng 9. Biên đầu vẫn ở tháng 8, khung cộng 14 + 20 = 34."
+    },
+    {
+      "step": 1,
+      "file": "step-2-3.png",
+      "alt": "CTE. Dòng hiện tại là tháng 10. Khung mở thêm tháng 10, cộng 14 + 20 + 11 = 45."
+    },
+    {
+      "step": 1,
+      "file": "step-2-4.png",
+      "alt": "CTE. Tháng 8 đứng đầu. Không có dòng trước nên KyTruoc là NULL."
+    },
+    {
+      "step": 1,
+      "file": "step-2-5.png",
+      "alt": "CTE. Tháng 9 đọc TongNgay = 14 của dòng tháng 8, ngay phía trên."
+    },
+    {
+      "step": 1,
+      "file": "step-2-6.png",
+      "alt": "CTE. Tháng 10 đọc TongNgay = 20 của dòng tháng 9, ngay phía trên."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "CTE. SoSanh bàn giao Thang, TongNgay, LuyKe và KyTruoc trên đủ ba dòng."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "FROM. Câu ngoài đọc SoSanh dưới bí danh ss. Cả bốn cột đi tiếp."
+    },
+    {
+      "step": 3,
+      "file": "step-4-1.png",
+      "alt": "SELECT. Tháng 8 trừ với NULL vẫn ra NULL. Tháng 9 lấy 20 − 14 = 6."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. Tháng 10 lấy 11 − 20 = −9. Chênh lệch âm vì tháng 10 có tổng thấp hơn tháng 9."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. ORDER BY ngoài trình bày tháng 8, 9, 10. Bảng cuối giữ đủ năm cột và ba dòng."
+    }
+  ]
+}

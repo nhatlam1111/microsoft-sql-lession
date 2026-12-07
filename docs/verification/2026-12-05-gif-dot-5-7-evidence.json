@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-05",
+  "scope": "Đợt 5–7, bài 3.4–3.12. Phần giải mã tích hợp có thêm 3.1–3.3.",
+  "localLogs": {
+    "note": "Tệp gốc ở temp chỉ có tại workspace đã chạy kiểm và nằm trong Git ignore.",
+    "files": {
+      "sql5": {
+        "localPath": "temp/gif-dot-5/sql-live.json",
+        "sha256": "5a7111bcdb773f5bb5bcfe9eee8cb7346a88d435a506d2f80af2a2e078e74fa6"
+      },
+      "sql6": {
+        "localPath": "temp/gif-batches-5-7-integration/sql-live-8-9-10.json",
+        "sha256": "23e8a5fc455dd8f104cf5617ce2998e89904258f2ac92ec5fdc2662d70a9b33e"
+      },
+      "sql7": {
+        "localPath": "temp/gif-batches-5-7-integration/sql-live-11-12.json",
+        "sha256": "4e466a8a7184d878e06d15f6964a731b93ffe2acfef2441733babd28de78886c"
+      },
+      "contractExamples": {
+        "localPath": "temp/gif-batches-5-7-integration/derived-examples-live.json",
+        "sha256": "d3afda2e52b27038525424c7cb150f7a02e161aa8d2039b12aac45180c908e23"
+      },
+      "test": {
+        "localPath": "temp/gif-batches-5-7-integration/final-test.log",
+        "sha256": "b6b9858dc3bc74886d81af5519b175df13358c1714e780f547e8532ab62eef86"
+      },
+      "check": {
+        "localPath": "temp/gif-batches-5-7-integration/final-check.log",
+        "sha256": "6d6dfd6645692dff3754bc3a4b1b781dffa58fc2a7d7f85e5fd9a5428b63f5e2"
+      },
+      "build": {
+        "localPath": "temp/gif-batches-5-7-integration/final-build.log",
+        "sha256": "207e0e154421f64d6612377c10fc151ba85547a1a2f301d535ac88951a93236a"
+      },
+      "dist": {
+        "localPath": "temp/gif-batches-5-7-integration/final-dist.log",
+        "sha256": "c1ea1c7d4aa168011699881a09f07046cba0cd8937c64fa4200ca8e5b022a2d1"
+      },
+      "encoded": {
+        "localPath": "temp/gif-batches-5-7-integration/final-encoded.log",
+        "sha256": "6ffeb72dbcc540e9481b7ec04003e61a96f3df11751d65426f3e94add654a438"
+      },
+      "browser": {
+        "localPath": "temp/gif-batches-5-7-integration/browser-4-5-6-7-8-9-10-11-12.json",
+        "sha256": "356718afb9bad4baf1934c0b7593ddcfaeaf7e9501a0a27c15b0420bb7ec89c3"
+      }
+    }
+  },
+  "reproducibleReferences": [
+    "scripts/animations/README.md#dựng-lại-gif-bài-31312",
+    "scripts/animations/README.md#kiểm-sau-khi-dựng",
+    "scripts/animations/level-three/join-scenes.md",
+    "scripts/animations/level-three/branch-scenes.md",
+    "scripts/animations/level-three/intermediate-scenes.md"
+  ],
+  "sql": {
+    "note": "Giữ nguyên câu SELECT chỉ đọc, số dòng và tên cột theo log. Mẫu chỉ giữ số lần xuất hiện của mã minh họa, vài cột mã, chỉ báo NULL hoặc tổng. Không có dòng dữ liệu gốc hay giá trị tên người, địa chỉ liên hệ, lương.",
+    "counts": {
+      "sql5": {
+        "records": 28,
+        "distinctSqlTexts": 23
+      },
+      "sql6": {
+        "records": 21,
+        "distinctSqlTexts": 12
+      },
+      "sql7": {
+        "records": 12,
+        "distinctSqlTexts": 6
+      },
+      "contractExamples": {
+        "records": 1,
+        "distinctSqlTexts": 1
+      }
+    },
+    "logs": {
+      "sql5": [
+        {"label":"contracts-and-dates","sql":"SELECT MaNV, MaHD, LoaiHD, NgayBatDau, NgayKetThuc FROM HopDong WHERE MaNV IN ('NV001','NV021','NV041') ORDER BY MaNV, MaHD;","rowCount":5,"columns":["MaNV","MaHD","LoaiHD","NgayBatDau","NgayKetThuc"],"samples":[{"MaNV":"NV001","occurrences":1,"nullMaHD":0},{"MaNV":"NV021","occurrences":3,"nullMaHD":0}]},
+        {"label":"3-4-inner-join/main","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB,\n\tpb.TenPB\nFROM NhanVien AS nv\nINNER JOIN PhongBan AS pb ON pb.MaPB = nv.MaPB\nORDER BY nv.MaNV ASC;","rowCount":48,"columns":["MaNV","HoTen","MaPB","TenPB"],"samples":[{"MaNV":"NV001","occurrences":1,"MaPB":"KT"},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-4-inner-join/0","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB\nFROM NhanVien AS nv;","rowCount":48,"columns":["MaNV","HoTen","MaPB"],"samples":[{"MaNV":"NV001","occurrences":1,"MaPB":"KT"},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-4-inner-join/1","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB,\n\tpb.TenPB\nFROM NhanVien AS nv\nINNER JOIN PhongBan AS pb ON pb.MaPB = nv.MaPB;","rowCount":48,"columns":["MaNV","HoTen","MaPB","TenPB"],"samples":[{"MaNV":"NV001","occurrences":1,"MaPB":"KT"},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-4-inner-join/2","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB,\n\tpb.TenPB\nFROM NhanVien AS nv\nINNER JOIN PhongBan AS pb ON pb.MaPB = nv.MaPB;","rowCount":48,"columns":["MaNV","HoTen","MaPB","TenPB"],"samples":[{"MaNV":"NV001","occurrences":1,"MaPB":"KT"},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-4-inner-join/3","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB,\n\tpb.TenPB\nFROM NhanVien AS nv\nINNER JOIN PhongBan AS pb ON pb.MaPB = nv.MaPB\nORDER BY nv.MaNV ASC;","rowCount":48,"columns":["MaNV","HoTen","MaPB","TenPB"],"samples":[{"MaNV":"NV001","occurrences":1,"MaPB":"KT"},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-5-left-join/main","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB, nv.NgayVaoLam\nFROM NhanVien AS nv\nLEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\nWHERE hd.MaHD IS NULL\nORDER BY nv.MaNV ASC;","rowCount":2,"columns":["MaNV","HoTen","MaPB","NgayVaoLam"],"samples":[{"MaNV":"NV047","occurrences":1,"MaPB":"NS"},{"MaNV":"NV048","occurrences":1,"MaPB":"IT"}]},
+        {"label":"3-5-left-join/0","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB, nv.NgayVaoLam\nFROM NhanVien AS nv;","rowCount":48,"columns":["MaNV","HoTen","MaPB","NgayVaoLam"],"samples":[{"MaNV":"NV021","occurrences":1,"MaPB":"IT"},{"MaNV":"NV047","occurrences":1,"MaPB":"NS"}]},
+        {"label":"3-5-left-join/1","sql":"SELECT nv.MaNV, nv.HoTen, hd.MaHD,\n\tnv.MaPB, nv.NgayVaoLam\nFROM NhanVien AS nv\nLEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV;","rowCount":57,"columns":["MaNV","HoTen","MaHD","MaPB","NgayVaoLam"],"samples":[{"MaNV":"NV021","occurrences":3,"nullMaHD":0},{"MaNV":"NV047","occurrences":1,"MaPB":"NS","nullMaHD":1}]},
+        {"label":"3-5-left-join/2","sql":"SELECT nv.MaNV, nv.HoTen, hd.MaHD,\n\tnv.MaPB, nv.NgayVaoLam\nFROM NhanVien AS nv\nLEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\nWHERE hd.MaHD IS NULL;","rowCount":2,"columns":["MaNV","HoTen","MaHD","MaPB","NgayVaoLam"],"samples":[{"MaNV":"NV047","occurrences":1,"MaPB":"NS","nullMaHD":1},{"MaNV":"NV048","occurrences":1,"MaPB":"IT","nullMaHD":1}]},
+        {"label":"3-5-left-join/3","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB, nv.NgayVaoLam\nFROM NhanVien AS nv\nLEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\nWHERE hd.MaHD IS NULL;","rowCount":2,"columns":["MaNV","HoTen","MaPB","NgayVaoLam"],"samples":[{"MaNV":"NV047","occurrences":1,"MaPB":"NS"},{"MaNV":"NV048","occurrences":1,"MaPB":"IT"}]},
+        {"label":"3-5-left-join/4","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB, nv.NgayVaoLam\nFROM NhanVien AS nv\nLEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\nWHERE hd.MaHD IS NULL\nORDER BY nv.MaNV ASC;","rowCount":2,"columns":["MaNV","HoTen","MaPB","NgayVaoLam"],"samples":[{"MaNV":"NV047","occurrences":1,"MaPB":"NS"},{"MaNV":"NV048","occurrences":1,"MaPB":"IT"}]},
+        {"label":"3-6-multi-join/main","sql":"SELECT bl.MaNV, nv.HoTen, hd.MaHD,\n\thd.LoaiHD, bl.ThucLinh\nFROM NhanVien AS nv\nINNER JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\n\tAND hd.NgayBatDau <= '20260930'\n\tAND (hd.NgayKetThuc IS NULL OR hd.NgayKetThuc >= '20260930')\nINNER JOIN BangLuong AS bl ON bl.MaNV = nv.MaNV\n\tAND bl.KyLuong = '2026-09'\nORDER BY bl.MaNV ASC, hd.MaHD ASC;","rowCount":43,"columns":["MaNV","HoTen","MaHD","LoaiHD","ThucLinh"],"samples":[{"MaNV":"NV001","occurrences":1,"nullMaHD":0},{"MaNV":"NV021","occurrences":1,"nullMaHD":0}]},
+        {"label":"3-6-multi-join/0","sql":"SELECT nv.MaNV, nv.HoTen\nFROM NhanVien AS nv;","rowCount":48,"columns":["MaNV","HoTen"],"samples":[{"MaNV":"NV001","occurrences":1},{"MaNV":"NV021","occurrences":1}]},
+        {"label":"3-6-multi-join/1","sql":"SELECT nv.MaNV, nv.HoTen, hd.MaHD, hd.LoaiHD,\n\thd.NgayBatDau, hd.NgayKetThuc\nFROM NhanVien AS nv\nINNER JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\n\tAND hd.NgayBatDau <= '20260930'\n\tAND (hd.NgayKetThuc IS NULL OR hd.NgayKetThuc >= '20260930');","rowCount":45,"columns":["MaNV","HoTen","MaHD","LoaiHD","NgayBatDau","NgayKetThuc"],"samples":[{"MaNV":"NV001","occurrences":1,"nullMaHD":0},{"MaNV":"NV021","occurrences":1,"nullMaHD":0}]},
+        {"label":"3-6-multi-join/2","sql":"SELECT bl.MaNV, nv.HoTen, hd.MaHD, hd.LoaiHD,\n\tbl.KyLuong, bl.ThucLinh\nFROM NhanVien AS nv\nINNER JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\n\tAND hd.NgayBatDau <= '20260930'\n\tAND (hd.NgayKetThuc IS NULL OR hd.NgayKetThuc >= '20260930')\nINNER JOIN BangLuong AS bl ON bl.MaNV = nv.MaNV\n\tAND bl.KyLuong = '2026-09';","rowCount":43,"columns":["MaNV","HoTen","MaHD","LoaiHD","KyLuong","ThucLinh"],"samples":[{"MaNV":"NV001","occurrences":1,"nullMaHD":0,"september2026Rows":1},{"MaNV":"NV021","occurrences":1,"nullMaHD":0,"september2026Rows":1}]},
+        {"label":"3-6-multi-join/3","sql":"SELECT bl.MaNV, nv.HoTen, hd.MaHD,\n\thd.LoaiHD, bl.ThucLinh\nFROM NhanVien AS nv\nINNER JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\n\tAND hd.NgayBatDau <= '20260930'\n\tAND (hd.NgayKetThuc IS NULL OR hd.NgayKetThuc >= '20260930')\nINNER JOIN BangLuong AS bl ON bl.MaNV = nv.MaNV\n\tAND bl.KyLuong = '2026-09';","rowCount":43,"columns":["MaNV","HoTen","MaHD","LoaiHD","ThucLinh"],"samples":[{"MaNV":"NV001","occurrences":1,"nullMaHD":0},{"MaNV":"NV021","occurrences":1,"nullMaHD":0}]},
+        {"label":"3-6-multi-join/4","sql":"SELECT bl.MaNV, nv.HoTen, hd.MaHD,\n\thd.LoaiHD, bl.ThucLinh\nFROM NhanVien AS nv\nINNER JOIN HopDong AS hd ON hd.MaNV = nv.MaNV\n\tAND hd.NgayBatDau <= '20260930'\n\tAND (hd.NgayKetThuc IS NULL OR hd.NgayKetThuc >= '20260930')\nINNER JOIN BangLuong AS bl ON bl.MaNV = nv.MaNV\n\tAND bl.KyLuong = '2026-09'\nORDER BY bl.MaNV ASC, hd.MaHD ASC;","rowCount":43,"columns":["MaNV","HoTen","MaHD","LoaiHD","ThucLinh"],"samples":[{"MaNV":"NV001","occurrences":1,"nullMaHD":0},{"MaNV":"NV021","occurrences":1,"nullMaHD":0}]},
+        {"label":"3-7-self-join/main","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy,\n\tql.HoTen AS [QuanLyTrucTiep]\nFROM NhanVien AS nv\nLEFT JOIN NhanVien AS ql ON ql.MaNV = nv.MaQuanLy\nORDER BY nv.MaNV ASC;","rowCount":48,"columns":["MaNV","HoTen","MaQuanLy","QuanLyTrucTiep"],"samples":[{"MaNV":"NV004","occurrences":1,"MaQuanLy":null},{"MaNV":"NV005","occurrences":1,"MaQuanLy":"NV004"}]},
+        {"label":"3-7-self-join/0","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy\nFROM NhanVien AS nv;","rowCount":48,"columns":["MaNV","HoTen","MaQuanLy"],"samples":[{"MaNV":"NV004","occurrences":1,"MaQuanLy":null},{"MaNV":"NV005","occurrences":1,"MaQuanLy":"NV004"}]},
+        {"label":"3-7-self-join/1","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy,\n\tql.MaNV AS [MaNVPhiaQL], ql.HoTen AS [HoTenPhiaQL]\nFROM NhanVien AS nv\nLEFT JOIN NhanVien AS ql ON ql.MaNV = nv.MaQuanLy;","rowCount":48,"columns":["MaNV","HoTen","MaQuanLy","MaNVPhiaQL","HoTenPhiaQL"],"samples":[{"MaNV":"NV004","occurrences":1,"MaQuanLy":null,"MaNVPhiaQL":null},{"MaNV":"NV005","occurrences":1,"MaQuanLy":"NV004","MaNVPhiaQL":"NV004"}]},
+        {"label":"3-7-self-join/2","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy,\n\tql.HoTen AS [QuanLyTrucTiep]\nFROM NhanVien AS nv\nLEFT JOIN NhanVien AS ql ON ql.MaNV = nv.MaQuanLy;","rowCount":48,"columns":["MaNV","HoTen","MaQuanLy","QuanLyTrucTiep"],"samples":[{"MaNV":"NV004","occurrences":1,"MaQuanLy":null},{"MaNV":"NV005","occurrences":1,"MaQuanLy":"NV004"}]},
+        {"label":"3-7-self-join/3","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy,\n\tql.HoTen AS [QuanLyTrucTiep]\nFROM NhanVien AS nv\nLEFT JOIN NhanVien AS ql ON ql.MaNV = nv.MaQuanLy\nORDER BY nv.MaNV ASC;","rowCount":48,"columns":["MaNV","HoTen","MaQuanLy","QuanLyTrucTiep"],"samples":[{"MaNV":"NV004","occurrences":1,"MaQuanLy":null},{"MaNV":"NV005","occurrences":1,"MaQuanLy":"NV004"}]},
+        {"label":"right-catalog","sql":"SELECT MaPB, TenPB FROM PhongBan ORDER BY MaPB;","rowCount":6,"columns":["MaPB","TenPB"],"samples":[{"MaPB":"KT","occurrences":1},{"MaPB":"KD","occurrences":1}]},
+        {"label":"right-contracts","sql":"SELECT MaNV, MaHD FROM HopDong WHERE MaNV IN ('NV021','NV047','NV048') ORDER BY MaNV, MaHD;","rowCount":3,"columns":["MaNV","MaHD"],"samples":[{"MaNV":"NV021","occurrences":3,"nullMaHD":0},{"MaNV":"NV047","occurrences":0,"nullMaHD":0}]},
+        {"label":"right-pay","sql":"SELECT MaNV, KyLuong, ThucLinh FROM BangLuong WHERE MaNV IN ('NV001','NV021','NV041') ORDER BY MaNV, KyLuong;","rowCount":5,"columns":["MaNV","KyLuong","ThucLinh"],"samples":[{"MaNV":"NV001","occurrences":2,"september2026Rows":1},{"MaNV":"NV021","occurrences":2,"september2026Rows":1}]},
+        {"label":"right-manager","sql":"SELECT MaNV, HoTen FROM NhanVien WHERE MaNV IN ('NV001','NV004','NV005') ORDER BY MaNV;","rowCount":3,"columns":["MaNV","HoTen"],"samples":[{"MaNV":"NV004","occurrences":1},{"MaNV":"NV005","occurrences":1}]},
+        {"label":"source-counts","sql":"SELECT (SELECT COUNT(*) FROM PhongBan) AS PhongBan, (SELECT COUNT(*) FROM HopDong) AS HopDong, (SELECT COUNT(*) FROM BangLuong) AS BangLuong;","rowCount":1,"columns":["PhongBan","HopDong","BangLuong"],"samples":[{"PhongBan":6,"HopDong":55,"BangLuong":86}]}
+      ],
+      "sql6": [
+        {"label":"3-8-union/main","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00'\nORDER BY MaNV;","rowCount":41,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":1},{"MaNV":"NV017","occurrences":1}]},
+        {"label":"3-8-union/1 SELECT","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001';","rowCount":9,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":1},{"MaNV":"NV017","occurrences":0}]},
+        {"label":"3-8-union/2 SELECT","sql":"SELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00';","rowCount":76,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":1},{"MaNV":"NV017","occurrences":19}]},
+        {"label":"3-8-union/3 UNION","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00';","rowCount":41,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":1},{"MaNV":"NV017","occurrences":1}]},
+        {"label":"3-8-union/4 ORDER BY","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00'\nORDER BY MaNV;","rowCount":41,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":1},{"MaNV":"NV017","occurrences":1}]},
+        {"label":"3-8-union-all/actual sorted","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION ALL\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00'\nORDER BY MaNV;","rowCount":85,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":2},{"MaNV":"NV017","occurrences":19}]},
+        {"label":"3-8-union-all/actual unsorted","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION ALL\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00';","rowCount":85,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":2},{"MaNV":"NV017","occurrences":19}]},
+        {"label":"3-8-union-all/main","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION ALL\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00'\nORDER BY MaNV;","rowCount":85,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":2},{"MaNV":"NV017","occurrences":19}]},
+        {"label":"3-8-union-all/1 SELECT","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001';","rowCount":9,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":1},{"MaNV":"NV017","occurrences":0}]},
+        {"label":"3-8-union-all/2 SELECT","sql":"SELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00';","rowCount":76,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":1},{"MaNV":"NV017","occurrences":19}]},
+        {"label":"3-8-union-all/3 UNION ALL","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION ALL\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00';","rowCount":85,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":2},{"MaNV":"NV017","occurrences":19}]},
+        {"label":"3-8-union-all/4 ORDER BY","sql":"SELECT MaNV\nFROM DonNghiPhep\nWHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\nUNION ALL\nSELECT MaNV\nFROM ChamCong\nWHERE Ngay >= '20260901' AND Ngay < '20261001'\n\tAND GioVao > '08:00'\nORDER BY MaNV;","rowCount":85,"columns":["MaNV"],"samples":[{"MaNV":"NV005","occurrences":2},{"MaNV":"NV017","occurrences":19}]},
+        {"label":"3-9-subquery-in/main","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB\nFROM NhanVien AS nv\nWHERE nv.MaNV IN (\n\tSELECT dp.MaNV\n\tFROM DonNghiPhep AS dp\n\tWHERE dp.TrangThai = N'Đã duyệt'\n\t\tAND dp.TuNgay >= '20260901' AND dp.TuNgay < '20261001'\n)\nORDER BY nv.MaNV;","rowCount":9,"columns":["MaNV","HoTen","MaPB"],"samples":[{"MaNV":"NV001","occurrences":0},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-9-subquery-in/1 FROM","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB FROM NhanVien AS nv;","rowCount":48,"columns":["MaNV","HoTen","MaPB"],"samples":[{"MaNV":"NV001","occurrences":1,"MaPB":"KT"},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-9-subquery-in/2 WHERE","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB\nFROM NhanVien AS nv\nWHERE nv.MaNV IN (\n\tSELECT dp.MaNV\n\tFROM DonNghiPhep AS dp\n\tWHERE dp.TrangThai = N'Đã duyệt'\n\t\tAND dp.TuNgay >= '20260901' AND dp.TuNgay < '20261001'\n);","rowCount":9,"columns":["MaNV","HoTen","MaPB"],"samples":[{"MaNV":"NV001","occurrences":0},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-9-subquery-in/3 SELECT","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB\nFROM NhanVien AS nv\nWHERE nv.MaNV IN (\n\tSELECT dp.MaNV\n\tFROM DonNghiPhep AS dp\n\tWHERE dp.TrangThai = N'Đã duyệt'\n\t\tAND dp.TuNgay >= '20260901' AND dp.TuNgay < '20261001'\n);","rowCount":9,"columns":["MaNV","HoTen","MaPB"],"samples":[{"MaNV":"NV001","occurrences":0},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-9-subquery-in/4 ORDER BY","sql":"SELECT nv.MaNV, nv.HoTen, nv.MaPB\nFROM NhanVien AS nv\nWHERE nv.MaNV IN (\n\tSELECT dp.MaNV\n\tFROM DonNghiPhep AS dp\n\tWHERE dp.TrangThai = N'Đã duyệt'\n\t\tAND dp.TuNgay >= '20260901' AND dp.TuNgay < '20261001'\n)\nORDER BY nv.MaNV;","rowCount":9,"columns":["MaNV","HoTen","MaPB"],"samples":[{"MaNV":"NV001","occurrences":0},{"MaNV":"NV005","occurrences":1,"MaPB":"KT"}]},
+        {"label":"3-10-scalar-subquery/main","sql":"SELECT nv.MaNV, nv.HoTen,\n\t(\n\t\tSELECT COUNT(hd.MaHD)\n\t\tFROM HopDong AS hd\n\t\tWHERE hd.MaNV = nv.MaNV\n\t) AS [SoHopDong]\nFROM NhanVien AS nv\nORDER BY nv.MaNV;","rowCount":48,"columns":["MaNV","HoTen","SoHopDong"],"samples":[{"MaNV":"NV021","occurrences":1,"SoHopDong":3},{"MaNV":"NV047","occurrences":1,"SoHopDong":0}]},
+        {"label":"3-10-scalar-subquery/1 FROM","sql":"SELECT * FROM NhanVien AS nv;","rowCount":48,"columns":["MaNV","HoTen","GioiTinh","NgaySinh","SoCCCD","Email","NgayVaoLam","NgayNghiViec","MaPB","MaCD","MaQuanLy","TrangThai"],"samples":[{"MaNV":"NV021","occurrences":1,"MaPB":"IT","MaQuanLy":"NV007"},{"MaNV":"NV047","occurrences":1,"MaPB":"NS","MaQuanLy":"NV010"}]},
+        {"label":"3-10-scalar-subquery/2 SELECT","sql":"SELECT nv.MaNV, nv.HoTen,\n\t(\n\t\tSELECT COUNT(hd.MaHD)\n\t\tFROM HopDong AS hd\n\t\tWHERE hd.MaNV = nv.MaNV\n\t) AS [SoHopDong]\nFROM NhanVien AS nv;","rowCount":48,"columns":["MaNV","HoTen","SoHopDong"],"samples":[{"MaNV":"NV021","occurrences":1,"SoHopDong":3},{"MaNV":"NV047","occurrences":1,"SoHopDong":0}]},
+        {"label":"3-10-scalar-subquery/3 ORDER BY","sql":"SELECT nv.MaNV, nv.HoTen,\n\t(\n\t\tSELECT COUNT(hd.MaHD)\n\t\tFROM HopDong AS hd\n\t\tWHERE hd.MaNV = nv.MaNV\n\t) AS [SoHopDong]\nFROM NhanVien AS nv\nORDER BY nv.MaNV;","rowCount":48,"columns":["MaNV","HoTen","SoHopDong"],"samples":[{"MaNV":"NV021","occurrences":1,"SoHopDong":3},{"MaNV":"NV047","occurrences":1,"SoHopDong":0}]}
+      ],
+      "sql7": [
+        {"label":"3-11-derived-table/main","sql":"SELECT t.MaNV, t.SoHopDong\nFROM (\n\tSELECT hd.MaNV, COUNT(hd.MaHD) AS [SoHopDong]\n\tFROM HopDong AS hd\n\tGROUP BY hd.MaNV\n) AS t\nWHERE t.SoHopDong >= 2\nORDER BY t.SoHopDong DESC, t.MaNV ASC;","rowCount":7,"columns":["MaNV","SoHopDong"],"samples":[{"MaNV":"NV004","occurrences":0},{"MaNV":"NV021","occurrences":1,"SoHopDong":3}]},
+        {"label":"3-11-derived-table/1 FROM","sql":"SELECT hd.MaNV, COUNT(hd.MaHD) AS [SoHopDong] FROM HopDong AS hd GROUP BY hd.MaNV;","rowCount":46,"columns":["MaNV","SoHopDong"],"samples":[{"MaNV":"NV004","occurrences":1,"SoHopDong":1},{"MaNV":"NV021","occurrences":1,"SoHopDong":3}]},
+        {"label":"3-11-derived-table/2 WHERE","sql":"SELECT t.MaNV, t.SoHopDong\nFROM (\n\tSELECT hd.MaNV, COUNT(hd.MaHD) AS [SoHopDong]\n\tFROM HopDong AS hd\n\tGROUP BY hd.MaNV\n) AS t\nWHERE t.SoHopDong >= 2;","rowCount":7,"columns":["MaNV","SoHopDong"],"samples":[{"MaNV":"NV004","occurrences":0},{"MaNV":"NV021","occurrences":1,"SoHopDong":3}]},
+        {"label":"3-11-derived-table/3 SELECT","sql":"SELECT t.MaNV, t.SoHopDong\nFROM (\n\tSELECT hd.MaNV, COUNT(hd.MaHD) AS [SoHopDong]\n\tFROM HopDong AS hd\n\tGROUP BY hd.MaNV\n) AS t\nWHERE t.SoHopDong >= 2;","rowCount":7,"columns":["MaNV","SoHopDong"],"samples":[{"MaNV":"NV004","occurrences":0},{"MaNV":"NV021","occurrences":1,"SoHopDong":3}]},
+        {"label":"3-11-derived-table/4 ORDER BY","sql":"SELECT t.MaNV, t.SoHopDong\nFROM (\n\tSELECT hd.MaNV, COUNT(hd.MaHD) AS [SoHopDong]\n\tFROM HopDong AS hd\n\tGROUP BY hd.MaNV\n) AS t\nWHERE t.SoHopDong >= 2\nORDER BY t.SoHopDong DESC, t.MaNV ASC;","rowCount":7,"columns":["MaNV","SoHopDong"],"samples":[{"MaNV":"NV004","occurrences":0},{"MaNV":"NV021","occurrences":1,"SoHopDong":3}]},
+        {"label":"3-12-cte/main","sql":"WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nWHERE tl.TongNgay >= 5\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;","rowCount":2,"columns":["LoaiNghi","TongNgay"],"samples":[{"LoaiNghi":"Phép năm","TongNgay":9},{"LoaiNghi":"Nghỉ ốm","TongNgay":5}]},
+        {"label":"3-12-cte/1 CTE","sql":"WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n)\nSELECT MaDon, LoaiNghi, SoNgay\nFROM DonDaDuyetThang9\nORDER BY MaDon ASC;","rowCount":9,"columns":["MaDon","LoaiNghi","SoNgay"],"samples":[{"LoaiNghi":"Phép năm","orderCount":4,"TongNgay":9},{"LoaiNghi":"Nghỉ ốm","orderCount":3,"TongNgay":5},{"LoaiNghi":"Việc riêng","orderCount":2,"TongNgay":2}]},
+        {"label":"3-12-cte/2 CTE","sql":"WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;","rowCount":3,"columns":["LoaiNghi","TongNgay"],"samples":[{"LoaiNghi":"Phép năm","TongNgay":9},{"LoaiNghi":"Nghỉ ốm","TongNgay":5},{"LoaiNghi":"Việc riêng","TongNgay":2}]},
+        {"label":"3-12-cte/3 FROM","sql":"WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;","rowCount":3,"columns":["LoaiNghi","TongNgay"],"samples":[{"LoaiNghi":"Phép năm","TongNgay":9},{"LoaiNghi":"Nghỉ ốm","TongNgay":5},{"LoaiNghi":"Việc riêng","TongNgay":2}]},
+        {"label":"3-12-cte/4 WHERE","sql":"WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nWHERE tl.TongNgay >= 5\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;","rowCount":2,"columns":["LoaiNghi","TongNgay"],"samples":[{"LoaiNghi":"Phép năm","TongNgay":9},{"LoaiNghi":"Nghỉ ốm","TongNgay":5}]},
+        {"label":"3-12-cte/5 SELECT","sql":"WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nWHERE tl.TongNgay >= 5\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;","rowCount":2,"columns":["LoaiNghi","TongNgay"],"samples":[{"LoaiNghi":"Phép năm","TongNgay":9},{"LoaiNghi":"Nghỉ ốm","TongNgay":5}]},
+        {"label":"3-12-cte/6 ORDER BY","sql":"WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nWHERE tl.TongNgay >= 5\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;","rowCount":2,"columns":["LoaiNghi","TongNgay"],"samples":[{"LoaiNghi":"Phép năm","TongNgay":9},{"LoaiNghi":"Nghỉ ốm","TongNgay":5}]}
+      ],
+      "contractExamples": [
+        {"label":"3-11-derived-table/two-example-groups","sql":"SELECT MaNV, MaHD FROM HopDong WHERE MaNV IN ('NV004','NV021') ORDER BY MaNV, MaHD;","rowCount":4,"columns":["MaNV","MaHD"],"samples":[{"MaNV":"NV004","occurrences":1,"nullMaHD":0},{"MaNV":"NV021","occurrences":3,"nullMaHD":0}]}
+      ]
+    }
+  },
+  "site": {
+    "gates": [
+      {
+        "command": "npm test",
+        "result": {
+          "filesPassed": 72,
+          "testsPassed": 663,
+          "animatedFlowTests": 41
+        },
+        "log": "test"
+      },
+      {
+        "command": "npm run check",
+        "result": {
+          "errors": 0,
+          "warnings": 0,
+          "hints": 9
+        },
+        "log": "check"
+      },
+      {
+        "command": "npm run build",
+        "result": {
+          "pagesBuilt": 204
+        },
+        "log": "build"
+      },
+      {
+        "command": "npm run check:dist",
+        "result": {
+          "pagesChecked": 286,
+          "linksChecked": 4540
+        },
+        "log": "dist"
+      }
+    ],
+    "browser": {
+      "command": "npm run preview -- --port 4322",
+      "log": "browser",
+      "coverage": [
+        "Số figure theo unit, cột, hàng, thứ tự của bảng đầu vào và kết quả, ảnh tải về khớp hash.",
+        "Tự phát, Dừng/Phát lại, Enter/Space, mở từng bước, tắt JavaScript, giảm chuyển động, lỗi tải ảnh và thử lại.",
+        "Hai player của 3.8 điều khiển riêng; bước gộp có hai bảng đầu vào.",
+        "Ở 390 px ảnh gốc giải mã rộng 1080 px; khung tách rộng 366 px. Vùng bài trên trang desktop gốc hiện đo 0 px."
+      ],
+      "pages": [
+        {
+          "slug": "3-4-inner-join-vlookup",
+          "htmlSha256": "14a20e22225b5fb162488ac60cba64aafa084180a91182ea120a713fd0574c35",
+          "units": [
+            {
+              "id": "3-4-inner-join",
+              "steps": 4,
+              "stills": 6,
+              "sha256": "0d9ba774beb826deb5c5eaf1582a754e519739ad291f2aa2a811b5dacfc51085",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-5-left-join",
+          "htmlSha256": "c3bc7399c75130addfa7eb45772433c5b256aa472cb471a74f30cf3442076608",
+          "units": [
+            {
+              "id": "3-5-left-join",
+              "steps": 5,
+              "stills": 9,
+              "sha256": "e93dac603175d2cf2813f5e950ece97e86b0e3ddcf7264b8aeab5964ed5e35ba",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-6-ket-nhieu-bang",
+          "htmlSha256": "6fe3fb1bfb0c957e9807caebbd41f80d2684ed2fd233ab2328201bd6b0608a95",
+          "units": [
+            {
+              "id": "3-6-multi-join",
+              "steps": 5,
+              "stills": 7,
+              "sha256": "b8f3c29a36fe0f37f69edd211e1d820ac54da2afe2a57080126922615958d7fb",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-7-self-join-quan-ly",
+          "htmlSha256": "3c774ff357c89d192c099014d63df8bae27604896067e6c52bcead0319036dbc",
+          "units": [
+            {
+              "id": "3-7-self-join",
+              "steps": 4,
+              "stills": 9,
+              "sha256": "356375cc1ce146bebdab85b68c1cc2f9e538bbc64bf12ebb0c56ce5a096aafe6",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-8-union-gop-danh-sach",
+          "htmlSha256": "1ac8feeb5e82c72ad73da762c7be4f5c86ae390e9a23a865cbd476b77dd1eefa",
+          "units": [
+            {
+              "id": "3-8-union",
+              "steps": 4,
+              "stills": 6,
+              "sha256": "37541c05e0c350211ccf81d51836696d1642648218339a6e66603bc8a9a951c9",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            },
+            {
+              "id": "3-8-union-all",
+              "steps": 4,
+              "stills": 4,
+              "sha256": "b558edb743a0621990e0c6840c66c5e2578e665a7ffc77a91da24de42aa6f2ea",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-9-subquery",
+          "htmlSha256": "51b508ebbd27160fff671fc3cc2c19c977a7df249e2e14f7ccc9f342ec4ea80d",
+          "units": [
+            {
+              "id": "3-9-subquery-in",
+              "steps": 4,
+              "stills": 6,
+              "sha256": "1404d7211e76901bac6b5fa274a4f7c996089d81cb873418b06ee0583e3f3736",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-10-subquery-trong-select",
+          "htmlSha256": "cb7dd8faeb07384cd0bb70164a8fc862536c391308e4612d722c03863dfa6ff0",
+          "units": [
+            {
+              "id": "3-10-scalar-subquery",
+              "steps": 3,
+              "stills": 6,
+              "sha256": "99dbe6f96c99a89671b530658f851f53b83acf87a54708f7533ceda5d2bc324a",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-11-subquery-trong-from",
+          "htmlSha256": "28930185711d1d8fa6d5738ea92f656e363d2d480f740ab3bdc62f539dae10fd",
+          "units": [
+            {
+              "id": "3-11-derived-table",
+              "steps": 4,
+              "stills": 5,
+              "sha256": "4333910d76b6aefbea23016260167fb6295316d35b38640c554e4959c7a99f8a",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        },
+        {
+          "slug": "3-12-cte-tung-buoc",
+          "htmlSha256": "f3de45206728182db41c0c5a43467751680fd14fd2bc781f1f8c5e0f333d238f",
+          "units": [
+            {
+              "id": "3-12-cte",
+              "steps": 6,
+              "stills": 7,
+              "sha256": "39e5dd266e0f138d3490be9194f6ed96cb55a200c50b543d30fd78609a7de4c3",
+              "mobilePageFlowWidth": 0,
+              "mobileIsolatedFlowWidth": 366
+            }
+          ]
+        }
+      ]
+    },
+    "decoded": {
+      "log": "encoded",
+      "coverage": "Pillow giải mã đủ 13 GIF có vòng lặp. Bìa trùng khung đầu, mỗi ảnh tĩnh trùng một khung GIF. Mốc và phạm vi xem 720 px có trong các phiếu cảnh.",
+      "units": {
+        "3-1-aggregate": {
+          "width": 1080,
+          "height": 760,
+          "decodedFrames": 123,
+          "durationMs": 54350,
+          "stepStills": 5,
+          "manifestPath": "public/lesson-animations/3-1-aggregate/manifest.json",
+          "manifestSha256": "ca37a22afe2290848c38716c3933607ae8cd27e47fa803b9d800c7dfedca87ab",
+          "files": {
+            "animation.gif": "368e923146ccc8ad944405942cf329abd38d4d67c204c4faf1510e1ed86cd7e3",
+            "poster.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
+            "step-1.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
+            "step-2.png": "23a86da8d1efd37674d52b81e2c8e36e195b40296bed7ad0bda205f5bb9eea01",
+            "step-3-1.png": "4eb995eb0f717908eb4271f5f127e3bf6a3048fb2bdf37022b33ca8ee9e9eb61",
+            "step-3-2.png": "8b040dd8f2fbb4c7f644605cf8fde0011b7392bb1ac56a54d9a2e32ca3085bbe",
+            "step-3.png": "d2dd1afa1dccdda2e0905906f36222d997c24927810a8836235a63d46479c47e"
+          }
+        },
+        "3-2-group-by": {
+          "width": 1080,
+          "height": 720,
+          "decodedFrames": 129,
+          "durationMs": 46400,
+          "stepStills": 8,
+          "manifestPath": "public/lesson-animations/3-2-group-by/manifest.json",
+          "manifestSha256": "2ccbbcfee833fd6f931ff3a071014dfcd298aac7ca130ca91c2c0a0e81b54eac",
+          "files": {
+            "animation.gif": "3046d0b9e0e8bc2dfafe912843631731fb5bfad73a9c7a00bc4ed5c2b6505c91",
+            "poster.png": "95966b90f4ef2196380b4f56357a9658a562de2e11e8c4f0fa08163816676849",
+            "step-1.png": "95966b90f4ef2196380b4f56357a9658a562de2e11e8c4f0fa08163816676849",
+            "step-2.png": "31e0f230a26806f6e95b3ce94569853f5e4fbe7d51029d0a174875f307fde89d",
+            "step-3.png": "f1a187e31290435720f3c4a4cafdfeb9d8d9407ab86ad14f7312c73298644a2b",
+            "step-4-1.png": "44d3bf4098d70b60accda580eb595249256f1a058cfb1747f3fdaa5be6df13a4",
+            "step-4-2.png": "2db2271bb3deccb79036531690550f0a4e54697659a7c58b4680b4ec0c87ea3d",
+            "step-4-3.png": "8503dce0563756593a8245d88bceee95ee9ce7939d7c5217f5df0e18114a2fdf",
+            "step-4.png": "bdc3d72c945ac213cc5c671b444481f3cdb2025b02fdc07f1227f6ad6bf2bb9d",
+            "step-5.png": "a25d7b16e0033142851154d93897dbfe4133c549a8a3cafd130211c05f08f366"
+          }
+        },
+        "3-3-having": {
+          "width": 1080,
+          "height": 1090,
+          "decodedFrames": 96,
+          "durationMs": 45900,
+          "stepStills": 9,
+          "manifestPath": "public/lesson-animations/3-3-having/manifest.json",
+          "manifestSha256": "7bb44750384cc84cd5f030772f0ea14eaaba378df65fd9f2aea69e4637a1e311",
+          "files": {
+            "animation.gif": "56f1314072f4bf5a99a8c010c643b1ed70a52ae3a74d5855a8be531079a618ee",
+            "poster.png": "f2176bc0b9ccb0641e1caddb36a2e28bafd346de05f8685c1ca27dac4369aaa3",
+            "step-1.png": "4bd7303c6bf271b600a02dd1a1508ed9be1831d77165a8c85190ec9b12a9dfdd",
+            "step-2.png": "28a0e99e9ede63902db069b79cc388daae80ec70f835f79ade6f543c5d973658",
+            "step-3-1.png": "69e80169503c2f4a39c143c3586050f8764effaeed576c7f1a556f3c8e22d354",
+            "step-3-2.png": "25fe9660f5642a59533ef5592bd7d0ac9448c556b9e963e01d84d8ab7bc5a468",
+            "step-3-3.png": "e2bac5083b09218e3137ae5a0f9f52391e18d275bb2658f1e8d7cbd50e90f1e1",
+            "step-3.png": "f0b8bbde3512bb18b8c5ca39a435a9942eda25cdb409bc1363b3b09340b3d180",
+            "step-4.png": "1dc9bdfe291c6ea5fbbad8062c65607c2da2eabbf1f72fdbcaea1ec1c6a0783e",
+            "step-5.png": "2ef1adc95cf7d91de94f698fb25eff6d4d026335bfc04d5c1b1f1645b3d29cd3",
+            "step-6.png": "323ae3aebbc199c0f1ffc8c8011850e051866444b23d7c3f39ebdc19f86d4c77"
+          }
+        },
+        "3-4-inner-join": {
+          "width": 1080,
+          "height": 820,
+          "decodedFrames": 76,
+          "durationMs": 27490,
+          "stepStills": 6,
+          "manifestPath": "public/lesson-animations/3-4-inner-join/manifest.json",
+          "manifestSha256": "9d9d7bae74ea542265a58242892e8f3f30edb6e29c7c2dc3d4564ea84fd38bfc",
+          "files": {
+            "animation.gif": "0d9ba774beb826deb5c5eaf1582a754e519739ad291f2aa2a811b5dacfc51085",
+            "poster.png": "2c1d3db49f9010305f17850d1c5cb04c9cf13fe80473f58dce304d037771c0a5",
+            "step-1.png": "2c1d3db49f9010305f17850d1c5cb04c9cf13fe80473f58dce304d037771c0a5",
+            "step-2-1.png": "085d4623dce7b4ded1daeca47e3c2712572080596982786ce0aa9a6e1e385a30",
+            "step-2-2.png": "26fcfb5db18823e586fb718624e0ebe06da92395018422f8206967860f5db252",
+            "step-2.png": "392ca48b3b83c256e29377e234328347f3c2f6f2a5aac00538ade3ed3d2ff6c2",
+            "step-3.png": "a1b9614140ccc20f854d66a58bdfb6576a9e123d662f5a372688ce3a12cbfd3a",
+            "step-4.png": "73aab55726561db9b63723be4730471d26b23a4276bfdb5d11e4a3142570bddd"
+          }
+        },
+        "3-5-left-join": {
+          "width": 1080,
+          "height": 750,
+          "decodedFrames": 75,
+          "durationMs": 31030,
+          "stepStills": 9,
+          "manifestPath": "public/lesson-animations/3-5-left-join/manifest.json",
+          "manifestSha256": "62ddb8ac497453cf32cfb1840dac149cbedff36f145f0014fda4b83215dc57ef",
+          "files": {
+            "animation.gif": "e93dac603175d2cf2813f5e950ece97e86b0e3ddcf7264b8aeab5964ed5e35ba",
+            "poster.png": "e37f7d3f6f20c7af769e13b530b7cd1d0e56a951c04bef84e3a389b0057833fb",
+            "step-1.png": "e37f7d3f6f20c7af769e13b530b7cd1d0e56a951c04bef84e3a389b0057833fb",
+            "step-2-1.png": "3825e679ad05ad7bb33f585ebe1b86a348baa6b88484bfc4d3d36c043328c91d",
+            "step-2-2.png": "4d38d6abb0970e35aa3dc0e90193e88b01c54ed5822c77bd94217dd36d027cdd",
+            "step-2-3.png": "b22da22be4be5b8a741e2ddcf1b9e0cfcbb6c2148e205b0e4e7e68504880e614",
+            "step-2-4.png": "1a55b7a4ba7010f9fd654b4e72287f8dea219f44deee3db39b6d9f78e889c929",
+            "step-2.png": "d1d9f5a3366f96521d96ece194b48aab99f810cba584ae718780f267be499d49",
+            "step-3.png": "b61d474f97d4168fdf426b320729cbc1fa65229054feddcf686184b486d997ea",
+            "step-4.png": "2abb7571e7bf0063fddc6cf8055af7de5222e60b254b2763c5ead1c2dc315459",
+            "step-5.png": "3527a1e3faecd97ff145aca80fe4d2868489e07e899d4f96c50b7f949b1d4df3"
+          }
+        },
+        "3-6-multi-join": {
+          "width": 1080,
+          "height": 900,
+          "decodedFrames": 74,
+          "durationMs": 29610,
+          "stepStills": 7,
+          "manifestPath": "public/lesson-animations/3-6-multi-join/manifest.json",
+          "manifestSha256": "92e6ec52b3d665b2fea0c525c21ebab55b876acb424ba49bed2281239e4b0746",
+          "files": {
+            "animation.gif": "b8f3c29a36fe0f37f69edd211e1d820ac54da2afe2a57080126922615958d7fb",
+            "poster.png": "3fb5e60b45927ebcad67929aa7dbf8607743972cecb6c55977c6877e8e515520",
+            "step-1.png": "3fb5e60b45927ebcad67929aa7dbf8607743972cecb6c55977c6877e8e515520",
+            "step-2-1.png": "2c6488b63017bd412566259debbf7d3bfa6b1240afa1443ac6ec26571931d889",
+            "step-2.png": "08fc3d8270dffb627583419998243c045be27d8734abaa9e6d0ba559188a88dc",
+            "step-3-1.png": "734c7dab77ddf3066b1f8f7e5fab9d37f5201d6d084aae9721b7079fc7a807c9",
+            "step-3.png": "dd064f6077d32c03aec7ece76709c3b633ca0d6661c90b96879c85532bd8c64d",
+            "step-4.png": "3d6ba5623d456a17ad36ae0c94ddc7ce2c230159a160c09cecc9a21296af38a3",
+            "step-5.png": "687e286dad337510e46d6ac84fd9c3e1bd55e7389ea293f0df710e8c34be2d81"
+          }
+        },
+        "3-7-self-join": {
+          "width": 1080,
+          "height": 720,
+          "decodedFrames": 83,
+          "durationMs": 31170,
+          "stepStills": 9,
+          "manifestPath": "public/lesson-animations/3-7-self-join/manifest.json",
+          "manifestSha256": "50de15f40a2f068d15096519523686e0d21ad80fdc129c6ce3652fadd2a4cc78",
+          "files": {
+            "animation.gif": "356375cc1ce146bebdab85b68c1cc2f9e538bbc64bf12ebb0c56ce5a096aafe6",
+            "poster.png": "b910016365bc71e3d618e59413555152d9e9370394fa8ae4adbcdb95e386238f",
+            "step-1.png": "b910016365bc71e3d618e59413555152d9e9370394fa8ae4adbcdb95e386238f",
+            "step-2-1.png": "5a956e098ae2516de8edf78d1c4126190da4f85b697d9a01359764f2251fbeb3",
+            "step-2-2.png": "dacffd383fa7a10468eeb5bd2f00a6317aab241d0191ada21dba9705b506deaf",
+            "step-2-3.png": "5456b2a3dddfaa6737ba7b24517b258ce1bf119d11508202221e7266d8dca9c4",
+            "step-2-4.png": "5a8c917dfb7a49f9401ceaaad51c4311368ce908ca9438888e9671e3cebdc92f",
+            "step-2.png": "2372157b3ec7ced94df9bcce73d0be209041efe0cdd00b8284cbcedb8b3667bd",
+            "step-3-1.png": "7fef2a8395fd314620499b32188cfa039a81b867aa58510e92e9ce9bc0a2f655",
+            "step-3.png": "d92ca3afd87d5b87709f1c9d570a4836bc6a5cc02627cf1511e9a24f2295f83a",
+            "step-4.png": "b1f1e46c21073716f9972da99770f31c82efe4d28f9ba31786f2dae4f6bcf8d5"
+          }
+        },
+        "3-8-union": {
+          "width": 1080,
+          "height": 720,
+          "decodedFrames": 30,
+          "durationMs": 16150,
+          "stepStills": 6,
+          "manifestPath": "public/lesson-animations/3-8-union/manifest.json",
+          "manifestSha256": "af8c8bfebe63420d629b562a33591d47b6cf306a15faded77ba98d7329f10ecf",
+          "files": {
+            "animation.gif": "37541c05e0c350211ccf81d51836696d1642648218339a6e66603bc8a9a951c9",
+            "poster.png": "41367df1629745a31afb5fb3d4260f97a9a1cea25baf532ad75d71cc3f9a83fc",
+            "step-1.png": "41367df1629745a31afb5fb3d4260f97a9a1cea25baf532ad75d71cc3f9a83fc",
+            "step-2.png": "c18058b415b1cbcbf5765dd32648e8ae901ba59f6249e42c9e2fc673e2f2fe0e",
+            "step-3-1.png": "8fb33895bae9f88d3ed80208e381730d39556687e622e90dfa5e51680ad8f487",
+            "step-3-2.png": "928eb2a5654373b7cdf5f71c6972f5f5b3058a3d8feb4de5257bcc2c295e46e2",
+            "step-3.png": "b2e2ac8429a7afd79617875bf8b3cf9fc80f2941a5f9a114c71bb74b73b5b656",
+            "step-4.png": "3dc5efbe82823533c1942e8daf11ab2087755ef9376b4c32e3eaaa0a8673e034"
+          }
+        },
+        "3-8-union-all": {
+          "width": 1080,
+          "height": 720,
+          "decodedFrames": 21,
+          "durationMs": 12800,
+          "stepStills": 4,
+          "manifestPath": "public/lesson-animations/3-8-union-all/manifest.json",
+          "manifestSha256": "afe22db1b52a711e946ff2a320c546644dbee998c71d20a2afd3284737195b69",
+          "files": {
+            "animation.gif": "b558edb743a0621990e0c6840c66c5e2578e665a7ffc77a91da24de42aa6f2ea",
+            "poster.png": "4093d9ea7ad518d482515f7672c4e0d33c75706aac2685143973194ea77bf6ee",
+            "step-1.png": "4093d9ea7ad518d482515f7672c4e0d33c75706aac2685143973194ea77bf6ee",
+            "step-2.png": "15119263d09ac96832631a4900692fc2e43f4f42b0f70cfc767dd99ae37222db",
+            "step-3.png": "e9f8055ff1ffa1e751d580fa11201993017889ba52e1859603f7f0e0e7f68b23",
+            "step-4.png": "bfd2d2106ffaeb8abe0d85d680af97ce8358171d11a3b2098c82431f8c1c2293"
+          }
+        },
+        "3-9-subquery-in": {
+          "width": 1080,
+          "height": 615,
+          "decodedFrames": 30,
+          "durationMs": 14550,
+          "stepStills": 6,
+          "manifestPath": "public/lesson-animations/3-9-subquery-in/manifest.json",
+          "manifestSha256": "49cc0b9a0044fc29b0a73c1679beb90a621b367c81eb08b0e104a8b6edd0c041",
+          "files": {
+            "animation.gif": "1404d7211e76901bac6b5fa274a4f7c996089d81cb873418b06ee0583e3f3736",
+            "poster.png": "13290ba66185cbcebb3433ef2ee9e230c006deafabfd0d93521796e1a19a0c61",
+            "step-1.png": "13290ba66185cbcebb3433ef2ee9e230c006deafabfd0d93521796e1a19a0c61",
+            "step-2-1.png": "bf77fe73e3eeaf1d5faeb71557d32c1a755ccca75d80bf1a7fafdc0852231299",
+            "step-2-2.png": "e03e9b02dd32d057500de30c3f22b997369b77daf9986438192a5c7475b29063",
+            "step-2.png": "7d3b4dabb645c600d9c407abf0f4daae8c6cb2740c3b9e408aa256fd583b1001",
+            "step-3.png": "f878f3d90211de4678b2c85998c5fd8866fd7f4f9f6afd6cfbbb20f5eac9cab7",
+            "step-4.png": "c630fdfe75d47309ca079dcc57468746abc70a0ecbe30756b0fa0cc56d05315d"
+          }
+        },
+        "3-10-scalar-subquery": {
+          "width": 1080,
+          "height": 550,
+          "decodedFrames": 57,
+          "durationMs": 20050,
+          "stepStills": 6,
+          "manifestPath": "public/lesson-animations/3-10-scalar-subquery/manifest.json",
+          "manifestSha256": "5bc3397c47bda5bd28184230043f1a767bd272de2da79c81eccdd9939a2fa7a0",
+          "files": {
+            "animation.gif": "99dbe6f96c99a89671b530658f851f53b83acf87a54708f7533ceda5d2bc324a",
+            "poster.png": "6b2fb706b3d908cb950356ddd16115d3085214c48dad4721797a54821017695f",
+            "step-1.png": "6b2fb706b3d908cb950356ddd16115d3085214c48dad4721797a54821017695f",
+            "step-2-1.png": "0e864a760db2f9749e0c689d4936b9eae03a9fa56efc1a83ba76328ecaab52f1",
+            "step-2-2.png": "0b49c41f4853c389e56b25735a7f6797451053f67f2d2f25504eb1882eaa67bd",
+            "step-2-3.png": "2fce438549b028f312d571dbb021a97bdc3e68d78c8031ad82616d763b149eea",
+            "step-2.png": "4fcbb7b24b1c06fbc40f15d8d4377246d5fe5a9fbd7330a71a6751be3d716e42",
+            "step-3.png": "0339581850e1c93c62e872945045a91f889cbd9572d8519e10f3236dfc86454a"
+          }
+        },
+        "3-11-derived-table": {
+          "width": 1080,
+          "height": 654,
+          "decodedFrames": 95,
+          "durationMs": 42500,
+          "stepStills": 5,
+          "manifestPath": "public/lesson-animations/3-11-derived-table/manifest.json",
+          "manifestSha256": "6e64c099eec2eef657f58d19413b14c68d75bddb9b2a297066b95c0b0923dd61",
+          "files": {
+            "animation.gif": "4333910d76b6aefbea23016260167fb6295316d35b38640c554e4959c7a99f8a",
+            "poster.png": "f4f163effcd90396725eeef3d6a498ae4d76591af395eac29f68f6199f11b042",
+            "step-1-1.png": "9a6bbe32bbec689b10edb02e669288425ad90ab6be9a745e90894010589ea57a",
+            "step-1.png": "cc4612850fa414fbd433ad1ca62b8ddb0e8744db4096602f03f642c1dad5d53c",
+            "step-2.png": "a9045008246f2d014e2da193b430bf5d5554b5723937b69250cc1bf85a64e890",
+            "step-3.png": "0a325c64c4a7a10d1e22efed2ed24ba72e3fba1fff7093c3a5834849aad8f83c",
+            "step-4.png": "4614a21ee082460482e70d262655c431f14327ddc1c4f8a0d95cb13a0faa3ebd"
+          }
+        },
+        "3-12-cte": {
+          "width": 1080,
+          "height": 862,
+          "decodedFrames": 87,
+          "durationMs": 41850,
+          "stepStills": 7,
+          "manifestPath": "public/lesson-animations/3-12-cte/manifest.json",
+          "manifestSha256": "0ac2f44fa2d1ee9e0b8a87b0a08d06bdc320fabed5bb151315f40f03f7548e58",
+          "files": {
+            "animation.gif": "39e5dd266e0f138d3490be9194f6ed96cb55a200c50b543d30fd78609a7de4c3",
+            "poster.png": "6b0815c04922b2686e61a5528a286509436a27cabb27a6a5477feb32b1557d5f",
+            "step-1.png": "6b0815c04922b2686e61a5528a286509436a27cabb27a6a5477feb32b1557d5f",
+            "step-2-1.png": "f63518ad59e32dd49c7258845792f2d170002449cdfd322cacb2ba6c5ea9549d",
+            "step-2.png": "9ba306bab51f428f613f6c3872c7bf74138aaa5a37b91163e4a45d3b4a4d8235",
+            "step-3.png": "2508121a51fe9411272595a31417cc61198066511cbd53f31d2ac370ae6caaf5",
+            "step-4.png": "9b4b5f340f548198a96cc5ba5b88fb51a58952c4c8efd4ad7b783c8f8f023805",
+            "step-5.png": "bcc987cca306b1e21bb6169d7b84ab793fba2f74e54ed2a978a308cd327638b9",
+            "step-6.png": "d24d89ee544fb3964f477140e9fb49bfa5c567a6118ee2c0a27311b393821660"
+          }
+        }
+      }
+    }
+  }
+}

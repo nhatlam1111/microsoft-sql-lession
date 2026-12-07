@@ -1,0 +1,9 @@
+# Kiểm nhận sửa nhãn phạm vi và cột ngày — đợt 5
+
+**Quan sát nhỏ:** GIF `3-5-left-join` tại 11720 ms, trong nhịp NV047 đang di chuyển, các ô bay che gần hết nhãn phạm vi của bảng kết. Source đặt đúng `Đã có 4 / 5 dòng trong phần trích` cho khoảng chưa tới, nhưng tại khung này người xem không đọc được số; nên giữ nhãn ở vị trí không bị ô chuyển động che. Bốn dòng đã tới vẫn đọc được; không thấy bằng chứng mất thông tin suốt cả nhịp. Ở 9130 ms, nhịp NV048, nhãn `Đã có 3 / 5` hiển thị đúng khi ba dòng đã ở bảng. Hai khung được tự giải mã trực tiếp trong bộ nhớ từ GIF public sau sửa, không dùng các ảnh decoded cũ.
+
+Source `scene.html` dùng `inFlightScope` khi `progress < 1`, trở lại scope đích khi tới; `reveal` giữ ô NULL ẩn cho tới lúc đến. Nhãn của các cảnh 3.4–3.7 trong source mô tả các cặp đang tới hoặc số đã tới, không phát hiện sai số trong source. Chưa tự xem mọi khung chuyển động của mọi unit.
+
+Ảnh xuất 3.6 `step-2-1.png` cho thấy các ngày và tiêu đề cột ngày hiển thị đủ ở kích thước gốc; source mở rộng phần bảng bên phải khi có ít nhất năm cột. Đây chưa phải bằng chứng dễ đọc ở mọi kích thước hay toàn vòng. Bảng so sánh `task-5-fix-2-hashes.txt` do điều phối cung cấp chỉ liệt kê manifest của 3.1–3.3 trong các asset đổi; diff cho thấy fingerprint đổi. Đây là bằng chứng do điều phối cung cấp, reviewer chưa tự đối chiếu bộ file trước/sau.
+
+Bản đã xem: SHA-256 `scene.html` `d58850711495521b690660eb8e65bb2e9189adb914a690e05ef5e33da86c833f`; 3.6 `step-2-1.png` `2c6488b63017bd412566259debbf7d3bfa6b1240afa1443ac6ec26571931d889`; GIF 3.5 theo diff `e93dac603175d2cf2813f5e950ece97e86b0e3ddcf7264b8aeab5964ed5e35ba`. Các ảnh `temp/gif-dot-5/decoded` đã thử không khớp pixel với GIF mới tại ba mốc, nên không dùng làm bằng chứng bản sửa. Không chạy test, SQL/API, UI hay nghiệm thu toàn đợt; report này giới hạn ở sửa muộn được giao.

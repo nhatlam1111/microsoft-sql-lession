@@ -1,7 +1,11 @@
 {
-  "fingerprint": "0ff01b3634b46dc0b7b727e6894fb0f6069c1d5612cee6cf5d41c9e2e39c5d39",
+  "fingerprint": "829f3e46a1af3f12db262db07545ef3e29e95475d0efcef1c9ae7b0a01bc1da2",
   "sources": [
     "scripts/animations/select-scene.html",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/single-table-scene.mjs",
+    "scripts/animations/render-single-table.mts",
     "scripts/animations/render-select.mts",
     "scripts/animations/select-story.ts",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
@@ -17,14 +21,14 @@
   "width": 1080,
   "height": 532,
   "files": {
-    "animation.gif": "a76e668b53103d2124db63ff1121de5db1c4d9cb6c9fd8d6cd345517520b10aa",
-    "from.png": "c1fa94b97d61edda0e1f776d3d1988fbe1740fc32d2b172572dec380549a9920",
-    "select.png": "5ffe3c4d0f127f3d11125835e6085c0d36621340bc8de85262e5eef5e53e88e0",
-    "aliases.png": "eb1cd88c9a91c5a556a13c226d5444bf0494dd1c1d513fbd04c2b0669c9544b1",
-    "poster.png": "c1fa94b97d61edda0e1f776d3d1988fbe1740fc32d2b172572dec380549a9920"
+    "animation.gif": "c532b1149bcbd8b6277f19dce3f27b238e246dba4b737e314cb00c7ef3dd54ac",
+    "from.png": "a61f424143cbb7e1916f8b18d473e80276d194e1c612d20302db009554980ac7",
+    "select.png": "216305470df568de650d2043d1d1a272b43019a422bd56c00e34b2fc4039af75",
+    "aliases.png": "2a935f266e75dea3279e0c2838b6ef868ad562861a5e0930a58cf9e946a9ebca",
+    "poster.png": "a61f424143cbb7e1916f8b18d473e80276d194e1c612d20302db009554980ac7"
   },
   "caption": "Hình trích bốn hồ sơ để theo dõi ba cột từ NhanVien đến danh sách gửi Kế toán.",
-  "alt": "FROM chọn bảng NhanVien. SELECT chuyển ba cột cùng lúc, rồi AS đổi tiêu đề. Kết quả có 48 hồ sơ.",
+  "alt": "FROM chọn bảng NhanVien. SELECT thu GioiTinh, giữ ba cột được chọn rồi đổi tiêu đề bằng AS. Kết quả có 48 hồ sơ.",
   "scenes": [
     {
       "step": 0,
@@ -34,12 +38,12 @@
     {
       "step": 1,
       "file": "select.png",
-      "alt": "MaNV, HoTen và NgayVaoLam đã tới bảng kết quả theo thứ tự viết trong SELECT. Kết quả có 48 hồ sơ."
+      "alt": "Cột GioiTinh đã thu lại. MaNV, HoTen và NgayVaoLam còn theo thứ tự viết trong SELECT. Kết quả có 48 hồ sơ."
     },
     {
       "step": 1,
       "file": "aliases.png",
-      "alt": "AS đặt ba tiêu đề tiếng Việt ở bảng kết quả. Mã, họ tên và ngày vào làm của từng hồ sơ giữ nguyên."
+      "alt": "AS đặt ba tiêu đề tiếng Việt ngay trong bảng. Mã, họ tên và ngày vào làm của từng hồ sơ giữ nguyên."
     }
   ]
 }

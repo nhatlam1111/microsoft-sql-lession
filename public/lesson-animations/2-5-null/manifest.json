@@ -1,49 +1,57 @@
 {
-  "fingerprint": "f3a8a064acffdd217fa49e398ca1ce723468109b241086413c9915dab13e40f2",
+  "fingerprint": "15d07b483e387cb697dcd7a80cb3272a0429f0d555b8ebdd1d4533b22d66950c",
   "sources": [
-    "scripts/animations/select.css",
-    "scripts/animations/render-flow.mts",
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
     "scripts/animations/storyboard.mts",
     "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
     "src/lib/run-flow.ts",
-    "scripts/animations/sheet_to_gif.py",
+    "src/lib/sql-guard.ts",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/render-null.mts"
   ],
   "width": 1080,
-  "height": 720,
+  "height": 650,
   "files": {
-    "animation.gif": "4c364df5c3c12d5ba938920fb8504bdc558136ff7175b1f85fcd6e31aa0593b3",
-    "poster.png": "e0b220aa43b33e7674dcc2420ad5208e0810808a7fb1bd08aaf74d692948aaec",
-    "from.png": "2ef1eb00402279cd60357d631afa09eb1e56c2f6ada23df2a6b684d561994d00",
-    "where.png": "3a3ee6a7744423aa5cd9e1f05ae8a7a03dd51efb11f962f305fff1db650f8eaa",
-    "select.png": "b47066df74491f7c7bd905a9ac242de1dbe3bc77298771f75388e02b95eacae6",
-    "order.png": "90156bce607d64fae8e4b1702337ae2c46ae5da74d2fbb99bd5612237a352b55"
+    "animation.gif": "2bdd151cc1cb69d849efd656335841b85e5635015f59f641c46aaeba466648a1",
+    "from.png": "2b145010f4419b107f85a5a0b49fba583f1f2b016071573dd323eb9662b95506",
+    "where.png": "bab61babace30e4228849d932ba54298dd81cf44612426967d469ea5c01bd057",
+    "select.png": "a8370acbae699e6415bcee1df6557342c3fa4763d9508dfd04f87714d5ba8d03",
+    "order.png": "71c45a9bf4164beba2215949835b512824424ac3e50d91b04a94ed50585404cd",
+    "poster.png": "2b145010f4419b107f85a5a0b49fba583f1f2b016071573dd323eb9662b95506"
   },
-  "caption": "Minh họa xử lý logic. Bảng trái là đầu vào của bước đang xem. Số dòng và cột trích được ghi ở mỗi bảng.",
-  "alt": "Minh họa FROM → WHERE → SELECT → ORDER BY. WHERE giữ các dòng minh họa NV044, NV008. Kết quả có 8 dòng.",
+  "caption": "Hình trích bốn hồ sơ. Bảng cho thấy hai điều kiện WHERE và cột Email kết quả do COALESCE tạo trên từng hồ sơ.",
+  "alt": "NV033 và NV045 bị lọc. NV044 nhận (chưa có), NV008 giữ email. Kết quả toàn bộ có 8 hồ sơ.",
   "scenes": [
     {
       "step": 0,
       "file": "from.png",
-      "alt": "Lấy bảng nhân viên làm nguồn. Bảng nguồn còn đầy đủ dòng và cột."
+      "alt": "Bảng NhanVien. Hình trích 4 hồ sơ và 5 cột."
     },
     {
       "step": 1,
       "file": "where.png",
-      "alt": "Giữ hồ sơ phòng VH chưa có ngày nghỉ việc. Giữ 8 trong 48 dòng. Các cột giữ nguyên."
+      "alt": "WHERE giữ NV044 và NV008 trong phần trích, đủ năm cột đầu vào."
     },
     {
       "step": 2,
       "file": "select.png",
-      "alt": "Chọn ba cột và ghi nhãn ở email còn thiếu. AS đặt tiêu đề cột. Các giá trị giữ nguyên."
+      "alt": "COALESCE đặt (chưa có) cho NV044. NV008 giữ email. SELECT có ba cột."
     },
     {
       "step": 3,
       "file": "order.png",
-      "alt": "Xếp kết quả theo mã tăng dần. Xếp tại chỗ theo Mã nhân viên tăng dần. Vẫn 8 dòng. Chỉ thứ tự dòng thay đổi."
+      "alt": "ORDER BY xếp mã tăng dần. Kết quả toàn bộ vẫn có 8 hồ sơ."
     }
   ]
 }

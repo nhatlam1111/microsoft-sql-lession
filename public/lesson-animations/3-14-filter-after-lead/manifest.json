@@ -1,0 +1,51 @@
+{
+  "fingerprint": "aa2ce1bd1e5f88f0e72cdb65fe530beacefca23b305596957d6d9f26ce5d86a7",
+  "sources": [
+    "scripts/animations/level-three/3-14-filter-after-lead.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 675,
+  "files": {
+    "animation.gif": "fe968877e4fa39026e8044109ccd6d81914fce98378bc13d9654ab745b788d01",
+    "poster.png": "e1c1612f3b84ba4480ccf7dec02eabaa5a8b19032ea03f91e43cd849e8ad62e1",
+    "step-1.png": "9a2ffc72359e6b104ec1438365f1cff172f4cc757ee4959d6d50a9f4bd1d86c0",
+    "step-2.png": "e163ec029f79c6c7e50b3bc06af4633f239f59577a6caaf458fdd603087fbba4",
+    "step-3.png": "50e716a37377654f8542498cf69f155717c34cacdbf0461f0e30abe74f9d815f"
+  },
+  "alt": "CTE giữ năm dòng của cả hai kỳ. LEAD sao chép 19 từ tháng 9 về ô kỳ sau của tháng 8 cho NV001 và NV032. WHERE ngoài loại tháng 9, hai ô 19 và ô NULL của NV041 vẫn giữ nguyên.",
+  "caption": "Câu trong tính LEAD với cả hai kỳ. Câu ngoài chỉ hiện ba dòng tháng 8. Ô CongKySau của NV001 vẫn bằng 19 dù dòng tháng 9 không còn trong bảng cuối.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. LEAD đưa 19 từ tháng 9 về ô kỳ sau của tháng 8. NV041 nhận NULL vì thiếu dòng sau."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Thu hai dòng tháng 9. Ô CongKySau của NV001 tháng 8 vẫn là 19."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "ORDER BY. Kết quả có ba dòng tháng 8. NV001 và NV032 đều giữ 19 ở CongKySau."
+    }
+  ]
+}

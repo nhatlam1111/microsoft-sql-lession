@@ -48,9 +48,9 @@ WHERE bl.KyLuong = '2026-09'
 \tAND nv.MaPB IN ('IT', 'KT')
 ORDER BY nv.MaPB ASC, bl.MaNV ASC;`} />
 
-Sơ đồ đọc từ dòng lương đến phòng hiện lưu. Mở bước `SELECT` để thấy tổng và số dòng của phòng được đặt vào báo cáo như thế nào.
+Theo dõi `NV007` từ dòng lương đến hai chỉ tiêu của phòng `IT`. Ở bước `SELECT`, cả chín khoản thực lĩnh của phòng tham gia phép cộng và cả chín dòng tham gia phép đếm.
 
-<RunFlow query={`SELECT nv.MaPB, bl.MaNV, bl.ThucLinh,
+<AnimatedFlow query={`SELECT nv.MaPB, bl.MaNV, bl.ThucLinh,
 \tSUM(bl.ThucLinh) OVER (PARTITION BY nv.MaPB) AS [TongThucLinhPhong],
 \tCOUNT(*) OVER (PARTITION BY nv.MaPB) AS [SoDongLuongPhong]
 FROM BangLuong AS bl
@@ -95,6 +95,16 @@ ORDER BY nv.MaPB ASC, bl.MaNV ASC;`} steps={[
       "MaPB",
       "MaNV",
       "KyLuong"
+    ],
+    "examples": [
+      {
+        "title": "Đối chiếu với NhanVien theo MaNV",
+        "note": "Trích ba hồ sơ tương ứng với các dòng lương đang theo dõi.",
+        "table": {
+          "columns": ["MaNV", "MaPB"],
+          "rows": [["NV001","KT"],["NV004","BGD"],["NV007","IT"]]
+        }
+      }
     ]
   },
   {
@@ -206,7 +216,7 @@ ORDER BY nv.MaPB ASC, bl.MaNV ASC;`} steps={[
     "rows": [["IT","NV007",29910000,153745000,9],["IT","NV011",22350000,153745000,9],["IT","NV017",15693000,153745000,9],["IT","NV021",16457000,153745000,9],["IT","NV029",14848000,153745000,9],["IT","NV035",17266000,153745000,9],["IT","NV039",15693000,153745000,9],["IT","NV043",15698000,153745000,9],["IT","NV046",5830000,153745000,9],["KT","NV001",13285000,110206000,7]],
     "total": 16
   }
-]} />
+]} animation="3-15-window-aggregate" />
 
 Mỗi dòng lương khớp một hồ sơ theo mã. Bộ lọc giữ `9` dòng của `IT` và `7` dòng của `KT`. Dòng `NV007` vẫn giữ thực lĩnh riêng `29910000` đồng, đồng thời nhận tổng `153745000` đồng và số `9` từ toàn nhóm `IT`. Với `GROUP BY` trên cùng phạm vi, kết quả sẽ có `2` dòng. Phép tính qua `OVER` vẫn trả đủ `16` dòng.
 

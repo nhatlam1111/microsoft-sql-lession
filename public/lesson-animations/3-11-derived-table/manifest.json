@@ -1,0 +1,63 @@
+{
+  "fingerprint": "9dcbb9babe643cbd28913d2d3adaaf350a7143bbb3b73924bfef1b31d22317a4",
+  "sources": [
+    "scripts/animations/level-three/3-11-derived-table.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 654,
+  "files": {
+    "animation.gif": "4333910d76b6aefbea23016260167fb6295316d35b38640c554e4959c7a99f8a",
+    "poster.png": "f4f163effcd90396725eeef3d6a498ae4d76591af395eac29f68f6199f11b042",
+    "step-1-1.png": "9a6bbe32bbec689b10edb02e669288425ad90ab6be9a745e90894010589ea57a",
+    "step-1.png": "cc4612850fa414fbd433ad1ca62b8ddb0e8744db4096602f03f642c1dad5d53c",
+    "step-2.png": "a9045008246f2d014e2da193b430bf5d5554b5723937b69250cc1bf85a64e890",
+    "step-3.png": "0a325c64c4a7a10d1e22efed2ed24ba72e3fba1fff7093c3a5834849aad8f83c",
+    "step-4.png": "4614a21ee082460482e70d262655c431f14327ddc1c4f8a0d95cb13a0faa3ebd"
+  },
+  "alt": "Ba hợp đồng của NV021 và một hợp đồng của NV004 được gom theo mã. Câu ngoài đọc hai cột của t, giữ NV021 có 3 và loại NV004 có 1, rồi sắp đủ 7 mã.",
+  "caption": "Bốn hợp đồng minh họa đủ hai nhóm mẫu trong 55 hợp đồng. Nguồn t có 46 mã, câu ngoài giữ 7 mã. Thứ tự trước ORDER BY dùng để minh họa.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1-1.png",
+      "alt": "FROM. Chèn dòng đếm vào từng nhóm. NV021 có 3, NV004 có 1."
+    },
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Hiện thêm ba mã trong 46 mã của t để minh họa phép lọc."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Hiện thêm ba mã đạt ngoài phần trích, đủ 7 mã qua WHERE."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. Câu ngoài lấy đúng hai cột mà t xuất ra."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Hai mã có 3 hợp đồng đứng trước năm mã có 2."
+    }
+  ]
+}

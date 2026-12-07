@@ -76,9 +76,9 @@ FROM TongTheoLoai AS tl
 WHERE tl.TongNgay >= 5
 ORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;`} />
 
-Sơ đồ biểu diễn **luồng dữ liệu logic**, không phải thứ tự thực thi vật lý. Mở hai thẻ CTE để xem đầu vào, phép xử lý và kết quả của từng khối.
+Minh họa cho thấy mỗi bước lấy dữ liệu từ đâu trong **luồng logic**. SQL Server tự chọn cách thực thi. Mở **Xem từng bước** để đối chiếu đầu vào và kết quả của từng CTE.
 
-<RunFlow query={`WITH DonDaDuyetThang9 AS (
+<AnimatedFlow query={`WITH DonDaDuyetThang9 AS (
 \tSELECT MaDon, LoaiNghi, SoNgay
 \tFROM DonNghiPhep
 \tWHERE TrangThai = N'Đã duyệt'
@@ -238,7 +238,7 @@ ORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;`} steps={[
     ],
     "total": 2
   }
-]} note="Mũi tên cho biết bước sau lấy dữ liệu từ đâu. SQL Server tự chọn cách thực thi." />
+]} animation="3-12-cte" />
 
 `DonDaDuyetThang9` lọc còn `9` đơn; `TongTheoLoai` cộng thành `3` dòng theo loại nghỉ; câu ngoài giữ `2` loại có tổng từ năm ngày. Ngưỡng được xét trên dòng tổng, không phải trên từng đơn ban đầu.
 
@@ -258,7 +258,7 @@ Khi cần đếm dòng trong mỗi nhóm thay vì cộng ngày, dùng `COUNT(*)`
 FROM DonDaDuyetThang9
 ORDER BY MaDon ASC;`} copy={false} />
 
-Kết quả là `9` đơn. Để xem cả `3` tổng trước khi lọc, giữ hai định nghĩa và bỏ điều kiện `WHERE tl.TongNgay >= 5` ở câu ngoài. Khi kiểm riêng vài mã, đặt `WHERE` với `IN` trong `SELECT` cuối như bài 2.3, dùng cột mã mà CTE xuất ra.
+Đối chiếu `9` đơn theo mã với bảng **Kết quả** của bước 1 (`DonDaDuyetThang9`) trong **Xem từng bước**. Để xem cả `3` tổng trước khi lọc, giữ hai định nghĩa và bỏ điều kiện `WHERE tl.TongNgay >= 5` ở câu ngoài. Khi kiểm riêng vài mã, đặt `WHERE` với `IN` trong `SELECT` cuối như bài 2.3, dùng cột mã mà CTE xuất ra.
 
 Nếu cần một CTE chuyên lọc ngưỡng, cho CTE đầu thực hiện cả việc chọn đơn và tổng hợp để xuất `LoaiNghi` cùng `TongNgay`. CTE thứ hai đọc hai cột đó từ CTE đầu và lọc theo `TongNgay`. Câu cuối đọc CTE thứ hai để chọn cột và sắp xếp.
 

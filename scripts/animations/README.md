@@ -2,18 +2,18 @@
 
 ## Prompt giao việc
 
-Dùng chung cho Sol và Terra. Điền phần trong ngoặc vuông, chọn một bài mẫu gần nhất với thao tác cần minh họa.
+Dùng chung cho Codex và Claude. Điền phần trong ngoặc vuông và chọn phiếu cảnh gần nhất với thao tác cần minh họa.
 
 ~~~text
-Dùng course-author. [Thêm/Sửa] GIF bài [số bài, slug hoặc đường dẫn MDX].
-Mẫu: [2.1 để theo dõi cột / 2.2 để theo dõi dòng / đường dẫn mẫu khác].
+Dùng sql-course-gif. Nếu sửa MDX, dùng thêm course-author. [Thêm/Sửa] GIF bài [số bài, slug hoặc đường dẫn MDX].
+Mẫu: [phiếu cảnh một bảng trong references/authoring.md của sql-course-gif / đường dẫn mẫu khác].
 Cần nhìn thấy: [dòng/cột/nhóm nào, đi từ đâu đến đâu hoặc đổi ra sao, vì điều kiện nào].
 Phạm vi sửa: [chỉ GIF / GIF và chèn vào bài].
 Giữ nguyên SQL, dữ liệu bước, bài tập và component chung trừ phần được giao.
 
 Đọc query/steps của bài, nguồn dựng mẫu và các mục quy ước mà docs/bien-soan.md chỉ cho ảnh động. Dùng lại renderer/theme/font/sprite/encoder phù hợp. Trước khi dựng, kiểm Python đã chọn import được Pillow và Chrome dùng được.
 
-Lần một dòng/cột/nhóm từ nguồn tới kết quả. Chốt một dòng kịch bản: trước → đang biến đổi → sau, kèm số tổng, phần trích và cảnh giữ để đọc. Vẽ SQL, chữ và dữ liệu bằng mã từ query/steps. Với thao tác chuyển dữ liệu, khung giữa phải thấy phần dữ liệu đang di chuyển hoặc biến đổi; đích chỉ hiện phần đó khi thao tác hoàn tất. Đổi nhãn bước hoặc bật/tắt cả bảng chưa đạt.
+Lần một dòng/cột/nhóm từ nguồn tới kết quả. Ghi trạng thái trước, giữa và sau cùng số tổng, phần trích và cảnh giữ để đọc. Vẽ SQL, chữ và dữ liệu bằng mã từ query/steps. Khi biến đổi trên một bảng, giữ vị trí bảng để thấy phần dữ liệu đang thay đổi. Nếu chuyển giữa hai vùng, khung giữa phải thấy dữ liệu trên đường đi và chỉ hiện dữ liệu ở đích khi chuyển xong.
 
 Dựng GIF, ảnh bìa, ảnh tĩnh và manifest bằng lệnh của bài. Giải mã GIF đã xuất, ghép một ảnh gồm khung trước/giữa/sau cho các thao tác đã sửa. Kiểm hình ở 720 px và chế độ màn hẹp theo quy ước. Nếu có lỗi, sửa phần liên quan rồi kiểm lại.
 
@@ -22,7 +22,9 @@ Dùng lại bằng chứng khớp phiên bản và chỉ chạy kiểm, review t
 
 Ví dụ điền dòng «Cần nhìn thấy» cho bài 2.2.
 
-> NV001 mã KT bị loại. NV002, NV003, NV020 mã KD lần lượt trượt sang phải. SELECT thu cột GioiTinh và giữ nguyên các dòng.
+> Dòng NV001 mã KT bị gạch rồi mờ dần, ba dòng KD dồn lên trên trong cùng bảng. SELECT thu cột GioiTinh rồi đổi bí danh bốn tiêu đề.
+
+Khi thêm hoặc sửa cảnh, áp dụng [quy ước §2.6a](../../docs/quy-uoc.md#26a-ảnh-động-và-hình-tĩnh-theo-bước-thí-điểm-bài-21). Các mục dựng lại bên dưới mô tả cách các renderer hiện có xuất tài nguyên của từng bài.
 
 ## Dựng lại GIF bài 2.1–2.9
 
@@ -40,27 +42,37 @@ Cần Node 24+, Chrome, Python có Pillow và các dependency của repo. Chạy
 | 2.8 | `npm run render:dates-gif` |
 | 2.9 | `npm run render:case-gif` |
 
-`PYTHON` chọn executable Python. `CHROME_CHANNEL` mặc định là `chrome`. Bộ dựng đọc `query` và `steps` trong MDX, đối chiếu SQL hiển thị và gọi `checkFlow`. Khi SQL hoặc mẫu dữ liệu đổi, kiểm lại `select-scene.html` cho bài 2.1, `where-scene.html` cho bài 2.2, `conditions-scene.html` cho bài 2.3, `order-top-story.mts` và `order-top-scene.html` cho bài 2.4. Các bài 2.5–2.9 dùng `storyboard.mts`.
+`PYTHON` chọn executable Python. `CHROME_CHANNEL` mặc định là `chrome`. Bộ dựng đọc `query` và `steps` trong MDX, đối chiếu SQL hiển thị và gọi `checkFlow`. Các bài 2.1–2.3 dùng `single-table-scene.mjs` và `single-table-scene.css`. Các bài 2.4–2.9 dùng HTML `order-top-scene.html`, `table-flow-scene.mjs` và bộ dựng `render-table-flow.mts`.
 
-Bài 2.1 dựng từ `select-scene.html` ở 1080 × 532. Ba cột sáng lên và trượt cùng lúc vào vị trí theo danh sách `SELECT`. Khi các cột đã tới, `AS` đổi tiêu đề tại đích và hiện chồng tên cũ với bí danh lúc chuyển. GIF giữ danh sách gửi Kế toán để đọc trước khi lặp. Lệnh dựng lấy bìa và ảnh tĩnh từ các khung đã mã hóa trong GIF.
+Để xuất thử, thêm `-- <thư-mục-đích>` vào bất kỳ lệnh npm nào ở trên. Ví dụ, `npm run render:select-gif -- temp/gif-preview/2-1-select` xuất GIF, ảnh tĩnh và manifest vào thư mục đã chọn.
 
-Bài 2.2 dựng từ `where-scene.html` ở 1080 × 540. `WHERE` đánh dấu ô `MaPB` rồi chuyển từng dòng đạt sang bảng bên phải. `SELECT` chuyển bốn cột từ các dòng đã lọc cùng lúc và `AS` đổi tiêu đề khi các cột đã tới đích. Bìa và ba ảnh tĩnh lấy từ GIF đã mã hóa.
+Trong ba cảnh dùng chung, tiêu đề và gốc bảng giữ nguyên qua các thao tác. `SELECT` làm mờ và thu `GioiTinh`, giữ thứ tự cột theo danh sách chọn, rồi đổi chữ tiêu đề bằng `AS`. Bìa lấy từ khung mở đầu đã mã hóa. Các ảnh sau WHERE, SELECT và AS lấy từ khung đã ổn định của trạng thái tương ứng trên timeline, kể cả sau khi đổi thời lượng. Khi sửa nguồn dùng chung, chạy lại cả ba lệnh `render:select-gif`, `render:where-gif` và `render:conditions-gif` để cập nhật fingerprint.
 
-Bài 2.3 dựng từ `conditions-scene.html` ở 1080 × 580. Với mỗi hồ sơ, `WHERE` cho thấy kết quả kiểm mã phòng và ngày rồi ghép bằng `AND`. Dòng đạt mới chuyển sang phải. `SELECT` chuyển bốn cột cùng lúc rồi đổi tiêu đề tại đích. Bìa và ba ảnh tĩnh lấy từ GIF đã mã hóa.
+| Bài | Nguồn HTML | Nhịp đọc và chuyển động |
+|---|---|---|
+| 2.1 | `select-scene.html` · 1080 × 532 | Giữ bốn hồ sơ qua FROM, thu `GioiTinh`, dừng ở tên cột nguồn rồi đổi sang ba bí danh tiếng Việt. |
+| 2.2 | `where-scene.html` · 1080 × 540 | Đánh dấu ba dòng KD và gạch NV001 mã KT. Thu NV001 và dồn ba dòng còn lại lên. NV020 giữ nguyên trạng thái `Đã nghỉ`. |
+| 2.3 | `conditions-scene.html` · 1080 × 580 | Đọc kết quả kiểm từng điều kiện trên từng hồ sơ, rồi thu NV002 sai ngày và NV030 sai phòng. NV003 và NV043 đạt cả hai. |
 
-Bài 2.4 dùng khung 1080 × 680. Mẫu gồm sáu hồ sơ đầu sau `ORDER BY` và một hồ sơ đã nghỉ. `WHERE` xét từng ô `TrangThai` rồi chuyển từng dòng đạt. `SELECT` chuyển bốn cột theo tên nguồn trong cùng một nhịp, sau đó `AS` đổi tiêu đề tại đích. `ORDER BY` dịch nguyên dòng theo chiều dọc. Bảng bên phải minh họa giả định trùng ngày giữa `NV040` và `NV044`. Cảnh cuối dùng ngày trong dữ liệu bài, kẻ vạch sau `NV044` và chuyển cả khối năm dòng trên vạch.
+Chạy `node scripts/animations/check-single-table-scene.mts` để kiểm hình học trước, giữa và sau thao tác, điểm nối giữa WHERE và SELECT, cùng dữ liệu và tiêu đề cuối.
 
-Các bài 2.5–2.9 dùng khung 1080 × 720, cùng bố cục với các bài 2.2–2.4. Đặt SQL trên toàn chiều ngang và tô hồng mệnh đề đang xét. Dòng chú thích nằm ngay trên hai bảng. Bảng trái hiển thị đầu vào, bảng phải hiển thị kết quả. Viền cyan đánh dấu dữ liệu tham gia. Chỉ hiện giá trị đích khi chuyển động hoàn thành. `AS` đổi tên tại đích. `ORDER BY` làm nổi các cột khóa, ghi chiều xếp và đổi vị trí nguyên dòng.
+| Bài | Nguồn kịch bản | Nhịp đọc và chuyển động |
+|---|---|---|
+| 2.4 | `order-top-story.mts` · 1080 × 680 | Thu NV020 ở WHERE, thu TrangThai ở SELECT và đặt bí danh. Xếp nguyên dòng theo ngày. Cho NV040 lên trước NV044 trong cảnh trùng ngày giả định, rồi trở lại ngày thật để kẻ vạch TOP sau NV044. |
+| 2.5 | `table-flow-story.mts` · 1080 × 650 | Thu NV033 và NV045. Thêm cột tính trên cùng bảng, cho NV044 nhận nhãn và NV008 giữ email. Sau đó thu cột nguồn, đặt bí danh và xếp mã tăng dần. |
+| 2.6 | `table-flow-story.mts` · 1080 × 550 | Thu MaNV để lộ phép chiếu hai cột, đặt hai bản sao KD/CV cạnh nhau và thu một bản. KD/CVC vẫn có một dòng. |
 
-Trong `SELECT`, các cột sao chép trực tiếp trượt cùng lúc. Bài 2.5 và 2.8 tiếp tục minh họa phép tính theo từng ô sau nhịp chuyển cột. Bài 2.6 giữ cặp `MaPB`, `MaCD` trên mỗi dòng để cảnh `DISTINCT` so cả cặp.
+Chạy `node scripts/animations/check-table-flow-scene.mts` để kiểm ba cảnh 2.4–2.6, gồm thứ tự ở đường cắt TOP, giá trị của COALESCE và phép so cả cặp. Khi đổi nhịp hay CSS/JS dùng chung, dựng lại các bộ có ghi phụ thuộc ấy trong manifest.
 
-`render-flow.mts` dựng khung bằng Chrome với font Be Vietnam Pro và JetBrains Mono, rồi xuất GIF với `sheet_to_gif.py`. `select.css` giữ kiểu trình bày của các bài dùng bộ dựng này. Ảnh bìa và ảnh tĩnh được lấy từ GIF đã mã hóa. Ảnh bìa, ảnh tĩnh và manifest nằm cùng GIF tại `public/lesson-animations/<mã>`. Manifest khóa dữ liệu bước, phụ thuộc dựng và hash ảnh xuất. Bài 2.1 có thêm ảnh tĩnh đổi bí danh trong cùng bước `SELECT`.
+Ở 2.7–2.9, `expression-table-story.mts` dùng chung chuyển động một bảng. `WHERE` thu dòng trượt, giá trị tính hiện trên từng hàng, sau đó thu cột ngoài SELECT và đổi tiêu đề bằng AS. `ORDER BY` dịch nguyên dòng. Dùng `node scripts/animations/check-expression-table-scene.mts` để kiểm kịch bản hàm chuỗi, ngày và CASE.
 
-## Dựng lại GIF bài 3.1–3.6
+Chrome nạp bản Latin và tiếng Việt của Be Vietnam Pro và JetBrains Mono trước khi chụp. Nếu một bản font tải lỗi, lệnh dừng và báo tên font cùng bản lỗi. Mặc định, ảnh bìa, ảnh tĩnh và manifest nằm cùng GIF tại `public/lesson-animations/<mã>`. Manifest khóa dữ liệu bước, script đầu vào, phụ thuộc dựng và hash ảnh xuất. Bài 2.1 có thêm ảnh tĩnh đổi bí danh trong cùng bước `SELECT`.
 
-Các bài dùng cùng màu và font với bài 2.2–2.9. SQL ở trên hai vùng dữ liệu. Các vùng có thể chứa nhiều bảng để nhìn thấy cả hai phía của một phép kết. Đường nối cho biết ô nào góp vào cùng một nhóm hoặc khớp với khóa nào. Dữ liệu được đưa vào đích sau khi chuyển xong.
+## Dựng lại GIF bài 3.1–3.19
 
-Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo.
+Hai chương dùng palette chung trong [animation-palette.css](animation-palette.css), cùng font và đặt SQL ở trên vùng dữ liệu. Sau khi đổi palette, dựng lại các bộ phụ thuộc ghi trong manifest. Bài 3.1 giữ bảng các đơn cạnh khu vực chỉ tiêu. Bài 3.2 và 3.3 giữ một bảng qua lọc, gom nhóm và tính số đếm. Các bài JOIN tách nguồn ở hai phía để theo dõi từng cặp.
+
+Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo. Lệnh tìm đúng số bài trong mã rồi đọc unit tương ứng trong MDX. Để xem thử, thêm đường dẫn thư mục đích, ví dụ `node scripts/animations/render-level-three.mts 3-5-left-join temp/gif-dot-5/3-5-left-join`.
 
 | Bài | Mã | Phần cần kiểm khi sửa |
 |---|---|---|
@@ -70,12 +82,51 @@ Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo.
 | 3.4 | `3-4-inner-join` | Mã phòng khớp dẫn tới tên phòng trong đúng dòng danh mục |
 | 3.5 | `3-5-left-join` | Ba hợp đồng tạo ba cặp, hồ sơ thiếu cặp sinh `NULL` ở `MaHD` |
 | 3.6 | `3-6-multi-join` | Mã nhân viên, ngày hợp đồng và kỳ lương cùng quyết định dòng cuối |
+| 3.7 | `3-7-self-join` | `nv.MaQuanLy` dò `ql.MaNV`, giữ `NV004` khi không có quản lý |
+| 3.8 | `3-8-union` | Hai nhánh vào cùng bảng, giữ 41 mã. Kiểm cả mã trùng giữa hai nhánh và mã lặp trong một nhánh |
+| 3.8 | `3-8-union-all` | Giữ 85 lần xuất hiện của cùng hai nhánh rồi sắp cả bảng |
+| 3.9 | `3-9-subquery-in` | Câu con cấp tập mã, `NV005` đạt và `NV001` trượt |
+| 3.10 | `3-10-scalar-subquery` | Theo `NV021 → 3` và `NV047 → 0` tới đúng ô rồi mới thu cột |
+| 3.11 | `3-11-derived-table` | Tổng hợp thành nguồn `t` có đúng hai cột. Giữ `NV021 = 3` và loại `NV004 = 1` |
+| 3.12 | `3-12-cte` | Theo 9 đơn qua hai CTE đến 3 loại nghỉ. `Nghỉ ốm = 5` đạt đúng ngưỡng |
+| 3.13 | `3-13-row-number` | Số thứ tự bắt đầu lại ở mỗi MaNV. Câu ngoài mới giữ `SoThuTu = 1` |
+| 3.13 | `3-13-nv021-rank` | Ba hợp đồng NV021 giữ số `1`, `2`, `3` sau khi lọc mã |
+| 3.13 | `3-13-ranking-ties` | Hai cặp cùng ngày giữ đồng hạng. `NTILE(3)` chia cặp thứ hai vào hai nhóm |
+| 3.14 | `3-14-window-offsets` | Ghim MaNV/KyLuong, đọc trước/sau và hai biên. NV041 nhận hai offset `NULL` |
+| 3.14 | `3-14-filter-after-lead` | Tính đủ hai kỳ trước, thu tháng 9 sau. NV001 tháng 8 vẫn có `CongKySau = 19` |
+| 3.15 | `3-15-window-aggregate` | Ghi tổng và số dòng của từng phòng cạnh đủ 16 khoản thực lĩnh |
+| 3.16 | `3-16-monthly-input` | Gom 20 đơn theo tháng bắt đầu thành ba tổng `14`, `20`, `11` |
+| 3.16 | `3-16-running-total` | Mở khung `ROWS`, lấy giá trị `LAG` rồi trừ ở câu ngoài |
+| 3.18 | `3-18-pivot-input` | Tạo nguồn có đúng `Thang`, `LoaiNghi`, `SoNgay` cho 20 đơn |
+| 3.18 | `3-18-pivot-case` | Cộng theo tháng và điều kiện từng loại. Giữ `NULL` khi không có dòng khớp |
+| 3.18 | `3-18-pivot-sum` | Xoay ở `FROM`, đưa tổng từng tháng và loại nghỉ vào đúng ô |
+| 3.19 | `3-19-duplicate-ids` | Đếm một nhóm CCCD tương ứng hai hồ sơ cần đối chiếu |
+| 3.19 | `3-19-missing-email` | Giữ NV044 và NV045 vì `Email` đang là `NULL` |
+| 3.19 | `3-19-date-order` | So cặp ngày của HD2025-003, đếm một hợp đồng cần rà |
 
-Kịch bản của từng bài nằm trong `scripts/animations/level-three`. Các cảnh mang chỉ số bước logic trong MDX. `move` chuyển một hàng, cột hoặc ô. `links` nối dữ liệu nguồn và `reveal` hiện kết quả khi phép nối hoàn tất. `reorder` đổi vị trí một hàng. `mergeColumn` gộp ô khóa của các dòng liền kề cùng giá trị. `parallelTables` đặt hai nhóm độc lập cạnh nhau và ẩn mũi tên giữa hai bảng. Lệnh dựng lấy bìa, ảnh cuối từng bước và ảnh của cảnh khai `still` từ GIF đã mã hóa, rồi ghi hash vào manifest. Với một thay đổi trong bộ dựng chung, chạy lại cả sáu lệnh để cập nhật fingerprint.
+Kịch bản của từng bài nằm trong `scripts/animations/level-three`. Các cảnh mang chỉ số bước logic trong MDX. `in-place-table.mjs` theo khóa dòng và cột để giữ điểm neo, thay kích thước và đổi thứ tự. `group-scenes.mts` đưa khóa MaPB sang trái, cho các thành viên về cạnh nhau, gộp ô khóa dọc rồi mở dòng đếm bên dưới. Khi thu chi tiết, mỗi nhóm còn một dòng kết quả. Bài 3.2 hiện đủ thành viên BGD và NS. Bài 3.3 hiện đủ KD và IT trước khi xét ngưỡng của `HAVING`.
 
-Với `WHERE`, dùng `batchWhere` để tô các dòng đạt và gạch các dòng trượt, rồi chuyển toàn bộ dòng đạt cùng lúc. Kết quả mang cùng các cột với bảng nguồn. Với phép tổng hợp, mỗi phần tử trong `aggregates` ghi các dòng hoặc các ô nguồn ở `from`, ô nhận kết quả ở `to` và tên hàm ở `keyword`. Các nhóm dùng chung một cảnh để những đường nối và kết quả hiện đồng thời. Bài 3.2 dùng hai khung cho BGD và NS. Bài 3.3 tăng chiều cao khung để chứa đủ thành viên KD và IT trong cùng bảng. Nguồn dựng và ảnh kiểm theo mục 2.6a của quy ước.
+Ở 3.1, phần tử `aggregates` ghi các dòng hoặc ô nguồn ở `from`, ô nhận kết quả ở `to` và tên hàm ở `keyword`. Một khung bao đầu vào của phép tính. Hai cột CASE giữ giá trị đóng góp theo từng đơn trước khi nối vào kết quả. Bản mô tả kết quả trình bày dọc bảy chỉ tiêu của một dòng để đọc dễ hơn.
 
-Bài 3.3–3.6 dùng `moves` với hàng `'all'` để chuyển nguyên các cột được chọn đồng thời. Bài 3.3 đổi bí danh `SoHoSo` sau nhịp chuyển. Bài 3.6 chuyển đủ năm cột của dòng `NV021` trong hình và để `KyLuong` ở nguồn.
+Các cảnh JOIN dùng `links` để nối khóa ở hai nguồn và `moves` để chuyển các ô đã đối chiếu về bảng `joinTable`. Bảng vừa kết giữ nguyên dữ liệu khi vào bước kế tiếp. [Phiếu cảnh 3.4–3.7](level-three/join-scenes.md) ghi các khóa, phần trích và mốc kiểm. Lệnh dựng lấy bìa, ảnh cuối từng bước và ảnh của cảnh khai `still` từ GIF đã mã hóa, rồi ghi hash vào manifest. Khi đổi đầu vào dùng chung, xuất lại mọi unit có khai báo nguồn đó trong manifest.
+
+Ở 3.5, ba cặp khớp đi trước. `NV048` và `NV047` lần lượt vào bảng; `MaHD` hiện `NULL` khi dòng tới nơi. `WHERE` thu ba dòng ngay trong bảng và giữ đủ năm cột cho hai hồ sơ còn lại. `SELECT` mới thu `MaHD`.
+
+Bài 3.3 đổi tiêu đề `COUNT(*)` thành `SoHoSo` trên dòng KD đã qua `HAVING`. Các bài JOIN chọn cột ngay trên bảng đang đọc. Bài 3.6 giữ cặp `MaNV`, `MaHD` khi nối sang lương, rồi thu `KyLuong` ở `SELECT`. Bài 3.7 đổi tiêu đề của cột lấy từ `ql.HoTen` bằng `AS`.
+
+Bài 3.8–3.10 chọn `branch-scene.html` và dùng chung cách biến đổi dòng/cột tại chỗ. Hai mã của 3.8 đọc hai unit MDX độc lập và dùng cùng nguồn cảnh `union-story.mts`. [Phiếu cảnh 3.8–3.10](level-three/branch-scenes.md) ghi phạm vi, bàn giao giữa các bước và thời điểm giữa chuyển động. Khi sửa riêng HTML cảnh này, xuất lại các unit khai báo nó trong manifest.
+
+Bài 3.11–3.12 giữ một bảng tại cùng vị trí khi câu ngoài đọc kết quả logic. [Phiếu cảnh 3.11–3.12](level-three/intermediate-scenes.md) ghi các khóa theo dõi, phạm vi và mốc kiểm từng thao tác.
+
+Bài 3.13–3.14 dùng năm lần gọi lệnh, mỗi lần cho một mã. [Phiếu cảnh 3.13–3.14](level-three/window-scenes.md) ghi thứ tự trong `OVER`, phạm vi từng phép tính và thời điểm kiểm khi số đang xuất hiện hoặc đang chuyển về ô đích.
+
+Bài 3.15–3.16 lần từ phân vùng phòng và nhóm tháng tới các phép tính vẫn giữ dòng chi tiết. [Phiếu cảnh 3.15–3.16](level-three/window-aggregate-scenes.md).
+
+Bài 3.17 có [storyboard phân vị](level-three/3-17-window-statistics.md) dành cho ví dụ giả định. Bản tích hợp đợi câu SQL, dữ liệu và kết quả của bài được kiểm.
+
+Bài 3.18 dùng ba unit từ ba câu SQL hoàn chỉnh. [Phiếu cảnh 3.18](level-three/3-18-pivot-scenes.md) ghi cách đưa từng nhóm nguồn vào một ô trong bảng xoay.
+
+Bài 3.19 đi qua ba phép kiểm riêng. [Phiếu cảnh 3.19](level-three/3-19-quality-scenes.md) ghi khóa, phạm vi và đơn vị đếm của từng phép.
 
 ## Kiểm sau khi dựng
 

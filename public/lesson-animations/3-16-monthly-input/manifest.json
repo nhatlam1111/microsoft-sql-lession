@@ -1,0 +1,69 @@
+{
+  "fingerprint": "d7b851caf58a04649b1ca13e0f53b4a3d1c78e3e516e195c35ec840e80d19b70",
+  "sources": [
+    "scripts/animations/level-three/3-16-monthly-input.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 1040,
+  "files": {
+    "animation.gif": "d171dcbf1a78c599eb19737bf7e31a890314ea26f844fc5fd252a5c69c69e845",
+    "poster.png": "9ecb419da2c8c112bf283e410dde8465f1e82b74ea00ae455890e51cad231f40",
+    "step-1.png": "6a9b79eb7e120befd0ba272e241359c2ed046cc34c259b8aa37bc9b770e43288",
+    "step-2.png": "6400c8929a8529b90fe36f096376bf2610070a584b20fc9060d430eca8afe12e",
+    "step-3-1.png": "f261ad0d151c57bb87427825e29f825acd84000eb5f8edbc79039e5fa56cef7a",
+    "step-3.png": "a27eb1a589e0548586eb24f1c5b8c9659d38d8acffc3d212dec4521e8352f64c",
+    "step-4.png": "fae4955de86ef1fea24330db6cbc19275b0c88275439801b1ba0c65235090173",
+    "step-5.png": "013fe7a92a2eb053002257f965d5c8a5d5744b652399f481257e82d42649c887"
+  },
+  "alt": "Hai mươi đơn qua khoảng ngày. Tháng 8 có các số 2, 2, 5, 2, 3 cộng thành 14. Các nhóm tháng 9 và 10 cho 20 và 11. TongTheoThang giữ đúng ba dòng tổng tháng.",
+  "caption": "Tất cả 20 đơn mẫu nằm trong phạm vi, ở mọi trạng thái. Mỗi đơn góp nguyên SoNgay vào tháng của TuNgay. Bảng cuối có ba dòng theo tháng 8, 9, 10.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Đọc MaDon, TuNgay và SoNgay trên 20 đơn đang lưu."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Cả 20 đơn đều bắt đầu từ 01/08 đến trước 01/11/2026. Giữ mọi trạng thái."
+    },
+    {
+      "step": 2,
+      "file": "step-3-1.png",
+      "alt": "GROUP BY. Chèn tổng dưới từng nhóm. Tháng 8 có 2 + 2 + 5 + 2 + 3 = 14. Hai tháng sau có 20 và 11."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "GROUP BY. Đặt bí danh TongNgay cho tổng. Ba khóa tháng và ba số tổng giữ nguyên."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. SELECT ngoài lấy đúng hai cột Thang và TongNgay từ TongTheoThang."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. Xếp tháng 8, 9, 10 với tổng 14, 20, 11. Đây là ba tổng tháng dùng ở câu tiếp theo."
+    }
+  ]
+}

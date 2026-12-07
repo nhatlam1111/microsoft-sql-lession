@@ -1,0 +1,51 @@
+{
+  "fingerprint": "77c525a271811c390efc90079f2a3f9c4ca169de175c5493b72e20390e72863b",
+  "sources": [
+    "scripts/animations/level-three/3-13-nv021-rank.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 650,
+  "files": {
+    "animation.gif": "594b4fa7fc11295fb1d364b2ddf421e5fedc2dbac62e10e58e1422baa427a632",
+    "poster.png": "6d09aa18f00d63c43fb88232b49c69372ed6448061086871bb623967299bda28",
+    "step-1.png": "6620015ea18ea81b0cc7f0763e09c68d3e97eb5a53fd86be7a04aa6b233c13fd",
+    "step-2.png": "adebd84f9bed526e7205cccbb19994b2431b098e8896b667c45ba9c245aaa36e",
+    "step-3.png": "219b07772c4e6c08c97ed7ecda93a86a6992f28b74aadbd12f14797a5ddf3716"
+  },
+  "alt": "Câu ngoài giữ đủ ba hợp đồng của NV021: HD2024-005, HD2021-002, HD2021-001, lần lượt mang số 1, 2 và 3.",
+  "caption": "Minh họa trích đủ hợp đồng của NV021 và NV004 trong 55 hợp đồng đã đánh số. Câu ngoài lọc mã để hiện cả ba số thứ tự của NV021.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. Gán ba số 1, 2, 3 cho NV021 theo ngày giảm dần. NV004 nhận số 1."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Thu dòng NV004, giữ ba số thứ tự đã tính của NV021."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "ORDER BY. NV021 có ba dòng theo số 1, 2, 3. HD2024-005 là dòng mới nhất trong phạm vi."
+    }
+  ]
+}

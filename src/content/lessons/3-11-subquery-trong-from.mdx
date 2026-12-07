@@ -59,9 +59,9 @@ FROM (
 WHERE t.SoHopDong >= 2
 ORDER BY t.SoHopDong DESC, t.MaNV ASC;`} />
 
-Sơ đồ bắt đầu từ bảng tổng hợp của câu con. Mở bước đầu để theo dõi số hợp đồng của mỗi mã trước khi lọc.
+Theo dõi cách câu con đếm hợp đồng cho từng mã rồi chuyển kết quả cho câu ngoài. Mở **Xem từng bước** để đối chiếu bảng nguồn `t` trước khi lọc.
 
-<RunFlow query={`SELECT t.MaNV, t.SoHopDong
+<AnimatedFlow query={`SELECT t.MaNV, t.SoHopDong
 FROM (
 \tSELECT hd.MaNV, COUNT(hd.MaHD) AS [SoHopDong]
 \tFROM HopDong AS hd
@@ -333,7 +333,7 @@ ORDER BY t.SoHopDong DESC, t.MaNV ASC;`} steps={[
     ],
     "total": 7
   }
-]} />
+]} animation="3-11-derived-table" />
 
 Câu con gom `55` dòng hợp đồng thành `46` dòng theo mã. `NV021` vào bảng dẫn xuất với số đếm `3` nên được giữ, còn `NV004` có `1` nên bị loại. Câu ngoài lấy `7` dòng đạt ngưỡng và sắp theo số hợp đồng rồi mã.
 

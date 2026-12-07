@@ -1,0 +1,81 @@
+{
+  "fingerprint": "9d4c4f5fddbedc86189800c05af33a67adfc3a6040834fcb7d3caf684dd656e2",
+  "sources": [
+    "scripts/animations/level-three/3-14-window-offsets.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 850,
+  "files": {
+    "animation.gif": "19f0509af8f5605a0b7801cc7910484d8acf6475ed9e058f4d149b137e92ecd3",
+    "poster.png": "8015ea301de30986b2b5dd80fe39a5fc25e87cd073b06455d5ac84d59318849f",
+    "step-1.png": "8015ea301de30986b2b5dd80fe39a5fc25e87cd073b06455d5ac84d59318849f",
+    "step-2.png": "c183ca495f4f2ce53a23ce1f0b651e5ec0ad303616444528131c1ba80d6e1639",
+    "step-3-1.png": "7cada1613c13a12cf9c9a460a3aa2732214bd4467b10963b38cf233a18d603d2",
+    "step-3-2.png": "93bba6e066ab328f4de17043643f41d2bcff5fd2e8b1e463915cbf88e25e797e",
+    "step-3-3.png": "468303c851c311d5b21c883324d77ef834f6582d60ec136f3fdae1ffff402731",
+    "step-3-4.png": "1250903e0f7927a0f974761d82d51157c61bf4ab7bd65b47e79cdba8babbc62d",
+    "step-3.png": "e5356dc5d160f3a0e83994537c538732b61b64b14f1d32b374ac0c6a3bf20df0",
+    "step-4.png": "2b795d5f5d8792ea33d819acfebb67c918f592d8a6e5a894b6687af545d0ee62"
+  },
+  "alt": "Giữ khóa MaNV và KyLuong. NV001 đọc 21 ở tháng 8 và 19 ở tháng 9 trong cùng nhóm, và lấy cả hai biên của khung. NV041 chỉ có tháng 8, đồng thời thiếu dòng trước và dòng sau nên cả hai kết quả là NULL.",
+  "caption": "Từ phần trích bảy dòng lương, WHERE giữ đúng năm dòng của NV001, NV032 và NV041. Bốn hàm ghi kết quả cạnh khóa MaNV/KyLuong, giữ đủ cả năm dòng.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Đọc BangLuong. Mỗi dòng được nhận diện bằng cả MaNV và KyLuong."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "WHERE. Thu hai dòng NV002 trong phần trích. WHERE bàn giao đủ năm dòng của ba mã."
+    },
+    {
+      "step": 2,
+      "file": "step-3-1.png",
+      "alt": "SELECT. LAG: ghim NV001 tháng 9. Dòng trước trong cùng mã có 21 ngày công."
+    },
+    {
+      "step": 2,
+      "file": "step-3-2.png",
+      "alt": "SELECT. LEAD: ghim NV001 tháng 8. Dòng sau trong cùng mã có 19 ngày công."
+    },
+    {
+      "step": 2,
+      "file": "step-3-3.png",
+      "alt": "SELECT. Khung bao trọn NV001. Biên đầu là tháng 8, đưa 21 về ô CongKyDau."
+    },
+    {
+      "step": 2,
+      "file": "step-3-4.png",
+      "alt": "SELECT. Vẫn khung ấy. Biên cuối là tháng 9, đưa 19 về ô CongKyCuoi của tháng 8."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. NV041 chỉ có một dòng. Trước và sau đều NULL. Hai biên đều là dòng tháng 8 có 10 ngày."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. ORDER BY ngoài trình bày theo MaNV rồi KyLuong. Năm khóa và các giá trị giữ nguyên."
+    }
+  ]
+}

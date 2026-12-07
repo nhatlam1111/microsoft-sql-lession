@@ -1,35 +1,33 @@
 {
-  "fingerprint": "4fbf4443d3d9d1c0311f99a7c1b5aa6e1dab690af3899745db6b3bff32b247da",
+  "fingerprint": "cdae408c1eed0811f60808c804b415895fd5c1675fc36b96b840f037ff72ba8c",
   "sources": [
     "scripts/animations/conditions-scene.html",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/single-table-scene.mjs",
+    "scripts/animations/render-single-table.mts",
     "scripts/animations/render-conditions.mts",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
     "src/lib/run-flow.ts",
     "src/lib/sql-guard.ts",
-    "node_modules/@fontsource/be-vietnam-pro/400.css",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
-    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2",
     "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
-    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2",
-    "node_modules/@fontsource/jetbrains-mono/400.css",
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
-    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff2"
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
   "height": 580,
   "files": {
-    "animation.gif": "47d4c37ad5e48cf1b33500c82767e538e92a2cc164f2241fa44fb9a94bf8fac7",
-    "from.png": "8d6879d4b341221a3ea330fc33f5b7491307893a6c0fea4ed5eda42be0e0b837",
-    "where.png": "d1477ce5d8283c69285f49ca2c9936ae89da1850d2efdc957cf5c3383ca94249",
-    "select.png": "9cffbb5fd3abc52f92fc8aa3a790fa9bced74801eed80a255fb89fc47bf015cd",
-    "poster.png": "8d6879d4b341221a3ea330fc33f5b7491307893a6c0fea4ed5eda42be0e0b837"
+    "animation.gif": "9c48429fbe0a2a351d253704d695f6fe4a54dcd1aba325ec888c835bac700804",
+    "from.png": "db2f55bd6d2d392991833c80a2c2919a92f99cd0bbb20a940010b8bcef7f7661",
+    "where.png": "ab7f8d4b8e24dd88c04863c73a34c72b70c1039479269bb2ff3fb22cba33dc69",
+    "select.png": "ef17fba77038e48250406746b00d511ba7c96c8c34cafe5aef5375a4691231d9",
+    "poster.png": "db2f55bd6d2d392991833c80a2c2919a92f99cd0bbb20a940010b8bcef7f7661"
   },
   "caption": "Minh họa xử lý logic với bốn hồ sơ trích từ NhanVien. Hình tách hai phép kiểm trong WHERE để dễ theo dõi. Số đếm ở cuối WHERE tính trên cả bảng.",
-  "alt": "FROM chọn NhanVien. NV002 sai khoảng ngày, NV030 sai mã phòng. WHERE giữ NV003 và NV043. SELECT chọn bốn cột và đặt tiêu đề tiếng Việt cho 2 hồ sơ.",
+  "alt": "FROM chọn NhanVien. WHERE thu NV002 sai khoảng ngày và NV030 sai mã phòng để NV003 và NV043 dồn lên. SELECT giữ bốn cột và đổi tiêu đề ngay trong bảng cho 2 hồ sơ.",
   "scenes": [
     {
       "step": 0,
@@ -39,7 +37,7 @@
     {
       "step": 1,
       "file": "where.png",
-      "alt": "WHERE giữ 2 trong 48 hồ sơ. NV002 sai khoảng ngày, NV030 sai mã phòng. NV003 và NV043 đạt cả hai điều kiện."
+      "alt": "WHERE giữ 2 trong 48 hồ sơ. NV002 sai khoảng ngày, NV030 sai mã phòng. NV003 và NV043 dồn lên trong bảng."
     },
     {
       "step": 2,

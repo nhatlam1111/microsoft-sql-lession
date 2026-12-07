@@ -100,12 +100,12 @@ Tách chi phí chuẩn bị quy trình/công cụ khỏi viết bài. Chỉ so v
 
 ## Chọn skill
 
-course-author là điểm vào cho biên soạn/review trong repo. Bốn teach-skills dùng khi được gọi rõ cho dạy tương tác, không tự tạo HTML/workspace, nghiên cứu, bẫy kiến trúc hay suy trạng thái học viên từ thời gian người làm khóa học trả lời.
+`course-author` là điểm vào cho biên soạn/review MDX. Dùng `sql-course-gif` để dựng hoặc kiểm GIF của khóa. Cả hai skill có bản tương ứng trong `.agents/skills` và `.claude/skills`. Bốn teach-skills dùng khi được gọi rõ cho dạy tương tác, không tự tạo HTML/workspace, nghiên cứu, bẫy kiến trúc hay suy trạng thái học viên từ thời gian người làm khóa học trả lời.
 
 Không kích hoạt quy trình phát triển phần mềm chỉ vì bài có SQL. Nếu cần sửa component/runner, xác định tác vụ kỹ thuật riêng và dùng skill tương ứng. Tác giả dùng model/effort người dùng chọn; chưa có phép thử để áp một model khác làm mặc định.
 
 ## Dựng ảnh động luồng SQL
 
-Giao việc bằng [prompt ảnh động](../scripts/animations/README.md#prompt-giao-việc). Theo mục 2.6a của quy ước, ghi lựa chọn RunFlow/AnimatedFlow, kịch bản và câu SQL kiểm trong hồ sơ lượt hiện có. Dùng bài 2.1 làm mẫu chuyển cột và bài 2.2 làm mẫu chuyển dòng.
+Giao việc bằng [prompt ảnh động](../scripts/animations/README.md#prompt-giao-việc). Theo mục 2.6a của quy ước, ghi lựa chọn RunFlow/AnimatedFlow, kịch bản và câu SQL kiểm trong hồ sơ lượt hiện có. Tra [phiếu cảnh](../.agents/skills/sql-course-gif/references/authoring.md#phiếu-cảnh-tối-thiểu) để xem mẫu kết bảng, lọc dòng, chọn cột và gộp nhóm.
 
 Sau khi đổi dữ liệu hoặc nguồn dựng, xuất lại GIF/hình tĩnh rồi kiểm từng cảnh, khung giữa chuyển động trong GIF và phần HTML. Giao review theo tác động ở mục 4.4–4.5. Khi có review tích hợp, giao đúng phần dùng chung và bằng chứng liên quan, gồm tài nguyên lỗi thời, bàn phím, lỗi tải ảnh và giảm chuyển động khi các phần đó bị tác động.

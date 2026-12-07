@@ -1,0 +1,75 @@
+{
+  "fingerprint": "eaaff8a6b1cfca86f2f69881991dc162ec14f369581ced3eb4a7d0e48be662fb",
+  "sources": [
+    "scripts/animations/level-three/3-12-cte.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 862,
+  "files": {
+    "animation.gif": "39e5dd266e0f138d3490be9194f6ed96cb55a200c50b543d30fd78609a7de4c3",
+    "poster.png": "6b0815c04922b2686e61a5528a286509436a27cabb27a6a5477feb32b1557d5f",
+    "step-1.png": "6b0815c04922b2686e61a5528a286509436a27cabb27a6a5477feb32b1557d5f",
+    "step-2-1.png": "f63518ad59e32dd49c7258845792f2d170002449cdfd322cacb2ba6c5ea9549d",
+    "step-2.png": "9ba306bab51f428f613f6c3872c7bf74138aaa5a37b91163e4a45d3b4a4d8235",
+    "step-3.png": "2508121a51fe9411272595a31417cc61198066511cbd53f31d2ac370ae6caaf5",
+    "step-4.png": "9b4b5f340f548198a96cc5ba5b88fb51a58952c4c8efd4ad7b783c8f8f023805",
+    "step-5.png": "bcc987cca306b1e21bb6169d7b84ab793fba2f74e54ed2a978a308cd327638b9",
+    "step-6.png": "d24d89ee544fb3964f477140e9fb49bfa5c567a6118ee2c0a27311b393821660"
+  },
+  "alt": "Chín đơn của DonDaDuyetThang9 được gom thành ba nhóm trong TongTheoLoai. Ba đơn Nghỉ ốm có 1, 2 và 2 ngày cộng được đúng 5. Câu ngoài giữ Phép năm 9 ngày và Nghỉ ốm 5 ngày.",
+  "caption": "Kết quả logic của hai CTE cho các đơn đã duyệt bắt đầu trong tháng 9/2026. Minh họa đi từ đủ 9 đơn qua 3 loại nghỉ đến 2 loại đạt ngưỡng.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. DonDaDuyetThang9 xuất 9 đơn, mỗi đơn có MaDon, LoaiNghi và SoNgay."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "CTE. Chèn dòng tổng dưới từng nhóm. Nghỉ ốm có 1 + 2 + 2 = 5 ngày."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "CTE. TongTheoLoai xuất LoaiNghi và TongNgay."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "FROM. Câu ngoài đọc cả ba tổng từ TongTheoLoai với bí danh tl."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "WHERE. Thu Việc riêng. Giữ hai loại đã qua ngưỡng 5 ngày."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "SELECT. SELECT lấy LoaiNghi và TongNgay."
+    },
+    {
+      "step": 5,
+      "file": "step-6.png",
+      "alt": "ORDER BY. Báo cáo có Phép năm 9 ngày, rồi đến Nghỉ ốm 5 ngày."
+    }
+  ]
+}

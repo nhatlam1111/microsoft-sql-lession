@@ -44,7 +44,7 @@ describe('lessons 3.8 and 3.9: full lessons and supported practice', () => {
     expect(steps[2].sql).not.toContain('ORDER BY');
     expect(steps[3].sql).toBe(query);
     // Same statement in the teaching block and the diagram, independent of subsection wording.
-    expect(body.match(/<Sql code=\{`([\s\S]*?)`\} \/>/)?.[1]).toBe(body.match(/<RunFlow query=\{`([\s\S]*?)`/ )?.[1]);
+    expect(body.match(/<Sql code=\{`([\s\S]*?)`\} \/>/)?.[1]).toBe(body.match(/<AnimatedFlow query=\{`([\s\S]*?)`/ )?.[1]);
     const actualLeave = seedRows('DonNghiPhep').filter(r => r.TrangThai === 'Đã duyệt' && String(r.TuNgay).startsWith('2026-09')).map(r => [r.MaNV]);
     expect(steps[0].rows.map(row => JSON.stringify(row)).sort()).toEqual(actualLeave.map(row => JSON.stringify(row)).sort());
     expect(steps[0].rows).toContainEqual(['NV005']);

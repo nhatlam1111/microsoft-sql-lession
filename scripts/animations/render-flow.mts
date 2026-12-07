@@ -15,6 +15,7 @@ const height = 720;
 const fps = 10;
 const renderer = 'scripts/animations/render-flow.mts';
 const theme = 'scripts/animations/select.css';
+const palette = 'scripts/animations/animation-palette.css';
 const encoder = 'scripts/animations/sheet_to_gif.py';
 const fonts = ['be-vietnam-pro', 'jetbrains-mono'].flatMap(family =>
   ['latin', 'vietnamese'].map(subset => `node_modules/@fontsource/${family}/files/${family}-${subset}-400-normal.woff`));
@@ -123,19 +124,21 @@ async function drawFrame(page: Page, scene: Scene, frame: Frame, id: string) {
     const landed = new Set(current
       ? currentBatch.flatMap(move => move.to ? cells(right, move.to).filter(cell => visible.has(cell)) : [])
       : last ? cells(right, last) : []);
-    const excluded = new Set(arrived.flatMap(move => move.to ? [] : cells(left, move.from)));
+    const excluded = new Set([...arrived, ...currentBatch].flatMap(move => move.to ? [] : cells(left, move.from)));
     const active = new Set(currentBatch.flatMap(move =>
       [move.from, ...(move.related ?? [])].flatMap(target => cells(left, target))));
     // A computed column header is present from the start; each result cell has its own transfer.
     scene.moves.forEach(move => {
       if (move.computed && move.to && 'column' in move.to) visible.add(right[0].cells[move.to.column]);
     });
-    if (scene.moves.some(move => move.to && ('rows' in move.to || ('row' in move.to && !('column' in move.to))))) {
+    if (scene.clause === 'WHERE' || scene.moves.some(move => move.to && ('rows' in move.to || ('row' in move.to && !('column' in move.to))))) {
       [...right[0].cells].forEach(cell => visible.add(cell));
     }
     for (const row of left) for (const cell of row.cells) {
-      cell.classList.toggle('marked', active.has(cell));
-      cell.classList.toggle('excluded', excluded.has(cell) || (active.has(cell) && !current?.to));
+      const marked = active.has(cell) && !excluded.has(cell);
+      cell.classList.toggle('marked', marked);
+      cell.classList.toggle('where-kept', scene.clause === 'WHERE' && marked);
+      cell.classList.toggle('excluded', excluded.has(cell));
     }
     // In lesson 2.7, reveal precisely the three characters selected by RIGHT.
     if (id === '2-7-strings' && scene.clause === 'SELECT') {
@@ -176,6 +179,7 @@ async function drawFrame(page: Page, scene: Scene, frame: Frame, id: string) {
           const b = end[i].getBoundingClientRect();
           const copy = document.createElement('span');
           copy.className = `moving${move.computed ? ' computed' : ''}${cell.tagName === 'TH' ? ' column-heading' : ''}`;
+          copy.classList.toggle('where-kept', scene.clause === 'WHERE');
           copy.textContent = (move.computed ? end[i] : cell).textContent;
           copy.style.fontSize = getComputedStyle(cell).fontSize;
           copy.style.left = `${mix(a.x, b.x)}px`;
@@ -221,7 +225,7 @@ export async function renderFlow(id: string) {
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
   try {
     const page = await browser.newPage({ viewport: { width, height } });
-    const css = readFileSync(theme, 'utf8');
+    const css = readFileSync(theme, 'utf8').replace('@import url("animation-palette.css");', readFileSync(palette, 'utf8'));
     const save = async (scene: Scene, frame: Frame, hold = 1, file?: string) => {
       await drawFrame(page, scene, frame, id);
       const png = await page.screenshot({ path: join(scratch, `${count}.png`) });
@@ -256,7 +260,9 @@ export async function renderFlow(id: string) {
 
     for (const scene of scenes) {
       const layout = query.split('\n').length > 8 ? 'long-query' : '';
-      await page.setContent(`<!doctype html><meta charset="utf-8"><style>${fontCss}${css}</style><main class="${layout}">
+      await page.setContent(`<!doctype html><meta charset="utf-8"><style>${fontCss}${css}
+        .where-kept { background: #20534b; color: #f1fff8; }
+        </style><main class="${layout}">
         <section class="query-box"><pre id="normal-sql">${queryHtml(query, scene)}</pre><pre id="alias-sql" class="hidden">${scene.aliases ? queryHtml(query, scene, true) : ''}</pre>
           <div class="explanation"><h2>${escape(scene.title)}</h2><p id="note"></p></div></section>
         <div class="tables"><section class="card" id="source"><h2>${escape(scene.leftTitle)}</h2><p class="meta">${meta(scene.left)}</p>${tableHtml(scene.left)}</section>
@@ -264,8 +270,20 @@ export async function renderFlow(id: string) {
         <div id="floating"></div></main>`);
       await page.evaluate(() => document.fonts.ready);
       const file = `${scene.file}.png`;
-      await save(scene, { completed: 0, note: scene.intro }, scene.step === 0 ? 24 : 15, scene.step === 0 ? 'poster.png' : undefined);
       const batches = moveBatches(scene);
+      if (scene.clause === 'WHERE') {
+        const moving = batches[0] ?? [];
+        const active = scene.moves;
+        await save(scene, { completed: 0, active, note: scene.intro }, 26);
+        for (let tick = 1; moving.length && tick < 12; tick++) {
+          await save(scene, { completed: 0, active, progress: tick / 12,
+            note: `Chuyển ${moving.length} dòng đạt trong hình cùng lúc.` });
+        }
+        await save(scene, { completed: active.length, active, note: scene.conclusion }, 24, file);
+        staticScenes.push({ step: scene.step, file, alt: `${scene.title} ${scene.conclusion}` });
+        continue;
+      }
+      await save(scene, { completed: 0, note: scene.intro }, scene.step === 0 ? 24 : 15, scene.step === 0 ? 'poster.png' : undefined);
       let completed = 0;
       for (const batch of batches) {
         const [move] = batch;
@@ -342,7 +360,7 @@ with Image.open(folder / 'animation.gif') as gif:
         elapsed = end
 `, scratch, JSON.stringify(stillPositions)], { stdio: 'inherit' });
 
-  const sources = [theme, renderer, 'scripts/animations/storyboard.mts', 'scripts/animations/select-story.ts', 'src/lib/run-flow.ts', encoder, ...fonts];
+  const sources = [theme, palette, renderer, 'scripts/animations/storyboard.mts', 'scripts/animations/select-story.ts', 'src/lib/run-flow.ts', encoder, ...fonts];
   const files: Record<string, string> = {};
   mkdirSync(folder, { recursive: true });
   for (const file of ['animation.gif', 'poster.png', ...staticScenes.map(scene => scene.file)]) {

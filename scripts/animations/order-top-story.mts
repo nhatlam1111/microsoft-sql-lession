@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { FlowStep } from '../../src/lib/run-flow.ts';
+import { change, hold, sortChanges, still, tableState, type TableFlowStory } from './table-flow-story.mts';
 
 export function orderTopStory(query: string, steps: FlowStep[]) {
   const [from, where, select, order, top] = steps;
@@ -36,31 +37,51 @@ export function orderTopStory(query: string, steps: FlowStep[]) {
   }
 
   const projected = eligible.map(row => row.slice(0, selected.length));
-  const working = [...projected];
-  const moves = [];
-  for (const [target, row] of ranked.entries()) {
-    const current = working.findIndex(candidate => candidate[0] === row[0]);
-    assert(current >= target);
-    if (current === target) continue;
-    const before = [...working];
-    working.splice(target, 0, ...working.splice(current, 1));
-    moves.push({ before, after: [...working], current, target });
-  }
-  assert.deepEqual(working, ranked);
+  const [lastKey, nextKey] = [String(last[0]), String(next[0])];
+  const excludedKey = String(excluded[shownIndices[0]]);
+  const totals = { source: from.total, filtered: where.total, selected: select.total, sourceColumns: from.columns.length, limit };
+  const sourceTable = tableState({ columns, rows: source, total: from.total!, totalColumns: from.columns.length });
+  const filtered = tableState({ ...sourceTable, rows: eligible, total: where.total! });
+  const projectedTable = tableState({ columns: selected, rows: projected, total: select.total!, totalColumns: selected.length });
+  const named = { ...projectedTable, headings: select.columns };
+  const sorted = tableState({ ...named, rows: ranked });
+  const sortedBy = (a: FlowStep['rows'][number], b: FlowStep['rows'][number]) =>
+    String(b[3]).localeCompare(String(a[3]), 'en') || String(a[0]).localeCompare(String(b[0]), 'en');
+  assert.deepEqual([...projected].sort(sortedBy), ranked);
 
-  const timings = [
-    { stage: 'from', positions: 2, leadMs: 1800, holdMs: 500, still: 'from.png' },
-    ...source.map((row, index) => ({ stage: 'where', index, positions: 10, leadMs: 650, holdMs: index === source.length - 1 ? 1200 : 350, ...(index === source.length - 1 ? { still: 'where.png' } : {}) })),
-    { stage: 'select', positions: 14, leadMs: 600, holdMs: 1450 },
-    { stage: 'alias', positions: 10, leadMs: 500, holdMs: 2400, still: 'select.png' },
-    ...moves.map((_, move) => ({ stage: 'order', move, positions: 9, leadMs: 400, holdMs: 300 })),
-    { stage: 'tie', positions: 12, leadMs: 1750, holdMs: 2300, still: 'order.png' },
-    { stage: 'top', positions: 14, leadMs: 1800, holdMs: 3300, still: 'top.png' },
-  ];
-
-  return {
-    query, timings, columns, selected, headers: select.columns, source, excludedKey: excluded[shownIndices[0]], eligible, projected,
-    ranked, result: top.rows, tie: [[last[0], last[3]], [next[0], last[3]]], moves,
-    totals: { source: from.total, filtered: where.total, selected: select.total, sourceColumns: from.columns.length, limit },
+  const hypotheticalRows = ranked.map(row => row[0] === next[0] ? [...row.slice(0, 3), last[3]] : row);
+  const hypothetical = tableState({ ...sorted, rows: hypotheticalRows });
+  const hypotheticalOrder = tableState({ ...hypothetical, rows: [...hypotheticalRows].sort(sortedBy) });
+  assert.deepEqual(hypotheticalOrder.keys.slice(-2), [nextKey, lastKey]);
+  const result = tableState({ ...sorted, rows: top.rows, total: limit });
+  const filterMarks = { kept: filtered.keys, removed: [excludedKey], columns: [status] };
+  const projection = select.focus.replace(`SELECT TOP (${limit}) `, '');
+  const tieMarks = { marked: [lastKey, nextKey], columns: [key, date] };
+  const story: TableFlowStory = {
+    query, height: 680,
+    caption: 'Hình trích bảy hồ sơ. Cảnh có nhãn giả định dùng một ngày trùng để so khóa phụ. Cảnh TOP dùng ngày thật trong bài.',
+    alt: `WHERE thu ${excludedKey} đã nghỉ. ORDER BY xếp ngày mới nhất trước. Với ngày thật, TOP (${limit}) giữ tới ${lastKey}, ngay trước ${nextKey}.`,
+    timings: [
+      hold(from.focus, sourceTable, 'Chọn bảng NhanVien làm nguồn.', still(0, 'from', 'Hình trích bảy hồ sơ và năm cột.')),
+      hold(where.focus, sourceTable, `Sáu dòng đang làm đạt. ${excludedKey} đã nghỉ nên bị gạch.`, undefined, filterMarks),
+      change(where.focus, sourceTable, filtered, `Thu dòng đã nghỉ. Toàn bộ có ${where.total}/${from.total} hồ sơ đang làm.`,
+        { ...filterMarks, still: still(1, 'where', 'WHERE thu NV020. Giữ sáu dòng đạt và đủ năm cột trong hình.') }),
+      change(projection, filtered, projectedTable, 'Giữ bốn cột của SELECT. Thu cột TrangThai.'),
+      change(projection, projectedTable, named, 'Đặt tiêu đề tiếng Việt cho bốn cột.',
+        { aliases: true, still: still(2, 'select', 'SELECT đặt tiêu đề cho bốn cột, giữ số dòng qua lọc.') }),
+      ...sortChanges(order.focus, named, sorted, 'Xếp ngày vào làm mới nhất trước. Cùng ngày thì so mã tăng dần.',
+        { columns: [date, key], holdMs: 1700 }),
+      hold(order.focus, hypothetical, `Giả định ${nextKey} cùng ngày ${lastDate} với ${lastKey}.`, undefined, tieMarks),
+      change('MaNV ASC', hypothetical, hypotheticalOrder, `Cùng ngày giả định, MaNV ASC đưa ${nextKey} lên trước ${lastKey}.`,
+        { ...tieMarks, sorted: true, movingKey: nextKey, holdMs: 2300 }),
+      hold(order.focus, sorted, `Trở về ngày thật. ${lastKey} đứng thứ ${limit}, ${nextKey} đứng thứ ${limit + 1}.`,
+        still(3, 'order', `Ngày thật: ${lastKey} đứng thứ ${limit} và ${nextKey} đứng thứ ${limit + 1}.`), { columns: [date, key] }),
+      hold(top.focus, sorted, `Đặt vạch sau ${lastKey}. ${nextKey} đứng ngoài TOP (${limit}).`, undefined,
+        { cutoff: lastKey, kept: result.keys, removed: [nextKey] }),
+      change(top.focus, sorted, result, `TOP (${limit}) giữ năm dòng trên vạch theo ngày thật.`,
+        { cutoff: lastKey, kept: result.keys, removed: [nextKey], holdMs: 3000,
+          still: still(4, 'top', `Năm hồ sơ đầu sau khi xếp theo ngày thật. Dòng cuối là ${lastKey}.`) }),
+    ],
   };
+  return { ...story, source, eligible, projected, ranked, result: top.rows, excludedKey, tie: [[last[0], last[3]], [next[0], last[3]]], totals };
 }

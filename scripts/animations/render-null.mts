@@ -1,3 +1,3 @@
-import { renderFlow } from './render-flow.mts';
+import { renderTableFlow } from './render-table-flow.mts';
 
-await renderFlow('2-5-null');
+await renderTableFlow('2.5', '2-5-null', undefined, ['scripts/animations/render-null.mts']);

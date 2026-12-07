@@ -1,11 +1,16 @@
 {
-  "fingerprint": "6261daf01935d585c00180f2affd237dd9e37e32a3c29425de579a369a20eddd",
+  "fingerprint": "83a85645df114d8136e8931124452ae52a7b164bea0e109b95a189e3f4f58653",
   "sources": [
     "scripts/animations/level-three/3-4-inner-join.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/join-scenes.mts",
     "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
     "scripts/animations/level-three/scene.html",
     "scripts/animations/render-level-three.mts",
     "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
     ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
     ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
     ".agents/skills/sql-course-gif/scripts/encode-frames.py",
@@ -17,49 +22,49 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 780,
+  "height": 820,
   "files": {
-    "animation.gif": "93ea350fb662a9f6f08307ea2ae4cdb15b01517ba81a79e417d2efaafd668bab",
-    "poster.png": "dec553a3e0075b5d6f8ca98c6952316ecb59930c9115b5d860b76a86fb01c8aa",
-    "step-1.png": "dec553a3e0075b5d6f8ca98c6952316ecb59930c9115b5d860b76a86fb01c8aa",
-    "step-2-1.png": "0928fed1d167f66514c05e5a4644531875b54b6c46684a412b23e4e0bab09f01",
-    "step-2-2.png": "6a3f5d4b618d742d4e4521b215de4de114e098201d1ac8de599e88e020c692d9",
-    "step-2.png": "db91be11380ac20ca247250e900480d7aec63006b9b7e3456812404c11fdf74d",
-    "step-3.png": "910c92d66c72f9e680419bc8ddebb43dccb161ca69b943cef9649047e3b9e139",
-    "step-4.png": "2c4cdafe0c0b542a71a23fba95c5441f3a0f0a5beca1e9330fa11df132e9b292"
+    "animation.gif": "5b4acd44d9f3cf4c0f986b289fe421ba37c1a33787e766526e2d0d622d3f0635",
+    "poster.png": "c252a5762e29a5ff1c89a273172ef8e7304227e8f11de2db854c115411b558d4",
+    "step-1.png": "c252a5762e29a5ff1c89a273172ef8e7304227e8f11de2db854c115411b558d4",
+    "step-2-1.png": "2cc96b4a58f7407874bd00b559ae0c08b86569c8b2912bd201eb8e74e4bd2743",
+    "step-2-2.png": "e7a46ebc3de0a1e4eca6ad7443c1606831bb2890420ec3981f0671e9c1d5a139",
+    "step-2.png": "d34a8ba0257e966c3d46a347533d818f27cb662d68ab47307946b377161ba818",
+    "step-3.png": "cf1562086df8d133548bded9a6c37873e61cd51e7060404e5469d741e954844d",
+    "step-4.png": "0f28aaabac82cbfe2d42086b51a1e8ff908c0ebdaa70d23588153fcbc9ad1423"
   },
-  "alt": "INNER JOIN nối mã phòng của năm hồ sơ tới danh mục. NV001 bỏ qua dòng KD, khớp mã KT và lấy Kế toán. SELECT lấy bốn cột. ORDER BY đưa NV001 lên đầu bảng trích.",
-  "caption": "Hình theo cùng năm trong 48 hồ sơ và ba trong sáu phòng. Cả NV001 và NV005 lấy tên Kế toán từ cùng dòng danh mục có mã KT. Năm hồ sơ trong hình đều có cặp khớp. Trước ORDER BY, thứ tự dòng có thể khác hình.",
+  "alt": "Năm hồ sơ dò MaPB sang PhongBan. NV001 và NV005 đều khớp KT, lấy tên Kế toán từ cùng dòng. SELECT giữ bốn cột và ORDER BY xếp theo MaNV.",
+  "caption": "Hình trích 5 / 48 hồ sơ và 3 / 6 phòng. NV001 và NV005 dùng chung dòng danh mục KT. Thứ tự trước ORDER BY chỉ để minh họa.",
   "scenes": [
     {
       "step": 0,
       "file": "step-1.png",
-      "alt": "FROM. Lấy hồ sơ từ NhanVien."
+      "alt": "FROM. Lấy mã và họ tên hồ sơ cùng MaPB."
     },
     {
       "step": 1,
       "file": "step-2-1.png",
-      "alt": "INNER JOIN. NV001 · KT = KT"
+      "alt": "INNER JOIN. NV001 mang mã KT. Dòng danh mục KD không khớp."
     },
     {
       "step": 1,
       "file": "step-2-2.png",
-      "alt": "INNER JOIN. NV001 · KT → Kế toán"
+      "alt": "INNER JOIN. NV001 và NV005 cùng khớp KT. Cả hai lấy tên Kế toán."
     },
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "INNER JOIN. NV005 · KT → Kế toán"
+      "alt": "INNER JOIN. Năm cặp đang hiện, trong tổng số 48 cặp."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "SELECT. SELECT đưa bốn cột của các cặp khớp ra kết quả cùng lúc."
+      "alt": "SELECT. SELECT giữ đủ bốn cột theo thứ tự đã viết."
     },
     {
       "step": 3,
       "file": "step-4.png",
-      "alt": "ORDER BY. NV001 đứng đầu bảng trích."
+      "alt": "ORDER BY. NV001 đến NV005 theo mã tăng dần."
     }
   ]
 }

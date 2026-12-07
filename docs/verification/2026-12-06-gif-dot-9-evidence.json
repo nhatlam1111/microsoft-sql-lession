@@ -1,0 +1,1229 @@
+{
+  "base": "9d81ff1",
+  "sources": [
+    {
+      "path": "src/content/lessons/3-15-tong-hop-voi-over.mdx",
+      "sha256": "bbd7dcbbbb3dc4504d435c023c3989d425ef284f162a88a913eee86ba5f7302d"
+    },
+    {
+      "path": "src/content/exercises/3-15-tong-hop-voi-over.yaml",
+      "sha256": "4247ebcf19f1dc4e1b78a318a289767e7262de8c009d2b9779576399280bc953"
+    },
+    {
+      "path": "src/content/lessons/3-16-luy-ke-so-thang-truoc.mdx",
+      "sha256": "9da84e0b4ad3f6cf401e6dfce39ea8331fa3f366136a95d21aedd3b1866419bb"
+    },
+    {
+      "path": "src/content/exercises/3-16-luy-ke-so-thang-truoc.yaml",
+      "sha256": "07dfdc08c72ee705cdeb2c03e8fbf9fc1cbf4cdb05c664043dca7bb4c7ee8834"
+    },
+    {
+      "path": "scripts/animations/level-three/3-15-window-aggregate.mts",
+      "sha256": "60f572950fe7b65732cf43d311627e24af4705de70c711cf8d7572f3ab16ef83"
+    },
+    {
+      "path": "scripts/animations/level-three/3-16-monthly-input.mts",
+      "sha256": "a87802d91e0d1b70fd948a9e6be0cdb70507964b4cd9dc7ed156cff290314fb3"
+    },
+    {
+      "path": "scripts/animations/level-three/3-16-running-total.mts",
+      "sha256": "95c750f68ea27955a74c78971c8e79e9771e6a7c1a199cfa3cfa31c82fbfa988"
+    }
+  ],
+  "sourceComparison": "Cùng khối Sql, Result và YAML bài tập khi so với HEAD.",
+  "sqlServer": {
+    "mode": "MCP Azure SQL, run_query, MCP_ALLOW_WRITE=false",
+    "originalLogSha256": "13b7e456887643112e6824d65bcf9c754c9282e11904bbf68bb7820a660330be",
+    "additionalLogSha256": "c16699a13981b002b9e0011bc1e9e2eee6c47d273498f42eb3df63942474a094",
+    "distinctQueries": 10,
+    "sql": [
+      {
+        "unit": "3-15-window-aggregate",
+        "index": "query",
+        "sqlSha256": "1b618a42f77b9096696d5306e53b50e54d0e50080e61de8e2c8f03b3a33cd19f",
+        "columns": [
+          "MaPB",
+          "MaNV",
+          "ThucLinh",
+          "TongThucLinhPhong",
+          "SoDongLuongPhong"
+        ],
+        "total": 16
+      },
+      {
+        "unit": "3-15-window-aggregate",
+        "index": "1 FROM",
+        "sqlSha256": "aba38fe45d7e18851a369fbae3643af65c6e35d8cc697866624efe7a1c0f917b",
+        "columns": [
+          "MaNV",
+          "KyLuong",
+          "ThucLinh"
+        ],
+        "total": 86
+      },
+      {
+        "unit": "3-15-window-aggregate",
+        "index": "2 INNER JOIN",
+        "sqlSha256": "a760665588a4ca56c6c2b4b8a52210f4884a3da2997c584925a623c4e32ffe0e",
+        "columns": [
+          "DongLuong",
+          "MaPB",
+          "MaNV",
+          "KyLuong",
+          "ThucLinh"
+        ],
+        "total": 86
+      },
+      {
+        "unit": "3-15-window-aggregate",
+        "index": "3 WHERE",
+        "sqlSha256": "16bbfdc8c10e7ae62dc29856d1439c47cfb12ba5adca51a6daa71c6d9227b01f",
+        "columns": [
+          "DongLuong",
+          "MaPB",
+          "MaNV",
+          "KyLuong",
+          "ThucLinh"
+        ],
+        "total": 16
+      },
+      {
+        "unit": "3-15-window-aggregate",
+        "index": "4 SELECT",
+        "sqlSha256": "1b618a42f77b9096696d5306e53b50e54d0e50080e61de8e2c8f03b3a33cd19f",
+        "columns": [
+          "MaPB",
+          "MaNV",
+          "ThucLinh",
+          "TongThucLinhPhong",
+          "SoDongLuongPhong"
+        ],
+        "total": 16
+      },
+      {
+        "unit": "3-15-window-aggregate",
+        "index": "5 ORDER BY",
+        "sqlSha256": "1b618a42f77b9096696d5306e53b50e54d0e50080e61de8e2c8f03b3a33cd19f",
+        "columns": [
+          "MaPB",
+          "MaNV",
+          "ThucLinh",
+          "TongThucLinhPhong",
+          "SoDongLuongPhong"
+        ],
+        "total": 16
+      },
+      {
+        "unit": "3-16-monthly-input",
+        "index": "query",
+        "sqlSha256": "8aa15a6ef187806078a03890b1b8d9c62e212d1896087efcc363fd9ffa415e54",
+        "columns": [
+          "Thang",
+          "TongNgay"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-monthly-input",
+        "index": "1 FROM",
+        "sqlSha256": "ce5a0dbc20baf4b9c84ca9930d00f392de6fc5429c7661a18ca40fa38ec26276",
+        "columns": [
+          "MaDon",
+          "TuNgay",
+          "SoNgay"
+        ],
+        "total": 20
+      },
+      {
+        "unit": "3-16-monthly-input",
+        "index": "2 WHERE",
+        "sqlSha256": "e44f68b7fd478188f6c8ca3e76300004e80b13608a2daf2ee1260edacaff97ca",
+        "columns": [
+          "MaDon",
+          "TuNgay",
+          "SoNgay"
+        ],
+        "total": 20
+      },
+      {
+        "unit": "3-16-monthly-input",
+        "index": "3 GROUP BY",
+        "sqlSha256": "8aa15a6ef187806078a03890b1b8d9c62e212d1896087efcc363fd9ffa415e54",
+        "columns": [
+          "Thang",
+          "TongNgay"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-monthly-input",
+        "index": "4 SELECT",
+        "sqlSha256": "8aa15a6ef187806078a03890b1b8d9c62e212d1896087efcc363fd9ffa415e54",
+        "columns": [
+          "Thang",
+          "TongNgay"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-monthly-input",
+        "index": "5 ORDER BY",
+        "sqlSha256": "8aa15a6ef187806078a03890b1b8d9c62e212d1896087efcc363fd9ffa415e54",
+        "columns": [
+          "Thang",
+          "TongNgay"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-running-total",
+        "index": "query",
+        "sqlSha256": "6c0df80b85694886256571f0f6e26727ba8792b9b19b1d1571c63c0b55320193",
+        "columns": [
+          "Thang",
+          "TongNgay",
+          "LuyKe",
+          "KyTruoc",
+          "ChenhLech"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-running-total",
+        "index": "1 CTE",
+        "sqlSha256": "8aa15a6ef187806078a03890b1b8d9c62e212d1896087efcc363fd9ffa415e54",
+        "columns": [
+          "Thang",
+          "TongNgay"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-running-total",
+        "index": "2 CTE",
+        "sqlSha256": "008fe0d1cb3139e69782ac2934ac94d5625fa6f20a80846f53bcc78c2bb087b3",
+        "columns": [
+          "Thang",
+          "TongNgay",
+          "LuyKe",
+          "KyTruoc"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-running-total",
+        "index": "3 FROM",
+        "sqlSha256": "008fe0d1cb3139e69782ac2934ac94d5625fa6f20a80846f53bcc78c2bb087b3",
+        "columns": [
+          "Thang",
+          "TongNgay",
+          "LuyKe",
+          "KyTruoc"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-running-total",
+        "index": "4 SELECT",
+        "sqlSha256": "6c0df80b85694886256571f0f6e26727ba8792b9b19b1d1571c63c0b55320193",
+        "columns": [
+          "Thang",
+          "TongNgay",
+          "LuyKe",
+          "KyTruoc",
+          "ChenhLech"
+        ],
+        "total": 3
+      },
+      {
+        "unit": "3-16-running-total",
+        "index": "5 ORDER BY",
+        "sqlSha256": "6c0df80b85694886256571f0f6e26727ba8792b9b19b1d1571c63c0b55320193",
+        "columns": [
+          "Thang",
+          "TongNgay",
+          "LuyKe",
+          "KyTruoc",
+          "ChenhLech"
+        ],
+        "total": 3
+      }
+    ],
+    "extraRead": {
+      "sqlSha256": "1d8f7cf8da920c6cd0d9a544f3752d20ea266dad118029744c33fb1109e1d7df",
+      "columns": [
+        "MaNV",
+        "MaPB"
+      ],
+      "total": 48
+    },
+    "storyChecks": {
+      "departments": [
+        {
+          "department": "IT",
+          "members": 9,
+          "total": 153745000
+        },
+        {
+          "department": "KT",
+          "members": 7,
+          "total": 110206000
+        }
+      ],
+      "joinedSample": 8,
+      "report15": 16,
+      "monthlyInput": {
+        "columns": [
+          "Thang",
+          "TongNgay"
+        ],
+        "rows": [
+          [
+            "2026-08-31",
+            14
+          ],
+          [
+            "2026-09-30",
+            20
+          ],
+          [
+            "2026-10-31",
+            11
+          ]
+        ],
+        "applications": 20
+      },
+      "running": {
+        "columns": [
+          "Thang",
+          "TongNgay",
+          "LuyKe",
+          "KyTruoc",
+          "ChenhLech"
+        ],
+        "rows": [
+          [
+            "2026-08-31",
+            14,
+            14,
+            null,
+            null
+          ],
+          [
+            "2026-09-30",
+            20,
+            34,
+            14,
+            6
+          ],
+          [
+            "2026-10-31",
+            11,
+            45,
+            20,
+            -9
+          ]
+        ]
+      }
+    }
+  },
+  "decodedAssets": {
+    "3-15-window-aggregate": {
+      "size": [
+        1080,
+        950
+      ],
+      "durationMs": 51460,
+      "frames": 129,
+      "loop": "infinite",
+      "manifestSHA256": "c32067514b67158b1f4ca15ea1c55382c2ae50601ebb3efd299432c17cfd8f18",
+      "fingerprint": "d0d61266c572b8de25e33e8e124a359c9e8d29f91700017efb12d86cfd76ff12",
+      "gifSHA256": "a92d9a9a480bd2024f6341e6ecf8ad475a76436c2701c6d7c8e13adc6b12a883",
+      "stills": {
+        "poster.png": {
+          "timeMs": 0,
+          "frame": 0,
+          "sha256": "face1a2f02cc69b5144f0843523dac0c4c9ab5142e974b08b399069458c62172"
+        },
+        "step-1.png": {
+          "timeMs": 2490,
+          "frame": 0,
+          "sha256": "face1a2f02cc69b5144f0843523dac0c4c9ab5142e974b08b399069458c62172"
+        },
+        "step-2-1.png": {
+          "timeMs": 5990,
+          "frame": 9,
+          "sha256": "a01406dfd4e56d03c9308e7def6006b793302579aa48b484fc5ad975ab548a70"
+        },
+        "step-2.png": {
+          "timeMs": 11850,
+          "frame": 27,
+          "sha256": "e6afdc207dd30ad3c5ed29592152f90e38bb4f98768241a2421a51cecbd62a6d"
+        },
+        "step-3.png": {
+          "timeMs": 21100,
+          "frame": 46,
+          "sha256": "30b9265e6ab410b678968ebfe74333d7cf4fe56998f74373b1074457f1b19b5e"
+        },
+        "step-4-1.png": {
+          "timeMs": 32250,
+          "frame": 82,
+          "sha256": "2f00b071462bde1d00037daad9004b3e10d4bef28f312f47d5284a0848e67ddc"
+        },
+        "step-4-2.png": {
+          "timeMs": 35650,
+          "frame": 91,
+          "sha256": "fb4000d8fa5819f705f37e884840bf118f4d85128d60cca74c221762a94081ff"
+        },
+        "step-4-3.png": {
+          "timeMs": 39050,
+          "frame": 100,
+          "sha256": "864c721a88a02c81332893b6bd25f054f1ed7c711547da3712bd7f51a8b1e791"
+        },
+        "step-4-4.png": {
+          "timeMs": 42450,
+          "frame": 109,
+          "sha256": "20b38c2473cbce71722a0add2adbd4204f6c5bf076362b1a1bbbb0288a37bf0c"
+        },
+        "step-4.png": {
+          "timeMs": 47050,
+          "frame": 119,
+          "sha256": "dd2e6c46bee09138fe62a63cfd6e61038719149e62f31be3ac7525f4d7ce641b"
+        },
+        "step-5.png": {
+          "timeMs": 51450,
+          "frame": 128,
+          "sha256": "78c1d8bfc66e86bec134e06a1afecb6a614901f88d4b2f34cd278a95b0fb46c9"
+        }
+      },
+      "moving": {
+        "3550": {
+          "frame": 6,
+          "startMs": 3500,
+          "delayMs": 100,
+          "pixelsSHA256": "838dc6cc0e50b03ff17bf708552c02991a8acc8f712dd5b2e296827ffa0b8865"
+        },
+        "6900": {
+          "frame": 14,
+          "startMs": 6900,
+          "delayMs": 100,
+          "pixelsSHA256": "3f7925de9fb74405f3f1550f1dd84b34e330acd7d7dfecae97a4cf488212e859"
+        },
+        "9800": {
+          "frame": 24,
+          "startMs": 9710,
+          "delayMs": 100,
+          "pixelsSHA256": "a5efe99bf70750d57c3b181060511e36df6b9c3a5b064f4c7f560feb0a252019"
+        },
+        "15500": {
+          "frame": 32,
+          "startMs": 15410,
+          "delayMs": 100,
+          "pixelsSHA256": "5c9e8a4c1738200ecdf7734c9e0c40f584b42d9c93ad53852ed462f7e7b689ec"
+        },
+        "18750": {
+          "frame": 43,
+          "startMs": 18710,
+          "delayMs": 100,
+          "pixelsSHA256": "5284759a1243a0734dc588f2d308aa31dce8e0bcac92bcdf51884e8759b36595"
+        },
+        "22150": {
+          "frame": 52,
+          "startMs": 22110,
+          "delayMs": 100,
+          "pixelsSHA256": "1d9bbfd4ac4875336830404827214072b72e897e92f466d868db7805d9dab63f"
+        },
+        "24650": {
+          "frame": 61,
+          "startMs": 24560,
+          "delayMs": 100,
+          "pixelsSHA256": "36eb12c36a913857218f4fb0821e4379350eca0d8456562d2cc6aa43d834b345"
+        },
+        "27300": {
+          "frame": 70,
+          "startMs": 27260,
+          "delayMs": 100,
+          "pixelsSHA256": "676a7aa570bc893f21daa27dc99dba250cbc5a3754cb5029d2b588441d1c29dd"
+        },
+        "29800": {
+          "frame": 79,
+          "startMs": 29760,
+          "delayMs": 100,
+          "pixelsSHA256": "552191092407e95e5bb8225d747880532397828d8d94b26e0b90ea11a087a5b8"
+        },
+        "33200": {
+          "frame": 88,
+          "startMs": 33160,
+          "delayMs": 100,
+          "pixelsSHA256": "eb38c877059bd689189b6feac304824e803c73a9e7be35788eaf8579b2e92076"
+        },
+        "36600": {
+          "frame": 97,
+          "startMs": 36560,
+          "delayMs": 100,
+          "pixelsSHA256": "86c42f30b6ee97361e4e7c48ed46371f59578b45af98d785ae795a19223f4652"
+        },
+        "40000": {
+          "frame": 106,
+          "startMs": 39960,
+          "delayMs": 100,
+          "pixelsSHA256": "31020303712530b701b1667cf520c2a4e530cb9c971faa87871c95664486316f"
+        },
+        "43500": {
+          "frame": 115,
+          "startMs": 43460,
+          "delayMs": 100,
+          "pixelsSHA256": "f858cc9861f56b5c088358798fbd8b6f7aa610cad5ab9d0de51624bb546b3643"
+        },
+        "48100": {
+          "frame": 125,
+          "startMs": 48060,
+          "delayMs": 100,
+          "pixelsSHA256": "81bf74061e8cceec4da7b5c49c41eabd839cd45c48d0856cb3d03c6f12c2083d"
+        }
+      },
+      "read": {
+        "0": {
+          "frame": 0,
+          "startMs": 0,
+          "delayMs": 2500,
+          "pixelsSHA256": "39a79f64a8894523944a4e74b5d93ee947ac8b83e9320a4fccc7073acfeef1d5"
+        },
+        "8560": {
+          "frame": 18,
+          "startMs": 7300,
+          "delayMs": 1650,
+          "pixelsSHA256": "a50c26655b19412270a6334c0587c3888db2bae7c9dbca0ffe5c6abe82b7383d"
+        },
+        "14300": {
+          "frame": 28,
+          "startMs": 11860,
+          "delayMs": 3000,
+          "pixelsSHA256": "33956aa6125bbba5dafc7080560aabcffbe2d8906e92fa41c0a0ac6cf7633e2b"
+        },
+        "17400": {
+          "frame": 37,
+          "startMs": 15910,
+          "delayMs": 1800,
+          "pixelsSHA256": "718ef29af5c6489b1ae8c177bcda52711d946ea3b09e8e57b6512b348af7e4e9"
+        },
+        "20700": {
+          "frame": 46,
+          "startMs": 19010,
+          "delayMs": 2100,
+          "pixelsSHA256": "a046c918eee4dcbbd5f3fa73fa883f0d849c044e750df0ec87a9b66585db04bb"
+        },
+        "28500": {
+          "frame": 73,
+          "startMs": 27560,
+          "delayMs": 1300,
+          "pixelsSHA256": "b3b42f3b8f6d5c1503f764a46ea7edc5b9a9d0f458bb296e4995a28ccdf89d12"
+        },
+        "31900": {
+          "frame": 82,
+          "startMs": 30060,
+          "delayMs": 2200,
+          "pixelsSHA256": "3af5115fe2253e6734eb8d492db01bf9393e77df938b84a72c328e8bf1e50cd5"
+        },
+        "35300": {
+          "frame": 91,
+          "startMs": 33460,
+          "delayMs": 2200,
+          "pixelsSHA256": "5e731944f18c37a732d84b2e2e3c28a3e267058a086a944a0d2fb87608e033ae"
+        },
+        "38700": {
+          "frame": 100,
+          "startMs": 36860,
+          "delayMs": 2200,
+          "pixelsSHA256": "80856dc83b5aae1925b0fab1fe6b612a4c83b562f427ea07015501fa24b118a2"
+        },
+        "42000": {
+          "frame": 109,
+          "startMs": 40260,
+          "delayMs": 2200,
+          "pixelsSHA256": "cc24b0a63cf03aa522a1a5442ef3367914f4556ea099965bc42fce47ec6cfc80"
+        },
+        "46800": {
+          "frame": 119,
+          "startMs": 44910,
+          "delayMs": 2150,
+          "pixelsSHA256": "985d0d35b08f2a898206308f5a4b5d8b2defbdedc6dfd9e3fbfac23d98ca1a3f"
+        },
+        "51000": {
+          "frame": 128,
+          "startMs": 48360,
+          "delayMs": 3100,
+          "pixelsSHA256": "befa919d80d756712fe44085205c6d77e4533efeb2c21a10169e750093080e7f"
+        }
+      }
+    },
+    "3-16-monthly-input": {
+      "size": [
+        1080,
+        1040
+      ],
+      "durationMs": 30950,
+      "frames": 61,
+      "loop": "infinite",
+      "manifestSHA256": "70ede2fb8183850bc883fc0bd16a61b22706ddc2cc6a244f3dec94745316877b",
+      "fingerprint": "0cb6079ffa9fc2f9a6b39b7bb6d5893800c150dcb4a6ca5a5ba4db0c208326fd",
+      "gifSHA256": "d171dcbf1a78c599eb19737bf7e31a890314ea26f844fc5fd252a5c69c69e845",
+      "stills": {
+        "poster.png": {
+          "timeMs": 0,
+          "frame": 0,
+          "sha256": "9ecb419da2c8c112bf283e410dde8465f1e82b74ea00ae455890e51cad231f40"
+        },
+        "step-1.png": {
+          "timeMs": 2640,
+          "frame": 1,
+          "sha256": "6a9b79eb7e120befd0ba272e241359c2ed046cc34c259b8aa37bc9b770e43288"
+        },
+        "step-2.png": {
+          "timeMs": 5790,
+          "frame": 3,
+          "sha256": "6400c8929a8529b90fe36f096376bf2610070a584b20fc9060d430eca8afe12e"
+        },
+        "step-3-1.png": {
+          "timeMs": 18490,
+          "frame": 39,
+          "sha256": "f261ad0d151c57bb87427825e29f825acd84000eb5f8edbc79039e5fa56cef7a"
+        },
+        "step-3.png": {
+          "timeMs": 24190,
+          "frame": 57,
+          "sha256": "a27eb1a589e0548586eb24f1c5b8c9659d38d8acffc3d212dec4521e8352f64c"
+        },
+        "step-4.png": {
+          "timeMs": 26740,
+          "frame": 58,
+          "sha256": "fae4955de86ef1fea24330db6cbc19275b0c88275439801b1ba0c65235090173"
+        },
+        "step-5.png": {
+          "timeMs": 30940,
+          "frame": 60,
+          "sha256": "013fe7a92a2eb053002257f965d5c8a5d5744b652399f481257e82d42649c887"
+        }
+      },
+      "moving": {
+        "6860": {
+          "frame": 9,
+          "startMs": 6800,
+          "delayMs": 100,
+          "pixelsSHA256": "255d7eb9a902d04b3c8d29a8de68aa578883c91ec859087f8265e3e94ee04db8"
+        },
+        "9940": {
+          "frame": 18,
+          "startMs": 9900,
+          "delayMs": 100,
+          "pixelsSHA256": "629addac0bcb2db2c7b4c6371ca9329c0dd2f97187e672181c26c2c643be5766"
+        },
+        "12800": {
+          "frame": 27,
+          "startMs": 12750,
+          "delayMs": 100,
+          "pixelsSHA256": "72d26b354d122f81c742cfaf8ca57b855720df81b97104cc3bc253ac3b61cde3"
+        },
+        "15440": {
+          "frame": 36,
+          "startMs": 15400,
+          "delayMs": 100,
+          "pixelsSHA256": "daa0d2ccc64b5dfde48c1a90bdcaf3a49c3bbc368e1146259500b5e4e552a468"
+        },
+        "19550": {
+          "frame": 45,
+          "startMs": 19500,
+          "delayMs": 100,
+          "pixelsSHA256": "bd395a5a87e81c2bac8a319d3c7e67f028c87ee6bf999704a484505319fa773f"
+        },
+        "22250": {
+          "frame": 51,
+          "startMs": 22200,
+          "delayMs": 100,
+          "pixelsSHA256": "602136cc790e1e33b000881b911ed9e8369c1d2aa08162bb41c7e78101cb585f"
+        }
+      },
+      "read": {
+        "0": {
+          "frame": 0,
+          "startMs": 0,
+          "delayMs": 800,
+          "pixelsSHA256": "c12d66be60f137b04c54787127da7d9741670420d622f08ac360830a46fd17f3"
+        },
+        "3650": {
+          "frame": 3,
+          "startMs": 3550,
+          "delayMs": 2250,
+          "pixelsSHA256": "299ef370c2c9b6587d61f8ea2a5c640e51cb9847cf216d2ca0f4d4f4feaaa8c7"
+        },
+        "5400": {
+          "frame": 3,
+          "startMs": 3550,
+          "delayMs": 2250,
+          "pixelsSHA256": "299ef370c2c9b6587d61f8ea2a5c640e51cb9847cf216d2ca0f4d4f4feaaa8c7"
+        },
+        "11400": {
+          "frame": 21,
+          "startMs": 10200,
+          "delayMs": 1550,
+          "pixelsSHA256": "504d46d7ed47b9d11d7e37cbe15a9b92444613ca20548ec06b06d394d713db49"
+        },
+        "18100": {
+          "frame": 39,
+          "startMs": 15700,
+          "delayMs": 2800,
+          "pixelsSHA256": "0fc489c6c1ca3c0e1fbbb38ef135463e131e4828f40cc0e8620b0fa4fe21728b"
+        },
+        "21300": {
+          "frame": 48,
+          "startMs": 19800,
+          "delayMs": 1700,
+          "pixelsSHA256": "ef48382b94d12439a77040081478e448799010546d7b83b6c81f2686542b99fd"
+        },
+        "24000": {
+          "frame": 57,
+          "startMs": 22800,
+          "delayMs": 1400,
+          "pixelsSHA256": "e05f5e2f7208d3c121dd3c4bc190ef769c407c9ba91bc5c52fcf7d1590c28466"
+        },
+        "26600": {
+          "frame": 58,
+          "startMs": 24200,
+          "delayMs": 2550,
+          "pixelsSHA256": "069776cacd713370f51ed37ee4978c9830ea073fcb970790e9349756f17aa8ad"
+        },
+        "30500": {
+          "frame": 60,
+          "startMs": 27650,
+          "delayMs": 3300,
+          "pixelsSHA256": "5cfd5dd8621b6b4b7536650c91cbf035fbfa6db2450db6368303093ef050d092"
+        }
+      }
+    },
+    "3-16-running-total": {
+      "size": [
+        1080,
+        740
+      ],
+      "durationMs": 49500,
+      "frames": 107,
+      "loop": "infinite",
+      "manifestSHA256": "d6ad6ac42c325a113615f90347c8cb647b9b0750870462221ef0faa2fe65349d",
+      "fingerprint": "313ef131943b747043b44178b17cc5693fe8c5c891e3747ab51a2a412dcaa846",
+      "gifSHA256": "a658b28463a62b60336fe1b71c50f2584d6cc05c9f6bce0c1a5b49efa9551b16",
+      "stills": {
+        "poster.png": {
+          "timeMs": 0,
+          "frame": 0,
+          "sha256": "1a5c9e3747adc3be8296d641893ddbbd57ca2591e72abb343616fa47c21452e3"
+        },
+        "step-1.png": {
+          "timeMs": 3090,
+          "frame": 0,
+          "sha256": "1a5c9e3747adc3be8296d641893ddbbd57ca2591e72abb343616fa47c21452e3"
+        },
+        "step-2-1.png": {
+          "timeMs": 12040,
+          "frame": 19,
+          "sha256": "24453c06a585ebcd7270d2879dc6752d69bc0123db2b8bd46724e0fba6080370"
+        },
+        "step-2-2.png": {
+          "timeMs": 15540,
+          "frame": 28,
+          "sha256": "157fa3a26bd88859d5e0e114578c09dd82142f31db39aa45ecaf7d8c4efb4b72"
+        },
+        "step-2-3.png": {
+          "timeMs": 19040,
+          "frame": 37,
+          "sha256": "a166d6504da3be947fb3e7d8265ab166c559cbed17277a80ead378fad572bc40"
+        },
+        "step-2-4.png": {
+          "timeMs": 24340,
+          "frame": 48,
+          "sha256": "f37ae432691d47a5bf0b3fce7b4ab3311d6f22d52c288569941b30f64c310336"
+        },
+        "step-2-5.png": {
+          "timeMs": 27640,
+          "frame": 57,
+          "sha256": "c928df4051d556404f736033a35b1c4daab89220a19a0dee65df7944a7a7bc8d"
+        },
+        "step-2-6.png": {
+          "timeMs": 30940,
+          "frame": 66,
+          "sha256": "53ff16e617cef35ebe74c95999be7a31299bbf4457fe512bb20f43d5025d0b05"
+        },
+        "step-2.png": {
+          "timeMs": 33190,
+          "frame": 68,
+          "sha256": "4b2fb62f8c61b4bc9b90189f22e23c8b9813f059436231f75cde9d8ba6f5f295"
+        },
+        "step-3.png": {
+          "timeMs": 36040,
+          "frame": 77,
+          "sha256": "722059f5039d1c5182343adba51b2a372536520dcc4fcfd6576cf682380ad108"
+        },
+        "step-4-1.png": {
+          "timeMs": 41640,
+          "frame": 88,
+          "sha256": "9357e1fed7b8fa9dbffe015bbc80c2d69f019466c734d0bbd63e403f34b40a00"
+        },
+        "step-4.png": {
+          "timeMs": 45290,
+          "frame": 97,
+          "sha256": "6ad458ca14f9b3830d356568c4e63f039a7a4bc81f88664c4a93f92967188f9b"
+        },
+        "step-5.png": {
+          "timeMs": 49490,
+          "frame": 106,
+          "sha256": "4279379dc48325bbdb4fadb9b16c3320217288d00a48f6be9cbca4677fbaa7d4"
+        }
+      },
+      "moving": {
+        "6850": {
+          "frame": 7,
+          "startMs": 6850,
+          "delayMs": 100,
+          "pixelsSHA256": "1442ee1a21ca90404cdf2335d32709a410acadc7bccec4c79371ff2d60dfc1c6"
+        },
+        "9450": {
+          "frame": 15,
+          "startMs": 9400,
+          "delayMs": 100,
+          "pixelsSHA256": "e73477229d98665759c3076e97baac473c9b16269af8e5f5e5abfb2c8125fa8b"
+        },
+        "13000": {
+          "frame": 25,
+          "startMs": 13000,
+          "delayMs": 100,
+          "pixelsSHA256": "785536e9ff2b9939bbc6538ba9c9af3509c77ce10a00c3f70a6295ca9ff6a804"
+        },
+        "16500": {
+          "frame": 34,
+          "startMs": 16500,
+          "delayMs": 100,
+          "pixelsSHA256": "7a6db5744bc4dfb3e7ac314ad9043f679c868fac3f34c2776d8c2e5df58adc61"
+        },
+        "20150": {
+          "frame": 44,
+          "startMs": 20150,
+          "delayMs": 100,
+          "pixelsSHA256": "a8008ba9a1a54c0f0f46814082c06319d8f438bfa973caab4a97d25aa4e1b958"
+        },
+        "25200": {
+          "frame": 53,
+          "startMs": 25200,
+          "delayMs": 100,
+          "pixelsSHA256": "e39d8e1e6a775e5e6c47ad397e5ce381fae258737127ddddbe13fa1b294bd781"
+        },
+        "28500": {
+          "frame": 62,
+          "startMs": 28500,
+          "delayMs": 100,
+          "pixelsSHA256": "89fa5e1da95402a7b5705a3b02b0ed1328725a0b590dc530af7c3edadc970c10"
+        },
+        "37100": {
+          "frame": 83,
+          "startMs": 37050,
+          "delayMs": 100,
+          "pixelsSHA256": "af2c88948eb7e624a3bc338cac5bb701ca258d346578db9a8c6b9c50c0fa5174"
+        },
+        "42700": {
+          "frame": 94,
+          "startMs": 42650,
+          "delayMs": 100,
+          "pixelsSHA256": "b07608fe9150c268b514ad20bf967ee86826ae2beb9f66ea8f2b84a480029e36"
+        }
+      },
+      "read": {
+        "0": {
+          "frame": 0,
+          "startMs": 0,
+          "delayMs": 3100,
+          "pixelsSHA256": "279ba044a1e67354ef8ead1bbbee8c8af0bad97fc60a417b60fca0b1132d7953"
+        },
+        "4250": {
+          "frame": 1,
+          "startMs": 3100,
+          "delayMs": 2750,
+          "pixelsSHA256": "c953bde969cbfd59c2a2b89c23c1e07f31924716e0546f44a50861f38c63ed50"
+        },
+        "8250": {
+          "frame": 10,
+          "startMs": 7150,
+          "delayMs": 1400,
+          "pixelsSHA256": "3f08230701473f3661e6430aaebc45895bb29c85512ec8f74f61ae5d65526031"
+        },
+        "11600": {
+          "frame": 19,
+          "startMs": 9800,
+          "delayMs": 2250,
+          "pixelsSHA256": "7b2043fe1ef28eb3e65c44bbf22c9b889ea35d81dc09f9572e8a3cf61352c205"
+        },
+        "15100": {
+          "frame": 28,
+          "startMs": 13300,
+          "delayMs": 2250,
+          "pixelsSHA256": "7cdb3c906b8a39dc7107fa8d064bcb135ede3f07e4889ef2f8d2e12c9cc56ef4"
+        },
+        "18500": {
+          "frame": 37,
+          "startMs": 16800,
+          "delayMs": 2250,
+          "pixelsSHA256": "129d927405ed15e3142c08eedea838535ed7f4fe9411f29cd666276faccca4d2"
+        },
+        "24000": {
+          "frame": 48,
+          "startMs": 22300,
+          "delayMs": 2050,
+          "pixelsSHA256": "6658b111bd4b7482280707c7c1b8ebcb11344385b4a6b3598dc45a3f6d5e31d1"
+        },
+        "27400": {
+          "frame": 57,
+          "startMs": 25600,
+          "delayMs": 2050,
+          "pixelsSHA256": "81d4b92256afc4c81703f293fd280c6d3d81ac62fb9853a599bcd3af5b1c28c5"
+        },
+        "30600": {
+          "frame": 66,
+          "startMs": 28900,
+          "delayMs": 2050,
+          "pixelsSHA256": "f08ae3e20fc01b49dbe8e261b68395cec2c933e92ae994bec9691ce7204dde31"
+        },
+        "32850": {
+          "frame": 68,
+          "startMs": 31750,
+          "delayMs": 1450,
+          "pixelsSHA256": "36f59fa5670f493cb687adb28996590d8ae7de7913f227497993efd39270425b"
+        },
+        "34300": {
+          "frame": 75,
+          "startMs": 34300,
+          "delayMs": 100,
+          "pixelsSHA256": "86cfef6acba590fe1f3d8d4cb84e33a2600a8583b886e472d7f013a37b054687"
+        },
+        "41300": {
+          "frame": 88,
+          "startMs": 39450,
+          "delayMs": 2200,
+          "pixelsSHA256": "40845a7a473f7f586eb97579efe207067cdc1dbcac6a0d7939269bf929b496bb"
+        },
+        "45000": {
+          "frame": 97,
+          "startMs": 42950,
+          "delayMs": 2350,
+          "pixelsSHA256": "32c18a235ced6f5811a6f35de5057c0aaf7a42705c162dbffee8b1e1bff277ee"
+        },
+        "49200": {
+          "frame": 106,
+          "startMs": 46600,
+          "delayMs": 2900,
+          "pixelsSHA256": "03f464e0d5e3c657e83a150ec9b0f6d16c1e44e7b25831d2b015c0627c10fe9a"
+        }
+      }
+    }
+  },
+  "subtotalGeometry": {
+    "renderer": "Chrome 1080 px, scripts/animations/level-three/scene.html",
+    "samples": [
+      {
+        "progress": 0,
+        "geometry": [
+          {
+            "month": "2026-08-31",
+            "key": "2026-08-31",
+            "top": 394.703125,
+            "mergedBottom": 524.703125,
+            "subtotalTop": null,
+            "subtotalBottom": null,
+            "subtotalHeight": 0
+          },
+          {
+            "month": "2026-09-30",
+            "key": "2026-09-30",
+            "top": 524.703125,
+            "mergedBottom": 810.703125,
+            "subtotalTop": null,
+            "subtotalBottom": null,
+            "subtotalHeight": 0
+          },
+          {
+            "month": "2026-10-31",
+            "key": "2026-10-31",
+            "top": 810.703125,
+            "mergedBottom": 914.703125,
+            "subtotalTop": null,
+            "subtotalBottom": null,
+            "subtotalHeight": 0
+          }
+        ]
+      },
+      {
+        "progress": 0.25,
+        "geometry": [
+          {
+            "month": "2026-08-31",
+            "key": "2026-08-31",
+            "top": 394.703125,
+            "mergedBottom": 528.765625,
+            "subtotalTop": 524.703125,
+            "subtotalBottom": 528.765625,
+            "subtotalHeight": 4.0625
+          },
+          {
+            "month": "2026-09-30",
+            "key": "2026-09-30",
+            "top": 528.765625,
+            "mergedBottom": 818.828125,
+            "subtotalTop": 814.765625,
+            "subtotalBottom": 818.828125,
+            "subtotalHeight": 4.0625
+          },
+          {
+            "month": "2026-10-31",
+            "key": "2026-10-31",
+            "top": 818.828125,
+            "mergedBottom": 926.890625,
+            "subtotalTop": 922.828125,
+            "subtotalBottom": 926.890625,
+            "subtotalHeight": 4.0625
+          }
+        ]
+      },
+      {
+        "progress": 0.5,
+        "geometry": [
+          {
+            "month": "2026-08-31",
+            "key": "2026-08-31",
+            "top": 394.703125,
+            "mergedBottom": 537.703125,
+            "subtotalTop": 524.703125,
+            "subtotalBottom": 537.703125,
+            "subtotalHeight": 13
+          },
+          {
+            "month": "2026-09-30",
+            "key": "2026-09-30",
+            "top": 537.703125,
+            "mergedBottom": 836.703125,
+            "subtotalTop": 823.703125,
+            "subtotalBottom": 836.703125,
+            "subtotalHeight": 13
+          },
+          {
+            "month": "2026-10-31",
+            "key": "2026-10-31",
+            "top": 836.703125,
+            "mergedBottom": 953.703125,
+            "subtotalTop": 940.703125,
+            "subtotalBottom": 953.703125,
+            "subtotalHeight": 13
+          }
+        ]
+      },
+      {
+        "progress": 0.625,
+        "geometry": [
+          {
+            "month": "2026-08-31",
+            "key": "2026-08-31",
+            "top": 394.703125,
+            "mergedBottom": 542.46875,
+            "subtotalTop": 524.703125,
+            "subtotalBottom": 542.46875,
+            "subtotalHeight": 17.765625
+          },
+          {
+            "month": "2026-09-30",
+            "key": "2026-09-30",
+            "top": 542.46875,
+            "mergedBottom": 846.234375,
+            "subtotalTop": 828.46875,
+            "subtotalBottom": 846.234375,
+            "subtotalHeight": 17.765625
+          },
+          {
+            "month": "2026-10-31",
+            "key": "2026-10-31",
+            "top": 846.25,
+            "mergedBottom": 968.015625,
+            "subtotalTop": 950.25,
+            "subtotalBottom": 968.015625,
+            "subtotalHeight": 17.765625
+          }
+        ]
+      },
+      {
+        "progress": 0.75,
+        "geometry": [
+          {
+            "month": "2026-08-31",
+            "key": "2026-08-31",
+            "top": 394.703125,
+            "mergedBottom": 546.640625,
+            "subtotalTop": 524.703125,
+            "subtotalBottom": 546.640625,
+            "subtotalHeight": 21.9375
+          },
+          {
+            "month": "2026-09-30",
+            "key": "2026-09-30",
+            "top": 546.640625,
+            "mergedBottom": 854.578125,
+            "subtotalTop": 832.640625,
+            "subtotalBottom": 854.578125,
+            "subtotalHeight": 21.9375
+          },
+          {
+            "month": "2026-10-31",
+            "key": "2026-10-31",
+            "top": 854.578125,
+            "mergedBottom": 980.515625,
+            "subtotalTop": 958.578125,
+            "subtotalBottom": 980.515625,
+            "subtotalHeight": 21.9375
+          }
+        ]
+      },
+      {
+        "progress": 1,
+        "geometry": [
+          {
+            "month": "2026-08-31",
+            "key": "2026-08-31",
+            "top": 394.703125,
+            "mergedBottom": 550.703125,
+            "subtotalTop": 524.703125,
+            "subtotalBottom": 550.703125,
+            "subtotalHeight": 26
+          },
+          {
+            "month": "2026-09-30",
+            "key": "2026-09-30",
+            "top": 550.703125,
+            "mergedBottom": 862.703125,
+            "subtotalTop": 836.703125,
+            "subtotalBottom": 862.703125,
+            "subtotalHeight": 26
+          },
+          {
+            "month": "2026-10-31",
+            "key": "2026-10-31",
+            "top": 862.703125,
+            "mergedBottom": 992.703125,
+            "subtotalTop": 966.703125,
+            "subtotalBottom": 992.703125,
+            "subtotalHeight": 26
+          }
+        ]
+      }
+    ]
+  },
+  "browser": {
+    "build": {
+      "astroPages": 204,
+      "checkedPages": 286,
+      "links": 4670
+    },
+    "endpoint": "http://127.0.0.1:4322/microsoft-sql-lession",
+    "builtHtml": [
+      {
+        "slug": "3-15-tong-hop-voi-over",
+        "htmlSha256": "d1a1ae82e57339bf1bc1e128d37a1cbb1a51dd57be1f9b7599eab2e506216146",
+        "units": [
+          {
+            "id": "3-15-window-aggregate",
+            "steps": 5,
+            "stills": 10,
+            "sha256": "a92d9a9a480bd2024f6341e6ecf8ad475a76436c2701c6d7c8e13adc6b12a883",
+            "mobilePageFlowWidth": 0,
+            "mobileIsolatedFlowWidth": 366,
+            "section": "Đọc câu SQL qua các bước",
+            "closestSql": "Matches exact displayed statement in same h3"
+          }
+        ]
+      },
+      {
+        "slug": "3-16-luy-ke-so-thang-truoc",
+        "htmlSha256": "0590844afed1f5f7a0466e912670935a0067368d77115cdab3fe2072934fc200",
+        "units": [
+          {
+            "id": "3-16-monthly-input",
+            "steps": 5,
+            "stills": 6,
+            "sha256": "d171dcbf1a78c599eb19737bf7e31a890314ea26f844fc5fd252a5c69c69e845",
+            "mobilePageFlowWidth": 0,
+            "mobileIsolatedFlowWidth": 366,
+            "section": "Cộng dồn sau khi tổng hợp tháng",
+            "closestSql": "Matches exact displayed statement in same h3"
+          },
+          {
+            "id": "3-16-running-total",
+            "steps": 5,
+            "stills": 12,
+            "sha256": "a658b28463a62b60336fe1b71c50f2584d6cc05c9f6bce0c1a5b49efa9551b16",
+            "mobilePageFlowWidth": 0,
+            "mobileIsolatedFlowWidth": 366,
+            "section": "Câu lệnh cho tình huống",
+            "closestSql": "Matches exact displayed statement in same h3"
+          }
+        ]
+      }
+    ],
+    "checks": [
+      "IntersectionObserver autoplay",
+      "Enter/Space stop and replay",
+      "keyboard disclosure",
+      "step input/output tables versus MDX",
+      "asset hashes",
+      "JS disabled",
+      "reduced motion",
+      "failed image and replay",
+      "independent simultaneous playback",
+      "390 px poster and isolated HTML"
+    ],
+    "loop720": [
+      {
+        "id": "3-15-window-aggregate",
+        "width": 720,
+        "durationMs": 51460,
+        "beforeMs": 50260,
+        "afterMs": 51840,
+        "frames": {
+          "first": "25a0f84282c3bc1a60feec287fa90bfe817458c50505664f26a844529b1c18e0",
+          "final": "23fd913011334632482285f1922e2e514b4a055d04adc0f676d4eeb5e7cc2919",
+          "repeat": "25a0f84282c3bc1a60feec287fa90bfe817458c50505664f26a844529b1c18e0"
+        }
+      },
+      {
+        "id": "3-16-monthly-input",
+        "width": 720,
+        "durationMs": 30950,
+        "beforeMs": 29750,
+        "afterMs": 31330,
+        "frames": {
+          "first": "835ca67b3259a56fcc43232bfb19684038c1bacc0b5e7c00ec93e1220fc8b2f7",
+          "final": "cd74995df2486b5f6e1862527ce642e4110d963c827877d32386e964fb31a7e7",
+          "repeat": "835ca67b3259a56fcc43232bfb19684038c1bacc0b5e7c00ec93e1220fc8b2f7"
+        }
+      },
+      {
+        "id": "3-16-running-total",
+        "width": 720,
+        "durationMs": 49500,
+        "beforeMs": 48300,
+        "afterMs": 49880,
+        "frames": {
+          "first": "5bc498296493ecdcd8fae1f135025c2b81ea5204a310874c98b2802a7f863bac",
+          "final": "090222b2d40abec0c2c6181daa808c96be87e6d718358309bd987aaa7671e298",
+          "repeat": "5bc498296493ecdcd8fae1f135025c2b81ea5204a310874c98b2802a7f863bac"
+        }
+      }
+    ]
+  },
+  "tests": {
+    "files": 7,
+    "passed": 148,
+    "animatedFlowPassed": 43
+  }
+}

@@ -1,19 +1,10 @@
-/* Shared layout and motion styling for the 2.5–2.9 SQL illustrations. */
-:root {
-  --animation-paper: #0c0b1d;
-  --animation-panel: #15142d;
-  --animation-grid: #101025;
-  --animation-rule: #303050;
-  --animation-ink: #f5f1ff;
-  --animation-muted: #b9b4d3;
-  --animation-accent: #b8a4ff;
-  --animation-pink: #ffaee6;
-  --animation-cyan: #8be9dc;
-}
+@import url("animation-palette.css");
+
+/* Shared layout and motion styling for the chapter 3 illustrations. */
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: linear-gradient(150deg, #191133, var(--animation-paper));
+  background: linear-gradient(150deg, var(--animation-gradient-start), var(--animation-paper));
   color: var(--animation-ink);
   font: 16px UI;
 }

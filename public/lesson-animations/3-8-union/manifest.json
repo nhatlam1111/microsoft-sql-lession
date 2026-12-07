@@ -1,0 +1,70 @@
+{
+  "fingerprint": "60806a1978fe26e41b6a8c0e023953d65c9f8862fddea85f885e1f1534435a7b",
+  "sources": [
+    "scripts/animations/level-three/3-8-union.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/union-story.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/branch-scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 720,
+  "files": {
+    "animation.gif": "37541c05e0c350211ccf81d51836696d1642648218339a6e66603bc8a9a951c9",
+    "poster.png": "41367df1629745a31afb5fb3d4260f97a9a1cea25baf532ad75d71cc3f9a83fc",
+    "step-1.png": "41367df1629745a31afb5fb3d4260f97a9a1cea25baf532ad75d71cc3f9a83fc",
+    "step-2.png": "c18058b415b1cbcbf5765dd32648e8ae901ba59f6249e42c9e2fc673e2f2fe0e",
+    "step-3-1.png": "8fb33895bae9f88d3ed80208e381730d39556687e622e90dfa5e51680ad8f487",
+    "step-3-2.png": "928eb2a5654373b7cdf5f71c6972f5f5b3058a3d8feb4de5257bcc2c295e46e2",
+    "step-3.png": "b2e2ac8429a7afd79617875bf8b3cf9fc80f2941a5f9a114c71bb74b73b5b656",
+    "step-4.png": "3dc5efbe82823533c1942e8daf11ab2087755ef9376b4c32e3eaaa0a8673e034"
+  },
+  "alt": "Hai nhánh 9 và 76 dòng chồng vào một bảng. NV005 và NV017 đều còn một dòng. Sắp 41 mã trong bảng chung.",
+  "caption": "Phần trích truy dấu NV005 trùng giữa hai nguồn và NV017 trùng ngay trong nhánh chấm công.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "SELECT. Đơn nghỉ trả 9 dòng. Theo dõi mã NV005."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "SELECT. Chấm công trả 76 dòng. NV005 có ở cả hai nhánh; NV017 lặp 19 lần ở chấm công."
+    },
+    {
+      "step": 2,
+      "file": "step-3-1.png",
+      "alt": "UNION. Đưa từng dòng vào một cột MaNV của bảng chung."
+    },
+    {
+      "step": 2,
+      "file": "step-3-2.png",
+      "alt": "UNION. Trong bảng chung, gạch các bản lặp của NV005 và NV017."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "UNION. Thu các bản lặp để cả bảng còn 41 mã."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Xếp theo MaNV tăng dần trên cả bảng chung."
+    }
+  ]
+}

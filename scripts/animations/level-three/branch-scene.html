@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Hai nhánh và câu con SQL</title>
+<link rel="stylesheet" href="../select.css">
+<style>
+@font-face { font-family: UI; src: url(../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff); }
+@font-face {
+  font-family: UI; src: url(../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff);
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face { font-family: Code; src: url(../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff); }
+@font-face {
+  font-family: Code; src: url(../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff);
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+main { padding: 22px 26px; gap: 10px; position: relative; }
+pre { font-size: 19px; line-height: 1.18; }
+#cue { display: flex; gap: 12px; min-height: 36px; align-items: baseline; color: var(--animation-cyan); font-size: 18px; }
+#clause { flex: none; font: 18px Code; color: var(--animation-pink); }
+#stage { display: grid; grid-template-columns: 620px minmax(0, 1fr); gap: 38px; align-items: start; }
+#stage.wide-gap { gap: 150px; }
+#working:empty, #right:empty, #left:empty { display: none; }
+#stage.union { grid-template-columns: 252px minmax(0, 1fr) 252px; gap: 30px; }
+.union #left { grid-column: 1; grid-row: 1; }
+.union #right { grid-column: 3; grid-row: 1; }
+.union #working { grid-column: 2; grid-row: 1; }
+.card { padding: 12px; }
+.card h2 { font-size: 20px; }
+.scope { color: var(--animation-muted); font-size: 16px; margin: 3px 0 9px; }
+.in-place { display: block; position: relative; }
+.in-place thead, .in-place tbody { display: block; }
+.in-place tr { position: absolute; inset-inline: 0; }
+.in-place th, .in-place td, .in-place:has(tbody tr:nth-child(6)) td {
+  position: absolute; inset-block-start: 0; display: flex; align-items: center; width: 0;
+  padding: 0 9px; overflow: hidden; white-space: nowrap; font-size: 18px;
+}
+.in-place td { background: var(--animation-grid); }
+.in-place td:has([data-code]) { font-family: Code; }
+.in-place td:has([data-null]) { color: var(--animation-cyan); }
+.in-place td.key { color: var(--animation-ink); }
+.in-place td.cross { box-shadow: inset 3px 0 var(--animation-cyan); color: var(--animation-cyan); }
+.in-place td.within { box-shadow: inset 3px 0 var(--animation-accent); color: var(--animation-accent); }
+.in-place td.accepted { background: #20534b; }
+.in-place td.excluded { color: var(--animation-muted); background: #211728; }
+.in-place td:has(.pending) { box-shadow: none; }
+.in-place td.pinned, li.pinned { box-shadow: inset 0 0 0 2px var(--animation-cyan); }
+.code-list h3 { margin: 0 0 7px; color: var(--animation-muted); font: 17px Code; }
+.code-list ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.code-list li { background: var(--animation-grid); border: 1px solid var(--animation-rule); padding: 7px; font: 17px Code; }
+#lines, #tokens { position: absolute; inset: 0; pointer-events: none; }
+#lines { overflow: visible; width: 100%; height: 100%; }
+#lines path, #lines rect { fill: none; stroke: var(--animation-cyan); stroke-width: 2; }
+#lines .arrow { stroke-width: 4; }
+#lines .function { fill: var(--animation-cyan); stroke: var(--animation-paper); stroke-width: 6; paint-order: stroke; font: 16px Code; }
+#lines .tip { fill: var(--animation-cyan); }
+.flight {
+  position: absolute; display: grid; place-items: center; height: 31px; width: 130px;
+  transform: translate(-50%, -50%); border: 1px solid var(--animation-cyan); border-radius: 4px;
+  background: #193138; color: var(--animation-ink); font: 18px Code; box-shadow: 0 3px 9px #090817;
+}
+.flight.right { background: #332846; border-color: var(--animation-accent); }
+.flight.count { width: 54px; }
+</style>
+<main>
+  <pre id="sql"></pre>
+  <div id="cue"><code id="clause"></code><span id="note"></span></div>
+  <div id="stage"><div id="left"></div><div id="working"></div><div id="right"></div></div>
+  <svg id="lines" aria-hidden="true">
+    <defs><marker id="tip" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><polygon class="tip" points="0,0 12,6 0,12"/></marker></defs>
+    <g id="strokes"></g>
+  </svg>
+  <div id="tokens" aria-hidden="true"></div>
+</main>
+<script src="in-place-table.mjs"></script>
+<script>
+const byId = id => document.getElementById(id);
+const node = (tag, css, text = '') => {
+  const element = document.createElement(tag);
+  element.className = css;
+  element.textContent = text;
+  return element;
+};
+const overlay = (tag, attributes, text = '') => {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  element.textContent = text;
+  byId('strokes').append(element);
+};
+const isSet = scene => scene.duplicates || scene.center || scene.joinTable;
+let story;
+let anchors;
+window.prepare = data => {
+  story = data;
+  byId('stage').classList.toggle('wide-gap', data.scenes.some(scene => scene.counting));
+  return { width: 1080, height: data.height, scenes: data.scenes };
+};
+
+function drawTable(data, target, scene, progress) {
+  const card = window.drawInPlace({ ...scene, left: [data] }, progress, node, new WeakMap());
+  const scope = card.querySelector('.meta');
+  scope.className = 'scope';
+  if (scene.pendingScope && progress > 0 && progress < 1) scope.textContent = scene.pendingScope;
+  const rows = [...card.querySelectorAll('tbody tr')];
+  if (scene.duplicates) for (const row of rows) {
+    const cell = row.cells[0];
+    if (cell.textContent === 'NV005') cell.classList.add('cross');
+    if (cell.textContent === 'NV017') cell.classList.add('within');
+  }
+  anchors[target] = { card, rows: rows.map(row => [...row.cells]) };
+  byId(target).replaceChildren(card);
+}
+
+function drawCodeList(data) {
+  const card = node('section', 'card code-list');
+  const list = node('ul', '');
+  const entries = data.rows.map(([code]) => node('li', '', code));
+  list.append(...entries);
+  card.append(node('h2', '', data.title), node('p', 'scope', data.scope), node('h3', '', data.columns[0]), list);
+  anchors.right = { card, rows: entries.map(entry => [entry]) };
+  byId('right').replaceChildren(card);
+}
+
+function anchor([side, , row, column = 0]) {
+  return row === 'all' ? anchors[side].card : anchors[side].rows[row][column];
+}
+
+function drawLink(from, to, progress, index) {
+  from.classList.add('pinned');
+  to.classList.add('pinned');
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  const x1 = a.right - index * 5;
+  const x2 = b.left;
+  const route = anchors.left.card.getBoundingClientRect().top - 3 - index * 5;
+  const path = `M ${x1},${a.y + 7} V ${route} H ${x2 - 7} V ${b.y + 7} H ${x2}`;
+  overlay('path', { d: path, 'stroke-opacity': 0.78 * progress });
+}
+
+function along(points, progress) {
+  const lengths = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
+  let remaining = progress * lengths.reduce((total, length) => total + length, 0);
+  for (const [i, length] of lengths.entries()) {
+    if (length && remaining <= length) return points[i].map((value, j) => value + (points[i + 1][j] - value) * remaining / length);
+    remaining -= length;
+  }
+  return points.at(-1);
+}
+
+function flight(transfer, progress, counting) {
+  const from = anchor(transfer.from);
+  const to = anchor(transfer.to);
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  const value = transfer.text ?? from.textContent;
+  if (progress < 1) to.firstElementChild.classList.add('pending');
+  if (!counting) {
+    from.firstElementChild.style.opacity = 1 - progress;
+    if (progress === 1) anchors[transfer.from[0]].card.querySelector('.scope').textContent =
+      `Đã chuyển ${anchors[transfer.from[0]].rows.length} dòng trích`;
+  }
+  const y1 = a.y + a.height / 2;
+  const y2 = b.y + b.height / 2;
+  const x2 = b.x + b.width / 2;
+  const rail = (a.x + b.right) / 2;
+  if (counting) {
+    overlay('rect', { class: 'arrow', x: a.x, y: a.y, width: a.width, height: a.height, rx: 14 });
+    overlay('path', { class: 'arrow', d: `M ${a.x},${y1} H ${rail} V ${y2} H ${b.right - 5}`, 'marker-end': 'url(#tip)' });
+    overlay('text', { class: 'function', x: a.x - 9, y: y1 - 13, 'text-anchor': 'end' }, 'COUNT(hd.MaHD)');
+  }
+  if (progress === 0 || progress === 1) return;
+  const p = progress * progress * (3 - 2 * progress);
+  const x1 = a.x + a.width / 2;
+  const [x, y] = counting ? along([[a.x, y1], [rail, y1], [rail, y2], [x2, y2]], p) :
+    [x1 + (x2 - x1) * p, y1 + (y2 - y1) * p - 19 * Math.sin(Math.PI * p)];
+  const token = node('span', `flight ${transfer.from[0]} ${counting ? 'count' : ''}`, value);
+  token.style.left = `${x}px`;
+  token.style.top = `${y}px`;
+  byId('tokens').append(token);
+}
+
+window.draw = (index, progress) => {
+  const scene = story.scenes[index];
+  anchors = {};
+  byId('stage').classList.toggle('union', Boolean(isSet(scene)));
+  byId('sql').replaceChildren(document.createTextNode(scene.sql.before), node('mark', '', scene.sql.focus), document.createTextNode(scene.sql.after));
+  byId('clause').textContent = scene.clause;
+  byId('note').textContent = scene.note;
+  for (const element of ['left', 'working', 'right', 'strokes', 'tokens']) byId(element).replaceChildren();
+  drawTable(scene.left[0], scene.center ? 'working' : 'left', scene, progress);
+  if (scene.right[0]) {
+    if (scene.codeList) drawCodeList(scene.right[0]);
+    else drawTable(scene.right[0], 'right', { duplicates: scene.duplicates }, 0);
+  }
+  if (scene.joinTable) {
+    const target = progress === 1 ? scene.joinTable : { ...scene.joinTable, scope: 'Vị trí nhận các dòng trong phần trích' };
+    drawTable(target, 'working', { duplicates: scene.duplicates }, 0);
+  }
+  for (const ref of scene.marks ?? []) anchor(ref).classList.add('pinned');
+  (scene.links ?? []).forEach(([from, to], i) => drawLink(anchor(from), anchor(to), progress, i));
+  for (const transfer of scene.transfers) flight(transfer, progress, scene.counting);
+};
+</script>

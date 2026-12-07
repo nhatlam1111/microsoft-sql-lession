@@ -1,0 +1,1647 @@
+{
+  "source": {
+    "mdxSha256": "0c49c4c97d7a7a02447fcb627152075ff1cde4f42bf3a93eb5e645a76a95cc09",
+    "exerciseYamlSha256": "01e3929b3783792390b275f463344aa60328ea2313194c804fdde81c80d1b04d",
+    "originalBlocksAndYamlUnchanged": true
+  },
+  "sql": {
+    "access": "azure-sql MCP run_query SELECT-only",
+    "originalBatchSha256": "1363bdada1685badfb6069ea2174c9b195f4b273156a8ce155af9f3d038449a9",
+    "intermediates": {
+      "sourceDates": {
+        "exactQuerySha256": "74e5e31d773c040ee32f552665bf4a0f2631656f2cfcf4a3dc0348ce009489e9",
+        "normalizedRowsSha256": "96695271abf78ee892ee38cd507ffbd3331b400ca564d4cbe53f1c4ce0aa0613",
+        "rows": 20,
+        "columns": [
+          "TuNgay",
+          "LoaiNghi",
+          "SoNgay",
+          "Thang"
+        ]
+      },
+      "monthKeys": {
+        "exactQuerySha256": "70320369f913dd7fe92a24c071f98b600d11dbf9904ba4f73f153d4f94ef5f65",
+        "normalizedRowsSha256": "1759d2901f12af923713f2762f065d550b06eeb194e76c9476dd3460e2846832",
+        "rows": 3,
+        "columns": [
+          "Thang"
+        ]
+      },
+      "nativePivot": {
+        "exactQuerySha256": "40428371c007b68f7d318b3d3b8ea95165b673b0bb51dfebe98195f3c719e00a",
+        "normalizedRowsSha256": "e5e94eb7ecd212c8baf1b177648065d2ee7d7ce9fa2f6ba3727a0b54595c9a50",
+        "rows": 3,
+        "columns": [
+          "Thang",
+          "Phép năm",
+          "Nghỉ ốm",
+          "Việc riêng"
+        ]
+      }
+    },
+    "input": {
+      "columns": [
+        "Thang",
+        "LoaiNghi",
+        "SoNgay"
+      ],
+      "rows": 20,
+      "normalizedRowsSha256": "9e6e21299222b73d0fbebfdd6d85af44f8df7aac11789673600ca36837169d2d"
+    },
+    "matricesEqual": true,
+    "nativeColumns": [
+      "Thang",
+      "Phép năm",
+      "Nghỉ ốm",
+      "Việc riêng"
+    ],
+    "resultColumns": [
+      "Thang",
+      "NgayPhepNam",
+      "NgayNghiOm",
+      "NgayViecRieng"
+    ],
+    "finalRows": [
+      [
+        "2026-08-31",
+        12,
+        2,
+        null
+      ],
+      [
+        "2026-09-30",
+        12,
+        5,
+        3
+      ],
+      [
+        "2026-10-31",
+        10,
+        null,
+        1
+      ]
+    ]
+  },
+  "units": [
+    {
+      "id": "3-18-pivot-input",
+      "exactQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b",
+      "clauseRows": [
+        {
+          "clause": "CTE",
+          "columns": [
+            "Thang",
+            "LoaiNghi",
+            "SoNgay"
+          ],
+          "rowCount": 20,
+          "shown": 10,
+          "exactEvidenceQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b"
+        },
+        {
+          "clause": "FROM",
+          "columns": [
+            "Thang",
+            "LoaiNghi",
+            "SoNgay"
+          ],
+          "rowCount": 20,
+          "shown": 10,
+          "exactEvidenceQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b"
+        },
+        {
+          "clause": "SELECT",
+          "columns": [
+            "Thang",
+            "LoaiNghi",
+            "SoNgay"
+          ],
+          "rowCount": 20,
+          "shown": 10,
+          "exactEvidenceQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b"
+        },
+        {
+          "clause": "ORDER BY",
+          "columns": [
+            "Thang",
+            "LoaiNghi",
+            "SoNgay"
+          ],
+          "rowCount": 20,
+          "shown": 10,
+          "exactEvidenceQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b"
+        }
+      ],
+      "artifacts": {
+        "dimensions": [
+          1080,
+          970
+        ],
+        "files": {
+          "animation.gif": "8172b5d438d055576798e5c5d6710bef7a7d2db3c71c2ce97b81408000575533",
+          "poster.png": "c9a5e13f69cb4e60d4a651a36ac6f7c1df4773f99b6be51bfca7651a8e43d1d8",
+          "step-1-1.png": "58d001f0200256b70c3270e3fa77157459549dfe4ad669fb3d5330a96cdef442",
+          "step-1.png": "04287ff77031ef0f1c888d86da0bb3e2e6a4c74be2dd5e19cc19aee7a97f6be4",
+          "step-2.png": "8ead3fdfe3bb68ec66e585d93e2a88aef45a75423dc2eeebc7f64b7012257292",
+          "step-3.png": "e736b002531a7fe82443ab6ad371e78abe8eba6ca5f89647f44af172984fdee6",
+          "step-4.png": "094f309118856cf18d409c20ccdc82d30e7ba1175ce96a56ec81e2be0571bbf7"
+        }
+      },
+      "manifestSha256": "6025ce6c7b3f99f01dda43b872d6df8c1acb9b3914a78847fddff8bf61a648da",
+      "timeline": [
+        {
+          "scene": 1,
+          "step": "CTE",
+          "start": 0,
+          "motionStart": 800,
+          "mid": null,
+          "settled": 800,
+          "holdMs": 2200,
+          "focus": "WHERE TuNgay >= '20260801' AND TuNgay < '20261101'",
+          "note": "Giữ các ngày bắt đầu từ 01/08 đến trước 01/11/2026. Cả 20 đơn đang lưu đều nằm trong khoảng."
+        },
+        {
+          "scene": 2,
+          "step": "CTE",
+          "start": 3000,
+          "motionStart": 3600,
+          "mid": 3920,
+          "settled": 4300,
+          "holdMs": 2400,
+          "focus": "EOMONTH(TuNgay)",
+          "note": "Lấy ngày cuối tháng từ TuNgay. Đơn bắt đầu 17/08 có khóa 31/08 và vẫn góp 5 ngày."
+        },
+        {
+          "scene": 3,
+          "step": "CTE",
+          "start": 6700,
+          "motionStart": 7300,
+          "mid": 7620,
+          "settled": 8000,
+          "holdMs": 2100,
+          "focus": "AS [Thang], LoaiNghi, SoNgay",
+          "note": "Nguon giữ Thang, LoaiNghi và SoNgay. TuNgay đã dùng để tính khóa và được thu lại."
+        },
+        {
+          "scene": 4,
+          "step": "FROM",
+          "start": 10100,
+          "motionStart": 10900,
+          "mid": null,
+          "settled": 10900,
+          "holdMs": 1600,
+          "focus": "FROM Nguon",
+          "note": "FROM đọc đủ 20 dòng của Nguon. Thứ tự theo ngày bắt đầu chỉ giữ để theo dõi minh họa."
+        },
+        {
+          "scene": 5,
+          "step": "SELECT",
+          "start": 12500,
+          "motionStart": 13300,
+          "mid": null,
+          "settled": 13300,
+          "holdMs": 1500,
+          "focus": "SELECT Thang, LoaiNghi, SoNgay",
+          "note": "SELECT giữ nguyên ba cột của Nguon. Hai dòng trùng giá trị vẫn được giữ riêng."
+        },
+        {
+          "scene": 6,
+          "step": "ORDER BY",
+          "start": 14800,
+          "motionStart": 15400,
+          "mid": 15720,
+          "settled": 16100,
+          "holdMs": 3300,
+          "focus": "ORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+          "note": "Xếp tháng và loại tăng dần, rồi xếp số ngày giảm dần. Bốn dòng Phép năm tháng 8 có 5, 3, 2, 2 ngày."
+        }
+      ],
+      "durationMs": 19400,
+      "decodedSamplesAt720": [
+        {
+          "ms": 0,
+          "frame": 0,
+          "start": 0,
+          "end": 3000
+        },
+        {
+          "ms": 3320,
+          "frame": 1,
+          "start": 3000,
+          "end": 3600
+        },
+        {
+          "ms": 4020,
+          "frame": 6,
+          "start": 4000,
+          "end": 4100
+        },
+        {
+          "ms": 7020,
+          "frame": 10,
+          "start": 6700,
+          "end": 7300
+        },
+        {
+          "ms": 15420,
+          "frame": 22,
+          "start": 15400,
+          "end": 15500
+        },
+        {
+          "ms": 17800,
+          "frame": 29,
+          "start": 16100,
+          "end": 19400
+        }
+      ],
+      "encodedFrameCount": 30,
+      "posterMatchesOpeningFrame": true,
+      "stillsMatchDecodedFrames": true,
+      "desktopImageWidth": 720,
+      "mobileTable": {
+        "regionWidth": 332,
+        "scroll": 0,
+        "rightmostText": "3",
+        "rightmostCellVisible": true
+      }
+    },
+    {
+      "id": "3-18-pivot-case",
+      "exactQuerySha256": "8e3f7ea65680bc15ffd26010df5d6b260bb3ccaf4193a9ac4e8d3905b8d4f094",
+      "clauseRows": [
+        {
+          "clause": "CTE",
+          "columns": [
+            "Thang",
+            "LoaiNghi",
+            "SoNgay"
+          ],
+          "rowCount": 20,
+          "shown": 10,
+          "exactEvidenceQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b"
+        },
+        {
+          "clause": "FROM",
+          "columns": [
+            "Thang",
+            "LoaiNghi",
+            "SoNgay"
+          ],
+          "rowCount": 20,
+          "shown": 10,
+          "exactEvidenceQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b"
+        },
+        {
+          "clause": "GROUP BY",
+          "columns": [
+            "Thang"
+          ],
+          "rowCount": 3,
+          "shown": 3,
+          "exactEvidenceQuerySha256": "70320369f913dd7fe92a24c071f98b600d11dbf9904ba4f73f153d4f94ef5f65"
+        },
+        {
+          "clause": "SELECT",
+          "columns": [
+            "Thang",
+            "NgayPhepNam",
+            "NgayNghiOm",
+            "NgayViecRieng"
+          ],
+          "rowCount": 3,
+          "shown": 3,
+          "exactEvidenceQuerySha256": "8e3f7ea65680bc15ffd26010df5d6b260bb3ccaf4193a9ac4e8d3905b8d4f094"
+        },
+        {
+          "clause": "ORDER BY",
+          "columns": [
+            "Thang",
+            "NgayPhepNam",
+            "NgayNghiOm",
+            "NgayViecRieng"
+          ],
+          "rowCount": 3,
+          "shown": 3,
+          "exactEvidenceQuerySha256": "8e3f7ea65680bc15ffd26010df5d6b260bb3ccaf4193a9ac4e8d3905b8d4f094"
+        }
+      ],
+      "artifacts": {
+        "dimensions": [
+          1080,
+          1070
+        ],
+        "files": {
+          "animation.gif": "f53c39c65164f6ea265885ba2a3bc7f3e347add752421488db57267ee9acb559",
+          "poster.png": "9586fc2673513aed8452bdb93ae360fd2ad00a317441e9f0ec09e83e3fd138bb",
+          "step-1.png": "e811263a835f256a2b5821dd0796b3d529270b28bcca59f175971327db5fcd32",
+          "step-2.png": "9486d9c52da6e135de74625d77ded096221b8c7a3e7580dd054a43a6e9f004cb",
+          "step-3.png": "38d227a0d3228d10b54731e91e132eac34a20017a3031c4155156681ebbdd39f",
+          "step-4-1.png": "106208719c3367f9ab396443e111a74857d0c8a39c09ac5d1cfd900ce246cfb0",
+          "step-4-2.png": "4662f02cb8c54cadad0cf49a3134c75beb613eef2cbe718167c27a71f27a84fa",
+          "step-4-3.png": "d6dd711e3dde0365dce71c7c51cd84f5ee103e4672892c196bdc86836fe239b8",
+          "step-4-4.png": "1459c080dfe84b4989ef4bb5d1fe7e5c690b63e5eaa86a53bbd5bf030583a750",
+          "step-4.png": "bc50e7fbdb9d4dbe74a5fd893a7b808686226dafa47794d7769fa4e2a52f202a",
+          "step-5.png": "93d68ff650a44f1e9d7a0f92153cea9bdabb04baae61de0ee9b87e3dac9c30c7"
+        }
+      },
+      "manifestSha256": "2cef0d1b5333587ef0372655aad3e19c20072b517198e68da4b6d8cb8e1a028b",
+      "timeline": [
+        {
+          "scene": 1,
+          "step": "CTE",
+          "start": 0,
+          "motionStart": 800,
+          "mid": null,
+          "settled": 800,
+          "holdMs": 2400,
+          "focus": "WITH Nguon AS (",
+          "note": "Nguon có đủ 20 dòng. Mỗi đơn đưa nguyên SoNgay vào tháng bắt đầu."
+        },
+        {
+          "scene": 2,
+          "step": "FROM",
+          "start": 3200,
+          "motionStart": 4000,
+          "mid": null,
+          "settled": 4000,
+          "holdMs": 1300,
+          "focus": "FROM Nguon",
+          "note": "FROM đọc lại đúng ba cột và 20 dòng của Nguon."
+        },
+        {
+          "scene": 3,
+          "step": "GROUP BY",
+          "start": 5300,
+          "motionStart": 6100,
+          "mid": null,
+          "settled": 6100,
+          "holdMs": 2200,
+          "focus": "GROUP BY Thang",
+          "note": "GROUP BY Thang gom đủ 5 đơn tháng 8, 11 đơn tháng 9 và 4 đơn tháng 10."
+        },
+        {
+          "scene": 4,
+          "step": "SELECT",
+          "start": 8300,
+          "motionStart": 9100,
+          "mid": null,
+          "settled": 9100,
+          "holdMs": 1900,
+          "focus": "SUM(CASE",
+          "note": "Mỗi biểu thức SUM(CASE…) có một ô cho mỗi tháng. Xét từng loại trên đủ các đơn của tháng đó."
+        },
+        {
+          "scene": 5,
+          "step": "SELECT",
+          "start": 11000,
+          "motionStart": 11600,
+          "mid": 11920,
+          "settled": 12300,
+          "holdMs": 1400,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam]",
+          "note": "CASE xét Phép năm trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 6,
+          "step": "SELECT",
+          "start": 13700,
+          "motionStart": 14300,
+          "mid": 14620,
+          "settled": 15000,
+          "holdMs": 2050,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam]",
+          "note": "Tháng 8 · Phép năm: 5 + 3 + 2 + 2 = 12 ngày."
+        },
+        {
+          "scene": 7,
+          "step": "SELECT",
+          "start": 17050,
+          "motionStart": 17650,
+          "mid": 17970,
+          "settled": 18350,
+          "holdMs": 1400,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm]",
+          "note": "CASE xét Nghỉ ốm trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 8,
+          "step": "SELECT",
+          "start": 19750,
+          "motionStart": 20350,
+          "mid": 20670,
+          "settled": 21050,
+          "holdMs": 1350,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm]",
+          "note": "Tháng 8 · Nghỉ ốm: 2 ngày."
+        },
+        {
+          "scene": 9,
+          "step": "SELECT",
+          "start": 22400,
+          "motionStart": 23000,
+          "mid": 23320,
+          "settled": 23700,
+          "holdMs": 1400,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]",
+          "note": "CASE xét Việc riêng trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 10,
+          "step": "SELECT",
+          "start": 25100,
+          "motionStart": 25900,
+          "mid": null,
+          "settled": 25900,
+          "holdMs": 2050,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]",
+          "note": "Tháng 8 · Việc riêng: không có giá trị để cộng, ô nhận NULL."
+        },
+        {
+          "scene": 11,
+          "step": "SELECT",
+          "start": 27950,
+          "motionStart": 28550,
+          "mid": 28870,
+          "settled": 29250,
+          "holdMs": 850,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam]",
+          "note": "CASE xét Phép năm trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 12,
+          "step": "SELECT",
+          "start": 30100,
+          "motionStart": 30700,
+          "mid": 31020,
+          "settled": 31400,
+          "holdMs": 1350,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam]",
+          "note": "Tháng 9 · Phép năm: 3 + 3 + 3 + 2 + 1 = 12 ngày."
+        },
+        {
+          "scene": 13,
+          "step": "SELECT",
+          "start": 32750,
+          "motionStart": 33350,
+          "mid": 33670,
+          "settled": 34050,
+          "holdMs": 850,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm]",
+          "note": "CASE xét Nghỉ ốm trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 14,
+          "step": "SELECT",
+          "start": 34900,
+          "motionStart": 35500,
+          "mid": 35820,
+          "settled": 36200,
+          "holdMs": 1350,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm]",
+          "note": "Tháng 9 · Nghỉ ốm: 2 + 2 + 1 = 5 ngày."
+        },
+        {
+          "scene": 15,
+          "step": "SELECT",
+          "start": 37550,
+          "motionStart": 38150,
+          "mid": 38470,
+          "settled": 38850,
+          "holdMs": 850,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]",
+          "note": "CASE xét Việc riêng trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 16,
+          "step": "SELECT",
+          "start": 39700,
+          "motionStart": 40300,
+          "mid": 40620,
+          "settled": 41000,
+          "holdMs": 1350,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]",
+          "note": "Tháng 9 · Việc riêng: 1 + 1 + 1 = 3 ngày."
+        },
+        {
+          "scene": 17,
+          "step": "SELECT",
+          "start": 42350,
+          "motionStart": 42950,
+          "mid": 43270,
+          "settled": 43650,
+          "holdMs": 850,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam]",
+          "note": "CASE xét Phép năm trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 18,
+          "step": "SELECT",
+          "start": 44500,
+          "motionStart": 45100,
+          "mid": 45420,
+          "settled": 45800,
+          "holdMs": 1350,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam]",
+          "note": "Tháng 10 · Phép năm: 5 + 3 + 2 = 10 ngày."
+        },
+        {
+          "scene": 19,
+          "step": "SELECT",
+          "start": 47150,
+          "motionStart": 47750,
+          "mid": 48070,
+          "settled": 48450,
+          "holdMs": 850,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm]",
+          "note": "CASE xét Nghỉ ốm trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 20,
+          "step": "SELECT",
+          "start": 49300,
+          "motionStart": 50100,
+          "mid": null,
+          "settled": 50100,
+          "holdMs": 2050,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm]",
+          "note": "Tháng 10 · Nghỉ ốm: không có giá trị để cộng, ô nhận NULL."
+        },
+        {
+          "scene": 21,
+          "step": "SELECT",
+          "start": 52150,
+          "motionStart": 52750,
+          "mid": 53070,
+          "settled": 53450,
+          "holdMs": 850,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]",
+          "note": "CASE xét Việc riêng trên từng dòng. Dòng đúng loại trả SoNgay, dòng khác loại trả NULL."
+        },
+        {
+          "scene": 22,
+          "step": "SELECT",
+          "start": 54300,
+          "motionStart": 54900,
+          "mid": 55220,
+          "settled": 55600,
+          "holdMs": 1350,
+          "focus": "SUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]",
+          "note": "Tháng 10 · Việc riêng: 1 ngày."
+        },
+        {
+          "scene": 23,
+          "step": "ORDER BY",
+          "start": 56950,
+          "motionStart": 57750,
+          "mid": null,
+          "settled": 57750,
+          "holdMs": 3100,
+          "focus": "ORDER BY Thang ASC;",
+          "note": "ORDER BY Thang trình bày tháng 8, 9, 10. Các giá trị và hai ô NULL khớp bảng PIVOT."
+        }
+      ],
+      "durationMs": 60850,
+      "decodedSamplesAt720": [
+        {
+          "ms": 0,
+          "frame": 0,
+          "start": 0,
+          "end": 800
+        },
+        {
+          "ms": 11500,
+          "frame": 5,
+          "start": 11000,
+          "end": 11600
+        },
+        {
+          "ms": 11920,
+          "frame": 9,
+          "start": 11900,
+          "end": 12000
+        },
+        {
+          "ms": 12580,
+          "frame": 13,
+          "start": 12300,
+          "end": 13700
+        },
+        {
+          "ms": 14620,
+          "frame": 18,
+          "start": 14600,
+          "end": 14700
+        },
+        {
+          "ms": 26700,
+          "frame": 51,
+          "start": 25900,
+          "end": 27950
+        },
+        {
+          "ms": 31620,
+          "frame": 69,
+          "start": 31400,
+          "end": 32750
+        },
+        {
+          "ms": 50900,
+          "frame": 134,
+          "start": 50100,
+          "end": 52150
+        },
+        {
+          "ms": 58700,
+          "frame": 153,
+          "start": 56950,
+          "end": 60850
+        }
+      ],
+      "cellMotion": [
+        {
+          "scene": 6,
+          "month": "2026-08-31",
+          "type": "Phép năm",
+          "fromRows": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "target": [
+            1,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 12
+            },
+            {
+              "progress": 1,
+              "target": "12",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 8,
+          "month": "2026-08-31",
+          "type": "Nghỉ ốm",
+          "fromRows": [
+            1
+          ],
+          "target": [
+            1,
+            3
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 2
+            },
+            {
+              "progress": 1,
+              "target": "2",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 10,
+          "month": "2026-08-31",
+          "type": "Việc riêng",
+          "fromRows": [],
+          "target": [
+            1,
+            4
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 1,
+              "target": "NULL",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 12,
+          "month": "2026-09-30",
+          "type": "Phép năm",
+          "fromRows": [
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "target": [
+            2,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 12
+            },
+            {
+              "progress": 1,
+              "target": "12",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 14,
+          "month": "2026-09-30",
+          "type": "Nghỉ ốm",
+          "fromRows": [
+            1,
+            2,
+            3
+          ],
+          "target": [
+            2,
+            3
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 5
+            },
+            {
+              "progress": 1,
+              "target": "5",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 16,
+          "month": "2026-09-30",
+          "type": "Việc riêng",
+          "fromRows": [
+            9,
+            10,
+            11
+          ],
+          "target": [
+            2,
+            4
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 3
+            },
+            {
+              "progress": 1,
+              "target": "3",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 18,
+          "month": "2026-10-31",
+          "type": "Phép năm",
+          "fromRows": [
+            1,
+            2,
+            3
+          ],
+          "target": [
+            3,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 10
+            },
+            {
+              "progress": 1,
+              "target": "10",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 20,
+          "month": "2026-10-31",
+          "type": "Nghỉ ốm",
+          "fromRows": [],
+          "target": [
+            3,
+            3
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 1,
+              "target": "NULL",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 22,
+          "month": "2026-10-31",
+          "type": "Việc riêng",
+          "fromRows": [
+            4
+          ],
+          "target": [
+            3,
+            4
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 1
+            },
+            {
+              "progress": 1,
+              "target": "1",
+              "moving": null
+            }
+          ]
+        }
+      ],
+      "encodedFrameCount": 154,
+      "posterMatchesOpeningFrame": true,
+      "stillsMatchDecodedFrames": true,
+      "desktopImageWidth": 720,
+      "mobileTable": {
+        "regionWidth": 332,
+        "scroll": 149,
+        "rightmostText": "1",
+        "rightmostCellVisible": true
+      }
+    },
+    {
+      "id": "3-18-pivot-sum",
+      "exactQuerySha256": "39151fbe5966e08c67b93b82305bf7750e75023f54c2923be57db9afdae5acc2",
+      "clauseRows": [
+        {
+          "clause": "CTE",
+          "columns": [
+            "Thang",
+            "LoaiNghi",
+            "SoNgay"
+          ],
+          "rowCount": 20,
+          "shown": 10,
+          "exactEvidenceQuerySha256": "899b04545dbf55ae9d76647b0fe57118ae4f4a10f75c2364ef401dd3acb80d3b"
+        },
+        {
+          "clause": "FROM",
+          "columns": [
+            "Thang",
+            "Phép năm",
+            "Nghỉ ốm",
+            "Việc riêng"
+          ],
+          "rowCount": 3,
+          "shown": 3,
+          "exactEvidenceQuerySha256": "40428371c007b68f7d318b3d3b8ea95165b673b0bb51dfebe98195f3c719e00a"
+        },
+        {
+          "clause": "SELECT",
+          "columns": [
+            "Thang",
+            "NgayPhepNam",
+            "NgayNghiOm",
+            "NgayViecRieng"
+          ],
+          "rowCount": 3,
+          "shown": 3,
+          "exactEvidenceQuerySha256": "39151fbe5966e08c67b93b82305bf7750e75023f54c2923be57db9afdae5acc2"
+        },
+        {
+          "clause": "ORDER BY",
+          "columns": [
+            "Thang",
+            "NgayPhepNam",
+            "NgayNghiOm",
+            "NgayViecRieng"
+          ],
+          "rowCount": 3,
+          "shown": 3,
+          "exactEvidenceQuerySha256": "39151fbe5966e08c67b93b82305bf7750e75023f54c2923be57db9afdae5acc2"
+        }
+      ],
+      "artifacts": {
+        "dimensions": [
+          1080,
+          1070
+        ],
+        "files": {
+          "animation.gif": "728cc85c9f23626f682c0bbbefa7b169a80c935ceaa90a84856111060b525e75",
+          "poster.png": "4ae4153707b2eedf3eba07a4e522517c69076a5b30686f465fcb8525e63877f3",
+          "step-1.png": "252af3866943b8212105d83dec6764b9860597f84175907a9a92e75ea8c3fca4",
+          "step-2-1.png": "94dd30b734b6ea377ca4c8be4e31ff24569986c6f3b06d8e676fac9479820103",
+          "step-2-2.png": "e55ce13443c1ee1c5aa0160f9b9d9a50a199eceff12a00ce10047d4eba8ff686",
+          "step-2-3.png": "9ef3cb8c2a61540a32fb76314eb5a74c052b036e01827c62fbdb79da11367c62",
+          "step-2.png": "3024982cde1d2706e6fd83afda1108b42e17db1b607aa38e76492d4b2e382639",
+          "step-3.png": "93e9c89caa6b5fc16411f18eb9a4af910d6970aae9dc17362e72a6221638cca3",
+          "step-4.png": "bb843c71a244c6d7e9f3b9321c6f3b1d25c1855b326170bc79cfecf5fffe7fb9"
+        }
+      },
+      "manifestSha256": "f0a1c7cc1647dab098439a813f6836989ae57d047ec79d31978d0a8701941501",
+      "timeline": [
+        {
+          "scene": 1,
+          "step": "CTE",
+          "start": 0,
+          "motionStart": 800,
+          "mid": null,
+          "settled": 800,
+          "holdMs": 2400,
+          "focus": "WITH Nguon AS (",
+          "note": "Nguon có đủ 20 dòng. Mỗi đơn đưa nguyên SoNgay vào tháng bắt đầu."
+        },
+        {
+          "scene": 2,
+          "step": "FROM",
+          "start": 3200,
+          "motionStart": 4000,
+          "mid": null,
+          "settled": 4000,
+          "holdMs": 1900,
+          "focus": "FROM Nguon\nPIVOT (\n\tSUM(SoNgay)\n\tFOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])\n) AS p",
+          "note": "FROM xoay Nguon. Thang làm hàng, ba loại trong IN làm cột."
+        },
+        {
+          "scene": 3,
+          "step": "FROM",
+          "start": 5900,
+          "motionStart": 6500,
+          "mid": 6820,
+          "settled": 7200,
+          "holdMs": 1350,
+          "focus": "SUM(SoNgay)",
+          "note": "Phép năm tháng 8: dòng 5 ngày đi vào đúng ô. Đây là số đang cộng."
+        },
+        {
+          "scene": 4,
+          "step": "FROM",
+          "start": 8550,
+          "motionStart": 9150,
+          "mid": 9470,
+          "settled": 9850,
+          "holdMs": 1350,
+          "focus": "SUM(SoNgay)",
+          "note": "Dòng 3 ngày đi vào cùng ô. Tổng tạm của ô Phép năm tháng 8 là 5 + 3 = 8."
+        },
+        {
+          "scene": 5,
+          "step": "FROM",
+          "start": 11200,
+          "motionStart": 11800,
+          "mid": 12120,
+          "settled": 12500,
+          "holdMs": 2050,
+          "focus": "SUM(SoNgay)",
+          "note": "Tháng 8 · Phép năm: 5 + 3 + 2 + 2 = 12 ngày."
+        },
+        {
+          "scene": 6,
+          "step": "FROM",
+          "start": 14550,
+          "motionStart": 15150,
+          "mid": 15470,
+          "settled": 15850,
+          "holdMs": 1350,
+          "focus": "FOR LoaiNghi IN",
+          "note": "Tháng 8 · Nghỉ ốm: 2 ngày."
+        },
+        {
+          "scene": 7,
+          "step": "FROM",
+          "start": 17200,
+          "motionStart": 18000,
+          "mid": null,
+          "settled": 18000,
+          "holdMs": 2050,
+          "focus": "FOR LoaiNghi IN",
+          "note": "Tháng 8 · Việc riêng: không có giá trị để cộng, ô nhận NULL."
+        },
+        {
+          "scene": 8,
+          "step": "FROM",
+          "start": 20050,
+          "motionStart": 20650,
+          "mid": 20970,
+          "settled": 21350,
+          "holdMs": 1350,
+          "focus": "SUM(SoNgay)",
+          "note": "Tháng 9 · Phép năm: 3 + 3 + 3 + 2 + 1 = 12 ngày."
+        },
+        {
+          "scene": 9,
+          "step": "FROM",
+          "start": 22700,
+          "motionStart": 23300,
+          "mid": 23620,
+          "settled": 24000,
+          "holdMs": 1350,
+          "focus": "FOR LoaiNghi IN",
+          "note": "Tháng 9 · Nghỉ ốm: 2 + 2 + 1 = 5 ngày."
+        },
+        {
+          "scene": 10,
+          "step": "FROM",
+          "start": 25350,
+          "motionStart": 25950,
+          "mid": 26270,
+          "settled": 26650,
+          "holdMs": 1350,
+          "focus": "FOR LoaiNghi IN",
+          "note": "Tháng 9 · Việc riêng: 1 + 1 + 1 = 3 ngày."
+        },
+        {
+          "scene": 11,
+          "step": "FROM",
+          "start": 28000,
+          "motionStart": 28600,
+          "mid": 28920,
+          "settled": 29300,
+          "holdMs": 1350,
+          "focus": "SUM(SoNgay)",
+          "note": "Tháng 10 · Phép năm: 5 + 3 + 2 = 10 ngày."
+        },
+        {
+          "scene": 12,
+          "step": "FROM",
+          "start": 30650,
+          "motionStart": 31450,
+          "mid": null,
+          "settled": 31450,
+          "holdMs": 2050,
+          "focus": "FOR LoaiNghi IN",
+          "note": "Tháng 10 · Nghỉ ốm: không có giá trị để cộng, ô nhận NULL."
+        },
+        {
+          "scene": 13,
+          "step": "FROM",
+          "start": 33500,
+          "motionStart": 34100,
+          "mid": 34420,
+          "settled": 34800,
+          "holdMs": 1350,
+          "focus": "FOR LoaiNghi IN",
+          "note": "Tháng 10 · Việc riêng: 1 ngày."
+        },
+        {
+          "scene": 14,
+          "step": "SELECT",
+          "start": 36150,
+          "motionStart": 36750,
+          "mid": 37070,
+          "settled": 37450,
+          "holdMs": 1950,
+          "focus": "SELECT p.Thang, p.[Phép năm] AS [NgayPhepNam]",
+          "note": "SELECT ngoài dùng p.Thang và đặt tên lại ba cột. Các ô giữ nguyên số ngày hoặc NULL."
+        },
+        {
+          "scene": 15,
+          "step": "ORDER BY",
+          "start": 39400,
+          "motionStart": 40200,
+          "mid": null,
+          "settled": 40200,
+          "holdMs": 3100,
+          "focus": "ORDER BY p.Thang ASC;",
+          "note": "ORDER BY p.Thang trình bày tháng 8, 9, 10. Ba dòng khớp từng ô với SUM(CASE…)."
+        }
+      ],
+      "durationMs": 43300,
+      "decodedSamplesAt720": [
+        {
+          "ms": 0,
+          "frame": 0,
+          "start": 0,
+          "end": 800
+        },
+        {
+          "ms": 5900,
+          "frame": 3,
+          "start": 5900,
+          "end": 6500
+        },
+        {
+          "ms": 6800,
+          "frame": 7,
+          "start": 6800,
+          "end": 6900
+        },
+        {
+          "ms": 7950,
+          "frame": 11,
+          "start": 7200,
+          "end": 8550
+        },
+        {
+          "ms": 9450,
+          "frame": 16,
+          "start": 9450,
+          "end": 9550
+        },
+        {
+          "ms": 11900,
+          "frame": 23,
+          "start": 11900,
+          "end": 12000
+        },
+        {
+          "ms": 18500,
+          "frame": 40,
+          "start": 18000,
+          "end": 20050
+        },
+        {
+          "ms": 26420,
+          "frame": 64,
+          "start": 26350,
+          "end": 26450
+        },
+        {
+          "ms": 32500,
+          "frame": 78,
+          "start": 31450,
+          "end": 33500
+        },
+        {
+          "ms": 37100,
+          "frame": 92,
+          "start": 37050,
+          "end": 37150
+        },
+        {
+          "ms": 41900,
+          "frame": 97,
+          "start": 39400,
+          "end": 43300
+        }
+      ],
+      "cellMotion": [
+        {
+          "scene": 3,
+          "month": "2026-08-31",
+          "type": "Phép năm",
+          "fromRows": [
+            2
+          ],
+          "target": [
+            1,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 5
+            },
+            {
+              "progress": 1,
+              "target": "5",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 4,
+          "month": "2026-08-31",
+          "type": "Phép năm",
+          "fromRows": [
+            2,
+            3
+          ],
+          "target": [
+            1,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "5",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "5",
+              "moving": 3
+            },
+            {
+              "progress": 1,
+              "target": "8",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 5,
+          "month": "2026-08-31",
+          "type": "Phép năm",
+          "fromRows": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "target": [
+            1,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "8",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "8",
+              "moving": 12
+            },
+            {
+              "progress": 1,
+              "target": "12",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 6,
+          "month": "2026-08-31",
+          "type": "Nghỉ ốm",
+          "fromRows": [
+            1
+          ],
+          "target": [
+            1,
+            3
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 2
+            },
+            {
+              "progress": 1,
+              "target": "2",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 7,
+          "month": "2026-08-31",
+          "type": "Việc riêng",
+          "fromRows": [],
+          "target": [
+            1,
+            4
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 1,
+              "target": "NULL",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 8,
+          "month": "2026-09-30",
+          "type": "Phép năm",
+          "fromRows": [
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "target": [
+            2,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 12
+            },
+            {
+              "progress": 1,
+              "target": "12",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 9,
+          "month": "2026-09-30",
+          "type": "Nghỉ ốm",
+          "fromRows": [
+            1,
+            2,
+            3
+          ],
+          "target": [
+            2,
+            3
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 5
+            },
+            {
+              "progress": 1,
+              "target": "5",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 10,
+          "month": "2026-09-30",
+          "type": "Việc riêng",
+          "fromRows": [
+            9,
+            10,
+            11
+          ],
+          "target": [
+            2,
+            4
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 3
+            },
+            {
+              "progress": 1,
+              "target": "3",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 11,
+          "month": "2026-10-31",
+          "type": "Phép năm",
+          "fromRows": [
+            1,
+            2,
+            3
+          ],
+          "target": [
+            3,
+            2
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 10
+            },
+            {
+              "progress": 1,
+              "target": "10",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 12,
+          "month": "2026-10-31",
+          "type": "Nghỉ ốm",
+          "fromRows": [],
+          "target": [
+            3,
+            3
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 1,
+              "target": "NULL",
+              "moving": null
+            }
+          ]
+        },
+        {
+          "scene": 13,
+          "month": "2026-10-31",
+          "type": "Việc riêng",
+          "fromRows": [
+            4
+          ],
+          "target": [
+            3,
+            4
+          ],
+          "samples": [
+            {
+              "progress": 0,
+              "target": "",
+              "moving": null
+            },
+            {
+              "progress": 0.5,
+              "target": "",
+              "moving": 1
+            },
+            {
+              "progress": 1,
+              "target": "1",
+              "moving": null
+            }
+          ]
+        }
+      ],
+      "encodedFrameCount": 98,
+      "posterMatchesOpeningFrame": true,
+      "stillsMatchDecodedFrames": true,
+      "desktopImageWidth": 720,
+      "mobileTable": {
+        "regionWidth": 332,
+        "scroll": 149,
+        "rightmostText": "1",
+        "rightmostCellVisible": true
+      }
+    }
+  ],
+  "build": {
+    "relevantTests": 140,
+    "relevantTestFiles": 5,
+    "generatedPages": 204,
+    "distributionPages": 286,
+    "checkedLinks": 4721,
+    "htmlSha256": "7b0563b774e4dad82828ce78d2f6c79408473881bbfbad054c8c41bba833664e"
+  },
+  "browser": {
+    "preview": "npm run preview -- --port 4322 --host 127.0.0.1",
+    "engine": "Chrome",
+    "verified": [
+      "three independent play/stop controls",
+      "viewport autoplay and nonstatic frames",
+      "keyboard restart and step disclosure",
+      "all HTML input/output step tables",
+      "manifest file hashes served by preview",
+      "no JavaScript",
+      "prefers-reduced-motion",
+      "playback failure and retry",
+      "native 1080px still",
+      "last result column visible at isolated mobile width with horizontal scroll"
+    ],
+    "viewport390": {
+      "existingFullPageContentWidth": 0,
+      "isolatedFlowWidth": 366
+    },
+    "units": [
+      {
+        "id": "3-18-pivot-input",
+        "steps": 4,
+        "stills": 5,
+        "sha256": "8172b5d438d055576798e5c5d6710bef7a7d2db3c71c2ce97b81408000575533",
+        "mobilePageFlowWidth": 0,
+        "mobileIsolatedFlowWidth": 366
+      },
+      {
+        "id": "3-18-pivot-case",
+        "steps": 5,
+        "stills": 9,
+        "sha256": "f53c39c65164f6ea265885ba2a3bc7f3e347add752421488db57267ee9acb559",
+        "mobilePageFlowWidth": 0,
+        "mobileIsolatedFlowWidth": 366
+      },
+      {
+        "id": "3-18-pivot-sum",
+        "steps": 4,
+        "stills": 7,
+        "sha256": "728cc85c9f23626f682c0bbbefa7b169a80c935ceaa90a84856111060b525e75",
+        "mobilePageFlowWidth": 0,
+        "mobileIsolatedFlowWidth": 366
+      }
+    ]
+  }
+}

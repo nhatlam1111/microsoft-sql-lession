@@ -1,0 +1,94 @@
+{
+  "fingerprint": "a75fe3b65fe9c2f722c6676eeeaa4d3fc53c5cba6c04ccba126d01483b152463",
+  "sources": [
+    "scripts/animations/level-three/3-15-window-aggregate.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/join-scenes.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 950,
+  "files": {
+    "animation.gif": "cfc2111df585bf39ae7b7451b23fc5498c336f4e892da4b254a6f9ec0d74199c",
+    "poster.png": "1b99f28380275f6dee1ecb97875ae22e579165dadb125dac0de307403a18cb3c",
+    "step-1.png": "1b99f28380275f6dee1ecb97875ae22e579165dadb125dac0de307403a18cb3c",
+    "step-2-1.png": "d855f0fbeac795f9404c4c13437d18c27614ee9268449a495936451a0c11c5ee",
+    "step-2.png": "3fbad9aee0fe6f9d9a191d3eaffadd99379f2362cb0fe6868a823ef639b26f00",
+    "step-3.png": "dbdb70ddb0237cefd2436a26e1a060bc56c568ba9c22bf7630fba587faea9443",
+    "step-4-1.png": "cdca404f0e245b256337a75139772e655d6079f89b115d8f7471fc87c13521d5",
+    "step-4-2.png": "b918891ddb21edddc9a4b1a16ff601650fa2dce9b3f7447c885a75221163c0b5",
+    "step-4-3.png": "4f405c933a112841d0ef499ff4ce60d24031579bbc071f90606234768cc6eb02",
+    "step-4-4.png": "9b9d7c879b1fc4d2c606d1f63455406b38aa8a3eb39337aeda16f89429434964",
+    "step-4.png": "1aaf009304e0e4f0dbc485b293b7b91e35bf6646744f3ffb420850e6c6c4efb0",
+    "step-5.png": "cfd2d7fb49b26beffbe813bdbee698e644be28de493ae1f046af739bb8a568b6"
+  },
+  "alt": "Sau khi lọc kỳ tháng 9, 16 dòng chia thành IT 9 dòng và KT 7 dòng. Mỗi khoản thực lĩnh giữ nguyên. Hai phép cửa sổ ghi tổng 153745000 và số 9 ở từng dòng IT, tổng 110206000 và số 7 ở từng dòng KT.",
+  "caption": "Từ phần trích bảng lương và hồ sơ, theo NV007 qua JOIN và WHERE. Bảng mở ra đủ 16 dòng trước khi cộng và đếm theo phòng. Cuối cùng đủ 16 dòng được trình bày theo MaPB rồi MaNV.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "FROM. Đọc hai kỳ lương. Theo MaNV cùng KyLuong của từng dòng trong phần trích."
+    },
+    {
+      "step": 1,
+      "file": "step-2-1.png",
+      "alt": "INNER JOIN. Đối chiếu MaNV. Hai kỳ của NV001 dùng cùng hồ sơ KT. NV007 lấy phòng IT."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "INNER JOIN. Các cặp đã hiện ở bảng vừa kết. Toàn phép kết có 86 dòng."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "WHERE. Đưa 11 dòng IT và KT còn lại từ kết quả WHERE vào bảng. Đủ 16 dòng trước khi chia nhóm."
+    },
+    {
+      "step": 3,
+      "file": "step-4-1.png",
+      "alt": "SELECT. Cộng đủ 9 khoản thực lĩnh IT. Ghi 153745000 cạnh NV007 và lặp ở các dòng IT."
+    },
+    {
+      "step": 3,
+      "file": "step-4-2.png",
+      "alt": "SELECT. Đếm đủ 9 dòng IT. Ghi số 9 cạnh từng dòng IT."
+    },
+    {
+      "step": 3,
+      "file": "step-4-3.png",
+      "alt": "SELECT. Cộng riêng 7 khoản thực lĩnh KT. Ghi 110206000 cạnh từng dòng KT."
+    },
+    {
+      "step": 3,
+      "file": "step-4-4.png",
+      "alt": "SELECT. Đếm đủ 7 dòng KT. Mỗi dòng nhận 7 và giữ nguyên khoản thực lĩnh riêng."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. SELECT trả MaPB trên từng dòng. Cả 16 dòng giữ khoản thực lĩnh và hai chỉ tiêu đã tính."
+    },
+    {
+      "step": 4,
+      "file": "step-5.png",
+      "alt": "ORDER BY. IT trước KT. Trong mỗi phòng, xếp theo MaNV tăng dần. Báo cáo vẫn đủ 16 dòng."
+    }
+  ]
+}

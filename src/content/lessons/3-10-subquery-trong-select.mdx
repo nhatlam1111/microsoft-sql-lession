@@ -60,7 +60,7 @@ ORDER BY nv.MaNV;`} />
 
 Sơ đồ cho thấy cách mỗi hồ sơ nhận một giá trị đếm. Mở bước chọn cột để xem các hợp đồng khớp mã.
 
-<RunFlow query={`SELECT nv.MaNV, nv.HoTen,
+<AnimatedFlow query={`SELECT nv.MaNV, nv.HoTen,
 \t(
 \t\tSELECT COUNT(hd.MaHD)
 \t\tFROM HopDong AS hd
@@ -331,7 +331,7 @@ ORDER BY nv.MaNV;`} steps={[
     ],
     "total": 48
   }
-]} />
+]} animation="3-10-scalar-subquery" />
 
 Điều kiện mã tìm được ba hợp đồng của `NV021` nên ô `SoHopDong` là `3`. Với `NV047`, tập khớp rỗng nhưng phép `COUNT` vẫn cho `0`. Câu ngoài chỉ thêm một ô vào mỗi hồ sơ rồi sắp theo mã.
 

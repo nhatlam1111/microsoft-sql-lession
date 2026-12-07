@@ -1,0 +1,66 @@
+{
+  "fingerprint": "4c4a50cb52474b7ab0d2fb845e4d9ea0c8371c56ba6ea35cf44e1fb94da68476",
+  "sources": [
+    "scripts/animations/level-three/3-18-pivot-input.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/3-18-pivot-story.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/scene.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 970,
+  "files": {
+    "animation.gif": "8172b5d438d055576798e5c5d6710bef7a7d2db3c71c2ce97b81408000575533",
+    "poster.png": "c9a5e13f69cb4e60d4a651a36ac6f7c1df4773f99b6be51bfca7651a8e43d1d8",
+    "step-1-1.png": "58d001f0200256b70c3270e3fa77157459549dfe4ad669fb3d5330a96cdef442",
+    "step-1.png": "04287ff77031ef0f1c888d86da0bb3e2e6a4c74be2dd5e19cc19aee7a97f6be4",
+    "step-2.png": "8ead3fdfe3bb68ec66e585d93e2a88aef45a75423dc2eeebc7f64b7012257292",
+    "step-3.png": "e736b002531a7fe82443ab6ad371e78abe8eba6ca5f89647f44af172984fdee6",
+    "step-4.png": "094f309118856cf18d409c20ccdc82d30e7ba1175ce96a56ec81e2be0571bbf7"
+  },
+  "alt": "Từ từng ngày bắt đầu, thêm ngày cuối tháng rồi giữ Thang, LoaiNghi và SoNgay. Cuối cùng xếp đủ 20 dòng theo tháng, loại và số ngày.",
+  "caption": "Dùng đủ 20 đơn bắt đầu từ tháng 8 đến hết tháng 10/2026, ở mọi trạng thái. Hai dòng Phép năm cùng có 2 ngày trong tháng 8 vẫn là hai đơn riêng.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1-1.png",
+      "alt": "CTE. Lấy ngày cuối tháng từ TuNgay. Đơn bắt đầu 17/08 có khóa 31/08 và vẫn góp 5 ngày."
+    },
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. Nguon giữ Thang, LoaiNghi và SoNgay. TuNgay đã dùng để tính khóa và được thu lại."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "FROM. FROM đọc đủ 20 dòng của Nguon. Thứ tự theo ngày bắt đầu chỉ giữ để theo dõi minh họa."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. SELECT giữ nguyên ba cột của Nguon. Hai dòng trùng giá trị vẫn được giữ riêng."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "ORDER BY. Xếp tháng và loại tăng dần, rồi xếp số ngày giảm dần. Bốn dòng Phép năm tháng 8 có 5, 3, 2, 2 ngày."
+    }
+  ]
+}
