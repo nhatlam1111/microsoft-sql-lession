@@ -176,7 +176,58 @@ Bạn có thể gửi chị Hạnh danh sách `8` hồ sơ phòng `VH` chưa có
 - **Lấy hồ sơ của một phòng đã có giá trị email.** Giữ điều kiện mã phòng rồi dùng `AND` với `Email IS NOT NULL`. Kết quả cho biết trường email có giá trị. Việc kiểm định dạng hoặc khả năng liên hệ cần kiểm tra riêng.
 - **Ghi nhãn thiếu email cho toàn bộ hồ sơ của một phòng.** Dùng `WHERE` để lọc theo mã phòng và giữ `COALESCE` ở `SELECT`. Như vậy cả hồ sơ có và thiếu email đều vào danh sách.
 
-Ở bài này chỉ cần lọc theo `NULL` và tạo nhãn hiển thị. Cách đếm và tính tổng khi có `NULL` học ở bài 3.1. Cách kiểm chuỗi rỗng và chất lượng dữ liệu học ở bài 3.19.
+**Loại một ngày nghỉ và vẫn giữ người chưa nghỉ.** Khi rà cả phòng Vận hành, chị Hạnh muốn loại hồ sơ đã nghỉ đúng ngày `30/06/2026`. `NgayNghiViec <> '20260630'` cho `UNKNOWN` ở `NV044` vì ngày nghỉ đang thiếu. Thêm `OR NgayNghiViec IS NULL` để giữ hồ sơ này. Đặt ngoặc quanh hai vế để điều kiện phòng `VH` áp dụng cho cả hai nhóm.
+
+<Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);`} />
+
+<AnimatedFlow query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);`} steps={[
+  {
+    clause: "FROM",
+    title: "Đọc bảng hồ sơ",
+    focus: "FROM NhanVien",
+    meaning: "Mỗi dòng trong bảng là một hồ sơ nhân viên.",
+    detail: "Phần trích theo dõi bốn hồ sơ trong 48 dòng.",
+    sql: "SELECT * FROM NhanVien;",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV033", "Khúc Văn Hải", "Nam", "1990-01-01", "000090384784", "hai.kv@hrmdemo.vn", "2019-06-03", "2026-06-30", "VH", "NV", "NV008", "Đã nghỉ"], ["NV041", "Hà Văn Quý", "Nam", "1991-07-21", "000091448136", "quy.hv@hrmdemo.vn", "2020-01-06", "2026-08-15", "VH", "NV", "NV008", "Đã nghỉ"], ["NV044", "Lã Thị Oanh", "Nữ", "1998-04-14", "000198471893", null, "2025-08-04", null, "VH", "NV", "NV008", "Đang làm"], ["NV045", "Ung Văn Lực", "Nam", "2001-01-09", "000201479812", null, "2026-07-01", null, "KD", "NV", "NV006", "Đang làm"]],
+    total: 48,
+    preview: ["MaNV", "MaPB", "NgayNghiViec"]
+  },
+  {
+    clause: "WHERE",
+    title: "Bỏ hồ sơ nghỉ đúng ngày cần loại",
+    focus: "WHERE MaPB = 'VH'\n\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL)",
+    meaning: "Điều kiện trong ngoặc giữ người nghỉ ngày khác hoặc chưa có ngày nghỉ.",
+    detail: "NV033 nghỉ đúng ngày nên bị loại. NV041 nghỉ ngày khác. NV044 qua lọc nhờ IS NULL. Toàn bộ có 9 hồ sơ.",
+    sql: "SELECT *\nFROM NhanVien\nWHERE MaPB = 'VH'\n\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV041", "Hà Văn Quý", "Nam", "1991-07-21", "000091448136", "quy.hv@hrmdemo.vn", "2020-01-06", "2026-08-15", "VH", "NV", "NV008", "Đã nghỉ"], ["NV044", "Lã Thị Oanh", "Nữ", "1998-04-14", "000198471893", null, "2025-08-04", null, "VH", "NV", "NV008", "Đang làm"]],
+    total: 9,
+    checks: {"conditions": ["MaPB = 'VH'", "(NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL)"], "rows": [["NV033", true, false], ["NV041", true, true], ["NV044", true, true], ["NV045", false, true]], "totals": [10, 47, 9]},
+    inputColumns: ["MaNV", "MaPB", "NgayNghiViec"],
+    preview: ["MaNV", "MaPB", "NgayNghiViec"]
+  },
+  {
+    clause: "SELECT",
+    title: "Chọn các cột gửi đi",
+    focus: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]",
+    meaning: "Giữ các cột được yêu cầu và đặt tiêu đề tiếng Việt.",
+    detail: "Kết quả có 9 hồ sơ.",
+    sql: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]\nFROM NhanVien\nWHERE MaPB = 'VH'\n\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);",
+    columns: ["Mã nhân viên", "Họ tên", "Ngày nghỉ việc"],
+    rows: [["NV041", "Hà Văn Quý", "2026-08-15"], ["NV044", "Lã Thị Oanh", null]],
+    total: 9
+  }
+]} animation="2-5-exclusion-null" />
+
+Kết quả có `9` dòng. Chỉ dùng `<>` ở cột ngày nghỉ thì còn `NV041`, người nghỉ ngày `2026-08-15`. Tương tự, tránh đưa `NULL` vào danh sách loại trừ. Với `MaPB NOT IN ('KD', NULL)`, dòng `KD` bị loại và mọi mã khác cho `UNKNOWN`, nên `WHERE` không giữ dòng nào.
+Cách đếm và tính tổng khi có `NULL` học ở bài 3.1. Cách kiểm chuỗi rỗng và chất lượng dữ liệu học ở bài 3.19.
 
 ## Hay nhầm ở đâu
 
@@ -209,6 +260,6 @@ Bạn có thể gửi chị Hạnh danh sách `8` hồ sơ phòng `VH` chưa có
 
 ## Bài tập
 
-Ba bài chấm vị trí cột và **thứ tự dòng**. Bạn có thể đặt tiêu đề cột dễ đọc. Xem lại [Vận dụng trên cùng tình huống](#vận-dụng-trên-cùng-tình-huống) để chọn điều kiện lọc và cách ghi nhãn theo từng đề.
+Bốn bài chấm vị trí cột. Đề có yêu cầu sắp xếp sẽ chấm cả **thứ tự dòng**. Bạn có thể đặt tiêu đề cột dễ đọc. Xem lại [Vận dụng trên cùng tình huống](#vận-dụng-trên-cùng-tình-huống) để chọn điều kiện lọc và cách ghi nhãn theo từng đề.
 
 <Exercises />

@@ -187,7 +187,7 @@ Khi cộng tháng bằng `DATEADD`, mốc tự chuyển sang năm sau nếu qua 
 
 **Nhận biết ngày giờ hiện tại.** Excel có `TODAY()` để lấy ngày hiện tại. `GETDATE()` trong SQL Server trả cả ngày và giờ của hệ thống database. Azure SQL Database của khóa học dùng UTC, mốc giờ quốc tế chậm hơn giờ Việt Nam `7` giờ. Vì vậy, trước `07:00` ở Việt Nam, ngày theo UTC vẫn là ngày hôm trước.
 
-Ở bài này chỉ cần tạo mốc, lọc theo biên ngày đã thống nhất và chọn cách tính theo yêu cầu. Bài 2.9 dùng `CASE` để phân nhóm hồ sơ theo mốc đủ năm. Tra các kiểu ngày giờ ở [PL.1](../../phu-luc/pl-1-chi-tiet-kieu-du-lieu/#ngay-gio) và cách đổi kiểu ở [PL.2](../../phu-luc/pl-2-chuyen-doi-kieu-du-lieu/).
+Ở bài này chỉ cần tạo mốc, lọc theo biên ngày đã thống nhất và chọn cách tính theo yêu cầu. Bài 2.9 dùng `CASE` để phân nhóm hồ sơ theo mốc đủ năm. Tra kiểu ngày giờ ở [PL.1](../../phu-luc/pl-1-chi-tiet-kieu-du-lieu/#ngay-gio). Nếu đã có riêng năm, tháng, ngày như trong `DATE` của Excel, dùng [DATEFROMPARTS ở PL.5](../../phu-luc/pl-5-ham-ngay-gio/#datefromparts). Xem thêm cách [chuyển múi giờ](../../phu-luc/pl-5-ham-ngay-gio/#at-time-zone) và cách [hiển thị ngày dạng dd/MM/yyyy](../../phu-luc/pl-2-chuyen-doi-kieu-du-lieu/#convert-và-try_convert-style-phải-đúng-hướng).
 
 ## Hay nhầm ở đâu
 
@@ -213,7 +213,7 @@ Khi cộng tháng bằng `DATEADD`, mốc tự chuyển sang năm sau nếu qua 
 ## Ghi nhớ
 
 <Memo rows={[
-  ['DATE tạo ngày từ năm, tháng, ngày', "CAST('20261021' AS date) đổi chuỗi thành ngày"],
+  ['Đọc ngày chốt đã nhập dưới dạng chuỗi', "CAST('20261021' AS date) đổi chuỗi thành ngày"],
   ['Tạo ngày cách mốc 30 ngày', 'DATEADD(day, 30, ngày chốt) trả mốc trên'],
   ['Trừ ngày hoặc kiểm ngày đủ năm', 'DATEDIFF đếm ranh giới. Dùng DATEADD để tạo mốc đủ năm'],
   ['Lấy số tháng hoặc ngày cuối tháng', 'MONTH trả số tháng. EOMONTH trả ngày cuối tháng'],

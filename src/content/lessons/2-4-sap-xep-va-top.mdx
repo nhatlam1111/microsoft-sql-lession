@@ -191,6 +191,83 @@ Bạn có thể gửi bảng này cho chị Hạnh. Danh sách gồm bốn hồ 
 
 **Khi hai hồ sơ cùng ngày ở vị trí cuối danh sách.** Giả sử riêng trong ví dụ này, `NV040` cũng có ngày vào làm `2025-08-04` như `NV044`. Bốn hồ sơ có ngày mới hơn vẫn đứng đầu. Trong hai hồ sơ cùng ngày, `MaNV ASC` đưa `NV040` lên thứ năm và `NV044` xuống thứ sáu. `TOP (5)` giữ `NV040`, còn `NV044` nằm ngoài danh sách.
 
+**Lấy cả những hồ sơ cùng ngày ở vị trí thứ năm.** Nếu chị Hạnh muốn giữ tất cả hồ sơ có cùng ngày vào làm ở ngưỡng đó, viết `TOP (5) WITH TIES` và xếp theo `NgayVaoLam DESC`. SQL Server xét đồng hạng theo toàn bộ tiêu chí trong `ORDER BY`. Thêm `MaNV` vào danh sách này sẽ tách hai hồ sơ vì mã của họ khác nhau.
+
+<Sql code={`SELECT TOP (5) WITH TIES MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm'
+ORDER BY NgayVaoLam DESC;`} />
+
+<AnimatedFlow query={`SELECT TOP (5) WITH TIES MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm'
+ORDER BY NgayVaoLam DESC;`} steps={[
+  {
+    clause: "FROM",
+    title: "Đọc bảng hồ sơ",
+    focus: "FROM NhanVien",
+    meaning: "Giả sử NV040 có cùng ngày vào làm với NV044.",
+    detail: "Hình trích 8 trong 48 hồ sơ giả lập.",
+    sql: "WITH NhanVien AS (SELECT MaNV, HoTen, GioiTinh, NgaySinh, SoCCCD, Email, CASE WHEN MaNV = 'NV040' THEN CAST('20250804' AS date) ELSE NgayVaoLam END AS NgayVaoLam, NgayNghiViec, MaPB, MaCD, MaQuanLy, TrangThai FROM dbo.NhanVien)\nSELECT * FROM NhanVien;",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV044", "Lã Thị Oanh", "Nữ", "1998-04-14", "000198471893", null, "2025-08-04", null, "VH", "NV", "NV008", "Đang làm"], ["NV047", "Phạm Ngọc Ánh", "Nữ", "1999-02-17", "000199495650", "anh.pn@hrmdemo.vn", "2026-10-01", null, "NS", "CV", "NV010", "Đang làm"], ["NV020", "Kiều Thị Hạnh", "Nữ", "1990-05-19", "000190281837", "hanh.kt@hrmdemo.vn", "2019-04-01", "2025-12-31", "KD", "CV", "NV006", "Đã nghỉ"], ["NV029", "Mạc Văn Đông", "Nam", "1994-09-09", "000094353108", "dong.mv@hrmdemo.vn", "2025-03-01", null, "IT", "CV", "NV007", "Đang làm"], ["NV040", "Lục Thị Xuân", "Nữ", "2000-03-16", "000300440217", "xuan.lt@hrmdemo.vn", "2025-08-04", null, "KD", "NV", "NV006", "Đang làm"], ["NV048", "Đỗ Minh Quân", "Nam", "2000-08-25", "000200503569", "quan.dm@hrmdemo.vn", "2026-10-05", null, "IT", "NV", "NV007", "Đang làm"], ["NV046", "Hứa Thị Phương", "Nữ", "2000-06-30", "000300487731", "phuong.ht@hrmdemo.vn", "2026-09-14", null, "IT", "NV", "NV007", "Đang làm"], ["NV045", "Ung Văn Lực", "Nam", "2001-01-09", "000201479812", null, "2026-07-01", null, "KD", "NV", "NV006", "Đang làm"]],
+    total: 48,
+    preview: ["MaNV", "NgayVaoLam", "TrangThai"]
+  },
+  {
+    clause: "WHERE",
+    title: "Giữ hồ sơ đang làm",
+    focus: "WHERE TrangThai = N'Đang làm'",
+    meaning: "TrangThai quyết định hồ sơ có đi tiếp hay không.",
+    detail: "NV020 đã nghỉ. Toàn bộ có 45 hồ sơ đang làm.",
+    sql: "WITH NhanVien AS (SELECT MaNV, HoTen, GioiTinh, NgaySinh, SoCCCD, Email, CASE WHEN MaNV = 'NV040' THEN CAST('20250804' AS date) ELSE NgayVaoLam END AS NgayVaoLam, NgayNghiViec, MaPB, MaCD, MaQuanLy, TrangThai FROM dbo.NhanVien)\nSELECT *\nFROM NhanVien\nWHERE TrangThai = N'Đang làm';",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV044", "Lã Thị Oanh", "Nữ", "1998-04-14", "000198471893", null, "2025-08-04", null, "VH", "NV", "NV008", "Đang làm"], ["NV047", "Phạm Ngọc Ánh", "Nữ", "1999-02-17", "000199495650", "anh.pn@hrmdemo.vn", "2026-10-01", null, "NS", "CV", "NV010", "Đang làm"], ["NV029", "Mạc Văn Đông", "Nam", "1994-09-09", "000094353108", "dong.mv@hrmdemo.vn", "2025-03-01", null, "IT", "CV", "NV007", "Đang làm"], ["NV040", "Lục Thị Xuân", "Nữ", "2000-03-16", "000300440217", "xuan.lt@hrmdemo.vn", "2025-08-04", null, "KD", "NV", "NV006", "Đang làm"], ["NV048", "Đỗ Minh Quân", "Nam", "2000-08-25", "000200503569", "quan.dm@hrmdemo.vn", "2026-10-05", null, "IT", "NV", "NV007", "Đang làm"], ["NV046", "Hứa Thị Phương", "Nữ", "2000-06-30", "000300487731", "phuong.ht@hrmdemo.vn", "2026-09-14", null, "IT", "NV", "NV007", "Đang làm"], ["NV045", "Ung Văn Lực", "Nam", "2001-01-09", "000201479812", null, "2026-07-01", null, "KD", "NV", "NV006", "Đang làm"]],
+    total: 45,
+    preview: ["MaNV", "NgayVaoLam", "TrangThai"],
+    inputColumns: ["MaNV", "NgayVaoLam", "TrangThai"]
+  },
+  {
+    clause: "SELECT",
+    title: "Chọn cột cần gửi",
+    focus: "SELECT TOP (5) WITH TIES MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]",
+    meaning: "Giữ bốn cột và đặt tiêu đề tiếng Việt. Giới hạn số dòng được xét ở bước TOP.",
+    detail: "Số hồ sơ giữ nguyên là 45.",
+    sql: "WITH NhanVien AS (SELECT MaNV, HoTen, GioiTinh, NgaySinh, SoCCCD, Email, CASE WHEN MaNV = 'NV040' THEN CAST('20250804' AS date) ELSE NgayVaoLam END AS NgayVaoLam, NgayNghiViec, MaPB, MaCD, MaQuanLy, TrangThai FROM dbo.NhanVien)\nSELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]\nFROM NhanVien\nWHERE TrangThai = N'Đang làm';",
+    columns: ["Mã nhân viên", "Họ tên", "Mã phòng", "Ngày vào làm"],
+    rows: [["NV044", "Lã Thị Oanh", "VH", "2025-08-04"], ["NV047", "Phạm Ngọc Ánh", "NS", "2026-10-01"], ["NV029", "Mạc Văn Đông", "IT", "2025-03-01"], ["NV040", "Lục Thị Xuân", "KD", "2025-08-04"], ["NV048", "Đỗ Minh Quân", "IT", "2026-10-05"], ["NV046", "Hứa Thị Phương", "IT", "2026-09-14"], ["NV045", "Ung Văn Lực", "KD", "2026-07-01"]],
+    total: 45,
+    preview: ["Mã nhân viên", "Ngày vào làm"]
+  },
+  {
+    clause: "ORDER BY",
+    title: "Sắp ngày vào làm mới nhất trước",
+    focus: "ORDER BY NgayVaoLam DESC",
+    meaning: "Xếp theo ngày vào làm. Hai hồ sơ cùng ngày có thể đổi chỗ cho nhau.",
+    detail: "NV040 và NV044 cùng ở ngưỡng ngày 2025-08-04.",
+    sql: "WITH NhanVien AS (SELECT MaNV, HoTen, GioiTinh, NgaySinh, SoCCCD, Email, CASE WHEN MaNV = 'NV040' THEN CAST('20250804' AS date) ELSE NgayVaoLam END AS NgayVaoLam, NgayNghiViec, MaPB, MaCD, MaQuanLy, TrangThai FROM dbo.NhanVien)\nSELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]\nFROM NhanVien\nWHERE TrangThai = N'Đang làm'\nORDER BY NgayVaoLam DESC;",
+    columns: ["Mã nhân viên", "Họ tên", "Mã phòng", "Ngày vào làm"],
+    rows: [["NV048", "Đỗ Minh Quân", "IT", "2026-10-05"], ["NV047", "Phạm Ngọc Ánh", "NS", "2026-10-01"], ["NV046", "Hứa Thị Phương", "IT", "2026-09-14"], ["NV045", "Ung Văn Lực", "KD", "2026-07-01"], ["NV040", "Lục Thị Xuân", "KD", "2025-08-04"], ["NV044", "Lã Thị Oanh", "VH", "2025-08-04"], ["NV029", "Mạc Văn Đông", "IT", "2025-03-01"]],
+    total: 45,
+    preview: ["Mã nhân viên", "Ngày vào làm"]
+  },
+  {
+    clause: "TOP",
+    title: "Lấy đủ hồ sơ ở ngưỡng thứ năm",
+    focus: "TOP (5) WITH TIES",
+    meaning: "Giữ nhóm đầu và mọi dòng có ngày trùng với ngày của dòng thứ năm.",
+    detail: "Có 6 hồ sơ, gồm cả NV040 và NV044.",
+    sql: "WITH NhanVien AS (SELECT MaNV, HoTen, GioiTinh, NgaySinh, SoCCCD, Email, CASE WHEN MaNV = 'NV040' THEN CAST('20250804' AS date) ELSE NgayVaoLam END AS NgayVaoLam, NgayNghiViec, MaPB, MaCD, MaQuanLy, TrangThai FROM dbo.NhanVien)\nSELECT TOP (5) WITH TIES MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]\nFROM NhanVien\nWHERE TrangThai = N'Đang làm'\nORDER BY NgayVaoLam DESC;",
+    columns: ["Mã nhân viên", "Họ tên", "Mã phòng", "Ngày vào làm"],
+    rows: [["NV048", "Đỗ Minh Quân", "IT", "2026-10-05"], ["NV047", "Phạm Ngọc Ánh", "NS", "2026-10-01"], ["NV046", "Hứa Thị Phương", "IT", "2026-09-14"], ["NV045", "Ung Văn Lực", "KD", "2026-07-01"], ["NV040", "Lục Thị Xuân", "KD", "2025-08-04"], ["NV044", "Lã Thị Oanh", "VH", "2025-08-04"]],
+    total: 6
+  }
+]} animation="2-4-top-with-ties" />
+
+Trong hình giả lập, sau bốn hồ sơ đầu còn hai hồ sơ cùng ngày `2025-08-04`, nên kết quả có `6` dòng. Thứ tự của `NV040` và `NV044` trong hình chỉ để theo dõi. Với ngày thật trong `HRM_Demo`, truy vấn trả `5` dòng.
+
 **Khi yêu cầu đổi phạm vi hoặc thứ tự.** Giữ một điều kiện cho mỗi yêu cầu lọc. Dùng `IN` để chọn một trong nhiều mã phòng, hoặc nối điều kiện mã phòng với điều kiện trạng thái bằng `AND` nếu cần cả hai (bài 2.2 và 2.3). Chọn cột theo đúng thứ tự đề yêu cầu như bài 2.1.
 
 - Để xếp theo phòng trước, đặt `MaPB ASC` đầu danh sách sắp xếp. Tiêu chí ngày chỉ phân thứ tự trong cùng phòng, rồi đến mã nếu ngày cũng trùng. Bỏ `TOP` khi đề yêu cầu lấy tất cả hồ sơ qua lọc.
@@ -198,7 +275,7 @@ Bạn có thể gửi bảng này cho chị Hạnh. Danh sách gồm bốn hồ 
 
 Bạn cũng có thể viết `ORDER BY [Ngày vào làm] DESC, [Mã nhân viên] ASC` cho câu của chị Hạnh. `ORDER BY` dùng được tiêu đề đặt bằng `AS` vì theo thứ tự logic, `SELECT` đã đặt tên cho các cột này.
 
-Ở bài này chỉ cần sắp nhiều cột, phân thứ tự khi trùng và lấy nhóm đầu sau lọc. Giá trị `NULL` học ở bài 2.5, quy tắc sắp chữ tiếng Việt ở bài 2.7 và cách tăng tốc truy vấn ở bài 4.6.
+Giá trị `NULL` học ở bài 2.5, cách so khớp họ tên tiếng Việt ở bài 2.7 và cách tăng tốc truy vấn ở bài 4.6.
 
 ## Hay nhầm ở đâu
 
@@ -226,7 +303,8 @@ Bạn cũng có thể viết `ORDER BY [Ngày vào làm] DESC, [Mã nhân viên]
   ['Sort: Oldest to Newest / Newest to Oldest', 'ORDER BY NgayVaoLam ASC / DESC'],
   ['Add Level: chỉ xét tiếp khi tiêu chí trước bằng nhau', 'ORDER BY cột_1, cột_2; mỗi cột có hướng riêng'],
   ['Lọc rồi sắp và lấy những dòng đầu', 'WHERE → ORDER BY → TOP; TOP (5) lấy tối đa 5 dòng'],
-  ['Thêm mã để phân thứ tự khi trùng ngày', 'ORDER BY NgayVaoLam DESC, MaNV ASC'],
+  ['Lấy tối đa 5 hồ sơ, dùng mã khi trùng ngày', 'TOP (5) và ORDER BY NgayVaoLam DESC, MaNV ASC'],
+  ['Nếu lấy đủ hồ sơ trùng ngày ở ngưỡng thứ năm', 'TOP (5) WITH TIES và ORDER BY NgayVaoLam DESC'],
 ]} />
 
 ## Bài tập

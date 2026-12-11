@@ -1,0 +1,64 @@
+{
+  "fingerprint": "e4309b797a82193640a96e6a528c8f6df5c6312fe5b6845960189b6927346e5b",
+  "sources": [
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
+    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/chapter-two-variant-story.mts",
+    "scripts/animations/render-2-4-top-with-ties.mts"
+  ],
+  "width": 1080,
+  "height": 740,
+  "files": {
+    "animation.gif": "5926d6b1178c4fe7a3b3a91ace3678d6d178726c24ad91114eb7e490e08477f6",
+    "from.png": "a991f67e613a9e5377de8f9de6093ac33aa58e42e3a3474a86c2639336be8344",
+    "where.png": "27cd452d400c81aee09a42352318e4f0320db01a18b664cfa51d0977d970f47f",
+    "select.png": "ad763368f02b059a1b115507be9d6b73e5cf9aeb696165a653bde7cfbb0a1809",
+    "order.png": "41ffa4564664c87e8bc947a302817b6304ed318727561241f391b5906b649ad8",
+    "top.png": "b5a89b810ac2b76abdfb2c56bcf82071c0afe34bd5d5eaa0bd6315f50ba9e574",
+    "poster.png": "a991f67e613a9e5377de8f9de6093ac33aa58e42e3a3474a86c2639336be8344"
+  },
+  "caption": "Ngày vào làm của NV040 được giả lập bằng ngày của NV044. Thứ tự của hai dòng cùng ngày chỉ để minh họa.",
+  "alt": "TOP (5) WITH TIES mở rộng vạch sau hồ sơ thứ năm để giữ cả NV040 và NV044, cho sáu hồ sơ.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "from.png",
+      "alt": "Hình trích 8 trong 48 hồ sơ giả lập."
+    },
+    {
+      "step": 1,
+      "file": "where.png",
+      "alt": "NV020 đã nghỉ. Toàn bộ có 45 hồ sơ đang làm."
+    },
+    {
+      "step": 2,
+      "file": "select.png",
+      "alt": "Số hồ sơ giữ nguyên là 45."
+    },
+    {
+      "step": 3,
+      "file": "order.png",
+      "alt": "NV040 và NV044 cùng ở ngưỡng ngày 2025-08-04."
+    },
+    {
+      "step": 4,
+      "file": "top.png",
+      "alt": "Có 6 hồ sơ, gồm cả NV040 và NV044."
+    }
+  ]
+}

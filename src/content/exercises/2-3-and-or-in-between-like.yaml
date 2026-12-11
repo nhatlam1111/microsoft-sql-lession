@@ -57,3 +57,18 @@ exercises:
     kind: query
     answer: |
       SELECT MaNV, HoTen FROM NhanVien WHERE HoTen LIKE N'%H_';
+  - id: 2-3-5
+    title: Hồ sơ đang làm ngoài hai phòng
+    summary: Lấy hồ sơ đang làm ở các phòng ngoài Kinh doanh và IT.
+    prompt: >-
+      Chị Hạnh cần danh sách hồ sơ đang làm để gửi thông báo cho các phòng ngoài
+      Kinh doanh (KD) và IT. Trong NhanVien, chỉ lấy hồ sơ có TrangThai là Đang làm
+      và loại cả hai mã phòng đó. Trả về đúng ba cột theo thứ tự: MaNV, HoTen, MaPB.
+      Thứ tự dòng không quan trọng.
+    columns: [MaNV, HoTen, MaPB]
+    ordered: false
+    kind: query
+    answer: |
+      SELECT MaNV, HoTen, MaPB
+      FROM NhanVien
+      WHERE TrangThai = N'Đang làm' AND MaPB NOT IN ('KD', 'IT');

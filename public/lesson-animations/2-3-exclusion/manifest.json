@@ -1,0 +1,52 @@
+{
+  "fingerprint": "5eb42bfd7cec9ca00e9da75c2d9695c9663c92ad7c8ef398ae8605072b4937cf",
+  "sources": [
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
+    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/chapter-two-variant-story.mts",
+    "scripts/animations/render-2-3-exclusion.mts"
+  ],
+  "width": 1080,
+  "height": 540,
+  "files": {
+    "animation.gif": "1edd528216fb24e5fb8531f54df9c8496b5922377969bff4bab3c8434b1a9c33",
+    "from.png": "9782a1793c4374aa615b74d1eb5b6986cd75de9563c326abf4f4785a40fed4e8",
+    "where.png": "d01e1371e005b7e7392f9ba6f3af8597c37647737112105299854a69ef7da1d3",
+    "select.png": "96eea8a8757270f5b0d4233af4694cf18ebf23ab189c8eac412d08dac5e45341",
+    "poster.png": "9782a1793c4374aa615b74d1eb5b6986cd75de9563c326abf4f4785a40fed4e8"
+  },
+  "caption": "Trích bốn hồ sơ. NV030 qua cả điều kiện mã phòng và ngày vào làm.",
+  "alt": "Thu ba hồ sơ không đạt. Toàn bộ bảng có đúng một hồ sơ qua lọc là NV030.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "from.png",
+      "alt": "Phần trích theo dõi bốn hồ sơ trong 48 dòng."
+    },
+    {
+      "step": 1,
+      "file": "where.png",
+      "alt": "Thu ba hồ sơ không đạt. Toàn bộ bảng có đúng một hồ sơ qua lọc là NV030."
+    },
+    {
+      "step": 2,
+      "file": "select.png",
+      "alt": "Kết quả có 1 hồ sơ."
+    }
+  ]
+}

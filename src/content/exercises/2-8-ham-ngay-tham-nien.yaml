@@ -20,13 +20,12 @@ exercises:
       ORDER BY MaNV ASC;
   - id: 2-8-2
     title: Đang làm và chưa đủ một năm
-    summary: So ngày kỷ niệm đủ một năm với ngày chốt thay vì đếm ranh giới năm.
+    summary: Lấy hồ sơ đang làm chưa đủ một năm và ghi ngày họ sẽ đủ mốc đó.
     prompt: >-
       Trong NhanVien, lấy hồ sơ có TrangThai là Đang làm, NgayVaoLam
       không sau ngày chốt 21/10/2026 và chưa đến mốc đủ một năm tại ngày chốt.
-      Mốc đủ một năm là DATEADD(year, 1, NgayVaoLam); chỉ giữ mốc này sau ngày chốt,
-      không lấy hồ sơ đạt mốc đúng ngày chốt. Không giới hạn phòng.
-      Dùng ngày chốt cố định, không dùng GETDATE.
+      Chỉ lấy người còn phải chờ sau ngày chốt mới đến kỷ niệm một năm vào làm.
+      Người đủ một năm đúng ngày chốt không nằm trong danh sách. Không giới hạn phòng.
       Trả về đúng ba cột theo thứ tự: MaNV, NgayVaoLam,
       rồi mốc đủ một năm với tên gợi ý MocMotNam.
       Sắp NgayVaoLam tăng dần, cùng ngày thì MaNV tăng dần. Thứ tự dòng được chấm.

@@ -68,6 +68,20 @@ Chạy `node scripts/animations/check-table-flow-scene.mts` để kiểm ba cả
 
 Chrome nạp bản Latin và tiếng Việt của Be Vietnam Pro và JetBrains Mono trước khi chụp. Nếu một bản font tải lỗi, lệnh dừng và báo tên font cùng bản lỗi. Mặc định, ảnh bìa, ảnh tĩnh và manifest nằm cùng GIF tại `public/lesson-animations/<mã>`. Manifest khóa dữ liệu bước, script đầu vào, phụ thuộc dựng và hash ảnh xuất. Bài 2.1 có thêm ảnh tĩnh đổi bí danh trong cùng bước `SELECT`.
 
+## Dựng lại GIF vận dụng bài 2.3–2.5
+
+Mỗi ảnh đọc một câu SQL và dữ liệu bước riêng trong mục **Vận dụng trên cùng tình huống**.
+
+| Bài | Lệnh | Hồ sơ cần nhìn thấy |
+|---|---|---|
+| 2.3 | `node scripts/animations/render-2-3-exclusion.mts` | NV030 qua cả mã phòng và ngày. NV001 sai ngày, NV003 và NV043 sai phòng. |
+| 2.4 | `node scripts/animations/render-2-4-top-with-ties.mts` | Hai mã NV040 và NV044 cùng ngày giả lập. Vạch sau dòng thứ năm dời xuống sau dòng thứ sáu. |
+| 2.5 | `node scripts/animations/render-2-5-exclusion-null.mts` | NV044 đi tiếp nhờ `IS NULL`, NV041 nghỉ ngày khác và NV033 bị loại. |
+
+Ba lệnh dùng cùng nguồn kịch bản `chapter-two-variant-story.mts`. Xuất lại cả ba nếu sửa nguồn này.
+Sau khi build và mở Astro preview, chạy `node scripts/animations/check-chapter-two-variants-browser.mts`.
+Script kiểm hai trình phát trên từng trang, điều khiển bàn phím, giảm chuyển động, liên kết ảnh gốc và bảng HTML khi tắt JavaScript.
+
 ## Dựng lại GIF bài 3.1–3.19
 
 Hai chương dùng palette chung trong [animation-palette.css](animation-palette.css), cùng font và đặt SQL ở trên vùng dữ liệu. Sau khi đổi palette, dựng lại các bộ phụ thuộc ghi trong manifest. Bài 3.1 giữ bảng các đơn cạnh khu vực chỉ tiêu. Bài 3.2 và 3.3 giữ một bảng qua lọc, gom nhóm và tính số đếm. Các bài JOIN tách nguồn ở hai phía để theo dõi từng cặp.
