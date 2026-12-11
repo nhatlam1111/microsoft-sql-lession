@@ -64,11 +64,11 @@ describe('lesson 2.3 combines conditions without changing their scope', () => {
     expect(steps.at(-1)!.rows).toEqual(matches.map(p => [p.MaNV, p.HoTen, p.MaPB, p.NgayVaoLam]));
   });
 
-  it('ships four read-only exercises without exposing their answers in the lesson', () => {
+  it('ships five read-only exercises without exposing their answers in the lesson', () => {
     const path = `src/content/exercises/${slug}.yaml`;
     expect(existsSync(path)).toBe(true);
     const file = parse(readFileSync(path, 'utf8')) as ExerciseFile;
-    expect(file.exercises.map(e => e.id)).toEqual(['2-3-1', '2-3-2', '2-3-3', '2-3-4']);
+    expect(file.exercises.map(e => e.id)).toEqual(['2-3-1', '2-3-2', '2-3-3', '2-3-4', '2-3-5']);
     for (const e of file.exercises) {
       expect(e.kind).toBe('query');
       expect(e.ordered).toBe(false);

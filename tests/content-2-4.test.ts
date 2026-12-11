@@ -49,6 +49,10 @@ describe('lesson 2.4 orders the filtered rows before applying TOP', () => {
     expect(plain).toMatch(/mặc định.{0,30}ASC/);
     expect(plain).toContain('trái sang phải');
     expect(main).not.toContain('A02');
+    const memo = body.match(/<Memo rows=\{(\[[\s\S]+?\])\} \/>/)!;
+    const rows = runInNewContext(memo[1]) as [string, string][];
+    const capped = rows.find(([, sql]) => sql.includes('MaNV ASC'));
+    expect(capped?.[1]).toMatch(/\bTOP\s*\(\s*5\s*\)/);
   });
 
   it('shows the latest five active profiles and the correct logical totals', () => {

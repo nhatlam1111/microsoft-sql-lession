@@ -1,0 +1,52 @@
+{
+  "fingerprint": "a72ae4e4f9fcb7d4f3632ab015fd0c35e9832d475281f4e2dfb20b7b8d45245c",
+  "sources": [
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
+    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/chapter-two-variant-story.mts",
+    "scripts/animations/render-2-5-exclusion-null.mts"
+  ],
+  "width": 1080,
+  "height": 540,
+  "files": {
+    "animation.gif": "b2df10560f5b17b9d2f8e8ec4dd4cf75ecff4619599aeaf237263ce29eb8c1b6",
+    "from.png": "25f64182a53bb7eac1dda992a1cd59a39e1dcab3ee0c654f31f35aa53df2cc92",
+    "where.png": "a047f70529968187d496581bf9b2ca46499a1d64d7ff1522947b121af0900dbb",
+    "select.png": "fab401f7f0a9cf1fc342ae4e7ed33abc5cccee4f71d75b88a1ba00f2ee212df5",
+    "poster.png": "25f64182a53bb7eac1dda992a1cd59a39e1dcab3ee0c654f31f35aa53df2cc92"
+  },
+  "caption": "Trích bốn hồ sơ. Dấu ngoặc giữ hai cách xét ngày nghỉ trong cùng bộ lọc phòng Vận hành.",
+  "alt": "NV041 có ngày nghỉ khác. Điều kiện IS NULL giữ NV044. Toàn bộ có chín dòng.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "from.png",
+      "alt": "Phần trích theo dõi bốn hồ sơ trong 48 dòng."
+    },
+    {
+      "step": 1,
+      "file": "where.png",
+      "alt": "NV041 có ngày nghỉ khác. Điều kiện IS NULL giữ NV044. Toàn bộ có chín dòng."
+    },
+    {
+      "step": 2,
+      "file": "select.png",
+      "alt": "Kết quả có 9 hồ sơ."
+    }
+  ]
+}

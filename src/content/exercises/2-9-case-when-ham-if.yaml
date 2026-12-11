@@ -7,9 +7,9 @@ exercises:
       Coi dữ liệu hiện tại là bản chốt ngày 2026-10-21. Trong NhanVien, lấy tất cả
       hồ sơ có MaPB bằng IT, TrangThai bằng “Đang làm” và NgayVaoLam không sau
       ngày chốt. Trả về đúng ba cột theo thứ tự: MaNV, NgayVaoLam, MocMotNam.
-      MocMotNam là chuỗi Unicode “Đã đủ 1 năm” nếu mốc DATEADD(year, 1, NgayVaoLam)
-      nhỏ hơn hoặc bằng ngày chốt; còn lại là “Chưa đủ 1 năm”. Đúng ngày kỷ niệm
-      đã được tính là đủ. Sắp MaNV tăng dần. Thứ tự dòng được chấm, tên cột không được chấm.
+      Ghi “Đã đủ 1 năm” vào MocMotNam nếu người đó đã đến ngày kỷ niệm một năm
+      vào làm tính đến ngày chốt, kể cả kỷ niệm đúng ngày chốt. Các hồ sơ còn lại
+      ghi “Chưa đủ 1 năm”. Sắp MaNV tăng dần. Thứ tự dòng được chấm, tên cột không được chấm.
     columns: [MaNV, NgayVaoLam, MocMotNam]
     ordered: true
     kind: query
@@ -54,10 +54,9 @@ exercises:
       Coi dữ liệu hiện tại là bản chốt ngày 2026-10-21. Trong NhanVien, lấy tất cả
       hồ sơ có MaPB bằng NS, TrangThai bằng “Đang làm” và NgayVaoLam không sau
       ngày chốt. Trả về đúng ba cột theo thứ tự: MaNV, NgayVaoLam, MocBaNam.
-      Nếu DATEADD(year, 3, NgayVaoLam) nhỏ hơn hoặc bằng ngày chốt, MocBaNam trả
-      chuỗi Unicode “Đủ 3 năm”; đúng ngày kỷ niệm đã được tính là đủ. Hồ sơ chưa
-      đủ 3 năm vẫn phải có trong kết quả, với MocBaNam là NULL của SQL, không phải
-      chuỗi chữ “NULL”. Dùng CASE có một nhánh WHEN và bỏ ELSE để tạo giá trị NULL này.
+      Ghi “Đủ 3 năm” vào MocBaNam cho người đã đến ngày kỷ niệm ba năm vào làm
+      tính đến ngày chốt, kể cả kỷ niệm đúng ngày chốt. Hồ sơ chưa đủ ba năm
+      vẫn có trong kết quả, với MocBaNam là giá trị NULL của SQL.
       Sắp MaNV tăng dần. Thứ tự dòng được chấm, tên cột không được chấm.
     columns: [MaNV, NgayVaoLam, MocBaNam]
     ordered: true
