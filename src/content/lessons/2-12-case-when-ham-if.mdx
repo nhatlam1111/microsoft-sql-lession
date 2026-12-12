@@ -1,14 +1,14 @@
 ---
-num: "2.9"
+num: "2.12"
 title: "CASE WHEN: phân nhóm theo điều kiện"
 shortTitle: CASE WHEN
 level: 2
 area: A3
 kind: full
-minutes: 18
+minutes: 22
 prerequisites:
-  - "2.8"
-goal: bạn tạo được nhãn bằng CASE, chọn đúng thứ tự điều kiện và phân nhóm theo số năm làm việc đã tròn
+  - "2.11"
+goal: bạn tạo được nhãn bằng CASE, sắp đúng thứ tự điều kiện và áp dụng vào thâm niên hoặc thời hạn hợp đồng
 excel: IF lồng nhau, IFS
 summary: Phân nhóm thâm niên bằng CASE và mốc kỷ niệm DATEADD; hiểu thứ tự WHEN, ELSE và trường hợp trả về NULL.
 ---
@@ -49,7 +49,7 @@ Trong `SELECT`, **`CASE`** là biểu thức chọn giá trị cho một cột k
 
 Mỗi nhánh có `WHEN` để viết điều kiện và `THEN` để ghi giá trị trả về khi điều kiện đúng. `ELSE` cho giá trị khi không `WHEN` nào đúng. `END` đóng biểu thức, rồi `AS [Nhóm thâm niên]` đặt tiêu đề cho cột vừa tính. Các nhãn tiếng Việt có tiền tố `N` như ở bài 2.2.
 
-**Mốc kỷ niệm** là ngày vào làm cộng số năm cần xét bằng `DATEADD` như bài 2.8. Mốc đủ ba năm của `NV025` là `2026-11-01`, sau ngày chốt. `DATEDIFF(year, NgayVaoLam, '20261021')` cho `3` vì đếm ba lần qua đầu năm. Điều kiện mốc kỷ niệm dùng `<=` để tính cả hồ sơ vừa đủ năm đúng ngày chốt.
+**Mốc kỷ niệm** là ngày vào làm cộng số năm cần xét bằng `DATEADD` như bài 2.11. Mốc đủ ba năm của `NV025` là `2026-11-01`, sau ngày chốt. `DATEDIFF(year, NgayVaoLam, '20261021')` cho `3` vì đếm ba lần qua đầu năm. Điều kiện mốc kỷ niệm dùng `<=` để tính cả hồ sơ vừa đủ năm đúng ngày chốt.
 
 **Thứ tự nhánh quyết định nhãn.** Với các điều kiện so sánh trong bài, `CASE` chọn `THEN` của `WHEN` đúng đầu tiên từ trên xuống. `NV003` đã qua cả mốc `2024-06-01` (đủ một năm) lẫn mốc `2026-06-01` (đủ ba năm). Bạn đặt mốc ba năm lên trước để `NV003` nhận nhãn `Từ 3 năm trở lên`, giống kết quả ở ô `C2` trong Excel.
 
@@ -214,6 +214,10 @@ Gửi chị Hạnh bốn cột cho `45` hồ sơ, xếp mã tăng dần. Theo nh
 
 **Ghi riêng hồ sơ thiếu ngày.** Nếu một báo cáo cho phép `NgayVaoLam` là `NULL` và giữ cả hồ sơ thiếu ngày, đặt nhánh `WHEN NgayVaoLam IS NULL THEN N'Thiếu ngày vào làm'` trước các nhánh so mốc. Phép so sánh với dữ liệu thiếu cho `UNKNOWN` như bài 2.5, nên chỉ các nhánh so mốc sẽ để dòng đó rơi tới `ELSE`. Trong câu chính, `WHERE` chỉ giữ dòng có ngày vào làm tới ngày chốt.
 
+**Gắn nhãn hợp đồng theo ngày chốt.** Đề cuối dùng `HopDong` như bài 2.11. Lọc theo `NgayBatDau` để giữ hợp đồng đã bắt đầu, rồi gắn nhãn trong `SELECT` để vẫn nhìn thấy mọi dòng qua lọc. Hợp đồng còn hiệu lực trong chính ngày kết thúc, nên chỉ ngày kết thúc trước ngày chốt mới rơi vào nhóm đã hết hạn. Khoảng sắp hết hạn lấy cả `2026-10-21` và `2026-11-20`.
+
+Khi kiểm một ngày theo nhiều luật, hãy thử một dòng thỏa hai điều kiện. Hợp đồng `HD2025-003` của `NV029` bắt đầu `2025-03-01` nhưng ghi kết thúc `2025-02-28`. Ngày này vừa đứng trước ngày bắt đầu vừa đứng trước ngày chốt. Nếu đặt nhánh hết hạn lên trước, bạn sẽ giấu lỗi thứ tự ngày trong nhãn hết hạn. Giữ hồ sơ trong kết quả để chị Hạnh đối chiếu ngày trên bản gốc.
+
 Ở bài này chỉ cần tạo giá trị bằng các điều kiện của từng dòng. Bài 3.1–3.2 dùng các giá trị đó khi tổng hợp, còn bài 3.19 đi sâu vào kiểm dữ liệu bất thường.
 
 ## Hay nhầm ở đâu
@@ -264,6 +268,13 @@ Gửi chị Hạnh bốn cột cho `45` hồ sơ, xếp mã tăng dần. Theo nh
 <summary>Nếu chỉ giữ nhánh kiểm đủ ba năm và bỏ <code>ELSE</code>, dòng <code>NV025</code> có còn trong kết quả không? Ô nhãn nhận gì?</summary>
 
 `NV025` vẫn qua `WHERE` và có mặt trong kết quả. Hồ sơ chưa đủ ba năm nên ô nhãn nhận `NULL`.
+
+</details>
+
+<details>
+<summary>Một truy vấn gắn nhãn “Đã hết hạn” cho hợp đồng <code>HD2025-003</code> của <code>NV029</code> vì nhánh hết hạn đứng đầu. Bạn sửa thứ tự thế nào?</summary>
+
+Đặt nhánh `NgayKetThuc < NgayBatDau` trước nhánh hết hạn. Khi chạy lại, hợp đồng dừng ở nhánh đầu và nhận nhãn `Sai thứ tự ngày`.
 
 </details>
 

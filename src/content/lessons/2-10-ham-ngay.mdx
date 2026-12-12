@@ -1,0 +1,242 @@
+---
+num: "2.10"
+title: "Dùng hàm ngày tháng để tạo mốc và lọc theo kỳ"
+shortTitle: Hàm ngày tháng
+level: 2
+area: A3
+kind: full
+minutes: 18
+prerequisites: ["2.3", "2.4", "2.8"]
+goal: bạn dùng được DATEADD, DATEDIFF, MONTH và EOMONTH để tính mốc, đếm ranh giới và lọc trọn một tháng
+excel: EOMONTH, MONTH, cộng và trừ ngày
+summary: Tạo hai mốc ngày để lọc một tháng, đọc số tháng và phân biệt đếm ranh giới với tính thời gian tròn.
+---
+
+## Tình huống
+
+Tháng 10/2026, chị Hạnh đang chuẩn bị lịch rà hợp đồng tháng sau:
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="09:15" initial="H">
+Chị muốn thử bộ lọc tháng 11 với HD2025-014, HD2026-004 và HD2024-008. Trong ba hợp đồng này, em lấy mã và ngày kết thúc của những hợp đồng hết hạn trong tháng 11/2026. Sắp theo ngày kết thúc, cùng ngày thì sắp mã tăng dần.
+</Chat>
+
+Bạn đọc `NgayKetThuc` trong `HopDong`. Dùng `2026-11-21` làm một ngày đại diện để tính biên tháng 11. Bạn có thể chọn một ngày khác trong cùng tháng và vẫn nhận đúng hai mốc.
+
+<Key>Lấy ngày từ đầu tháng 11 đến trước đầu tháng 12 cho ba hợp đồng chị Hạnh chọn.</Key>
+
+## Từ một ngày trong tháng đến khoảng ngày cần lọc
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn có thể lấy ngày cuối tháng trước bằng `EOMONTH` rồi cộng `1` để tìm ngày đầu tháng cần lọc. SQL Server cũng có **`EOMONTH(ngày_gốc, số_tháng)`**. Truyền `-1` để lấy ngày cuối tháng trước, `1` để lấy ngày cuối tháng sau, hoặc bỏ tham số thứ hai để lấy ngày cuối chính tháng đó. Với `2026-11-21`, hai mốc cuối tháng bạn cần là `2026-10-31` và `2026-11-30`.
+
+**`DATEADD(đơn_vị, số_lượng, ngày_gốc)`** cộng thời gian vào một mốc. Viết đơn vị `day`, `month` hoặc `year` không có nháy. `DATEADD(day, 1, …)` cộng một ngày vào kết quả của `EOMONTH`. Cộng vào `2026-10-31` để lấy `2026-11-01`, và vào `2026-11-30` để lấy `2026-12-01`. Dùng `CAST('20261121' AS date)` như bài 2.8 để đưa ngày đại diện vào hàm.
+
+Dùng `>=` mốc đầu và `<` mốc sau. Đây là **khoảng nửa mở**, lấy đầu tháng này và bỏ đầu tháng kế tiếp. Với cột có cả giờ, bạn vẫn lấy được `2026-11-30 23:59` vì thời điểm đó đứng trước đầu ngày `2026-12-01`. Giá trị `NULL` không qua hai điều kiện so sánh, theo bài 2.5.
+
+### Đọc câu SQL qua các bước
+
+Ở bước `WHERE`, giữ đúng danh sách mã rồi so ngày kết thúc với hai mốc vừa tính.
+
+<Sql code={`SELECT MaHD, NgayKetThuc
+FROM HopDong
+WHERE MaHD IN ('HD2025-014', 'HD2026-004', 'HD2024-008')
+\tAND NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))
+\tAND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261121' AS date)))
+ORDER BY NgayKetThuc ASC, MaHD ASC;`} />
+
+<AnimatedFlow query={`SELECT MaHD, NgayKetThuc
+FROM HopDong
+WHERE MaHD IN ('HD2025-014', 'HD2026-004', 'HD2024-008')
+\tAND NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))
+\tAND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261121' AS date)))
+ORDER BY NgayKetThuc ASC, MaHD ASC;`} steps={[
+  {
+    "clause": "FROM",
+    "title": "Đọc ngày kết thúc trong bảng hợp đồng.",
+    "focus": "FROM HopDong",
+    "input": "Bảng `HopDong`, mỗi dòng là một hợp đồng.",
+    "meaning": "`FROM` lấy bảng hợp đồng làm nguồn.",
+    "detail": "`55` dòng. Hình trích một số hợp đồng và ngày kết thúc tương ứng.",
+    "sql": "SELECT MaHD, NgayKetThuc\nFROM HopDong;",
+    "columns": [
+      "MaHD",
+      "NgayKetThuc"
+    ],
+    "rows": [
+      [
+        "HD2015-001",
+        null
+      ],
+      [
+        "HD2023-003",
+        "2026-12-31"
+      ],
+      [
+        "HD2024-008",
+        "2026-11-14"
+      ],
+      [
+        "HD2025-014",
+        "2026-10-31"
+      ],
+      [
+        "HD2026-004",
+        "2026-11-13"
+      ]
+    ],
+    "total": 55
+  },
+  {
+    "clause": "WHERE",
+    "title": "Giữ hợp đồng kết thúc trong tháng 11.",
+    "focus": "WHERE MaHD IN ('HD2025-014', 'HD2026-004', 'HD2024-008')\n\tAND NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))\n\tAND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261121' AS date)))",
+    "inputColumns": [
+      "MaHD",
+      "NgayKetThuc"
+    ],
+    "meaning": "`WHERE` xét ba mã được yêu cầu và giữ ngày từ đầu tháng 11 đến trước đầu tháng 12.",
+    "detail": "Còn `2` dòng. Hợp đồng `HD2025-014` hết hạn ngày `2026-10-31`, trước mốc dưới.",
+    "sql": "SELECT MaHD, NgayKetThuc\nFROM HopDong\nWHERE MaHD IN ('HD2025-014', 'HD2026-004', 'HD2024-008')\n\tAND NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))\n\tAND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261121' AS date)));",
+    "columns": [
+      "MaHD",
+      "NgayKetThuc"
+    ],
+    "rows": [
+      [
+        "HD2024-008",
+        "2026-11-14"
+      ],
+      [
+        "HD2026-004",
+        "2026-11-13"
+      ]
+    ],
+    "total": 2,
+    "checks": {
+      "conditions": ["MaHD thuộc ba mã", "NgayKetThuc từ đầu tháng 11", "NgayKetThuc trước đầu tháng 12"],
+      "rows": [["HD2015-001", false, null, null], ["HD2023-003", false, true, false], ["HD2024-008", true, true, true], ["HD2025-014", true, false, true], ["HD2026-004", true, true, true]],
+      "totals": [3, 19, 13, 2]
+    }
+  },
+  {
+    "clause": "SELECT",
+    "title": "Lấy mã hợp đồng và ngày kết thúc.",
+    "focus": "SELECT MaHD, NgayKetThuc",
+    "meaning": "`SELECT` lấy hai cột cần ghi vào lịch.",
+    "detail": "`2` dòng, `2` cột.",
+    "sql": "SELECT MaHD, NgayKetThuc\nFROM HopDong\nWHERE MaHD IN ('HD2025-014', 'HD2026-004', 'HD2024-008')\n\tAND NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))\n\tAND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261121' AS date)));",
+    "columns": [
+      "MaHD",
+      "NgayKetThuc"
+    ],
+    "rows": [
+      [
+        "HD2024-008",
+        "2026-11-14"
+      ],
+      [
+        "HD2026-004",
+        "2026-11-13"
+      ]
+    ],
+    "total": 2
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Xếp ngày kết thúc sớm nhất trước.",
+    "focus": "ORDER BY NgayKetThuc ASC, MaHD ASC",
+    "meaning": "`ORDER BY` xếp theo ngày kết thúc, dùng mã hợp đồng để phân thứ tự khi trùng ngày.",
+    "detail": "`HD2026-004` kết thúc ngày `2026-11-13`, nên đứng trước hợp đồng kết thúc ngày `2026-11-14`.",
+    "sql": "SELECT MaHD, NgayKetThuc\nFROM HopDong\nWHERE MaHD IN ('HD2025-014', 'HD2026-004', 'HD2024-008')\n\tAND NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))\n\tAND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261121' AS date)))\nORDER BY NgayKetThuc ASC, MaHD ASC;",
+    "columns": [
+      "MaHD",
+      "NgayKetThuc"
+    ],
+    "rows": [
+      [
+        "HD2026-004",
+        "2026-11-13"
+      ],
+      [
+        "HD2024-008",
+        "2026-11-14"
+      ]
+    ],
+    "total": 2
+  }
+]} animation="2-10-month" />
+
+Ngày `2026-10-31` của `HD2025-014` đến trước mốc dưới. Hai ngày còn lại nằm từ `2026-11-01` đến trước `2026-12-01`. Khi xếp theo ngày kết thúc, hợp đồng ngày `2026-11-13` lên đầu.
+
+<Result columns={["MaHD","NgayKetThuc"]} rows={[["HD2026-004","2026-11-13"],["HD2024-008","2026-11-14"]]} />
+
+Trong ba hợp đồng chọn thử, chị Hạnh có hai mã để đưa vào lịch tháng 11. Hợp đồng `HD2025-014` thuộc lịch tháng 10.
+
+### Vận dụng trên cùng tình huống
+
+**Lấy số tháng.** `MONTH(ngày)` trả một số từ `1` đến `12`. Bạn có thể lấy số tháng của ngày kết thúc để ghi cạnh mã. `MONTH('20261113')` cho `11`. Khi cần lấy tất cả tháng 11 qua nhiều năm, so số tháng đó với `11`. Khi cần một tháng của một năm cụ thể, dùng hai mốc như câu chính.
+
+**Đếm ranh giới.** `DATEDIFF(đơn_vị, ngày_đầu, ngày_cuối)` đếm số lần qua ranh giới của đơn vị đã chọn. Trên hai giá trị `date`, `DATEDIFF(day, …)` cho số ngày chênh giữa hai mốc, cùng ngày cho `0` và ngày cuối đứng trước cho số âm. Từ `2026-11-13` đến `2026-11-14`, kết quả là `1`.
+
+Dùng số âm ở tham số thứ hai của `DATEADD` để lùi thời gian. Ví dụ, `DATEADD(day, -7, NgayKetThuc)` tìm ngày rà soát trước ngày kết thúc bảy ngày.
+
+Hợp đồng `HD2024-008` bắt đầu ngày `2024-11-15`. Đến `2026-11-14`, `DATEDIFF(year, …)` cho `2` vì đã qua đầu năm 2025 và đầu năm 2026. Dùng `DATEADD(year, 2, NgayBatDau)` để tìm mốc đủ hai năm là `2026-11-15`. Ngày kết thúc đến sớm hơn mốc này một ngày.
+
+Ở bài này chỉ cần tạo mốc và biết hàm đang đếm gì. Bài 2.11 áp dụng các mốc này vào hợp đồng, sinh nhật và thâm niên.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Lọc `MONTH(NgayKetThuc) = 11` khi cần riêng tháng 11/2026.** Cách này giữ cả hợp đồng kết thúc vào tháng 11 của các năm khác.
+2. **Dùng `<=` với mốc đầu tháng sau.** Bạn lấy cả hợp đồng kết thúc đúng `2026-12-01`.
+3. **Dùng `DATEDIFF(year, …)` để kiểm đủ năm tròn.** `HD2024-008` sẽ bị tính là đủ hai năm trước ngày kỷ niệm.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Chốt kỳ báo cáo hợp đồng.** Tạo hai mốc từ ngày đại diện để lấy trọn tháng cần xem.
+- **Kiểm một thời hạn.** Đặt ngày kết thúc cạnh mốc đủ năm rồi so sánh hai ngày.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ["Ngày cuối tháng và ngày đầu tháng sau", "EOMONTH lấy ngày cuối; DATEADD cộng 1 ngày"],
+  ["Chọn trọn một kỳ", "Lấy từ đầu kỳ, bỏ đầu kỳ kế tiếp"],
+  ["Lấy số tháng hoặc đếm ranh giới", "MONTH trả số tháng, DATEDIFF đếm lần qua ranh giới"],
+]} />
+
+**Tự kiểm tra trước khi viết truy vấn**
+
+<details>
+<summary>Dùng mốc trên nào để giữ cả thời điểm <code>2026-11-30 23:59</code>?</summary>
+
+Dùng `<` với đầu ngày `2026-12-01`. Thời điểm cuối ngày `2026-11-30` vẫn nằm trước mốc.
+
+</details>
+
+<details>
+<summary><code>MONTH</code> trả bao nhiêu cho hai ngày <code>2025-11-13</code> và <code>2026-11-13</code>?</summary>
+
+Cả hai cho `11`. Để lọc riêng năm 2026, cần dùng hai mốc chứa cả năm và tháng như trong câu chính.
+
+</details>
+
+<details>
+<summary>Hợp đồng bắt đầu <code>2024-11-15</code> và kết thúc <code>2026-11-14</code> đã đủ hai năm chưa?</summary>
+
+Mốc đủ hai năm là `2026-11-15`. Hợp đồng kết thúc sớm hơn mốc một ngày, dù `DATEDIFF(year, …)` đếm được hai lần qua đầu năm.
+
+</details>
+
+## Bài tập
+
+Luyện đếm ngày, lấy số tháng và chọn một khoảng ngày trọn tháng.
+
+<Exercises />

@@ -3,7 +3,7 @@ chapter: '2-8'
 order: 4
 title: Hợp đồng sắp hết hạn
 difficulty: vua
-lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like, 2-4-sap-xep-va-top, 2-8-ham-ngay-tham-nien ]
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like, 2-4-sap-xep-va-top, 2-11-moc-thoi-gian-hr ]
 prompt: >-
   Tại mốc cố định 21/10/2026, nhân sự cần các hợp đồng có ngày kết thúc từ chính mốc đó đến ngày cách mốc đúng 30 ngày, gồm cả hai đầu. Từ bảng HopDong, lấy mã hợp đồng và ngày kết thúc, xếp ngày kết thúc tăng dần, cùng ngày thì mã tăng dần.
 columns: [ MaHD, NgayKetThuc ]

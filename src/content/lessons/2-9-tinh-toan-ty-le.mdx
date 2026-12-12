@@ -1,0 +1,292 @@
+---
+num: "2.9"
+title: "Tính chênh lệch, tỷ lệ và làm tròn"
+shortTitle: Tính toán và tỷ lệ
+level: 2
+area: A3
+kind: full
+minutes: 15
+prerequisites: ["2.3", "2.4", "2.8"]
+goal: bạn tính được chênh lệch và phần trăm trên từng dòng, xử lý chuẩn bằng 0 và làm tròn kết quả
+excel: Phép trừ, định dạng %, ROUND
+summary: Từ công thực tế tháng 9, tính chênh lệch và tỷ lệ so với công chuẩn cho từng dòng lương.
+---
+
+## Tình huống
+
+Chị Hạnh đang rà bảng lương tháng 9/2026:
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="09:15" initial="H">
+Em lấy ngày công thực tế của NV001, NV004 và NV005 trong kỳ tháng 9. Chị muốn thấy mỗi người chênh bao nhiêu ngày và đạt bao nhiêu phần trăm so với 20 ngày công chuẩn của kỳ này. Tỷ lệ làm tròn đến hai chữ số thập phân nhé.
+</Chat>
+
+Mỗi dòng trong `BangLuong` ứng với một mã nhân viên trong một kỳ lương. Bạn đọc cột `NgayCongThucTe` đã lưu. Dùng `20` làm chuẩn theo yêu cầu cho kỳ này.
+
+<Key>Giữ công thực tế và tính thêm chênh lệch, phần trăm công chuẩn trên từng dòng.</Key>
+
+## Tính từ số công đã lưu
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn có thể viết `=C2-20` và `=C2/20`, rồi định dạng ô thứ hai là phần trăm. Trong SQL, bạn viết phép tính ngay trong danh sách cột của `SELECT`. Dùng `+`, `-`, `*`, `/` để cộng, trừ, nhân, chia. SQL Server tính nhân chia trước cộng trừ. Dùng ngoặc khi cần đổi thứ tự, chẳng hạn `(NgayCongThucTe - 20) * 100.0 / 20` tính phần trăm chênh lệch sau khi đã trừ.
+
+Nếu cả hai toán hạng của phép chia là số nguyên, `19 / 20` cho `0` vì SQL Server bỏ phần lẻ. Dùng `100.0 * NgayCongThucTe / 20` để nhân với số thập phân trước khi chia và trả tỷ lệ trên thang `100`. Trong câu này, `95` nghĩa là `95%`. Ở bảng lương, cột công thực tế có kiểu thập phân để lưu được phần lẻ của ngày công.
+
+Đặt `NULLIF(20, 0)` ở mẫu số để biến chuẩn `0` thành `NULL` khi bạn đổi tham số. Phép chia cho `NULL` trả `NULL`, vì chưa có tỷ lệ khi chuẩn bằng `0`. Nếu ngày công thật sự bằng `0` và chuẩn là `20`, tỷ lệ bằng `0`.
+
+**`ROUND(số, số_chữ_số)`** làm tròn giá trị. Dùng `2` để làm tròn tỷ lệ đến hai chữ số sau dấu thập phân. Ví dụ `ROUND(100.0 * 1 / 3, 2)` cho giá trị `33,33`. Một số công cụ hiển thị thêm số 0 ở cuối vì `ROUND` giữ kiểu số của biểu thức.
+
+### Đọc câu SQL qua các bước
+
+Mở bước `SELECT` để đối chiếu công gốc với hai giá trị tính được trên cùng một dòng.
+
+<Sql code={`SELECT MaNV, KyLuong, NgayCongThucTe,
+\t20 AS [CongChuan],
+\tNgayCongThucTe - 20 AS [ChenhLech],
+\tROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2) AS [TyLePhanTram]
+FROM BangLuong
+WHERE KyLuong = '2026-09'
+\tAND MaNV IN ('NV001', 'NV004', 'NV005')
+ORDER BY MaNV ASC;`} />
+
+<AnimatedFlow query={`SELECT MaNV, KyLuong, NgayCongThucTe,
+\t20 AS [CongChuan],
+\tNgayCongThucTe - 20 AS [ChenhLech],
+\tROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2) AS [TyLePhanTram]
+FROM BangLuong
+WHERE KyLuong = '2026-09'
+\tAND MaNV IN ('NV001', 'NV004', 'NV005')
+ORDER BY MaNV ASC;`} steps={[
+  {
+    "clause": "FROM",
+    "title": "Đọc các dòng lương.",
+    "focus": "FROM BangLuong",
+    "input": "Bảng `BangLuong`, mỗi dòng là một nhân viên trong một kỳ lương.",
+    "meaning": "`FROM` lấy các dòng lương làm nguồn.",
+    "detail": "`86` dòng. Hình trích một số dòng ở hai kỳ, chỉ hiện ba cột cần dùng.",
+    "sql": "SELECT MaNV, KyLuong, NgayCongThucTe\nFROM BangLuong;",
+    "columns": [
+      "MaNV",
+      "KyLuong",
+      "NgayCongThucTe"
+    ],
+    "rows": [
+      [
+        "NV003",
+        "2026-08",
+        21
+      ],
+      [
+        "NV001",
+        "2026-09",
+        19
+      ],
+      [
+        "NV002",
+        "2026-09",
+        19
+      ],
+      [
+        "NV004",
+        "2026-09",
+        20
+      ],
+      [
+        "NV005",
+        "2026-09",
+        18
+      ]
+    ],
+    "total": 86
+  },
+  {
+    "clause": "WHERE",
+    "title": "Giữ dòng tháng 9 của ba mã cần rà.",
+    "focus": "WHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV001', 'NV004', 'NV005')",
+    "inputColumns": [
+      "MaNV",
+      "KyLuong",
+      "NgayCongThucTe"
+    ],
+    "meaning": "`WHERE` giữ dòng thỏa cả điều kiện kỳ lương và danh sách mã.",
+    "detail": "Còn `3` dòng. Dòng của `NV003` sai kỳ lương và ngoài nhóm mã. `NV002` đúng kỳ lương nhưng ngoài nhóm mã.",
+    "sql": "SELECT MaNV, KyLuong, NgayCongThucTe\nFROM BangLuong\nWHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV001', 'NV004', 'NV005');",
+    "columns": [
+      "MaNV",
+      "KyLuong",
+      "NgayCongThucTe"
+    ],
+    "rows": [
+      [
+        "NV001",
+        "2026-09",
+        19
+      ],
+      [
+        "NV004",
+        "2026-09",
+        20
+      ],
+      [
+        "NV005",
+        "2026-09",
+        18
+      ]
+    ],
+    "total": 3,
+    "checks": {
+      "conditions": ["KyLuong là tháng 9", "MaNV thuộc ba mã"],
+      "rows": [["NV003", false, false], ["NV001", true, true], ["NV002", true, false], ["NV004", true, true], ["NV005", true, true]],
+      "totals": [43, 6, 3]
+    }
+  },
+  {
+    "clause": "SELECT",
+    "title": "Tính chênh lệch và tỷ lệ công.",
+    "focus": "ROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2)",
+    "meaning": "`SELECT` giữ mã, kỳ và công thực tế, rồi tính ba cột từ chuẩn `20`.",
+    "detail": "`3` dòng, `6` cột. Dòng `NV001` có chênh lệch `-1` và tỷ lệ `95`.",
+    "sql": "SELECT MaNV, KyLuong, NgayCongThucTe,\n\t20 AS [CongChuan],\n\tNgayCongThucTe - 20 AS [ChenhLech],\n\tROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2) AS [TyLePhanTram]\nFROM BangLuong\nWHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV001', 'NV004', 'NV005');",
+    "columns": [
+      "MaNV",
+      "KyLuong",
+      "NgayCongThucTe",
+      "CongChuan",
+      "ChenhLech",
+      "TyLePhanTram"
+    ],
+    "rows": [
+      [
+        "NV001",
+        "2026-09",
+        19,
+        20,
+        -1,
+        95
+      ],
+      [
+        "NV004",
+        "2026-09",
+        20,
+        20,
+        0,
+        100
+      ],
+      [
+        "NV005",
+        "2026-09",
+        18,
+        20,
+        -2,
+        90
+      ]
+    ],
+    "total": 3
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Xếp theo mã nhân viên.",
+    "focus": "ORDER BY MaNV ASC",
+    "meaning": "`ORDER BY` xếp mã tăng dần.",
+    "detail": "`3` dòng, `6` cột. `NV001` đứng đầu.",
+    "sql": "SELECT MaNV, KyLuong, NgayCongThucTe,\n\t20 AS [CongChuan],\n\tNgayCongThucTe - 20 AS [ChenhLech],\n\tROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2) AS [TyLePhanTram]\nFROM BangLuong\nWHERE KyLuong = '2026-09'\n\tAND MaNV IN ('NV001', 'NV004', 'NV005')\nORDER BY MaNV ASC;",
+    "columns": [
+      "MaNV",
+      "KyLuong",
+      "NgayCongThucTe",
+      "CongChuan",
+      "ChenhLech",
+      "TyLePhanTram"
+    ],
+    "rows": [
+      [
+        "NV001",
+        "2026-09",
+        19,
+        20,
+        -1,
+        95
+      ],
+      [
+        "NV004",
+        "2026-09",
+        20,
+        20,
+        0,
+        100
+      ],
+      [
+        "NV005",
+        "2026-09",
+        18,
+        20,
+        -2,
+        90
+      ]
+    ],
+    "total": 3
+  }
+]} animation="2-9-ratio" />
+
+Dòng tháng 9 của `NV001` có `19` ngày. Bạn trừ `20` để được `-1` ngày, rồi lấy `100 × 19 ÷ 20` để được `95%`. Hai cột tính đều dùng công từ kỳ đã giữ ở bước lọc.
+
+<Result columns={["MaNV","KyLuong","NgayCongThucTe","CongChuan","ChenhLech","TyLePhanTram"]} rows={[["NV001","2026-09",19,20,-1,95],["NV004","2026-09",20,20,0,100],["NV005","2026-09",18,20,-2,90]]} />
+
+Khi nhận bảng, chị Hạnh thấy `NV004` đạt đủ `20` ngày công chuẩn. Chị có thể đối chiếu chấm công và phép đã duyệt của hai hồ sơ dưới chuẩn trước khi kết luận về số công trên bảng lương.
+
+Ở bài này chỉ cần tính trên từng dòng. Bài 3.1 dùng hàm tổng hợp để đếm hoặc tính tổng từ nhiều dòng.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Chia hai số nguyên rồi mới nhân với `100.0`.** Với `(19 / 20) * 100.0`, phần lẻ đã mất trước khi nhân, kết quả vẫn bằng `0`.
+2. **Đảo thứ tự khi trừ.** Viết `20 - NgayCongThucTe` làm `NV001` nhận `1`. Đề đang hỏi thực tế trừ chuẩn, nên dòng này phải là `-1`.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Rà chênh lệch theo kỳ.** Giữ số đã lưu cạnh số chênh để biết hồ sơ nào cần đối chiếu chứng từ.
+- **Thử phép tính tỷ lệ.** Chạy một dòng thử với chuẩn bằng `0` để kiểm rằng cột tỷ lệ trả giá trị thiếu.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ["Tính cột mới", "Viết phép tính trong SELECT, dùng AS đặt tên cột"],
+  ["Tính phần trăm", "Dùng 100.0 * tử số / mẫu số để tính theo thang 100"],
+  ["Mẫu số bằng 0 và số lẻ", "Dùng NULLIF ở mẫu số, ROUND trên tỷ lệ"],
+]} />
+
+**Tự kiểm tra trước khi viết truy vấn**
+
+<details>
+<summary>Có <code>19</code> ngày công thực tế và <code>20</code> ngày chuẩn. Chênh lệch và tỷ lệ là bao nhiêu?</summary>
+
+Chênh lệch là `19 - 20 = -1` ngày. Tỷ lệ là `100 × 19 ÷ 20 = 95%`.
+
+</details>
+
+<details>
+<summary><code>0</code> ngày công trên <code>20</code> ngày chuẩn cho tỷ lệ gì? Còn <code>19</code> ngày công trên chuẩn <code>0</code>?</summary>
+
+Ca đầu cho `0%`. Ở ca sau, `NULLIF` đổi mẫu số thành `NULL`, nên tỷ lệ là `NULL`.
+
+</details>
+
+<details>
+<summary>Với một ngày công trên ba ngày chuẩn, vì sao phải nhân <code>100.0</code> trước khi chia?</summary>
+
+Nếu chia hai số nguyên `1 / 3` trước thì bạn nhận `0`. Nhân `100.0` trước giữ phần lẻ, rồi `ROUND` đến hai chữ số để được `33,33%`.
+
+</details>
+
+## Bài tập
+
+Luyện tính chênh lệch theo mã, tỷ lệ của cả kỳ và hai trường hợp kiểm phép chia.
+
+<Exercises />

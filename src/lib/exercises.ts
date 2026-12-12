@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import { withBase } from './paths';
 import { findUnprefixedUnicodeStrings } from './tsql-lexer';
+import { hrmExerciseId } from '../data/hrm-moves.mjs';
 import { exerciseLessonNum } from '../data/lesson-moves.mjs';
 import type { ExerciseFile, PublicExercise } from './exercise-types';
 
@@ -37,8 +38,9 @@ export function checkExerciseFile(file: ExerciseFile, lessons: { slug: string; n
   if (!lesson) return [`bài học "${file.lesson}" không có trong khóa học`];
   const problems: string[] = [];
   file.exercises.forEach((e, i) => {
-    const at = `bài tập ${i + 1}:`;
-    const expected = `${exerciseLessonNum(lesson.slug, lesson.num).replace('.', '-')}-${i + 1}`;
+    const n = i + 1;
+    const at = `bài tập ${n}:`;
+    const expected = hrmExerciseId(lesson.slug, n) ?? `${exerciseLessonNum(lesson.slug, lesson.num).replace('.', '-')}-${n}`;
     if (e.id !== expected) problems.push(`${at} mã phải là ${expected}, đang là ${e.id}`);
     if (e.kind === 'change' && !e.check) problems.push(`${at} bài sửa dữ liệu cần check`);
     if (e.kind === 'query' && e.check) problems.push(`${at} bài truy vấn không có check`);

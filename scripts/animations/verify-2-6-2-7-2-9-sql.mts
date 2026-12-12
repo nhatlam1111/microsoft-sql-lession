@@ -9,7 +9,7 @@ import { localConfig } from '../../api/src/local-config';
 const lessons = [
   ['2-6-distinct-bo-dong-trung', '2-6-distinct'],
   ['2-7-ham-chuoi-tieng-viet', '2-7-strings'],
-  ['2-9-case-when-ham-if', '2-9-case'],
+  ['2-12-case-when-ham-if', '2-9-case'],
 ];
 const runner = createRunner(localConfig());
 try {

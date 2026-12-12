@@ -3,7 +3,7 @@ chapter: '3-1'
 order: 6
 title: Phí bảo hiểm còn hiệu lực
 difficulty: kho
-lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-8-ham-ngay-tham-nien, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
+lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-11-moc-thoi-gian-hr, 2-12-case-when-ham-if, 3-1-count-sum-avg ]
 prompt: >-
   Phòng Phúc lợi chốt phí bảo hiểm sức khỏe phải trả cho tháng 11/2026. Bảng DangKyBaoHiem ghi mỗi lần đăng ký một dòng; NgayHetHan để trống (NULL) nghĩa là chưa hẹn ngày kết thúc. Một đăng ký còn hiệu lực vào ngày 01/11/2026 khi ngày hiệu lực từ 01/11/2026 trở về trước và ngày hết hạn để trống hoặc từ 01/11/2026 trở về sau. Trên các đăng ký còn hiệu lực, lấy một dòng gồm: số đăng ký, tổng phí tháng, phí tháng bình quân làm tròn đến hai chữ số sau dấu thập phân, số đăng ký gói “Gia đình”, tổng phí tháng của gói “Gia đình”. Trong các đăng ký còn hiệu lực không có gói “Gia đình” nào thì tổng phí của gói này ghi 0.
 columns: [ Số đăng ký, Tổng phí, Phí bình quân, Gói Gia đình, Phí gói Gia đình ]

@@ -62,3 +62,12 @@ it('reports broken exercise files', () => {
 it('builds the exercise page URL under the base path', () => {
   expect(exerciseUrl('3-5-left-join', 2)).toBe('/microsoft-sql-lession/bai/3-5-left-join/bai-tap/2/');
 });
+
+it('keeps all previous exercise keys and assigns ten unique HRM keys', () => {
+  const ids = readExerciseFiles().flatMap(f => f.exercises.map(e => e.id));
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids.filter(id => id.startsWith('hrm-')).sort()).toEqual([
+    ...[8, 9, 10].flatMap(n => [1, 2, 3].map(i => `hrm-2-${n}-${i}`)), 'hrm-2-12-4',
+  ].sort());
+  expect(ids).toEqual(expect.arrayContaining(['2-8-1', '2-8-2', '2-8-3', '2-9-1', '2-9-2', '2-9-3']));
+});

@@ -149,8 +149,8 @@ it.each([
   ['2-5-null-o-trong', '2-5-null', [2, 1, 1]],
   ['2-6-distinct-bo-dong-trung', '2-6-distinct', [2]],
   ['2-7-ham-chuoi-tieng-viet', '2-7-strings', [1, 1, 1, 1, 1]],
-  ['2-8-ham-ngay-tham-nien', '2-8-dates', [2, 1, 1]],
-  ['2-9-case-when-ham-if', '2-9-case', [1, 1, 1, 1]],
+  ['2-11-moc-thoi-gian-hr', '2-8-dates', [2, 1, 1]],
+  ['2-12-case-when-ham-if', '2-9-case', [1, 1, 1, 1]],
 ] as const)('%s groups only copied SELECT columns into one transfer', (slug, id, sizes) => {
   const { query, steps } = lessonBlocks(slug);
   const scenes = storyboard(id, query, steps);
@@ -166,8 +166,8 @@ it.each([
 it.each([
   ['2-5-null-o-trong', '2-5-null', ['NV044', 'NV008']],
   ['2-7-ham-chuoi-tieng-viet', '2-7-strings', ['NV011', 'NV007']],
-  ['2-8-ham-ngay-tham-nien', '2-8-dates', ['HD2024-008', 'HD2025-014']],
-  ['2-9-case-when-ham-if', '2-9-case', ['NV003', 'NV045', 'NV025']],
+  ['2-11-moc-thoi-gian-hr', '2-8-dates', ['HD2024-008', 'HD2025-014']],
+  ['2-12-case-when-ham-if', '2-9-case', ['NV003', 'NV045', 'NV025']],
 ] as const)('%s groups the entire WHERE result into one transfer', (slug, id, keys) => {
   const { query, steps } = lessonBlocks(slug);
   const scene = storyboard(id, query, steps).find(item => item.clause === 'WHERE')!;
@@ -478,8 +478,8 @@ it('lesson 3.3 states the boundary on the picture and labels HAVING checks as gr
   }
 });
 
-it('all nine animations carry the preceding result into the next step and ship with fresh images', () => {
-  const lessons = readLessonFiles().filter(lesson => /^2-[1-9]-/.test(lesson.slug));
+it('the nine original basic lesson examples carry the preceding result into the next step and ship with fresh images', () => {
+  const lessons = readLessonFiles().filter(lesson => /^2-(?:[1-7]|11|12)-/.test(lesson.slug));
   expect(lessons).toHaveLength(9);
   for (const { slug } of lessons) {
     const { body, query, steps } = lessonBlocks(slug);
@@ -531,8 +531,8 @@ it('fingerprints the entrypoint of each site animation rendered by render-table-
     ['2-5-null-o-trong', '2-5-null', 'render-null.mts'],
     ['2-6-distinct-bo-dong-trung', '2-6-distinct', 'render-distinct.mts'],
     ['2-7-ham-chuoi-tieng-viet', '2-7-strings', 'render-strings.mts'],
-    ['2-8-ham-ngay-tham-nien', '2-8-dates', 'render-dates.mts'],
-    ['2-9-case-when-ham-if', '2-9-case', 'render-case.mts'],
+    ['2-11-moc-thoi-gian-hr', '2-8-dates', 'render-dates.mts'],
+    ['2-12-case-when-ham-if', '2-9-case', 'render-case.mts'],
   ];
   for (const [slug, id, entrypoint] of entrypoints) {
     const { query, steps } = lessonBlocks(slug);

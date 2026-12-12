@@ -1,5 +1,7 @@
 import { legacyExerciseId, legacyLessonNum } from './curriculum-version';
-import { mergedFromNum, migrateLessonNumToV3, migrateLessonNumToV4, migrateLessonNumToV5, qualityOutlineNum } from '../data/lesson-moves.mjs';
+import {
+  mergedFromNum, migrateLessonNumToV3, migrateLessonNumToV4, migrateLessonNumToV5, migrateLessonNumToV6, qualityOutlineNum,
+} from '../data/lesson-moves.mjs';
 
 export type MainStatus = 'todo' | 'seen' | 'done';
 export type Icon = MainStatus | 'flag';
@@ -7,7 +9,7 @@ export type Icon = MainStatus | 'flag';
 export interface LessonProgress { status: 'seen' | 'done'; flagged: boolean; seenAt: number; doneAt?: number }
 
 export interface ProgressState {
-  version: 5;
+  version: 6;
   lessons: Record<string, LessonProgress>;
   lastLessonNum: string | null;
   lastActiveAt: number | null;
@@ -15,9 +17,10 @@ export interface ProgressState {
   exercises?: Record<string, { doneAt: number }>;
 }
 
-export const STORAGE_KEY = 'sqlserver-course:progress:v5';
+export const STORAGE_KEY = 'sqlserver-course:progress:v6';
 export const PREVIOUS_STORAGE_KEYS = [
-  'sqlserver-course:progress:v4', 'sqlserver-course:progress:v3', 'sqlserver-course:progress:v2', 'sqlserver-course:progress:v1',
+  'sqlserver-course:progress:v5', 'sqlserver-course:progress:v4', 'sqlserver-course:progress:v3',
+  'sqlserver-course:progress:v2', 'sqlserver-course:progress:v1',
 ];
 
 export const IMPORT_ERRORS = {
@@ -28,7 +31,7 @@ export const IMPORT_ERRORS = {
 const DAY_MS = 86_400_000;
 
 export function emptyState(): ProgressState {
-  return { version: 5, lessons: {}, lastLessonNum: null, lastActiveAt: null };
+  return { version: 6, lessons: {}, lastLessonNum: null, lastActiveAt: null };
 }
 
 export function statusOf(s: ProgressState, num: string): MainStatus {
@@ -110,13 +113,15 @@ export function parseProgress(text: string, knownNums: string[], keepUnknown = f
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return { ok: false, error: IMPORT_ERRORS.notJson }; }
   const bad = { ok: false as const, error: IMPORT_ERRORS.badShape };
-  if (!isObject(raw) || (raw.version !== 1 && raw.version !== 2 && raw.version !== 3 && raw.version !== 4 && raw.version !== 5) || !isObject(raw.lessons)) return bad;
+  if (!isObject(raw) || !isObject(raw.lessons)) return bad;
   const version = raw.version;
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6) return bad;
   const numAtV3 = (num: string) => version >= 3 ? num : migrateLessonNumToV3(version === 1 ? legacyLessonNum(num) : num);
   const numAtV4 = (num: string | null) => num === null || version >= 4 ? num : migrateLessonNumToV4(num);
-  const numAtV5 = (num: string | null) => num === null || version === 5 ? num : migrateLessonNumToV5(num);
+  const numAtV5 = (num: string | null) => num === null || version >= 5 ? num : migrateLessonNumToV5(num);
+  const numAtV6 = (num: string | null) => num === null || version >= 6 ? num : migrateLessonNumToV6(num);
   const rawLast = raw.lastLessonNum ?? null;
-  const last = typeof rawLast === 'string' ? numAtV5(numAtV4(numAtV3(rawLast))) : rawLast;
+  const last = typeof rawLast === 'string' ? numAtV6(numAtV5(numAtV4(numAtV3(rawLast)))) : rawLast;
   const active = raw.lastActiveAt ?? null;
   if (last !== null && typeof last !== 'string') return bad;
   if (active !== null && !isNum(active)) return bad;
@@ -137,7 +142,7 @@ export function parseProgress(text: string, knownNums: string[], keepUnknown = f
   for (const [rawNum, value] of Object.entries(raw.lessons)) {
     const v3Num = numAtV3(rawNum);
     const v4Num = numAtV4(v3Num);
-    const num = numAtV5(v4Num);
+    const num = numAtV6(numAtV5(v4Num));
     const lesson = parseLesson(value);
     if (!lesson) return bad;
     if (num === null || (!known.has(num) && !keepUnknown)) {
@@ -156,23 +161,23 @@ export function parseProgress(text: string, knownNums: string[], keepUnknown = f
   }
   return {
     ok: true,
-    state: { version: 5, lessons, lastLessonNum: last !== null && known.has(last) ? last : null, lastActiveAt: active, ...(exercises ? { exercises } : {}) },
+    state: { version: 6, lessons, lastLessonNum: last !== null && known.has(last) ? last : null, lastActiveAt: active, ...(exercises ? { exercises } : {}) },
     ignored,
   };
 }
 
-const DEMO_DONE = ['1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.9', '3.1', '3.2', '3.3', '3.4'];
+const DEMO_DONE = ['1.1', '1.2', '1.3', '1.4', '1.5', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.12', '3.1', '3.2', '3.3', '3.4'];
 
-/** Progress like the mockup: 17 lessons done, 2.8 flagged, stopped at 3.5 fourteen days ago. */
+/** Progress like the mockup: 17 lessons done, 2.11 flagged, stopped at 3.5 fourteen days ago. */
 export function demoState(now: number): ProgressState {
   const last = now - 14 * DAY_MS;
   const earlier = last - 7 * DAY_MS;
   const lessons: Record<string, LessonProgress> = {};
   for (const n of DEMO_DONE) lessons[n] = { status: 'done', flagged: false, seenAt: earlier, doneAt: earlier };
-  lessons['2.8'] = { status: 'seen', flagged: true, seenAt: earlier };
+  lessons['2.11'] = { status: 'seen', flagged: true, seenAt: earlier };
   lessons['3.7'] = { status: 'seen', flagged: false, seenAt: last };
   lessons['3.5'] = { status: 'seen', flagged: false, seenAt: last };
-  return { version: 5, lessons, lastLessonNum: '3.5', lastActiveAt: last };
+  return { version: 6, lessons, lastLessonNum: '3.5', lastActiveAt: last };
 }
 
 export function exportFileName(now: number): string {

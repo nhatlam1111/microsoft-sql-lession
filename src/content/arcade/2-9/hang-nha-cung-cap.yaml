@@ -3,7 +3,7 @@ chapter: '2-9'
 order: 3
 title: Nhóm nhà cung cấp
 difficulty: vua
-lessons: [ 2-9-case-when-ham-if ]
+lessons: [ 2-12-case-when-ham-if ]
 prompt: >-
   Từ bảng NhaCungCap, lấy mã và nhóm cho mọi dòng: có từ 20 đơn trở lên ghi “Thân thiết”; nếu không thì có từ 5 đơn trở lên ghi “Quen”; còn lại ghi “Mới”. Số đơn luôn có giá trị. Thứ tự dòng không quan trọng.
 columns: [ MaNCC, Nhóm ]

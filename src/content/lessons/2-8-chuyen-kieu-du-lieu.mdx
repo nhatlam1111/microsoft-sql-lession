@@ -1,0 +1,201 @@
+---
+num: "2.8"
+title: "Chuyển kiểu dữ liệu với CAST, CONVERT và TRY_CONVERT"
+shortTitle: Chuyển kiểu dữ liệu
+level: 2
+area: A3
+kind: full
+minutes: 15
+prerequisites: ["1.3", "2.5", "2.7"]
+goal: bạn đọc được ngày dạng chuỗi theo định dạng đã chốt, phân biệt ô thiếu với ngày sai và giữ số 0 ở đầu mã
+excel: Đọc ngày lưu dạng Text và giữ mã nhiều ký tự
+summary: Tạo cột ngày từ dữ liệu văn bản, giữ cột nguồn để phân biệt ô thiếu với ngày sai.
+---
+
+## Tình huống
+
+Tháng 10/2026, chị Hạnh gửi một đoạn trích giả lập từ file Excel để thử cách đọc cột ngày:
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="09:15" initial="H">
+Cột ngày của chị là chữ theo thứ tự ngày/tháng/năm. Em thử đọc thành kiểu ngày và để cột gốc bên cạnh, để chị biết ô nào còn thiếu, ô nào phải tra lại. Giữ nguyên ba ký tự trên mã dòng nhé.
+</Chat>
+
+Bạn dùng bốn dòng giả lập ngay trong câu lệnh. Hai cột nguồn là mã dòng `MaDong` và ngày dạng chuỗi `NgayGoc`. Cả bốn dòng đều cần xuất hiện trong kết quả.
+
+<Key>Đọc ngày theo định dạng ngày/tháng/năm và giữ dữ liệu nguồn để đối chiếu.</Key>
+
+## Từ chuỗi trong Excel đến ngày dùng được trong SQL
+
+### Cấu trúc mới trong bài
+
+Trong Excel, ô dạng Text có thể hiện `03/04/2026` giống ô kiểu ngày. Bạn cần **chuyển kiểu** để dùng giá trị đó trong phép so sánh ngày. Dùng `CAST(giá trị AS kiểu_đích)` khi kiểu đích là đủ, chẳng hạn `CAST('20260403' AS date)` đọc chuỗi năm-tháng-ngày thành ngày `2026-04-03`.
+
+Chị Hạnh đã chốt thứ tự ngày/tháng/năm. Với dạng này, viết `CONVERT(date, NgayGoc, 103)`. Tham số đầu là kiểu đích, tham số thứ hai là giá trị nguồn, còn **mã định dạng** `103` chỉ cách SQL Server đọc chuỗi. Khi gặp `31/02/2026`, `CONVERT` báo lỗi và câu truy vấn dừng. Dùng **`TRY_CONVERT`** với cùng các tham số để truy vấn tiếp tục. Khi chuỗi ngày sai, ô ngày kết quả nhận `NULL`.
+
+Bạn dùng `LTRIM(RTRIM(NgayGoc))` như bài 2.7 để bỏ khoảng trắng ở hai đầu. **`NULLIF(a, b)`** trả `NULL` khi hai giá trị bằng nhau, còn lại giữ `a`. So chuỗi đã cắt với `''` để cả ô rỗng lẫn ô chỉ có khoảng trắng đi vào phép chuyển kiểu dưới dạng `NULL`. Giá trị `NULL` sẵn có cũng cho `NULL` sau khi cắt và chuyển kiểu.
+
+Giữ `MaDong` ở kiểu chuỗi. `CAST('001' AS int)` cho `1`, mất hai ký tự đầu mà chị Hạnh cần để dò dòng. Nguồn sau `FROM` trong ví dụ là một bảng tạm ngay trong câu truy vấn. Mỗi cặp trong `VALUES` là một dòng, tên `TepHR(MaDong, NgayGoc)` đặt tên bảng và hai cột. Bạn có thể dùng nguyên phần nguồn này để thử, hoặc bỏ `FROM` khi chỉ dùng `SELECT` tính trên giá trị viết trực tiếp.
+
+<Sql copy={false} title="Đọc cách tính một giá trị trực tiếp" code={`SELECT CAST('20260403' AS date) AS [NgayDaDoc];`} />
+
+### Đọc câu SQL qua các bước
+
+Xem hai cột tính ở bước `SELECT`. Cột `NgaySach` giữ chuỗi đã xử lý để bạn truy nguyên một ô `NULL` trong `NgayDaDoc`.
+
+<Sql code={`SELECT MaDong, NgayGoc,
+\tNULLIF(LTRIM(RTRIM(NgayGoc)), '') AS [NgaySach],
+\tTRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103) AS [NgayDaDoc]
+FROM (VALUES
+\t('001', '03/04/2026'),
+\t('002', '31/02/2026'),
+\t('003', NULL),
+\t('004', '   ')
+) AS TepHR(MaDong, NgayGoc)
+ORDER BY MaDong ASC;`} />
+
+<AnimatedFlow query={`SELECT MaDong, NgayGoc,
+\tNULLIF(LTRIM(RTRIM(NgayGoc)), '') AS [NgaySach],
+\tTRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103) AS [NgayDaDoc]
+FROM (VALUES
+\t('001', '03/04/2026'),
+\t('002', '31/02/2026'),
+\t('003', NULL),
+\t('004', '   ')
+) AS TepHR(MaDong, NgayGoc)
+ORDER BY MaDong ASC;`} steps={[
+  {
+    clause: "FROM",
+    title: "Đọc bốn dòng giả lập.",
+    focus: "FROM (VALUES",
+    input: "Bảng giả lập `TepHR` tạo từ các cặp trong `VALUES`.",
+    meaning: "`FROM` nhận một mã dạng chuỗi và một giá trị ngày gốc cho mỗi dòng.",
+    detail: "`4` dòng, `2` cột. Dòng `004` chứa ba khoảng trắng.",
+    sql: `SELECT MaDong, NgayGoc
+FROM (VALUES
+\t('001', '03/04/2026'),
+\t('002', '31/02/2026'),
+\t('003', NULL),
+\t('004', '   ')
+) AS TepHR(MaDong, NgayGoc);`,
+    columns: ["MaDong", "NgayGoc"],
+    rows: [["001", "03/04/2026"], ["002", "31/02/2026"], ["003", null], ["004", "   "]],
+    total: 4,
+  },
+  {
+    clause: "SELECT",
+    title: "Cắt khoảng trắng rồi đọc ngày.",
+    focus: "TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103)",
+    meaning: "`SELECT` giữ mã và ô gốc, tính thêm chuỗi đã xử lý và ngày đọc được.",
+    detail: "`4` dòng, `4` cột. Chỉ dòng `001` có ngày đọc được.",
+    sql: `SELECT MaDong, NgayGoc,
+\tNULLIF(LTRIM(RTRIM(NgayGoc)), '') AS [NgaySach],
+\tTRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103) AS [NgayDaDoc]
+FROM (VALUES
+\t('001', '03/04/2026'),
+\t('002', '31/02/2026'),
+\t('003', NULL),
+\t('004', '   ')
+) AS TepHR(MaDong, NgayGoc);`,
+    columns: ["MaDong", "NgayGoc", "NgaySach", "NgayDaDoc"],
+    rows: [
+      ["001", "03/04/2026", "03/04/2026", "2026-04-03"],
+      ["002", "31/02/2026", "31/02/2026", null],
+      ["003", null, null, null],
+      ["004", "   ", null, null],
+    ],
+    total: 4,
+  },
+  {
+    clause: "ORDER BY",
+    title: "Xếp theo mã để dò dòng gốc.",
+    focus: "ORDER BY MaDong ASC",
+    meaning: "`ORDER BY` xếp các mã có cùng độ dài theo thứ tự tăng dần.",
+    detail: "`4` dòng, `4` cột. Dòng `001` đứng đầu.",
+    sql: `SELECT MaDong, NgayGoc,
+\tNULLIF(LTRIM(RTRIM(NgayGoc)), '') AS [NgaySach],
+\tTRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103) AS [NgayDaDoc]
+FROM (VALUES
+\t('001', '03/04/2026'),
+\t('002', '31/02/2026'),
+\t('003', NULL),
+\t('004', '   ')
+) AS TepHR(MaDong, NgayGoc)
+ORDER BY MaDong ASC;`,
+    columns: ["MaDong", "NgayGoc", "NgaySach", "NgayDaDoc"],
+    rows: [
+      ["001", "03/04/2026", "03/04/2026", "2026-04-03"],
+      ["002", "31/02/2026", "31/02/2026", null],
+      ["003", null, null, null],
+      ["004", "   ", null, null],
+    ],
+    total: 4,
+  },
+]} animation="2-8-convert" />
+
+Mã định dạng `103` đọc `03` là ngày và `04` là tháng. Bạn thấy ba giá trị `NULL` ở cột ngày, nhưng chỉ `003` và `004` thiếu đầu vào sau khi cắt khoảng trắng. Dòng `002` vẫn có chuỗi để tra lại.
+
+<Result db="Dữ liệu giả lập" columns={["MaDong", "NgayGoc", "NgaySach", "NgayDaDoc"]} rows={[
+  ["001", "03/04/2026", "03/04/2026", "2026-04-03"],
+  ["002", "31/02/2026", "31/02/2026", null],
+  ["003", null, null, null],
+  ["004", "   ", null, null],
+]} />
+
+Gửi chị Hạnh hai mã `003` và `004` để bổ sung ngày, cùng mã `002` để đối chiếu bản gốc. Cột `MaDong` giữ đúng mã để chị tìm lại từng ô trong file Excel.
+
+Ở bài này chỉ cần đọc ngày theo định dạng đã chốt và giữ giá trị gốc. Bài 2.9 dùng lại `NULLIF` khi tính tỷ lệ. Tra thêm cách chuyển giữa các kiểu ở [PL.2](../../phu-luc/pl-2-chuyen-doi-kieu-du-lieu/).
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Bỏ mã định dạng khi đọc chuỗi ngày.** Nếu phiên làm việc đọc tháng trước ngày, `03/04/2026` có thể thành ngày 4 tháng 3.
+2. **Lọc mọi dòng có ngày kết quả là `NULL` rồi gửi yêu cầu bổ sung.** Dòng `002` sẽ bị xếp vào nhóm thiếu ngày dù ô gốc có giá trị.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Rà file trước khi nhập.** Đọc cột ngày trong bản trích, giữ mã dòng để chuyển các ô lỗi về đúng người phụ trách.
+- **Đối chiếu hai danh sách.** Giữ mã có số 0 ở đầu theo đúng độ dài dùng trong file nguồn.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ["Đổi ô từ dạng Text sang ngày", "CAST khi biết kiểu đích; CONVERT nhận thêm mã định dạng"],
+  ["Giữ kết quả cho các ô đọc được", "TRY_CONVERT trả NULL khi chuỗi ngày sai"],
+  ["Kiểm ô trống trước khi đọc", "Cắt khoảng trắng rồi dùng NULLIF để quy chuỗi rỗng thành NULL"],
+]} />
+
+**Tự kiểm tra trước khi viết truy vấn**
+
+<details>
+<summary>Ngày <code>03/04/2026</code> đọc với mã định dạng <code>103</code> là ngày nào?</summary>
+
+Ngày 3 tháng 4, kiểu `date`. Mã `103` yêu cầu đọc ngày trước tháng.
+
+</details>
+
+<details>
+<summary>Dòng <code>002</code> và dòng <code>004</code> cùng có ngày kết quả <code>NULL</code>. Cột nào giúp bạn phân biệt hai dòng?</summary>
+
+Nhìn `NgaySach`. Dòng `002` còn chuỗi `31/02/2026` nên cần tra lại. Dòng `004` có `NgaySach` là `NULL` sau khi cắt ba khoảng trắng nên cần bổ sung ngày.
+
+</details>
+
+<details>
+<summary>Ép mã <code>001</code> sang <code>int</code> thì còn dò được theo đủ ba ký tự gốc không?</summary>
+
+Mã khi đó là số `1`. Hãy giữ kiểu chuỗi để đối chiếu theo đủ ba ký tự `001`.
+
+</details>
+
+## Bài tập
+
+Ba đề luyện chuyển kiểu, đọc chuỗi ngày và chuẩn hóa đầu vào. Khi đề cấp nguồn giả lập, dùng các giá trị trong đề.
+
+<Exercises />

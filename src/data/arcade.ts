@@ -31,7 +31,7 @@ export const ARCADE_CHAPTERS: ArcadeChapter[] = [
   { id: '2-5', level: 'co-ban', title: 'Ô trống', lesson: '2-5-null-o-trong', size: 5 },
   { id: '2-6', level: 'co-ban', title: 'Bỏ dòng trùng', lesson: '2-6-distinct-bo-dong-trung', size: 4 },
   { id: '2-7', level: 'co-ban', title: 'Xử lý chuỗi', lesson: '2-7-ham-chuoi-tieng-viet', size: 6 },
-  { id: '2-8', level: 'co-ban', title: 'Xử lý ngày', lesson: '2-8-ham-ngay-tham-nien', size: 6 },
-  { id: '2-9', level: 'co-ban', title: 'Chia nhóm theo điều kiện', lesson: '2-9-case-when-ham-if', size: 6 },
+  { id: '2-8', level: 'co-ban', title: 'Xử lý ngày', lesson: '2-11-moc-thoi-gian-hr', size: 6 },
+  { id: '2-9', level: 'co-ban', title: 'Chia nhóm theo điều kiện', lesson: '2-12-case-when-ham-if', size: 6 },
   { id: '3-1', level: 'trung-cap', title: 'Hàm tổng hợp', lesson: '3-1-count-sum-avg', size: 6 },
 ];

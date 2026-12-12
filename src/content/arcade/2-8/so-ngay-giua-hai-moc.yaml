@@ -3,7 +3,7 @@ chapter: '2-8'
 order: 2
 title: Số ngày chờ duyệt
 difficulty: vua
-lessons: [ 2-8-ham-ngay-tham-nien ]
+lessons: [ 2-11-moc-thoi-gian-hr ]
 prompt: >-
   Từ bảng DeXuat, lấy mã đề xuất và số ngày tính từ ngày nộp đến ngày duyệt của mọi dòng; duyệt ngay trong ngày thì ra 0.
 columns: [ MaDX, Số ngày ]

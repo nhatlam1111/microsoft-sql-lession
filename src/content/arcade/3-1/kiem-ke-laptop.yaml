@@ -3,7 +3,7 @@ chapter: '3-1'
 order: 3
 title: Kiểm kê laptop
 difficulty: vua
-lessons: [ 2-2-where-loc-nhu-autofilter, 2-5-null-o-trong, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-5-null-o-trong, 2-12-case-when-ham-if, 3-1-count-sum-avg ]
 prompt: >-
   Phòng Hành chính kiểm kê laptop trước khi đề xuất mua thêm. Bảng TaiSan ghi mỗi tài sản một dòng; MaNVGiu để trống (NULL) nghĩa là tài sản đang nằm trong kho. Chỉ xét các dòng có loại tài sản là “Laptop”. Lấy một dòng gồm: tổng số laptop, số laptop đang cấp cho nhân viên, số laptop trong kho, tổng nguyên giá của các laptop đang cấp. Trong các laptop đó không có máy nào đang cấp thì tổng nguyên giá ghi 0.
 columns: [ Tổng số máy, Đang cấp, Trong kho, Nguyên giá đang cấp ]

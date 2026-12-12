@@ -20,13 +20,13 @@ it('picks the lesson to resume', () => {
 it('summarises levels like the mockup', () => {
   expect(R.levelSummaries(demoState(NOW), CAT, 3)).toEqual([
     { level: 1, done: 5, total: 5, flags: 0, state: 'done' },
-    { level: 2, done: 8, total: 9, flags: 1, state: 'partial' },
+    { level: 2, done: 8, total: 12, flags: 1, state: 'partial' },
     { level: 3, done: 4, total: 19, flags: 0, state: 'current' },
     { level: 4, done: 0, total: 11, flags: 0, state: 'todo' },
     { level: 5, done: 0, total: 8, flags: 0, state: 'todo' },
   ]);
 });
-it('finds the earliest flagged lesson', () => expect(R.firstFlagged(demoState(NOW), CAT)?.num).toBe('2.8'));
+it('finds the earliest flagged lesson', () => expect(R.firstFlagged(demoState(NOW), CAT)?.num).toBe('2.11'));
 it('formats the last visit in Vietnamese', () => {
   expect(R.formatLastVisit(new Date(2026, 9, 3, 20, 0).getTime(), NOW)).toBe('Cách đây 14 ngày (thứ Bảy, 3/10)');
   expect(R.formatLastVisit(new Date(2026, 9, 16, 23, 30).getTime(), NOW)).toBe('Hôm qua (thứ Sáu, 16/10)');

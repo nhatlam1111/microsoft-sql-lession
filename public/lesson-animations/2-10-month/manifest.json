@@ -1,0 +1,59 @@
+{
+  "fingerprint": "80da2970968d16304175892a8e0d509da813596cc0e2d62e5212c18f181f0b79",
+  "sources": [
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
+    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/hrm/render-table.mts",
+    "scripts/animations/hrm/table-story.mts",
+    "scripts/animations/hrm/2-10-month.mts"
+  ],
+  "width": 1080,
+  "height": 595,
+  "files": {
+    "animation.gif": "cefcf9810fa1f7d06b734a16a782d18e27aecb7213e5a0d8bd8d42f8254c9e65",
+    "from.png": "e5c6fc93508198374377d57c5d50cb6bfec6ee020c53b6b80568e70a33d63bfd",
+    "where.png": "9dca6c0594d53f4d6fea86d613f5cfd404d56398f97ac031aba6849a5c9883c2",
+    "select.png": "750e625b3570ebcd0ae5bfcc2ab93d0698e3c07b78687a2bb8a709fc7fdfe14c",
+    "order.png": "023f6d4dafa784183f0a82a594f052ab705071b9c11d073a82f5fe58d77493d4",
+    "poster.png": "e5c6fc93508198374377d57c5d50cb6bfec6ee020c53b6b80568e70a33d63bfd"
+  },
+  "caption": "Trích năm hợp đồng. Xét ba mã được yêu cầu với khoảng từ 01/11/2026 đến trước 01/12/2026.",
+  "alt": "Trong ba mã được yêu cầu, giữ ngày kết thúc 13/11 và 14/11, loại ngày 31/10. Xếp hợp đồng kết thúc 13/11 lên trước.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "from.png",
+      "alt": "Trích năm hợp đồng cùng ngày kết thúc của từng mã."
+    },
+    {
+      "step": 1,
+      "file": "where.png",
+      "alt": "Giữ hai dòng có ngày kết thúc 13/11 và 14/11. Hợp đồng kết thúc 31/10 đã rời bảng."
+    },
+    {
+      "step": 2,
+      "file": "select.png",
+      "alt": "Hai hợp đồng qua lọc giữ mã và ngày kết thúc."
+    },
+    {
+      "step": 3,
+      "file": "order.png",
+      "alt": "Ngày 13/11 đứng trước ngày 14/11 trong bảng kết quả."
+    }
+  ]
+}

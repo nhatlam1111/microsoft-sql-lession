@@ -1,0 +1,53 @@
+lesson: 2-10-ham-ngay
+exercises:
+  - id: hrm-2-10-1
+    title: Đếm số ngày giữa hai mốc
+    summary: Tạo mốc trước ngày kết thúc rồi tính chênh lệch từ đầu hợp đồng.
+    prompt: >-
+      Trong HopDong, lấy riêng HD2024-008. Tính MocRaSoat là ngày trước
+      NgayKetThuc 7 ngày. Tính SoNgayTuLucBatDau là số ngày từ NgayBatDau
+      tới MocRaSoat vừa tính. Trả đúng một dòng và bốn cột theo thứ tự
+      MaHD, NgayBatDau, MocRaSoat, SoNgayTuLucBatDau.
+    columns: [MaHD, NgayBatDau, MocRaSoat, SoNgayTuLucBatDau]
+    ordered: false
+    kind: query
+    answer: |
+      SELECT MaHD, NgayBatDau,
+          DATEADD(day, -7, NgayKetThuc) AS [MocRaSoat],
+          DATEDIFF(day, NgayBatDau, DATEADD(day, -7, NgayKetThuc)) AS [SoNgayTuLucBatDau]
+      FROM HopDong
+      WHERE MaHD = 'HD2024-008';
+  - id: hrm-2-10-2
+    title: Đọc số tháng kết thúc
+    summary: Dùng số tháng để tra hợp đồng qua nhiều năm.
+    prompt: >-
+      Trong HopDong, lấy mọi hợp đồng có ngày kết thúc thuộc tháng 8,
+      bất kể năm. Trả đúng ba cột theo thứ tự MaHD, NgayKetThuc và
+      ThangKetThuc là số tháng. Sắp NgayKetThuc tăng dần, cùng ngày thì
+      MaHD tăng dần. Thứ tự dòng được chấm.
+    columns: [MaHD, NgayKetThuc, ThangKetThuc]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaHD, NgayKetThuc, MONTH(NgayKetThuc) AS [ThangKetThuc]
+      FROM HopDong
+      WHERE MONTH(NgayKetThuc) = 8
+      ORDER BY NgayKetThuc ASC, MaHD ASC;
+  - id: hrm-2-10-3
+    title: Lấy hợp đồng của một tháng xác định
+    summary: Tính biên tháng từ một ngày đại diện rồi lọc theo hai mốc.
+    prompt: >-
+      Trong HopDong, lấy mọi hợp đồng có NgayKetThuc trong tháng chứa
+      ngày 15/10/2026. Dùng EOMONTH và DATEADD để tạo ngày đầu tháng đó
+      và ngày đầu tháng kế tiếp, rồi lọc từ mốc đầu tới trước mốc sau.
+      Trả đúng ba cột theo thứ tự MaHD, MaNV, NgayKetThuc. Sắp NgayKetThuc
+      tăng dần, cùng ngày thì MaHD tăng dần. Thứ tự dòng được chấm.
+    columns: [MaHD, MaNV, NgayKetThuc]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaHD, MaNV, NgayKetThuc
+      FROM HopDong
+      WHERE NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261015' AS date), -1))
+          AND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261015' AS date)))
+      ORDER BY NgayKetThuc ASC, MaHD ASC;

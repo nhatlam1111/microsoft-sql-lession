@@ -24,10 +24,10 @@ const dayDistance = (start: string, end: string) => (Date.parse(end) - Date.pars
 
 // Removing a date bound, calculating days from the wrong date, or sorting by ID first
 // must change this source-backed result contract. It does not claim T-SQL execution.
-it('2.8 filters contract rows at the fixed inclusive horizon before calculating and sorting dates', () => {
+it('2.11 filters contract rows at the fixed inclusive horizon before calculating and sorting dates', () => {
   const contracts = seedRows('HopDong');
   // MDX and JavaScript literals normalize CRLF; compare the captured query in the same form.
-  const body = readLessonFiles().find(f => f.slug === '2-8-ham-ngay-tham-nien')!.body.replace(/\r\n?/g, '\n');
+  const body = readLessonFiles().find(f => f.slug === '2-11-moc-thoi-gian-hr')!.body.replace(/\r\n?/g, '\n');
   const flow = body.match(/<(?:RunFlow|AnimatedFlow) query=\{`([\s\S]*?)`\} steps=\{([\s\S]*?)\}(?: animation="[^"]*")? \/>/);
   expect(flow).not.toBeNull();
   const steps = literal<FlowStep[]>(flow![2]);
@@ -66,9 +66,9 @@ it('2.8 filters contract rows at the fixed inclusive horizon before calculating 
   expect(flow![1]).not.toMatch(/GETDATE|JOIN|Luong|SELECT\s+\*/i);
 });
 
-it('2.8 provides three reproducible ordered practice queries with distinct result contracts', () => {
-  expect(existsSync('src/content/exercises/2-8-ham-ngay-tham-nien.yaml')).toBe(true);
-  const file = parse(readFileSync('src/content/exercises/2-8-ham-ngay-tham-nien.yaml', 'utf8'));
+it('2.11 provides three reproducible ordered practice queries with distinct result contracts', () => {
+  expect(existsSync('src/content/exercises/2-11-moc-thoi-gian-hr.yaml')).toBe(true);
+  const file = parse(readFileSync('src/content/exercises/2-11-moc-thoi-gian-hr.yaml', 'utf8'));
   expect(file.exercises.map((e: { id: string; ordered: boolean; columns: string[] }) => [e.id, e.ordered, e.columns])).toEqual([
     ['2-8-1', true, ['MaNV', 'HoTen', 'NgaySinh']],
     ['2-8-2', true, ['MaNV', 'NgayVaoLam', 'MocMotNam']],

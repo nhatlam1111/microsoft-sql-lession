@@ -24,13 +24,13 @@ describe('lesson files', () => {
   it('every frontmatter passes the schema', () => {
     for (const f of files) expect(lessonSchema.safeParse(f.data).success, f.slug).toBe(true);
   });
-  it('matches the 52 course entries (num, area, kind)', () => {
+  it('matches the 55 course entries (num, area, kind)', () => {
     expect(readCatalog().map(e => `${e.num} ${e.area}${e.kind === 'full' ? ' full' : ''}`)).toEqual(EXPECTED);
   });
   it('passes the catalog rules', () => expect(validateCatalog(readCatalog())).toEqual([]));
-  it('has 7, 6, 3, 8, 11, 4, 5, 8 lessons in areas A1..A8', () => {
+  it('has 7, 6, 6, 8, 11, 4, 5, 8 lessons in areas A1..A8', () => {
     const count = (a: string) => readCatalog().filter(e => e.area === a).length;
-    expect(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'].map(count)).toEqual([7, 6, 3, 8, 11, 4, 5, 8]);
+    expect(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'].map(count)).toEqual([7, 6, 6, 8, 11, 4, 5, 8]);
   });
   it('uses exactly the section headings of its kind, in order', () => {
     for (const f of files) {
@@ -112,7 +112,8 @@ describe('lesson files', () => {
   });
   it.each([
     '2-1-chon-cot-dat-ten-cot', '2-2-where-loc-nhu-autofilter', '2-3-and-or-in-between-like',
-    '2-8-ham-ngay-tham-nien', '2-9-case-when-ham-if', '3-4-inner-join-vlookup', '3-5-left-join',
+    '2-8-chuyen-kieu-du-lieu', '2-9-tinh-toan-ty-le', '2-10-ham-ngay',
+    '2-11-moc-thoi-gian-hr', '2-12-case-when-ham-if', '3-4-inner-join-vlookup', '3-5-left-join',
     '3-6-ket-nhieu-bang', '3-7-self-join-quan-ly', '3-8-union-gop-danh-sach', '3-9-subquery',
     '3-10-subquery-trong-select', '3-11-subquery-trong-from', '3-12-cte-tung-buoc',
     '3-13-xep-hang-row-number-rank', '3-14-truy-xuat-dong', '3-15-tong-hop-voi-over',

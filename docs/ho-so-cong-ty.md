@@ -95,7 +95,7 @@ Các nhân vật là giả định, không phải hồ sơ trong bộ mẫu.
 
 | Nhân vật | Là ai | Xuất hiện |
 |---|---|---|
-| Chị Hạnh · Phòng Nhân sự | Người đưa yêu cầu trong mọi bài có tình huống; xưng "chị", gọi người học là "em" | 2.1–2.9, 3.1–3.19, 4.8 |
+| Chị Hạnh · Phòng Nhân sự | Người đưa yêu cầu trong mọi bài có tình huống; xưng "chị", gọi người học là "em" | 2.1–2.12, 3.1–3.19, 4.8 |
 | Người học ("em", "bạn") | Người đọc và lấy dữ liệu từ hệ thống nhân sự cho chị Hạnh; có mã truy cập web hoặc tài khoản SSMS | từ bài 2.1 |
 | Bên IT | Quản trị hệ thống, cấp tên máy chủ và tài khoản, nhập file vào hệ thống, xóa dữ liệu theo yêu cầu | nhắc tới khi cần |
 | Kế toán | Người nhận các danh sách và bảng lương | 2.1 |
@@ -125,8 +125,11 @@ Dữ liệu mẫu có các lỗi cài sẵn. Bài 3.19 dùng các trường hợ
 | 2.5 | Chị Hạnh cần danh sách liên hệ phòng VH, những hồ sơ chưa có ngày nghỉ việc, xếp mã tăng dần. Theo script có 8 hồ sơ; NV033, NV041 không vào vì đã có ngày nghỉ. Nhãn Unicode (chưa có) chỉ hiện ở NV044 trong kết quả, không thay email nguồn. |
 | 2.6 | Chị Hạnh rà chức danh theo phòng trên toàn bộ NhanVien, gồm cả hồ sơ đã nghỉ. Từ 48 hồ sơ, DISTINCT trên MaPB và MaCD trả 19 cặp. Nếu chỉ chọn MaPB thì còn 6 mã phòng. |
 | 2.7 | Chị Hạnh in phiếu ký nhận cho toàn bộ hồ sơ hiện mang MaPB = IT, không lọc trạng thái hay ngày. Theo script có 10 hồ sơ; nhãn dạng 007 - BÙI THANH SƠN và số ký tự họ tên chỉ tạo trong kết quả, dài nhất 14 ký tự ở NV035, NV046. COLLATE chỉ áp dụng cho phép so sánh, không sửa dữ liệu nguồn. |
-| 2.8 | Tại mốc cố định 21/10/2026, chị Hạnh cần các dòng hợp đồng có ngày kết thúc từ ngày đó đến hết 20/11/2026 (gồm hai đầu). Theo script có HD2025-014/NV025 (31/10), HD2026-004/NV046 (13/11), HD2024-008/NV036 (14/11). Đây là danh sách hợp đồng theo ngày lưu, không kết luận phải gia hạn. |
-| 2.9 | Tại mốc cố định 21/10/2026, chị Hạnh chia các hồ sơ đang làm, đã vào làm tới ngày đó, theo ngày kỷ niệm đủ năm. Theo script có 45 hồ sơ: 4 dưới một năm, 8 từ một đến dưới ba năm, 33 từ ba năm trở lên. CASE chỉ tạo nhãn kết quả, không sửa trạng thái hoặc dữ liệu nguồn. |
+| 2.8 | Chị Hạnh thử đọc bốn dòng Excel giả lập. Mã 001 có ngày 03/04/2026 theo thứ tự ngày/tháng/năm, 002 ghi ngày không tồn tại, 003 thiếu ngày và 004 chỉ có khoảng trắng. Không nhập bốn dòng này vào database. |
+| 2.9 | Chị Hạnh đối chiếu công tháng 9/2026 của NV001, NV004 và NV005 với 20 ngày chuẩn. Ba dòng lần lượt ghi 19, 20, 18 ngày, tương ứng 95%, 100%, 90%. Cần kiểm thêm công và phép trước khi kết luận sai lương. |
+| 2.10 | Trong ba hợp đồng HD2025-014, HD2026-004 và HD2024-008, chỉ hai hợp đồng sau có ngày kết thúc thuộc tháng 11/2026. Bài 2.11 dùng lại ba mã này với khoảng ngày khác. |
+| 2.11 | Tại mốc cố định 21/10/2026, chị Hạnh cần các dòng hợp đồng có ngày kết thúc từ ngày đó đến hết 20/11/2026 (gồm hai đầu). Theo script có HD2025-014/NV025 (31/10), HD2026-004/NV046 (13/11), HD2024-008/NV036 (14/11). Đây là danh sách hợp đồng theo ngày lưu, không kết luận phải gia hạn. |
+| 2.12 | Tại mốc cố định 21/10/2026, chị Hạnh chia các hồ sơ đang làm, đã vào làm tới ngày đó, theo ngày kỷ niệm đủ năm. Theo script có 45 hồ sơ: 4 dưới một năm, 8 từ một đến dưới ba năm, 33 từ ba năm trở lên. CASE chỉ tạo nhãn kết quả, không sửa trạng thái hoặc dữ liệu nguồn. |
 | 3.1 | Chị Hạnh đối chiếu báo cáo tổng hợp ghi 16 ngày với báo cáo bàn giao ghi 12 ngày. Trên cùng phạm vi đơn đã duyệt có TuNgay từ 01/09 đến trước 01/10/2026, báo cáo bảy cột trả 9 đơn, tổng 16.0 ngày, bình quân 1.78, ít nhất 1.0, nhiều nhất 3.0, 5 đơn từ hai ngày và 12.0 ngày của các đơn đó. Phần chênh đến từ bốn đơn một ngày. Cộng toàn bộ SoNgay theo tháng bắt đầu. DP018 nằm ngoài phạm vi vì bắt đầu tháng 8. |
 | 3.2 | Chị Hạnh đếm hồ sơ đang làm theo MaPB hiện lưu, xếp số lượng giảm dần rồi mã tăng dần. Theo script có 45 hồ sơ thành 6 nhóm: KD 13, IT 10, VH 8, KT 7, NS 5, BGD 2; không phải phòng tại thời điểm quá khứ. Thêm TrangThai vào khóa nhóm trong cùng phạm vi đang làm không tách thêm nhóm vì mọi hồ sơ cùng trạng thái. |
 | 3.3 | Từ cùng phạm vi đang làm của 3.2, chị Hạnh chỉ giữ nhóm phòng có trên 10 hồ sơ. Theo script, HAVING COUNT(*) > 10 giữ KD 13; IT đúng 10 bị loại. WHERE lọc hồ sơ trước, HAVING lọc nhóm sau; kết quả không tự kết luận phòng thiếu người. |

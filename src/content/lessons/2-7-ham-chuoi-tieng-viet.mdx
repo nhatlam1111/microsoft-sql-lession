@@ -182,6 +182,15 @@ Bạn cũng có thể đặt hàm trực tiếp trong điều kiện. Chẳng h�
 
 **Đổi chữ và bỏ dấu cách.** `LOWER(HoTen)` đổi chữ về dạng thường, cho `bùi thanh sơn` ở `NV007`. `TRIM(HoTen)` bỏ dấu cách thông thường ở hai đầu và giữ nguyên dấu cách giữa các từ. Nếu `Bùi Thanh Sơn` có thêm một dấu cách ở mỗi đầu, `LEN(HoTen)` sẽ đếm `14` vì vẫn tính dấu cách ở đầu. `LEN(TRIM(HoTen))` bỏ cả hai dấu cách thừa trước khi đếm, nên ra `13`.
 
+Bạn cũng có thể viết `LTRIM(RTRIM(Email))`. `RTRIM` bỏ dấu cách cuối, rồi `LTRIM` bỏ dấu cách đầu. Với email giả lập chỉ có ba dấu cách, cột gốc có ký tự nên `Email IS NULL` sai. Cắt xong, hàm trả chuỗi rỗng, ký hiệu là `''` trong bảng dưới. Trên màn hình kết quả, chuỗi rỗng hiện như ô trống.
+
+| Mã dòng giả lập | Email gốc | Email sau khi cắt |
+| --- | --- | --- |
+| `001` | Ba dấu cách | `''` |
+| `002` | `NULL` | `NULL` |
+
+Giữ mã và email gốc để đối chiếu. Bài 2.8 chỉ cách quy chuỗi rỗng thành `NULL` trước khi đổi kiểu dữ liệu.
+
 **Ghép khi thiếu giá trị.** Nếu dùng họ tên trong một nhãn có ngoặc vuông, `CONCAT(N'[', UPPER(HoTen), N']')` sẽ cho `[BÙI THANH SƠN]` với `NV007`. Nếu trường chữ đem ghép bị thiếu, `UPPER(NULL)` trả `NULL`. `CONCAT(N'[', NULL, N']')` cho `[]` vì hàm ghép coi đầu vào `NULL` như chuỗi rỗng. Chọn thêm cột gốc trong `SELECT` để vẫn nhìn thấy `NULL` bên cạnh nhãn.
 
 **Tìm họ tên khi chỉ gõ được chữ không dấu.** **Collation** là bộ quy tắc so sánh và sắp xếp chữ. Cột `HoTen` trong bộ mẫu dùng quy tắc không phân biệt hoa thường (`CI`) và phân biệt dấu (`AS`). Vì vậy `HoTen LIKE N'bui%'` không khớp `Bùi Thanh Sơn`.

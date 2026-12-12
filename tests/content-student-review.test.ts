@@ -14,7 +14,7 @@ it.each(['2.7', '3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '3.7'])('%s lets learn
   }
 });
 
-it.each(['2.3', '2.7', '2.8'])('%s has a self-check for its separate learning steps', num => {
+it.each(['2.3', '2.7', '2.8', '2.9', '2.10', '2.11', '2.12'])('%s has a self-check for its separate learning steps', num => {
   const text = lessons.find(l => (l.data as { num: string }).num === num)!.body;
   expect([...text.matchAll(/<summary>/g)].length).toBeGreaterThanOrEqual(3);
 });

@@ -1,4 +1,4 @@
-lesson: 2-9-case-when-ham-if
+lesson: 2-12-case-when-ham-if
 exercises:
   - id: 2-9-1
     title: Mốc một năm của phòng IT
@@ -69,3 +69,38 @@ exercises:
       FROM NhanVien
       WHERE MaPB = 'NS' AND TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'
       ORDER BY MaNV ASC;
+  - id: hrm-2-12-4
+    title: Danh sách rà hợp đồng tại ngày chốt
+    summary: Gắn nhãn để chị Hạnh biết hợp đồng nào cần đối chiếu ngày hoặc lên lịch rà.
+    prompt: |
+      Ngày chốt là 21/10/2026. Chị Hạnh cần mọi hợp đồng trong HopDong
+      đã bắt đầu tại ngày chốt, gồm cả hợp đồng bắt đầu đúng ngày 21/10.
+      Giữ mọi hợp đồng đủ điều kiện, kể cả hợp đồng có ngày kết thúc sai hoặc thiếu.
+      Ngày kết thúc là ngày hiệu lực cuối. Mỗi hợp đồng nhận đúng một nhãn.
+      Nếu hợp đồng khớp nhiều luật dưới đây, dùng luật đứng trước:
+
+      1. “Sai thứ tự ngày” nếu ngày kết thúc đứng trước ngày bắt đầu.
+      2. “Chưa có ngày kết thúc” nếu ngày kết thúc thiếu.
+      3. “Đã hết hạn” nếu ngày kết thúc trước ngày chốt.
+      4. “Sắp hết hạn” nếu ngày kết thúc từ ngày chốt đến 30 ngày sau, gồm cả hai mốc.
+      5. “Còn hạn” cho các hợp đồng còn lại.
+
+      Trả đúng bốn cột theo thứ tự MaHD, MaNV, NgayKetThuc, NhanRaSoat.
+      Sắp MaNV tăng dần, cùng mã nhân viên thì MaHD tăng dần.
+      Thứ tự dòng được chấm, tên cột không được chấm.
+    columns: [MaHD, MaNV, NgayKetThuc, NhanRaSoat]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaHD, MaNV, NgayKetThuc,
+          CASE
+              WHEN NgayKetThuc < NgayBatDau THEN N'Sai thứ tự ngày'
+              WHEN NgayKetThuc IS NULL THEN N'Chưa có ngày kết thúc'
+              WHEN NgayKetThuc < CAST('20261021' AS date) THEN N'Đã hết hạn'
+              WHEN NgayKetThuc BETWEEN CAST('20261021' AS date)
+                  AND DATEADD(day, 30, CAST('20261021' AS date)) THEN N'Sắp hết hạn'
+              ELSE N'Còn hạn'
+          END AS [NhanRaSoat]
+      FROM HopDong
+      WHERE NgayBatDau <= CAST('20261021' AS date)
+      ORDER BY MaNV ASC, MaHD ASC;
