@@ -22,7 +22,7 @@ summary: Tổng lũy kế (Running Total) với ROWS và so tháng trước bằ
 Chị muốn xem số ngày trên các đơn bắt đầu từng tháng 8, 9, 10: tổng mỗi tháng, cộng dồn từ tháng 8 và tăng giảm so với tháng trước. Lần này lấy mọi trạng thái để chị xem toàn bộ đơn đang lưu nhé.
 </Chat>
 
-Dùng `DonNghiPhep` có `TuNgay` từ `01/08/2026` đến hết `31/10/2026`, cộng nguyên `SoNgay` theo tháng bắt đầu. Có cả đơn chờ duyệt và từ chối, cả đơn có ngày bắt đầu sau mốc `21/10` đã dùng ở bài trước. Báo cáo này không phải ngày nghỉ đã duyệt hay thực nghỉ trong tháng, cũng không chứng nhận dữ liệu đã đầy đủ cho cả kỳ.
+Lấy các dòng `DonNghiPhep` có `TuNgay` từ `01/08/2026` đến hết `31/10/2026`. Cộng nguyên `SoNgay` vào tháng bắt đầu, kể cả đơn chờ duyệt, đơn từ chối và đơn bắt đầu sau mốc `21/10` dùng ở bài trước. Báo cáo tính số ngày trên đơn đang lưu. Bạn cần xác minh riêng ngày đã duyệt, ngày thực nghỉ và dữ liệu có đủ cho cả kỳ hay chưa.
 
 <Key>Mỗi tháng một dòng trước, rồi mới cộng từ đầu đến dòng hiện tại và lấy giá trị của dòng trước.</Key>
 
@@ -30,7 +30,7 @@ Dùng `DonNghiPhep` có `TuNgay` từ `01/08/2026` đến hết `31/10/2026`, c�
 
 ### Cộng dồn sau khi tổng hợp tháng
 
-Trong Excel, đặt tổng ngày tháng vào cột `B`, từ dòng `2`. Công thức `=SUM($B$2:B2)` ở cột lũy kế cộng từ ô đầu cố định tới dòng đang đứng; kéo xuống dòng `3` thành `=SUM($B$2:B3)`. Với ba tổng `14.0`, `20.0`, `11.0`, lũy kế lần lượt là `14.0`, `34.0`, `45.0`.
+Trong Excel, đặt tổng ngày tháng vào cột `B`, từ dòng `2`. Công thức `=SUM($B$2:B2)` cộng từ ô đầu cố định đến dòng hiện tại. Khi bạn kéo xuống dòng `3`, công thức thành `=SUM($B$2:B3)`. Với ba tổng `14.0`, `20.0`, `11.0`, lũy kế lần lượt là `14.0`, `34.0`, `45.0`.
 
 Trong SQL, dùng **`EOMONTH(TuNgay)`** đã học ở 2.8 để mọi ngày cùng tháng có chung một khóa: ngày cuối tháng. `GROUP BY EOMONTH(TuNgay)` tạo một dòng mỗi tháng, `SUM(SoNgay)` là tổng trên dòng đó. Cột `Thang` mang ngày cuối tháng chỉ để đại diện tháng, không nói rằng các đơn đều bắt đầu hôm ấy. Câu đầu kiểm tra bảng đầu vào cho cửa sổ.
 
@@ -232,7 +232,7 @@ ORDER BY ss.Thang ASC;`} steps={[
   }
 ]} animation="3-16-running-total" />
 
-Chị Hạnh thấy tổng trên đơn của ba tháng là `14.0`, `20.0`, `11.0` ngày; cộng dồn đến tháng 10 là `45.0`. Tháng 9 tăng `6.0` ngày, tháng 10 giảm `9.0` ngày so với dòng tháng trước. Tháng 8 giữ `NULL` ở hai cột so sánh vì nằm đầu phạm vi; chưa có dữ liệu tháng 7 trong phép tính này để kết luận tăng hay giảm.
+Bảng gửi chị Hạnh có tổng từng tháng là `14.0`, `20.0`, `11.0` ngày trên đơn. Cộng dồn đến tháng 10 được `45.0`. Tháng 9 tăng `6.0` ngày, tháng 10 giảm `9.0` ngày so với dòng tháng trước. Tháng 8 đứng đầu phạm vi truy vấn. Hai cột so sánh của tháng này có giá trị `NULL` vì phép tính không có dữ liệu tháng 7 để xác định tăng hay giảm.
 
 <Result columns={["Thang","TongNgay","LuyKe","KyTruoc","ChenhLech"]} rows={[["2026-08-31",14,14,null,null],["2026-09-30",20,34,14,6],["2026-10-31",11,45,20,-9]]} total={3} />
 
@@ -291,7 +291,7 @@ Không. Nó lấy dòng có sẵn trước đó theo thứ tự, có thể là t
 <details>
 <summary>Thêm <code>PARTITION BY</code> loại nghỉ có tự tạo tháng chưa có đơn cho từng loại không?</summary>
 
-Không. Nó chỉ chia các dòng có sẵn thành nhóm tính riêng; mỗi loại bắt đầu lũy kế ở dòng đầu hiện có trong phạm vi.
+`PARTITION BY` chỉ chia các dòng có sẵn thành nhóm tính riêng. Với mỗi loại, bạn cộng dồn từ dòng đầu hiện có trong phạm vi.
 
 </details>
 

@@ -21,7 +21,7 @@ Tháng 10/2026, chị Hạnh rà thông tin liên hệ của một phòng:
 Em lấy giúp chị danh sách liên hệ phòng Vận hành, mã VH, chỉ những hồ sơ chưa có ngày nghỉ việc nhé. Chị cần mã nhân viên, họ tên và email, tiêu đề tiếng Việt, xếp mã tăng dần. Ai chưa có email thì hiện “(chưa có)” để chị nhắc bổ sung.
 </Chat>
 
-Danh sách lấy từ `NhanVien`, gồm hồ sơ phòng `VH` chưa có ngày nghỉ việc. Trong bộ mẫu, đó là quy ước cho người chưa nghỉ. Chị Hạnh dùng nhãn để tìm những hồ sơ còn thiếu giá trị email trong hệ thống.
+Lấy các hồ sơ phòng `VH` chưa có ngày nghỉ việc trong `NhanVien`. Theo quy ước của bộ mẫu, đó là người chưa nghỉ. Chị Hạnh nhìn nhãn để biết hồ sơ nào còn thiếu email.
 
 <Key>Giữ hồ sơ phòng `VH` chưa có ngày nghỉ việc, rồi ghi nhãn ở chỗ email còn thiếu.</Key>
 
@@ -29,7 +29,7 @@ Danh sách lấy từ `NhanVien`, gồm hồ sơ phòng `VH` chưa có ngày ngh
 
 ### Cấu trúc mới trong bài
 
-Trong Excel, bạn lọc `MaPB` lấy `VH` và chọn **(Blanks)** ở cột `NgayNghiViec`. Sau đó, bạn dùng `IF` trong cột phụ để ghi `(chưa có)` ở chỗ email trống. Hình minh họa ba hồ sơ sau khi lọc từ bản xuất quy ước giá trị `NULL` thành ô trống. Hai ô `B45`, `C45` đánh dấu email và ngày nghỉ việc đang trống của `NV044`.
+Trong Excel, bạn lọc `MaPB` lấy `VH` và chọn **(Blanks)** ở cột `NgayNghiViec`. Sau đó, bạn dùng `IF` trong cột phụ để ghi `(chưa có)` ở chỗ email trống. Bản xuất hiển thị `NULL` dưới dạng ô trống. Trong ba hồ sơ đã lọc ở hình, hãy xem hai ô trống `B45`, `C45` ở cột email và ngày nghỉ việc của `NV044`.
 
 <Excel sheets="Minh họa danh sách liên hệ" cell="D45" formula={'=IF(B45="","(chưa có)",B45)'} selected="D45" rowNumbers={[1, 9, 32, 45]} mark={['B45', 'C45']} rows={[
   ['MaNV', 'Email', 'NgayNghiViec', 'Email gửi'],
@@ -168,7 +168,7 @@ Trong `48` hồ sơ, `8` dòng vừa thuộc `VH` vừa có `NgayNghiViec` là `
   ["NV044","Lã Thị Oanh","(chưa có)"],
 ]} mark={[8]} />
 
-Bạn có thể gửi chị Hạnh danh sách `8` hồ sơ phòng `VH` chưa có ngày nghỉ việc. Dòng được đánh dấu là `NV044`, hồ sơ duy nhất trong danh sách còn thiếu giá trị email. Chị Hạnh chuyển mã này cho người phụ trách xác minh và bổ sung địa chỉ.
+Gửi chị Hạnh `8` hồ sơ phòng `VH` chưa có ngày nghỉ việc. Danh sách đánh dấu `NV044` vì đây là hồ sơ duy nhất còn thiếu email. Chị Hạnh chuyển mã này cho người phụ trách xác minh và bổ sung địa chỉ.
 
 ### Vận dụng trên cùng tình huống
 

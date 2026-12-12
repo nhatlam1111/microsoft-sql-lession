@@ -22,7 +22,7 @@ Chị Hạnh chuẩn bị danh sách gửi phiếu đánh giá trong tháng 10/2
 Em lấy mọi hồ sơ nhân viên kèm mã và tên quản lý trực tiếp giúp chị. Người chưa có mã quản lý vẫn giữ trong danh sách, không tự gán tên thay thế. Xếp mã nhân viên tăng dần nhé.
 </Chat>
 
-Giả định: đọc `MaQuanLy` hiện lưu của mọi hồ sơ, gồm cả người đã nghỉ; không suy quản lý ở một thời điểm quá khứ. Mỗi dòng cần mã nhân viên, họ tên, mã quản lý và tên quản lý trực tiếp, không lấy cấp gián tiếp.
+Đọc `MaQuanLy` hiện lưu của mọi hồ sơ, gồm cả người đã nghỉ. Mỗi dòng gồm mã nhân viên, họ tên và mã, tên quản lý trực tiếp theo quan hệ hiện lưu. Phạm vi chỉ đến một cấp quản lý ở hiện tại.
 
 <Key>Tên quản lý cũng nằm trong `NhanVien`; cần phân biệt hai vai trò của cùng bảng.</Key>
 
@@ -45,7 +45,7 @@ Trong SQL, **self join** là kết một bảng với chính nó bằng hai bí 
 
 **Bí danh bảng phân biệt vai trò**, không tạo hai bảng mới hay sao chép dữ liệu. `nv.HoTen` và `ql.HoTen` đọc cùng tên cột nhưng trên hai dòng đang được kết. Đổi tên bí danh được, miễn dùng nhất quán trong cả câu. Dò nhầm `ql.MaNV = nv.MaNV` sẽ lấy lại tên của chính nhân viên; đổi thành `ql.MaQuanLy = nv.MaNV` lại tìm cấp dưới.
 
-`NV001` trỏ tới `NV005`, còn `NV005` trỏ tới `NV004`: đó là hai quan hệ trực tiếp riêng. Một phép kết này không tự đi tiếp để gán `NV004` làm quản lý trực tiếp của `NV001`.
+`NV001` có quản lý trực tiếp là `NV005`. Còn `NV005` có quản lý trực tiếp là `NV004`. Một phép kết này không tự đi tiếp để gán `NV004` làm quản lý trực tiếp của `NV001`.
 
 ### Đọc câu SQL qua các bước
 
@@ -55,7 +55,7 @@ FROM NhanVien AS nv
 LEFT JOIN NhanVien AS ql ON ql.MaNV = nv.MaQuanLy
 ORDER BY nv.MaNV ASC;`} />
 
-Hình đọc một cấp quản lý theo luồng logic. Mở bước kết để đối chiếu mã ở hai vai trò.
+Mở bước kết trong hình để lần theo luồng logic và đối chiếu mã ở hai vai trò. Ví dụ đi qua một cấp quản lý.
 
 <AnimatedFlow query={`SELECT nv.MaNV, nv.HoTen, nv.MaQuanLy,
 \tql.HoTen AS [QuanLyTrucTiep]
@@ -383,7 +383,7 @@ Không. Hai bí danh phân biệt hai vai trò của cùng bảng trong câu l�
 <details>
 <summary>Muốn tìm tên quản lý của <code>NV001</code>, đem mã nào đi dò?</summary>
 
-Lấy `MaQuanLy` là `NV005` để dò sang `ql.MaNV`; tên nhận được là `Vũ Thị Lan` từ `ql.HoTen`.
+Dùng mã `NV005` trong `MaQuanLy` để dò sang `ql.MaNV`. Sau khi khớp mã, lấy tên `Vũ Thị Lan` từ `ql.HoTen`.
 
 </details>
 
@@ -397,7 +397,7 @@ Lấy `MaQuanLy` là `NV005` để dò sang `ql.MaNV`; tên nhận được là 
 <details>
 <summary>Khi dùng <code>LEFT JOIN</code> để giữ người được thống kê và nhóm theo người đó, vì sao <code>COUNT(*)</code> cho sai số cấp dưới của <code>NV048</code>?</summary>
 
-Dòng được `LEFT JOIN` giữ vẫn bị đếm thành `1`. `COUNT(nv.MaNV)` bỏ mã cấp dưới `NULL` nên trả `0`.
+`COUNT(*)` đếm dòng mà `LEFT JOIN` giữ cho `NV048` nên trả `1`. `COUNT(nv.MaNV)` bỏ mã cấp dưới `NULL` nên trả `0`.
 
 </details>
 

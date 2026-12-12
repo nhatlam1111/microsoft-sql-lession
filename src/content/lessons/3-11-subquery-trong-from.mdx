@@ -23,7 +23,7 @@ Tháng 10/2026, từ bảng đối chiếu hợp đồng, chị Hạnh cần m�
 Chị cần mã của những người có ít nhất hai dòng hợp đồng đang lưu, kèm số hợp đồng. Em xếp số hợp đồng từ nhiều xuống ít, nếu bằng nhau thì mã tăng dần để chị dò nhé.
 </Chat>
 
-Phạm vi: mọi dòng `HopDong`, không lọc loại hay ngày; không lọc trạng thái nhân viên. Mỗi `MaNV` một dòng kết quả, chỉ có mã và số hợp đồng. Danh sách dùng để đối chiếu hồ sơ, không xác nhận hiệu lực hoặc kết luận có nhiều hợp đồng là sai.
+Đếm mọi dòng `HopDong`, bất kể loại hợp đồng, ngày hay trạng thái nhân viên. Với mỗi `MaNV`, trả một dòng gồm mã và số hợp đồng. Bạn dùng danh sách này để đối chiếu hồ sơ. Muốn xác nhận hiệu lực hoặc kết luận nhiều hợp đồng là sai, bạn cần kiểm thêm.
 
 <Key>Tổng hợp hợp đồng theo mã, rồi lấy kết quả ấy làm nguồn để lọc số lượng.</Key>
 
@@ -31,7 +31,7 @@ Phạm vi: mọi dòng `HopDong`, không lọc loại hay ngày; không lọc tr
 
 ### Cấu trúc mới trong bài
 
-Trong Excel, bạn tạo bảng đếm hợp đồng theo mã như cách tổng hợp ở bài 3.2, rồi lọc cột số lượng từ `2` trở lên. Hình minh họa trích bảng trước khi lọc: ô `B2` là nhóm được giữ, `B4` là nhóm bị loại. Đây là bảng kết quả trung gian, không phải từng dòng hợp đồng gốc.
+Trong Excel, bạn tạo bảng đếm hợp đồng theo mã như cách tổng hợp ở bài 3.2, rồi lọc cột số lượng từ `2` trở lên. Hình trích bảng đếm trung gian trước khi lọc. Sau khi lọc, bạn giữ nhóm ở `B2` và loại nhóm ở `B4`. Mỗi dòng trong hình là một nhóm đã đếm.
 
 <Excel sheets="Tổng hợp hợp đồng trước lọc" mark={['B2','B4']} rows={[
   ['MaNV','SoHopDong'],
@@ -44,7 +44,7 @@ Trong Excel, bạn tạo bảng đếm hợp đồng theo mã như cách tổng 
 
 Kết quả câu con đặt trong `FROM` gọi là **bảng dẫn xuất (derived table)**: một nguồn dữ liệu được tạo từ câu truy vấn trong phạm vi câu lệnh này. Nó có thể có nhiều dòng và nhiều cột; khác bài 3.10, không phải ép toàn bộ kết quả vào một ô. `AS t` đặt **bí danh bảng** để câu ngoài gọi các cột `t.MaNV`, `t.SoHopDong`; bí danh này là bắt buộc cho bảng dẫn xuất, còn từ khóa `AS` có thể bỏ.
 
-Hai tầng có phạm vi riêng. Câu con dùng `hd` và chỉ xuất hai cột. Câu ngoài nhìn thấy hai cột của `t`, không thấy `hd` hoặc từng `MaHD` đã không được xuất. `AS [SoHopDong]` đặt tên cho biểu thức đếm để câu ngoài tham chiếu; các cột xuất ra cần tên riêng, không trùng nhau.
+Câu con dùng `hd` và chỉ xuất hai cột. Trong câu ngoài, bạn chỉ gọi hai cột đã xuất qua `t`. Bí danh `hd` thuộc câu con, còn `MaHD` vắng trong bảng `t` vì câu con không xuất cột đó. `AS [SoHopDong]` đặt tên cho biểu thức đếm để câu ngoài tham chiếu; các cột xuất ra cần tên riêng, không trùng nhau.
 
 Ở bài 3.3, `HAVING` lọc nhóm trong cùng một câu tổng hợp. Ở đây `SoHopDong` đã là một cột của nguồn `t`, nên `WHERE` ngoài đọc và lọc nó được. Đặt `WHERE SoHopDong >= 2` trong chính câu con sẽ báo lỗi vì lúc lọc dòng gốc, tên `SoHopDong` chưa có. Điều kiện trên từng hợp đồng đặt trước `GROUP BY`.
 
@@ -335,7 +335,7 @@ ORDER BY t.SoHopDong DESC, t.MaNV ASC;`} steps={[
   }
 ]} animation="3-11-derived-table" />
 
-Câu con gom `55` dòng hợp đồng thành `46` dòng theo mã. `NV021` vào bảng dẫn xuất với số đếm `3` nên được giữ, còn `NV004` có `1` nên bị loại. Câu ngoài lấy `7` dòng đạt ngưỡng và sắp theo số hợp đồng rồi mã.
+Câu con gom `55` dòng hợp đồng thành `46` dòng theo mã. Trong bảng dẫn xuất, `NV021` có số đếm `3` nên qua bộ lọc. Bộ lọc loại `NV004` vì mã này chỉ có `1` hợp đồng. Câu ngoài lấy `7` dòng đạt ngưỡng và sắp theo số hợp đồng rồi mã.
 
 <Result columns={["MaNV", "SoHopDong"]} rows={[["NV021", 3], ["NV030", 3], ["NV025", 2], ["NV029", 2], ["NV040", 2], ["NV044", 2], ["NV045", 2]]} total={7} mark={[2,3]} />
 

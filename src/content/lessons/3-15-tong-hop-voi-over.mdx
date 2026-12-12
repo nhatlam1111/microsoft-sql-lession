@@ -23,7 +23,7 @@ Tháng 10/2026, chị Hạnh cần đối chiếu bảng lương của hai phòn
 Em gửi chị từng dòng thực lĩnh kỳ tháng 9 của các hồ sơ hiện thuộc IT hoặc KT. Ngay cạnh số thực lĩnh của mỗi người, thêm tổng thực lĩnh của phòng và số dòng lương của phòng trong kỳ để chị tiện đối chiếu nhé.
 </Chat>
 
-Chọn `BangLuong` kỳ `2026-09`, kết `NhanVien` theo `MaNV` để lấy `MaPB` hiện lưu. Một dòng báo cáo đại diện cho một dòng lương. Số dòng của phòng tính trên các hồ sơ có lương trong phạm vi.
+Lấy `BangLuong` kỳ `2026-09` rồi kết với `NhanVien` theo `MaNV` để đọc `MaPB` hiện lưu. Giữ một dòng báo cáo cho mỗi dòng lương. Khi đếm theo phòng, chỉ tính những hồ sơ có lương trong phạm vi.
 
 <Key>Thêm chỉ tiêu của phòng bên cạnh từng dòng lương.</Key>
 
@@ -35,7 +35,7 @@ Trong Excel, bạn có thể lập bảng tổng và số dòng theo phòng rồ
 
 `PARTITION BY nv.MaPB` chia các dòng qua lọc thành từng phòng. `SUM(bl.ThucLinh)` cộng tiền và `COUNT(*)` đếm các dòng trong phòng. Với hai phép tính này, `OVER (PARTITION BY nv.MaPB)` dùng cả nhóm mà không cần `ORDER BY` bên trong. `ORDER BY` cuối câu chỉ xếp bảng để dễ dò.
 
-`GROUP BY MaPB` như bài 3.2 cho một dòng tổng hợp mỗi phòng. Khi yêu cầu vẫn xem từng khoản thực lĩnh, giữ từng dòng và thêm hàm có `OVER` vào danh sách cột. Các dòng của cùng phòng mang cùng một tổng, nên cộng lại cột tổng phòng trên bảng chi tiết sẽ đếm một phòng nhiều lần.
+`GROUP BY MaPB` như bài 3.2 cho một dòng tổng hợp mỗi phòng. Khi yêu cầu vẫn xem từng khoản thực lĩnh, giữ từng dòng và thêm hàm có `OVER` vào danh sách cột. Mỗi dòng lương của cùng một phòng lặp lại tổng của phòng đó. Nếu cộng cả cột tổng phòng trong bảng chi tiết, bạn sẽ cộng cùng một tổng nhiều lần.
 
 ### Đọc câu SQL qua các bước
 
@@ -222,7 +222,7 @@ Mỗi dòng lương khớp một hồ sơ theo mã. Bộ lọc giữ `9` dòng c
 
 <Result columns={["MaPB","MaNV","ThucLinh","TongThucLinhPhong","SoDongLuongPhong"]} rows={[["IT","NV007",29910000,153745000,9],["IT","NV011",22350000,153745000,9],["IT","NV017",15693000,153745000,9],["IT","NV021",16457000,153745000,9],["IT","NV029",14848000,153745000,9],["IT","NV035",17266000,153745000,9],["IT","NV039",15693000,153745000,9],["IT","NV043",15698000,153745000,9],["IT","NV046",5830000,153745000,9],["KT","NV001",13285000,110206000,7]]} total={16} />
 
-Gửi chị Hạnh `16` dòng lương, bảng trên trích mười dòng đầu. Phòng `IT` có `9` dòng với tổng `153745000` đồng. Phòng `KT` có `7` dòng với tổng `110206000` đồng. Hai tổng này dựa trên phòng hiện lưu của hồ sơ.
+Gửi chị Hạnh `16` dòng lương. Bảng trên trích mười dòng đầu. Phòng `IT` có `9` dòng với tổng `153745000` đồng. Phòng `KT` có `7` dòng với tổng `110206000` đồng. Hai tổng này dựa trên phòng hiện lưu của hồ sơ.
 
 ### Vận dụng trên cùng tình huống
 
@@ -273,7 +273,7 @@ Khi đổi yêu cầu sang chỉ tiêu của cả kỳ, bỏ điều kiện gi�
 <details>
 <summary><code>MIN(bl.ThucLinh) OVER ()</code> xét những dòng nào?</summary>
 
-Hàm xét mọi dòng sau bộ lọc của câu đang chạy. Trong tình huống này, đó là `16` dòng lương tháng 9 của `IT` và `KT`.
+Hàm xét mọi dòng qua bộ lọc của câu lệnh. Trong bài này, hàm tính trên `16` dòng lương tháng 9 của `IT` và `KT`.
 
 </details>
 

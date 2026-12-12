@@ -21,7 +21,7 @@ Tháng 10/2026, chị Hạnh cần đối chiếu một nhóm hồ sơ:
 Em lấy giúp chị các hồ sơ hiện mang mã phòng KD hoặc IT, vào làm trong sáu tháng đầu năm 2023 nhé. Chị cần mã nhân viên, họ tên, mã phòng và ngày vào làm, tiêu đề tiếng Việt như lần trước. Kể cả người đã nghỉ nếu có.
 </Chat>
 
-Xét dữ liệu đang lưu trong `NhanVien` từ ngày vào làm `01/01/2023` đến hết `30/06/2023`. `MaPB` ghi mã phòng hiện tại của hồ sơ.
+Xét các hồ sơ đang lưu trong `NhanVien` có ngày vào làm từ `01/01/2023` đến hết `30/06/2023`. `MaPB` ghi mã phòng hiện tại của hồ sơ.
 
 <Key>Giữ hồ sơ thuộc một trong hai phòng, đồng thời nằm trong khoảng ngày yêu cầu.</Key>
 
@@ -29,7 +29,7 @@ Xét dữ liệu đang lưu trong `NhanVien` từ ngày vào làm `01/01/2023` �
 
 ### Cấu trúc mới trong bài
 
-Trong Excel, bạn chọn cả `KD` và `IT` trong bộ lọc của cột `MaPB`, rồi đặt hai mốc tại **Date Filters → Between** ở cột `NgayVaoLam`. Một dòng được giữ khi mã phòng thuộc lựa chọn và ngày nằm trong khoảng. Hình Excel minh họa hai hồ sơ còn lại sau khi lọc, đánh dấu mã phòng và ngày vào làm ở cột `C` và `D`.
+Trong Excel, bạn chọn cả `KD` và `IT` trong bộ lọc của cột `MaPB`, rồi đặt hai mốc tại **Date Filters → Between** ở cột `NgayVaoLam`. Excel giữ dòng có mã phòng đã chọn và ngày vào làm trong khoảng. Đối chiếu hai hồ sơ còn lại ở cột `C` và `D`, nơi hình đánh dấu mã phòng và ngày vào làm.
 
 <Excel sheets="NhanVien" rowNumbers={[1, 4, 44]} mark={['C4', 'D4', 'C44', 'D44']} numeric={['D4', 'D44']} rows={[
   ['MaNV', 'HoTen', 'MaPB', 'NgayVaoLam'],
@@ -48,7 +48,7 @@ Trong Excel, bạn chọn cả `KD` và `IT` trong bộ lọc của cột `MaPB`
 <Sql copy={false} title="Điều kiện phòng và ngày viết bằng OR" code={`WHERE (MaPB = 'KD' OR MaPB = 'IT')
 \tAND NgayVaoLam BETWEEN '20230101' AND '20230630'`} />
 
-Bỏ ngoặc làm SQL Server ghép `AND` trước `OR`. Khi đó, mã `KD` đứng riêng thành một vế, còn ngày chỉ đi cùng mã `IT`. Dấu ngoặc quyết định cách nhóm, dù bạn viết trên một dòng hay xuống dòng.
+Bỏ ngoặc làm SQL Server ghép `AND` trước `OR`. SQL Server sẽ nhận mọi dòng mang mã `KD` và chỉ kiểm khoảng ngày với các dòng `IT`. Hãy dùng dấu ngoặc để nhóm điều kiện. Xuống dòng trong câu SQL không đổi cách nhóm.
 
 ### Đọc câu SQL qua các bước
 
@@ -131,7 +131,7 @@ Bảng đánh dấu cả hai dòng kết quả. Thứ tự dòng có thể khác
   ['NV043', 'Đàm Văn Khánh', 'IT', '2023-02-06'],
 ]} mark={[1, 2]} />
 
-Bạn có thể báo chị Hạnh rằng bộ mẫu có `2` hồ sơ thuộc hai phòng trong kỳ đối chiếu, là `NV003` và `NV043`. Truy vấn xét mọi trạng thái theo yêu cầu. Cả hai hồ sơ tìm được đều `Đang làm`.
+Kết quả gửi chị Hạnh gồm `2` hồ sơ thuộc hai phòng trong kỳ đối chiếu, `NV003` và `NV043`. Truy vấn xét mọi trạng thái. Cả hai hồ sơ tìm được đều `Đang làm`.
 
 ### Vận dụng trên cùng tình huống
 
@@ -243,7 +243,7 @@ Một ô mã phòng không thể đồng thời bằng hai mã khác nhau. Dùng
 <details>
 <summary>Ngày đúng <code>30/06/2023</code> có qua khoảng <code>{"BETWEEN '20230101' AND '20230630'"}</code> không?</summary>
 
-Có. Với cột `date` trong bài, `BETWEEN` lấy cả hai đầu. Đảo mốc lớn lên trước không làm SQL tự đổi lại khoảng.
+`30/06/2023` qua điều kiện vì `BETWEEN` lấy cả hai đầu trên cột `date` trong bài. Nếu bạn viết mốc lớn trước, SQL Server vẫn xét các mốc theo thứ tự đã viết.
 
 </details>
 

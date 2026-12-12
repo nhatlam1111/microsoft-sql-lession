@@ -30,7 +30,7 @@ Lấy các dòng `DonNghiPhep` có `TrangThai = N'Đã duyệt'` và `TuNgay` t�
 
 ### Cấu trúc mới trong bài
 
-Trong Excel, bạn lọc đơn theo trạng thái và tháng bắt đầu, rồi dùng một vùng khác để cộng ngày theo loại. Hình minh họa trích vùng đã lọc, chỉ hiện ba đơn `Nghỉ ốm`. Các ô được đánh dấu là số ngày đưa vào tổng của loại này.
+Trong Excel, bạn lọc đơn theo trạng thái và tháng bắt đầu, rồi dùng một vùng khác để cộng ngày theo loại. Hình minh họa trích vùng đã lọc, chỉ hiện ba đơn `Nghỉ ốm`. Xem các ô đánh dấu để biết mỗi đơn góp bao nhiêu ngày vào tổng của loại `Nghỉ ốm`.
 
 <Excel sheets="Đơn đã duyệt bắt đầu trong tháng 9" mark={['C2', 'C3', 'C4']} rows={[
   ['MaDon', 'LoaiNghi', 'SoNgay'],
@@ -43,7 +43,7 @@ Trong Excel, bạn lọc đơn theo trạng thái và tháng bắt đầu, rồi
 
 Khai báo một CTE bằng **`WITH TenCTE AS (...)`**. `TenCTE` là tên bạn đặt; bên trong ngoặc là truy vấn tạo ra các cột để phần phía sau dùng. Sau dấu đóng ngoặc phải có câu dùng CTE, chẳng hạn lấy dữ liệu từ tên đó trong `FROM`; phần khai báo đứng một mình chưa phải câu lệnh hoàn chỉnh.
 
-Với báo cáo này, ta cần hai CTE. Khuôn dưới lược phần truy vấn bằng `...`, chỉ để thấy cách các khối nối với nhau:
+Bạn dùng hai CTE cho báo cáo này. Khuôn dưới dùng `...` thay phần truy vấn để bạn dễ theo dõi cách hai định nghĩa nối với nhau.
 
 <Sql copy={false} title="Khuôn hai CTE — chưa phải câu hoàn chỉnh" code={`WITH DonDaDuyetThang9 AS (
 \t...
@@ -59,7 +59,7 @@ Tên CTE có phạm vi trong **một câu lệnh**: phần `WITH` và câu dùng
 
 ### Đọc câu SQL qua các bước
 
-Điền các truy vấn lọc và tổng hợp vào hai định nghĩa, ta có câu đầy đủ:
+Trong câu đầy đủ, đặt truy vấn lọc đơn vào CTE thứ nhất và truy vấn tổng hợp theo loại vào CTE thứ hai.
 
 <Sql code={`WITH DonDaDuyetThang9 AS (
 \tSELECT MaDon, LoaiNghi, SoNgay
@@ -240,7 +240,7 @@ ORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;`} steps={[
   }
 ]} animation="3-12-cte" />
 
-`DonDaDuyetThang9` lọc còn `9` đơn; `TongTheoLoai` cộng thành `3` dòng theo loại nghỉ; câu ngoài giữ `2` loại có tổng từ năm ngày. Ngưỡng được xét trên dòng tổng, không phải trên từng đơn ban đầu.
+`DonDaDuyetThang9` lọc còn `9` đơn. `TongTheoLoai` cộng số ngày theo loại nghỉ và trả `3` dòng tổng. Câu ngoài áp dụng ngưỡng lên các dòng tổng, giữ `2` loại có tổng từ năm ngày.
 
 Ba đơn `Nghỉ ốm` qua bộ lọc có lần lượt `1`, `2` và `2` ngày. `GROUP BY LoaiNghi` gom chúng vào cùng nhóm và `SUM(SoNgay)` tính `1 + 2 + 2 = 5`. `WHERE` ngoài giữ dòng tổng này vì `TongNgay` đã là cột của nguồn `TongTheoLoai`. Tên vừa đặt bằng `AS [TongNgay]` chưa dùng được trong `WHERE` ở cùng cấp với phép cộng.
 
@@ -303,7 +303,7 @@ Nếu cần một CTE chuyên lọc ngưỡng, cho CTE đầu thực hiện cả
 <details>
 <summary>Có thể dùng lại <code>TongTheoLoai</code> trong câu lệnh tiếp theo bằng cách nào?</summary>
 
-Khai báo lại `TongTheoLoai` cùng `DonDaDuyetThang9` trong phần `WITH` của câu tiếp theo. Tên CTE chỉ có trong câu định nghĩa và dùng nó.
+Khai báo lại `TongTheoLoai` cùng `DonDaDuyetThang9` trong phần `WITH` của câu tiếp theo. Bạn chỉ dùng được tên CTE trong cùng câu lệnh chứa định nghĩa.
 
 </details>
 

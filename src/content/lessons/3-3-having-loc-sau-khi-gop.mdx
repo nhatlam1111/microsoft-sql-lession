@@ -21,7 +21,7 @@ Tháng 10/2026, sau khi nhận bảng số lượng theo phòng ở bài 3.2, ch
 Em giữ giúp chị những phòng có trên 10 hồ sơ đang làm thôi nhé. Vẫn lấy mã phòng và số lượng, xếp phòng đông nhất trước; bằng số lượng thì xếp mã phòng tăng dần.
 </Chat>
 
-Giả định: vẫn đọc `NhanVien` đang lưu, chọn `TrangThai = N'Đang làm'` và nhóm theo `MaPB` hiện tại. “Trên `10`” là lớn hơn `10`, không gồm đúng `10`. Đây không phải số người theo phòng tại một tháng đã qua.
+Dùng `NhanVien` đang lưu, chọn `TrangThai = N'Đang làm'` và nhóm theo `MaPB` hiện tại. “Trên `10`” nghĩa là chỉ giữ phòng có hơn `10` hồ sơ, loại phòng có đúng `10`. Báo cáo phản ánh mã phòng hiện lưu, nên bạn không dùng nó để suy ra số người theo phòng ở một tháng đã qua.
 
 <Key>Lọc hồ sơ đang làm trước, rồi chỉ giữ các nhóm phòng có số hồ sơ vượt ngưỡng.</Key>
 
@@ -40,7 +40,7 @@ Trong SQL, **`WHERE` lọc từng dòng** trước khi gộp. Giữ điều ki�
 
 **`HAVING` lọc cả nhóm** theo điều kiện viết sau từ khóa. Thêm `HAVING COUNT(*) > 10` sau `GROUP BY`. Với mỗi phòng, `COUNT(*)` đếm các hồ sơ trong nhóm đã qua `WHERE`, rồi `> 10` quyết định nhóm có vào báo cáo hay không.
 
-Hai chỗ lọc không đổi cho nhau được. Lúc `WHERE` xét, nhóm chưa hình thành nên chưa có số đếm để so. `HAVING` xét cả nhóm nên chỉ so được khóa nhóm hoặc kết quả tổng hợp, còn trạng thái của từng hồ sơ phải lọc ở `WHERE`.
+Dùng `WHERE` để xét trạng thái của từng hồ sơ vì lúc này chưa có nhóm hay số đếm. Sau khi gom, điều kiện `HAVING` chỉ xét khóa nhóm hoặc kết quả tổng hợp.
 
 `AS [SoHoSo]` đặt **bí danh cột** ở bước `SELECT`. Theo thứ tự xử lý logic, `HAVING` xét điều kiện trước bước đó, nên viết biểu thức `COUNT(*)` ngay trong điều kiện. `ORDER BY` dùng được `[SoHoSo]` vì bước sắp xếp đứng sau `SELECT`.
 
@@ -225,7 +225,7 @@ Với nhóm còn lại, `SELECT` lấy mã chung `KD` vào cột `MaPB` và đ�
   ['KD', 13],
 ]} />
 
-Bạn có thể báo chị Hạnh rằng theo mã phòng hiện lưu, chỉ `KD` có trên `10` hồ sơ đang làm, với `13` hồ sơ. Muốn đánh giá phòng nào thiếu người, chị cần biết nhu cầu nhân sự của từng phòng.
+Theo mã phòng hiện lưu, chị Hạnh thấy chỉ `KD` vượt ngưỡng `10` với `13` hồ sơ đang làm. Để đánh giá phòng nào thiếu người, chị cần biết nhu cầu nhân sự của từng phòng.
 
 ### Vận dụng trên cùng tình huống
 
@@ -278,7 +278,7 @@ Bạn có thể báo chị Hạnh rằng theo mã phòng hiện lưu, chỉ `KD`
 <details>
 <summary>Đổi ngưỡng từ <code>&gt; 10</code> sang <code>&gt;= 10</code> có giữ thêm nhóm nào trong tình huống?</summary>
 
-Có. Nhóm `IT` có đúng `10` hồ sơ đang làm sẽ được giữ thêm; điều kiện ban đầu chỉ giữ `KD` có `13`.
+Ngưỡng mới giữ thêm `IT` vì phòng này có đúng `10` hồ sơ đang làm. Ngưỡng ban đầu chỉ giữ `KD` với `13` hồ sơ.
 
 </details>
 

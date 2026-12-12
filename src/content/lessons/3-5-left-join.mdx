@@ -22,7 +22,7 @@ Chị Hạnh đối chiếu hồ sơ tháng 10/2026:
 Em tìm giúp chị những hồ sơ chưa có bất kỳ hợp đồng nào được lưu trong hệ thống. Lấy mã, họ tên, mã phòng và ngày vào làm, xếp mã tăng dần để chị kiểm tra hồ sơ giấy nhé.
 </Chat>
 
-Giả định: xét mọi hồ sơ trong `NhanVien`, không lọc trạng thái hoặc ngày vào làm. “Chưa có hợp đồng” nghĩa là không có dòng nào trong `HopDong` theo mã nhân viên; không phải chưa có hợp đồng còn hiệu lực tại một ngày.
+Xét mọi hồ sơ trong `NhanVien`, bất kể trạng thái hay ngày vào làm. Để tìm hồ sơ chưa có hợp đồng, bạn kiểm xem `HopDong` có dòng nào cùng mã nhân viên hay không. Một dòng khớp là đủ, bất kể hợp đồng còn hiệu lực vào ngày nào.
 
 <Key>Giữ danh sách hồ sơ trước, rồi tìm những mã không có dòng hợp đồng khớp.</Key>
 
@@ -46,7 +46,7 @@ Trong SQL, **`LEFT JOIN`** là phép **kết bảng** giữ hồ sơ phía trái
 <Sql copy={false} title="Đoạn trích kết bảng" code={`FROM NhanVien AS nv
 LEFT JOIN HopDong AS hd ON hd.MaNV = nv.MaNV`} />
 
-Mỗi dòng hợp đồng khớp tạo một cặp, nên một hồ sơ có thể xuất hiện nhiều lần. Hồ sơ thiếu cặp vẫn tạo một dòng, với tất cả cột phía `hd` mang giá trị SQL `NULL` trong kết quả.
+Mỗi dòng hợp đồng khớp tạo một cặp, nên một hồ sơ có thể xuất hiện nhiều lần. Nếu không có hợp đồng khớp, `LEFT JOIN` vẫn trả một dòng cho hồ sơ đó. Tất cả cột phía `hd` trên dòng này có giá trị SQL `NULL`.
 
 Để chỉ lấy hồ sơ thiếu cặp, lọc bằng **`WHERE hd.MaHD IS NULL`** như cách kiểm `NULL` ở bài 2.5. Vì `MaHD` là khóa chính đã khai báo, hợp đồng thật luôn có giá trị ở cột này. `NgayKetThuc` có thể `NULL` trên hợp đồng không xác định thời hạn, nên lọc theo cột đó sẽ giữ cả hợp đồng có thật.
 
@@ -184,7 +184,7 @@ Mỗi hợp đồng trong bộ mẫu khớp một hồ sơ, nên có `55` cặp.
   ["NV048","Đỗ Minh Quân","IT","2026-10-05"],
 ]} total={2} mark={[1,2]} />
 
-Bạn có thể gửi chị Hạnh `2` hồ sơ `NV047` và `NV048` để đối chiếu hồ sơ giấy. Cả hai đều chưa có dòng hợp đồng nào trong hệ thống.
+Gửi chị Hạnh `2` hồ sơ `NV047` và `NV048` để chị đối chiếu hồ sơ giấy. Hệ thống chưa có dòng hợp đồng nào cho hai mã này.
 
 ### Vận dụng trên cùng tình huống
 
@@ -248,7 +248,7 @@ Nếu chuyển điều kiện loại xuống `WHERE`, `NV001` khớp hợp đồ
 <details>
 <summary>Ở bước <code>LEFT JOIN</code>, hồ sơ <code>NV021</code> tạo bao nhiêu dòng khi có ba hợp đồng cùng mã?</summary>
 
-Ba dòng. Mỗi hợp đồng khớp tạo một cặp riêng và đưa mã hợp đồng của cặp đó vào kết quả.
+Bạn thấy ba dòng. Mỗi dòng ứng với một hợp đồng khớp và mang mã của hợp đồng đó.
 
 </details>
 

@@ -23,7 +23,7 @@ Tháng 10/2026, chị Hạnh cần một danh sách để gửi phiếu đối c
 Chị có hai nhóm cần rà lại trong tháng 9: người có đơn nghỉ được duyệt và người có giờ vào sau 8 giờ. Em gộp mã nhân viên thành một danh sách, mỗi mã chỉ xuất hiện một lần nhé.
 </Chat>
 
-Phạm vi: đơn `DonNghiPhep` đã duyệt có `TuNgay` từ `01/09` đến trước `01/10/2026`; dòng `ChamCong` có `Ngay` trong cùng khoảng và `GioVao` sau `08:00`. Mốc giờ chỉ để rà soát, chưa đủ kết luận đi muộn hay vi phạm vì chưa xét ca làm và lý do.
+Trong `DonNghiPhep`, lấy đơn đã duyệt có `TuNgay` từ `01/09` đến trước `01/10/2026`. Trong `ChamCong`, lấy dòng có `Ngay` trong cùng khoảng và `GioVao` sau `08:00`. Mốc giờ giúp bạn chọn dòng để rà. Muốn kết luận đi muộn hay vi phạm, bạn còn cần xem ca làm và lý do.
 
 <Key>Cần các mã thuộc ít nhất một trong hai nhóm, mỗi mã một dòng.</Key>
 
@@ -45,7 +45,7 @@ Trong SQL, **UNION** chồng kết quả của các câu `SELECT` rồi bỏ dò
 
 Hai nhánh phải có **cùng số cột**, các vị trí tương ứng có **kiểu dữ liệu tương thích**: cùng kiểu hoặc có thể **chuyển kiểu ngầm** về kiểu chung (bài 1.3). Ở đây đều là một cột `MaNV` kiểu `varchar`. SQL gộp theo **vị trí**, không dò tên cột; `JOIN` ở các bài trước lại kết các dòng theo điều kiện để lấy thông tin liên quan.
 
-Nếu SQL Server phải chuyển kiểu, một giá trị có thể không chuyển được hoặc đổi nghĩa sau khi chuyển, như ở bài 1.3. Kiểm kiểu và giá trị của từng cặp cột trước khi gộp.
+Kiểm kiểu và giá trị của từng cặp cột trước khi gộp. Khi SQL Server phải chuyển kiểu, một giá trị có thể đổi nghĩa hoặc gây lỗi chuyển kiểu như ở bài 1.3.
 
 Dùng **UNION ALL** khi báo cáo cần giữ từng lần xuất hiện của một mã. Dùng `UNION` khi mỗi dòng giống nhau chỉ cần xuất hiện một lần, kể cả khi trùng ngay trong cùng nhánh.
 
@@ -247,7 +247,7 @@ ORDER BY MaNV;`,
   }
 ]} animation="3-8-union-all" />
 
-Hai dòng `NV005` đến từ hai nhánh. Riêng `NV017` có cả `19` lần ở nhánh chấm công và đều được giữ. `ORDER BY` cuối sắp cả `85` dòng theo mã.
+Với `NV005`, bạn thấy hai dòng, mỗi nhánh một dòng. `UNION ALL` cũng giữ cả `19` lần xuất hiện của `NV017` trong nhánh chấm công. `ORDER BY` cuối sắp cả `85` dòng theo mã.
 
 `UNION` xét trùng theo **toàn bộ cột được chọn**. Nếu cần nguồn ở bài tập, thêm `N'Đơn nghỉ' AS [Nguon]` sau `MaNV` ở nhánh đầu, `N'Giờ vào'` ở cùng vị trí nhánh sau; tên cột chung lấy từ nhánh đầu và `ORDER BY` cuối dùng tên đó. Với phạm vi đang xét, kết quả có `49` cặp mã–nguồn: `NV005` với `Đơn nghỉ` khác `NV005` với `Giờ vào`, nên giữ cả hai. Các lần cùng mã, cùng nguồn mới gộp lại.
 
@@ -280,7 +280,7 @@ Hai dòng `NV005` đến từ hai nhánh. Riêng `NV017` có cả `19` lần ở
   ['Chép danh sách thứ hai xuống dưới', 'UNION chồng các cột cùng vị trí, cùng số lượng, kiểu tương thích'],
   ['Bỏ dòng trùng trong vùng chọn', 'UNION xét trùng theo toàn bộ các cột được chọn'],
   ['Giữ mọi lần xuất hiện', 'UNION ALL giữ dòng lặp trong và giữa các nhánh'],
-  ['Sắp xếp bảng vừa gộp', 'Một ORDER BY ở cuối áp dụng cho kết quả chung'],
+  ['Sắp xếp danh sách đã gộp', 'Một ORDER BY ở cuối áp dụng cho kết quả chung'],
 ]} />
 
 **Tự kiểm tra:**
@@ -288,7 +288,7 @@ Hai dòng `NV005` đến từ hai nhánh. Riêng `NV017` có cả `19` lần ở
 <details>
 <summary>Hai nhánh chỉ lấy <code>MaNV</code>, một mã xuất hiện ba lần ở nhánh đầu và hai lần ở nhánh sau. Hai cách gộp giữ bao nhiêu dòng cho mã đó?</summary>
 
-`UNION` giữ `1` dòng; `UNION ALL` giữ cả `5` dòng. Việc lặp trong cùng nhánh cũng được xét.
+`UNION` giữ `1` dòng vì nó gộp cả các dòng trùng trong cùng nhánh. `UNION ALL` giữ đủ `5` dòng.
 
 </details>
 

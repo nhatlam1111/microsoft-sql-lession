@@ -21,7 +21,7 @@ Tháng 10/2026, chị Hạnh rà các chức danh đang ghi trong hồ sơ của
 Em lấy giúp chị danh sách cặp mã phòng và mã chức danh trong hồ sơ nhân viên nhé. Lấy cả hồ sơ đang làm và đã nghỉ. Mỗi cặp xuất hiện một lần, xếp mã phòng tăng dần rồi xếp mã chức danh tăng dần trong cùng phòng.
 </Chat>
 
-Nguồn là toàn bộ bảng `NhanVien` đang lưu. Danh sách cho biết các cặp mã thực sự xuất hiện trong hồ sơ.
+Bạn đọc toàn bộ bảng `NhanVien` để lấy các cặp mã phòng và mã chức danh đang xuất hiện trong hồ sơ.
 
 <Key>Mỗi dòng kết quả là một cặp mã phòng và mã chức danh.</Key>
 
@@ -49,7 +49,7 @@ Với `MaPB` và `MaCD`, `DISTINCT` so **cả dòng kết quả**. Hai dòng ch�
 FROM NhanVien
 ORDER BY MaPB ASC, MaCD ASC;`} />
 
-Sơ đồ cho thấy **thứ tự xử lý logic**, tức cách lần từ bảng nguồn đến kết quả. `DISTINCT` áp dụng sau khi chọn cột. Xem minh họa rồi mở từng bước để xem dữ liệu trích.
+Theo **thứ tự xử lý logic** trong sơ đồ, SQL Server chọn cột rồi mới dùng `DISTINCT` để so trùng. Mở từng bước để đối chiếu dữ liệu trích từ bảng nguồn đến kết quả.
 
 <AnimatedFlow query={`SELECT DISTINCT MaPB, MaCD
 FROM NhanVien
@@ -114,7 +114,7 @@ ORDER BY MaPB ASC, MaCD ASC;`,
   },
 ]} animation="2-6-distinct" />
 
-Câu xét cả `48` hồ sơ vì không có `WHERE`. `NV003` và `NV013` cùng cho cặp `KD`, `CV` nên gộp thành một dòng. Cặp `KD`, `CVC` từ `NV002` có mã chức danh khác nên vẫn được giữ. Hai cặp được đánh dấu dưới đây nằm trong `19` cặp đã xếp theo mã phòng rồi theo mã chức danh.
+Truy vấn xét cả `48` hồ sơ vì câu không có `WHERE`. `NV003` và `NV013` cùng cho cặp `KD`, `CV` nên gộp thành một dòng. Cặp `KD`, `CVC` từ `NV002` có mã chức danh khác nên vẫn được giữ. Hai cặp được đánh dấu dưới đây nằm trong `19` cặp đã xếp theo mã phòng rồi theo mã chức danh.
 
 <Result columns={['MaPB', 'MaCD']} rows={[
   ['BGD', 'GD'],
@@ -127,7 +127,7 @@ Câu xét cả `48` hồ sơ vì không có `WHERE`. `NV003` và `NV013` cùng c
   ['KD', 'CVC'],
 ]} total={19} mark={[7, 8]} />
 
-Bạn có thể gửi chị Hạnh danh sách này để đối chiếu các chức danh đang được ghi ở từng phòng.
+Gửi chị Hạnh danh sách các cặp mã để chị đối chiếu chức danh ghi trong hồ sơ của từng phòng.
 
 ### Vận dụng trên cùng tình huống
 
@@ -145,7 +145,7 @@ Khi dùng `DISTINCT` trên một cột có `NULL`, nhiều dòng `NULL` gộp th
 
 <Mistakes>
 
-1. **Thêm `MaNV` cho dễ đối chiếu rồi vẫn mong mỗi cặp một dòng.** `MaNV` là khóa chính của `NhanVien`. Khi chọn thêm cột này, hai hồ sơ cùng cặp phòng và chức danh vẫn khác mã nhân viên. Kết quả ra `48` dòng.
+1. **Thêm `MaNV` cho dễ đối chiếu rồi vẫn mong mỗi cặp một dòng.** `MaNV` là khóa chính của `NhanVien`. Khi chọn thêm cột này, hai hồ sơ cùng cặp phòng và chức danh vẫn khác mã nhân viên. Truy vấn trả đủ `48` dòng.
 2. **Thấy mã phòng lặp rồi kết luận hồ sơ bị nhập trùng.** `NV002` và `NV003` là hai hồ sơ có mã nhân viên khác nhau và cùng thuộc phòng `KD`. Nếu xóa theo mã phòng lặp, bạn có thể làm mất hồ sơ hợp lệ.
 3. **Sắp theo cột chưa chọn.** Nếu đổi thành `ORDER BY NgayVaoLam`, SQL Server báo lỗi vì thiếu `NgayVaoLam` trong danh sách chọn. Thêm ngày vào danh sách chọn sẽ khiến hai hồ sơ cùng cặp phòng và chức danh vẫn ra hai dòng nếu ngày vào làm khác nhau.
 

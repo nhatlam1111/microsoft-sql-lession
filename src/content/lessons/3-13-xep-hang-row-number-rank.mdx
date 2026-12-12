@@ -19,7 +19,7 @@ summary: Chọn hợp đồng gần nhất với ROW_NUMBER, đọc đồng hạ
 Mỗi mã nhân viên có hợp đồng, em lấy cho chị một hợp đồng có ngày bắt đầu gần nhất nhưng không sau ngày 21/10/2026. Chị cần mã nhân viên, mã hợp đồng và ngày bắt đầu để tra hồ sơ.
 </Chat>
 
-Đọc `HopDong`, lấy `NgayBatDau <= '20261021'`, không lọc trạng thái nhân viên. Nếu một mã có nhiều hợp đồng cùng ngày bắt đầu, chọn `MaHD` lớn hơn theo thứ tự sắp giảm dần. Đây là quy tắc chọn **mới nhất theo ngày bắt đầu đã lưu**, không xác nhận hợp đồng còn hiệu lực hay hợp lệ pháp lý.
+Trong `HopDong`, giữ các dòng có `NgayBatDau <= '20261021'`, bất kể trạng thái nhân viên. Nếu một mã có nhiều hợp đồng cùng ngày bắt đầu, chọn `MaHD` lớn hơn theo thứ tự sắp giảm dần. Đây là quy tắc chọn **mới nhất theo ngày bắt đầu đã lưu**, không xác nhận hợp đồng còn hiệu lực hay hợp lệ pháp lý.
 
 <Key>Chia dòng theo mã nhân viên, đánh số mới nhất trước, rồi lấy dòng số 1 ở mỗi nhóm.</Key>
 
@@ -49,7 +49,7 @@ FROM XepHopDong AS xh
 WHERE xh.SoThuTu = 1
 ORDER BY xh.MaNV ASC;`} />
 
-Ảnh động bắt đầu từ cách đánh số hợp đồng trong CTE. Trong **Xem từng bước**, bước `FROM` của câu ngoài đọc bảng CTE đã có số thứ tự.
+Theo dõi cách đánh số hợp đồng trong CTE ở đầu ảnh động. Mở **Xem từng bước** và xem bước `FROM` của câu ngoài để đối chiếu bảng CTE đã có số thứ tự.
 
 <AnimatedFlow query={`WITH XepHopDong AS (
 \tSELECT MaNV, MaHD, NgayBatDau,
@@ -186,7 +186,7 @@ Trong `55` hợp đồng đạt mốc có `46` mã. Khi đánh số, ba hợp đ
 
 <Result columns={["MaNV","MaHD","NgayBatDau"]} rows={[["NV001","HD2024-018","2024-03-01"],["NV002","HD2024-021","2024-04-01"],["NV003","HD2023-104","2023-06-01"],["NV004","HD2015-001","2015-01-05"],["NV005","HD2016-001","2016-03-14"],["NV006","HD2016-003","2016-08-01"],["NV007","HD2017-001","2017-02-13"],["NV008","HD2015-002","2015-09-01"],["NV009","HD2025-007","2025-05-06"],["NV010","HD2016-002","2016-06-01"]]} total={46} />
 
-Gửi chị Hạnh `46` dòng, mỗi mã có hợp đồng trong phạm vi một dòng. Bảng trích mười dòng đầu theo mã. `NV047` và `NV048` chưa có hợp đồng nên không xuất hiện.
+Gửi chị Hạnh `46` dòng. Mỗi mã có hợp đồng trong phạm vi góp một dòng. Bảng trích mười dòng đầu theo mã. `NV047` và `NV048` vắng trong bảng vì chưa có hợp đồng.
 
 ### Vận dụng trên cùng tình huống
 
@@ -351,7 +351,7 @@ Hai dòng ngày `2024-03-01` cùng hạng `1`. Sau hai dòng đó, `RANK` gán h
 <details>
 <summary>Vì sao cần cả <code>PARTITION BY MaNV</code> và mã hợp đồng trong thứ tự đánh số?</summary>
 
-Phần thứ nhất bắt đầu lại từ `1` cho mỗi nhân viên. `MaHD` duy nhất phân định hai hợp đồng cùng ngày, giúp chọn một dòng nhất quán theo quy tắc.
+Với `PARTITION BY`, `ROW_NUMBER` bắt đầu lại từ `1` cho mỗi nhân viên. Nếu hai hợp đồng cùng ngày, dùng `MaHD` duy nhất để xác định hợp đồng đứng trước.
 
 </details>
 

@@ -21,7 +21,7 @@ summary: PIVOT tạo các cột đã chọn từ giá trị nguồn; SUM hoặc 
 Bảng tháng vừa rồi chị muốn đổi cách nhìn: mỗi tháng một dòng, phép năm, nghỉ ốm và việc riêng nằm ở ba cột cạnh nhau. Em cộng ngày trên tất cả đơn bắt đầu từ tháng 8 đến tháng 10 để chị so từng loại nhé.
 </Chat>
 
-Dùng mọi trạng thái `DonNghiPhep`, có `TuNgay` từ `01/08/2026` đến hết `31/10/2026`. Mỗi đơn đóng góp nguyên `SoNgay` vào tháng bắt đầu, kể cả đơn kéo sang tháng sau. Như bài 3.16, đây là số ngày **trên đơn đang lưu**, không phải ngày thực nghỉ hay chỉ ngày đã duyệt; dữ liệu chưa chứng nhận đầy đủ cho cả kỳ.
+Lấy các dòng `DonNghiPhep` có `TuNgay` từ `01/08/2026` đến hết `31/10/2026`, bất kể trạng thái. Cộng nguyên `SoNgay` vào tháng bắt đầu, kể cả khi đơn kéo sang tháng sau. Như bài 3.16, đây là số ngày **trên đơn đang lưu**, không phải ngày thực nghỉ hay chỉ ngày đã duyệt; dữ liệu chưa chứng nhận đầy đủ cho cả kỳ.
 
 <Key>Chọn tháng làm hàng, loại nghỉ làm cột, còn số ngày trong mỗi ô là tổng của đúng tổ hợp tháng–loại.</Key>
 
@@ -99,7 +99,7 @@ ORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;`} steps={[
 
 <Result columns={["Thang","LoaiNghi","SoNgay"]} rows={[["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]]} total={20} />
 
-Bảng trích mười dòng đầu của `20` dòng nguồn, sắp để kiểm. Tháng 8 có nhiều dòng `Phép năm`; chúng phải được cộng vào một ô. **Độ chi tiết đầu ra** là một dòng mỗi tháng, khác một dòng mỗi đơn ở nguồn.
+Bảng trích mười dòng đầu trong `20` dòng nguồn và sắp theo thứ tự để đối chiếu. Tháng 8 có nhiều dòng `Phép năm`. Cộng số ngày trên các dòng đó vào cùng một ô. **Độ chi tiết đầu ra** là một dòng mỗi tháng, khác một dòng mỗi đơn ở nguồn.
 
 ### Các cột được xoay và ô không có dữ liệu
 
@@ -107,7 +107,7 @@ Trong câu chính cuối phần này, `SUM(SoNgay)` là phép cộng cho từng 
 
 Các cột nguồn còn lại ngoài cột xoay và cột được tổng hợp là khóa nhóm hàng. Ở đây chỉ còn `Thang`, nên mỗi tháng một dòng. Nếu giữ thêm `MaDon` trong `Nguon`, nó cũng tham gia chia nhóm và báo cáo bị tách theo từng mã đơn; bỏ cột ấy khỏi `SELECT` ngoài không sửa được bước chia nhóm trước đó.
 
-Danh sách `IN` là cố định: nguồn có loại mới không tự thêm cột mới. Đồng thời, danh sách cột không tạo hàng cho tháng không có dòng nguồn. Muốn đủ các tháng hoặc đổi danh sách loại phải chuẩn bị nguồn và yêu cầu báo cáo riêng; bài này chỉ lấy các tháng đang có trong phạm vi.
+`IN` chỉ định sẵn các cột. Khi nguồn có loại nghỉ mới, bạn phải sửa danh sách để thêm cột. Danh sách cột không tạo hàng cho tháng vắng trong nguồn. Muốn đủ các tháng hoặc đổi danh sách loại phải chuẩn bị nguồn và yêu cầu báo cáo riêng; bài này chỉ lấy các tháng đang có trong phạm vi.
 
 Với `SUM`, tổ hợp không có giá trị để cộng cho `NULL`: tháng 8 chưa có dòng `Việc riêng`, tháng 10 chưa có dòng `Nghỉ ốm`. Không tự hiểu thiếu dòng là đã xác nhận số ngày bằng `0`. Nếu báo cáo quy ước ô thiếu hiển thị `0`, có thể dùng `COALESCE` ở cột kết quả như bài 2.5; đó là lựa chọn hiển thị cần nói rõ.
 
@@ -287,7 +287,7 @@ ORDER BY p.Thang ASC;`} steps={[
 
 <Result columns={["Thang","NgayPhepNam","NgayNghiOm","NgayViecRieng"]} rows={[["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]]} total={3} mark={[1,3]} />
 
-Chị Hạnh nhận `3` dòng tháng. Tháng 9 có `12.0` ngày phép năm, `5.0` ngày nghỉ ốm và `3.0` ngày việc riêng; tổng là `20.0` ngày trên đơn. Hai dòng được đánh dấu cho thấy ô `NULL` ở tổ hợp thiếu. Câu ngoài đặt tên cột và sắp tháng tăng dần; thứ tự các cột do danh sách `SELECT` quyết định.
+Bảng gửi chị Hạnh có `3` dòng, mỗi tháng một dòng. Tháng 9 có `12.0` ngày phép năm, `5.0` ngày nghỉ ốm và `3.0` ngày việc riêng, cộng lại được `20.0` ngày trên đơn. Hai dòng được đánh dấu cho thấy ô `NULL` ở tổ hợp thiếu. Câu ngoài đặt tên cột và sắp tháng tăng dần; thứ tự các cột do danh sách `SELECT` quyết định.
 
 ## Hay nhầm ở đâu
 
@@ -329,7 +329,7 @@ Vì cột còn lại ấy cũng tham gia chia nhóm khi xoay. Giữ nó sẽ tá
 <details>
 <summary>Ô thiếu của <code>SUM</code> và <code>COUNT(MaDon)</code> có cùng là <code>NULL</code> không?</summary>
 
-Không. Với các nguồn và phép tính vừa học, `SUM` không có giá trị để cộng trả `NULL`, còn `COUNT` đếm khóa nhận `0`. Không tự đổi hai ý nghĩa thành một.
+Với ô thiếu trong các ví dụ trên, `SUM` trả `NULL` vì không có giá trị để cộng. `COUNT` trả `0` vì không có khóa để đếm. Khi đọc báo cáo, giữ hai cách hiểu này.
 
 </details>
 

@@ -22,7 +22,7 @@ Tháng 10/2026, chị Hạnh cần một danh sách để gửi Kế toán:
 Kế toán cần danh sách toàn bộ hồ sơ nhân viên đang lưu, kể cả người đã nghỉ. Em lấy giúp chị đúng ba cột theo thứ tự: Mã nhân viên, Họ tên, Ngày vào làm. Đặt tiêu đề tiếng Việt như vậy luôn nhé; không cần ngày sinh, số CCCD hay email.
 </Chat>
 
-Giả định của tình huống: bạn vừa được cấp quyền đọc database nhân sự, toàn bộ dữ liệu là giả. Phạm vi: toàn bộ hồ sơ trong bảng `NhanVien` của dữ liệu mẫu hiện tại, không lọc ngày hay trạng thái. Chị Hạnh yêu cầu thứ tự cột, chưa yêu cầu thứ tự dòng.
+Giả định của tình huống là bạn vừa được cấp quyền đọc database nhân sự dùng dữ liệu giả. Hãy lấy mọi hồ sơ đang lưu trong bảng `NhanVien`, bất kể ngày vào làm hay trạng thái. Chị Hạnh đã chỉ rõ thứ tự cột và để ngỏ thứ tự dòng.
 
 <Key>Lấy đúng ba cột theo thứ tự và tiêu đề chị Hạnh cần.</Key>
 
@@ -39,12 +39,12 @@ Trong Excel, bạn mở sheet nhân viên, chép ba cột cần gửi sang một
   ['NV003', 'Nguyễn Thu Hà', '01/06/2023'],
 ]} />
 
-Trong SQL, **câu truy vấn (query)** yêu cầu lấy dữ liệu từ bảng. Cấu trúc dưới đây có hai phần: sau `SELECT` là danh sách cột cần lấy, sau `FROM` là bảng chứa các cột đó. Dấu `...` là chỗ cần điền, nên khuôn này chỉ để đọc:
+Trong SQL, **câu truy vấn (query)** yêu cầu lấy dữ liệu từ bảng. Liệt kê các cột cần lấy sau `SELECT` và ghi bảng chứa chúng sau `FROM`. Dấu `...` đánh dấu chỗ cần điền. Bạn dùng khuôn này để đọc cú pháp.
 
 <Sql copy={false} title="Khuôn chọn cột — chưa phải câu hoàn chỉnh" code={`SELECT ...
 FROM NhanVien;`} />
 
-Bạn điền `MaNV, HoTen, NgayVaoLam` sau `SELECT`: dấu phẩy ngăn các cột, thứ tự viết cũng là thứ tự cột trong kết quả. Nếu thay danh sách bằng dấu **`*`**, câu lấy mọi cột của bảng. Chị Hạnh chỉ cần ba cột nên không dùng `*`; các cột như `NgaySinh`, `SoCCCD`, `Email` sẽ không đi theo.
+Bạn điền `MaNV, HoTen, NgayVaoLam` sau `SELECT`. Dùng dấu phẩy để ngăn các cột và viết theo thứ tự muốn thấy trong kết quả. Nếu thay danh sách bằng dấu **`*`**, câu lấy mọi cột của bảng. Chị Hạnh chỉ cần ba cột nên không dùng `*`; các cột như `NgaySinh`, `SoCCCD`, `Email` sẽ không đi theo.
 
 Để đặt tiêu đề, viết **`AS`** sau tên cột, chẳng hạn `HoTen AS [Họ tên]`. Tên sau `AS` gọi là **bí danh cột (alias)**: tiêu đề hiện là `Họ tên`, còn ô dữ liệu vẫn là tên nhân viên như `Trần Thị Mai`. Bí danh chỉ dùng trong câu lệnh này, không đổi tên cột trong bảng; giá trị và kiểu dữ liệu không đổi. Không đặt bí danh thì tiêu đề của cột được chọn là tên cột.
 
@@ -54,7 +54,7 @@ Dấu `;` kết thúc câu lệnh; xuống dòng và viết hoa từ khóa giúp
 
 ### Đọc câu SQL qua các bước
 
-Với danh sách chị Hạnh cần, điền đủ ba cột và tiêu đề vào câu:
+Trong truy vấn gửi Kế toán, bạn chọn ba cột rồi dùng `AS` để đặt tiêu đề cho từng cột.
 
 <Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayVaoLam AS [Ngày vào làm]
 FROM NhanVien;`} />
@@ -102,7 +102,7 @@ FROM NhanVien;`,
 
 Bảng nguồn có `48` hồ sơ. Câu chỉ chọn ba cột và đặt tiêu đề, không lọc dòng, nên kết quả vẫn có `48` dòng. Mỗi dòng giữ các giá trị của cùng một nhân viên; việc đổi tiêu đề không đổi ngày vào làm hay họ tên.
 
-Kết quả cuối, thứ tự dòng có thể khác hình vì câu chưa có `ORDER BY`:
+Khi chạy truy vấn, bạn có thể thấy các dòng theo thứ tự khác hình vì câu chưa có `ORDER BY`.
 
 <Result columns={['Mã nhân viên', 'Họ tên', 'Ngày vào làm']} rows={[
   ['NV001', 'Trần Thị Mai', '2024-03-01'],
@@ -149,6 +149,6 @@ Bốn bài đi từ xem cả bảng tới chọn cột, đổi vị trí và đ�
 
 Trang bài tập chạy toàn bộ nội dung trong ô nhập, mỗi lần chỉ nhận một câu lệnh. Cách [đọc kết quả](/microsoft-sql-lession/gioi-thieu/#doc-ket-qua) nói ở trang Giới thiệu; chưa có nơi thực hành thì [chọn một trong ba lối](/microsoft-sql-lession/gioi-thieu/#chon-noi-thuc-hanh).
 
-Bộ chấm so số cột, số dòng và giá trị, giữ đúng thứ tự cột; bốn bài này không yêu cầu thứ tự dòng và **không so tên tiêu đề**. Với bài đặt tiêu đề, bạn tự đối chiếu tên trên lưới Results với đề, kể cả khi được chấm đúng.
+Bộ chấm đối chiếu số cột, số dòng, giá trị và thứ tự cột. Bốn bài này không yêu cầu thứ tự dòng và bộ chấm **không so tên tiêu đề**. Với bài đặt tiêu đề, bạn tự đối chiếu tên trên lưới Results với đề, kể cả khi được chấm đúng.
 
 <Exercises />
