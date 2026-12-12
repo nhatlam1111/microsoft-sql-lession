@@ -1,0 +1,54 @@
+{
+  "fingerprint": "b523fe7fe522519c787f2a76b90e04e567d345bdd9e0e15a8b1cf29b3372cb6e",
+  "sources": [
+    "scripts/animations/level-three/3-20-reconcile.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/hrm-stages.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/hrm-stages.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 620,
+  "files": {
+    "animation.gif": "9e7f22465e99c90be9b718eec412f2ff81d5805ad55b1cc266dd10264f49fbee",
+    "poster.png": "8a8ec9b8f54f8a615454e81088df0812605f899f59c9d0203f8057a6310817a9",
+    "step-1.png": "8a8ec9b8f54f8a615454e81088df0812605f899f59c9d0203f8057a6310817a9",
+    "step-2.png": "9fd66981e12bcae7647624f110992adac722d396b9a67cca3d819e5716b66c78",
+    "step-3.png": "7b64a1b25548986b107bdf172b0a8f1451e515624a7bb7b6f2866910194fc3f4"
+  },
+  "alt": "Đối chiếu từng mã từ chấm công và phép sang bảng lương.",
+  "caption": "Đối chiếu từng mã từ chấm công và phép sang bảng lương.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. Cộng công với phép năm đã duyệt theo từng mã."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "FROM. Bảng đã gom cho NV013 có 19 công mong đợi và 20 công trên lương."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. Lấy 20 trừ 19 để ghi nhận chênh một ngày ở NV013."
+    }
+  ]
+}

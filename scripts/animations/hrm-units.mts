@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readLessonUnits, type LessonUnit } from '../../.agents/skills/sql-course-gif/scripts/lesson-units.mts';
-import { animationFingerprint, readAnimation } from '../../src/lib/animation-assets.ts';
+import { readAnimation } from '../../src/lib/animation-assets.ts';
 
 export function hrmUnits(folder: string): Map<string, LessonUnit> {
   const units = new Map<string, LessonUnit>();
@@ -44,11 +44,14 @@ if (import.meta.main && process.argv[2] === 'snapshot') {
 type RecordHash = { id: string; files: Record<string, string> };
 
 export function compareHrmAssets(level: 2 | 3) {
-  const original: RecordHash[] = JSON.parse(readFileSync(snapshotPath(2), 'utf8'));
+  const original: RecordHash[] = JSON.parse(readFileSync(snapshotPath(level), 'utf8'));
   const baseline = new Map(original.filter(r => r.id.startsWith(level + '-')).map(r => [r.id, r.files]));
-  const staging = 'docs/superpowers/staging/hrm/phan-2';
+  const staging = `docs/superpowers/staging/hrm/phan-${level}`;
   const staged = existsSync(join(staging, 'lessons')) ? hrmUnits(join(staging, 'lessons')) : new Map<string, LessonUnit>();
   const units = hrmUnits('src/content/lessons');
+  if (level === 3 && staged.has('3-16-effective')) {
+    for (const id of ['3-16-monthly-input', '3-16-running-total', '3-17-window-statistics']) units.delete(id);
+  }
   for (const [id, unit] of staged) units.set(id, unit);
   const kept: string[] = [], changed: string[] = [], added: string[] = [];
   for (const [id, unit] of units) {
@@ -58,7 +61,13 @@ export function compareHrmAssets(level: 2 | 3) {
     const dir = existsSync(join(pending, 'manifest.json')) ? pending : join('public/lesson-animations', id);
     if (dir === pending) {
       const m = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
-      if (animationFingerprint(unit.query, unit.steps, m.sources) !== m.fingerprint)
+      const digest = createHash('sha256').update(JSON.stringify({ query: unit.query, steps: unit.steps }));
+      for (const source of m.sources) {
+        const replacement = join(staging, source);
+        const bytes = readFileSync(existsSync(replacement) ? replacement : source);
+        digest.update(source).update(/\.(?:css|html|mjs|mts|ts|py)$/.test(source) ? bytes.toString('utf8').replace(/\r\n?/g, '\n') : bytes);
+      }
+      if (digest.digest('hex') !== m.fingerprint)
         throw new Error('Ảnh chưa khớp bài ' + id);
       const actual = hashes(dir);
       for (const file of ['animation.gif', 'poster.png', ...m.scenes.map((scene: { file: string }) => scene.file)]) {
