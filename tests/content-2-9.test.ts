@@ -4,13 +4,13 @@ import { runInNewContext } from 'node:vm';
 import { parse } from 'yaml';
 import { readLessonFiles } from './helpers/lessons';
 
-const lesson = () => readLessonFiles().find(f => f.slug === '2-9-case-when-ham-if')!.body;
+const lesson = () => readLessonFiles().find(f => f.slug === '2-12-case-when-ham-if')!.body;
 const literal = (s: string) => JSON.parse(JSON.stringify(runInNewContext(`(${s})`)));
 const labels = ['Dưới 1 năm', 'Từ 1 đến dưới 3 năm', 'Từ 3 năm trở lên'];
 
 // These are source-fixture checks of the displayed lesson data, not a T-SQL interpreter.
 // Removing the active filter, computing before filtering, or mislabelling a profile must fail.
-it('2.9 filters current active profiles before computing the anniversary groups', () => {
+it('2.12 filters current active profiles before computing the anniversary groups', () => {
   const body = lesson();
   const flow = body.match(/<AnimatedFlow query=\{`([\s\S]*?)`\} steps=\{([\s\S]*?)\} animation="2-9-case" \/>/);
   expect(flow).not.toBeNull();
@@ -54,14 +54,15 @@ it('2.9 filters current active profiles before computing the anniversary groups'
   expect(query).not.toMatch(/\bDATEDIFF\b|\bTOP\b/);
 });
 
-it('2.9 keeps the three distinct exercise scopes, column order and ordered grading', () => {
-  const path = 'src/content/exercises/2-9-case-when-ham-if.yaml';
+it('2.12 keeps four distinct exercise scopes, column order and ordered grading', () => {
+  const path = 'src/content/exercises/2-12-case-when-ham-if.yaml';
   expect(existsSync(path)).toBe(true);
   const file = parse(readFileSync(path, 'utf8'));
   expect(file.exercises.map((e: { id: string; kind: string; ordered: boolean; columns: string[] }) => [e.id, e.kind, e.ordered, e.columns])).toEqual([
     ['2-9-1', 'query', true, ['MaNV', 'NgayVaoLam', 'MocMotNam']],
     ['2-9-2', 'query', true, ['MaNV', 'TrangThai', 'NgayVaoLam', 'NhomThamNien']],
     ['2-9-3', 'query', true, ['MaNV', 'NgayVaoLam', 'MocBaNam']],
+    ['hrm-2-12-4', 'query', true, ['MaHD', 'MaNV', 'NgayKetThuc', 'NhanRaSoat']],
   ]);
   const [first, second, third] = file.exercises.map((e: { answer: string }) => e.answer);
   expect(first).toMatch(/MaPB = 'IT'/);

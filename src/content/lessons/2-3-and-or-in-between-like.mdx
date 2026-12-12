@@ -137,6 +137,19 @@ Kết quả gửi chị Hạnh gồm `2` hồ sơ thuộc hai phòng trong kỳ 
 
 **Đổi tiêu chí ngày thành trạng thái.** Nếu chị Hạnh cần hồ sơ đã nghỉ ở hai phòng, thay điều kiện ngày bằng `TrangThai = N'Đã nghỉ'`. Giữ `AND` để trạng thái áp dụng cho cả nhóm phòng. Tiền tố `N` giữ dấu tiếng Việt trong chuỗi như bài 2.2. Cột lọc do phạm vi quyết định, còn cột sau `SELECT` do yêu cầu đầu ra quyết định.
 
+Nếu cần **người đang làm ở Kế toán hoặc Kinh doanh**, thử điều kiện trên ba hồ sơ giả lập dưới đây. Vế `OR MaPB = 'KD'` đứng ngoài nhóm nên có thể giữ cả người đã nghỉ.
+
+<Sql copy={false} title="Điều kiện thiếu ngoặc, chỉ để đọc" code={`WHERE TrangThai = N'Đang làm' AND MaPB = 'KT'
+\tOR MaPB = 'KD'`} />
+
+| Mã phòng | Trạng thái | Thiếu ngoặc | Đặt ngoặc quanh hai vế phòng |
+| --- | --- | --- | --- |
+| `KT` | `Đang làm` | Giữ | Giữ |
+| `KD` | `Đang làm` | Giữ | Giữ |
+| `KD` | `Đã nghỉ` | Giữ | Loại |
+
+Viết `TrangThai = N'Đang làm' AND (MaPB = 'KT' OR MaPB = 'KD')` để kiểm trạng thái với cả hai phòng. Bạn cũng có thể dùng `AND MaPB IN ('KT', 'KD')` sau điều kiện trạng thái.
+
 **Tìm hồ sơ theo phần họ tên còn nhớ.** Viết `HoTen LIKE` rồi đặt **mẫu chữ** trong nháy đơn, thêm `N` trước nháy mở cho chữ tiếng Việt. Trong mẫu, `%` khớp từ `0` ký tự trở lên, còn `_` khớp đúng một ký tự. Dấu `=` so với một giá trị chữ và coi `%`, `_` là ký tự thường.
 
 - `HoTen LIKE N'Nguy_n%'` khớp `Nguyễn Thu Hà` của `NV003`. `_` khớp chữ `ễ`, `%` khớp phần ` Thu Hà`.
@@ -198,7 +211,12 @@ WHERE MaPB NOT IN ('KD', 'IT')
 ]} animation="2-3-exclusion" />
 
 `NV030` thuộc `NS` và vào làm ngày `2023-04-03`, nên qua cả hai điều kiện. Đây là hồ sơ duy nhất. `MaPB` luôn có giá trị trong bộ mẫu.
-Điều kiện có `NULL` học ở bài 2.5, collation ở bài 2.7 và lọc ngày trên cột có cả giờ ở bài 2.8.
+
+<Result columns={["Mã nhân viên", "Họ tên", "Mã phòng", "Ngày vào làm"]} rows={[
+  ["NV030", "Nghiêm Thị Hoa", "NS", "2023-04-03"],
+]} />
+
+Điều kiện có `NULL` học ở bài 2.5, collation ở bài 2.7 và lọc ngày trên cột có cả giờ ở bài 2.10.
 
 ## Hay nhầm ở đâu
 

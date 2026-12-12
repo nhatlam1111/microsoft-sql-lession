@@ -49,7 +49,7 @@ describe('independent reference catalog', () => {
     expect(appendixNeighbors(entries, 'PL.1').next?.num).toBe('PL.2');
     expect(appendixNeighbors(entries, 'PL.6').next).toBeUndefined();
     expect(neighbors(main, '5.8').next).toBeUndefined();
-    expect(main).toHaveLength(52);
+    expect(main).toHaveLength(55);
     expect(LEVELS).toHaveLength(5);
   });
 
@@ -87,7 +87,7 @@ describe('combined lookup without changing the learning path', () => {
     const items = createSearchItems(main, entries, AREAS);
     expect(items).toHaveLength(main.length + entries.length);
     for (const query of ['PL.2', 'pl.2', 'TRY_CONVERT', 'chuyen doi kieu']) {
-      const found = searchItems(items, query)[0];
+      const found = searchItems(items, query).find(item => item.section === 'appendix')!;
       expect(found.num, query).toBe('PL.2');
       expect(found.href).toBe(appendixUrl(entries[1].slug));
       expect(found.section).toBe('appendix');
@@ -104,7 +104,7 @@ describe('combined lookup without changing the learning path', () => {
       expect(searchItems(items, query).filter(e => e.section === 'lesson').map(e => e.num))
         .toEqual(searchLessons(main, query, AREAS).map(e => e.num));
     }
-    expect(items.slice(52).map(e => e.num)).toEqual(Object.keys(APPENDIX_SLUGS));
+    expect(items.slice(main.length).map(e => e.num)).toEqual(Object.keys(APPENDIX_SLUGS));
     expect(JSON.stringify(main)).toBe(before);
     expect(searchItems(items, '')).toEqual([]);
     expect(searchItems(items, 'tra cuu', 2)).toHaveLength(2);

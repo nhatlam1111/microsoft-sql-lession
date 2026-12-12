@@ -44,8 +44,8 @@ it('2.5 label practice selects a scope containing both present and missing email
   expect(e.answer).toContain('COALESCE(Email');
 });
 
-it('2.9 anniversary practice includes a profile exactly on the three-year boundary', () => {
-  const e = exercise('2-9-case-when-ham-if', '2-9-2');
+it('2.12 anniversary practice includes a profile exactly on the three-year boundary', () => {
+  const e = exercise('2-12-case-when-ham-if', '2-9-2');
   const cutoff = e.answer.match(/DATEADD\(year, 3, NgayVaoLam\) <= '(\d{8})'/)![1];
   const department = e.answer.match(/MaPB = '([^']+)'/)![1];
   const anniversary = (p: typeof people[number]) =>

@@ -36,7 +36,7 @@ it('rejects text that is not JSON', () => {
   expect(P.parseProgress('abc', ALL_NUMS)).toEqual({ ok: false, error: 'File không phải JSON hợp lệ.' });
 });
 it('rejects JSON of the wrong shape', () => {
-  for (const t of ['{}', '[]', '{"version":6,"lessons":{}}', '{"version":1,"lessons":{"1.1":{"status":"great","flagged":false,"seenAt":1}}}']) {
+  for (const t of ['{}', '[]', '{"version":7,"lessons":{}}', '{"version":1,"lessons":{"1.1":{"status":"great","flagged":false,"seenAt":1}}}']) {
     expect(P.parseProgress(t, ALL_NUMS)).toEqual({ ok: false, error: 'File không đúng định dạng tiến độ của khóa học.' });
   }
 });
@@ -49,7 +49,7 @@ it('ignores lessons that are no longer in the course and counts them', () => {
 it('the demo state matches the mockup', () => {
   const s = P.demoState(NOW);
   expect(P.countDone(s, ALL_NUMS)).toBe(17);
-  expect([P.iconOf(s, '2.8'), P.statusOf(s, '3.5'), P.statusOf(s, '3.7'), s.lastLessonNum]).toEqual(['flag', 'seen', 'seen', '3.5']);
+  expect([P.iconOf(s, '2.11'), P.statusOf(s, '2.12'), P.statusOf(s, '3.5'), P.statusOf(s, '3.7'), s.lastLessonNum]).toEqual(['flag', 'done', 'seen', 'seen', '3.5']);
   expect(s.lastActiveAt).toBe(NOW - 14 * 86_400_000);
 });
 it('names the export file by local date', () => {
@@ -64,4 +64,43 @@ it('remembers solved exercises and still imports files without them', () => {
   expect(back.ok && P.isExerciseDone(back.state, '3-5-1')).toBe(true);
   expect(P.parseProgress(P.serializeProgress(P.emptyState()), ALL_NUMS).ok).toBe(true);
   expect(P.parseProgress(JSON.stringify({ ...P.emptyState(), exercises: 5 }), ALL_NUMS)).toEqual({ ok: false, error: P.IMPORT_ERRORS.badShape });
+});
+
+it('preserves v5 lesson identity, flags and solved exercises when part 2 reuses lesson numbers', () => {
+  const date = { status: 'seen', flagged: true, seenAt: 1 };
+  const done = { status: 'done', flagged: false, seenAt: 1, doneAt: 2 };
+  const intermediate = { ...done, flagged: true };
+  const raw = {
+    version: 5,
+    lessons: { '2.8': date, '2.9': done, '3.17': intermediate },
+    lastLessonNum: '3.17',
+    lastActiveAt: 2,
+    exercises: { '2-8-1': { doneAt: 2 }, '2-9-2': { doneAt: 2 }, '4-3-1': { doneAt: 2 } },
+  };
+  const result = P.parseProgress(JSON.stringify(raw), ALL_NUMS);
+  expect(result).toEqual({
+    ok: true,
+    ignored: 0,
+    state: { ...raw, version: 6, lessons: { '2.11': date, '2.12': done, '3.17': intermediate } },
+  });
+  if (!result.ok) throw Error(result.error);
+  expect(P.statusOf(result.state, '2.10')).toBe('todo');
+  expect(P.isExerciseDone(result.state, 'hrm-2-8-1')).toBe(false);
+  expect(P.isExerciseDone(result.state, 'hrm-2-9-2')).toBe(false);
+  expect(P.parseProgress(P.serializeProgress(result.state), ALL_NUMS)).toEqual(result);
+
+  const withNewLessons = P.markSeen(P.toggleDone(result.state, '2.8', 3), '2.9', 4);
+  expect(P.parseProgress(P.serializeProgress(withNewLessons), ALL_NUMS)).toEqual({
+    ok: true, ignored: 0, state: withNewLessons,
+  });
+});
+
+it.each([1, 2, 3, 4, 5])('migrates both basic lessons and lastLessonNum from v%s', version => {
+  const lesson = { status: 'done', flagged: true, seenAt: 1, doneAt: 2 };
+  const raw = { version, lessons: { '2.8': lesson, '2.9': lesson }, lastLessonNum: '2.9' };
+  expect(P.parseProgress(JSON.stringify(raw), ALL_NUMS)).toEqual({
+    ok: true,
+    ignored: 0,
+    state: { version: 6, lessons: { '2.11': lesson, '2.12': lesson }, lastLessonNum: '2.12', lastActiveAt: null },
+  });
 });

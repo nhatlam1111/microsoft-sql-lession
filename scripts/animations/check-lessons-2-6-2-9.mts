@@ -8,8 +8,8 @@ const out = 'docs/verification/2026-11-16-animations-2-6-2-9';
 const lessons = [
   ['2-6-distinct-bo-dong-trung', '2-6-distinct'],
   ['2-7-ham-chuoi-tieng-viet', '2-7-strings'],
-  ['2-8-ham-ngay-tham-nien', '2-8-dates'],
-  ['2-9-case-when-ham-if', '2-9-case'],
+  ['2-11-moc-thoi-gian-hr', '2-8-dates'],
+  ['2-12-case-when-ham-if', '2-9-case'],
 ];
 mkdirSync(out, { recursive: true });
 console.log('Starting browser verification');

@@ -1,3 +1,5 @@
+export { numAtV6 as migrateLessonNumToV6 } from './hrm-moves.mjs';
+
 // Slug moves from v2 to v3, with the number of existing exercise URLs to redirect.
 export const lessonMoves = [
   ['4-1-cte-tung-buoc', '3-13-cte-tung-buoc', 3],

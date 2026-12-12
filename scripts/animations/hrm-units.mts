@@ -55,7 +55,7 @@ export function compareHrmAssets(level: 2 | 3) {
     if (!id.startsWith(level + '-')) continue;
     if (unit.kind !== 'sql') throw new Error(id);
     const pending = join(staging, 'animations', id);
-    const dir = existsSync(pending) ? pending : join('public/lesson-animations', id);
+    const dir = existsSync(join(pending, 'manifest.json')) ? pending : join('public/lesson-animations', id);
     if (dir === pending) {
       const m = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
       if (animationFingerprint(unit.query, unit.steps, m.sources) !== m.fingerprint)

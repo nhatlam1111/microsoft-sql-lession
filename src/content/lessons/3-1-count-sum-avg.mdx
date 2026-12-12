@@ -8,7 +8,7 @@ kind: full
 minutes: 30
 prerequisites:
   - "2.5"
-  - "2.9"
+  - "2.12"
 goal: bạn tổng hợp đúng phạm vi, phân biệt đếm dòng với đếm giá trị và dùng CASE để đếm hoặc cộng theo điều kiện
 excel: COUNT, COUNTA, SUM, AVERAGE, MIN, MAX, COUNTIFS, SUMIFS
 summary: Đối chiếu hai tổng số ngày trên cùng danh sách đơn nghỉ bằng COUNT, SUM và CASE.
@@ -74,7 +74,7 @@ Trong Excel, `COUNT(C2:C10)` đếm các ô số ngày, còn `COUNTA(A2:A10)` đ
 | `DP017` | `2.0` | `1` | `2.0` |
 | `DP019` | `1.0` | `NULL` | `0.0` |
 
-**Đếm đơn.** `COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)` đếm `5` giá trị `1`. Bốn đơn dưới ngưỡng nhận `NULL` vì `CASE` bỏ `ELSE`, như bài 2.9. Nếu thêm `ELSE 0`, `COUNT` sẽ đếm cả `9` đơn vì `0` khác `NULL`.
+**Đếm đơn.** `COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)` đếm `5` giá trị `1`. Bốn đơn dưới ngưỡng nhận `NULL` vì `CASE` bỏ `ELSE`, như bài 2.12. Nếu thêm `ELSE 0`, `COUNT` sẽ đếm cả `9` đơn vì `0` khác `NULL`.
 
 **Cộng ngày.** `SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)` cộng cả chín giá trị trong cột cuối. Bốn đơn dưới ngưỡng góp `0.0` ngày. Ba đơn hai ngày và hai đơn ba ngày góp `3 × 2.0 + 2 × 3.0 = 12.0` ngày. `ELSE 0` giữ cho tổng bằng `0` khi có đơn qua `WHERE` mà không đơn nào đạt ngưỡng, như phần Vận dụng bên dưới. `CASE` trả một kiểu chung với `SoNgay`, nên số `0` hiện là `0.0`.
 

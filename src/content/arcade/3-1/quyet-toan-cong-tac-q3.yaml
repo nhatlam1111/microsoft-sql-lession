@@ -3,7 +3,7 @@ chapter: '3-1'
 order: 4
 title: Quyết toán công tác quý 3
 difficulty: kho
-lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-9-case-when-ham-if, 3-1-count-sum-avg ]
+lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong, 2-12-case-when-ham-if, 3-1-count-sum-avg ]
 prompt: >-
   Kế toán chốt quyết toán công tác phí quý 3/2026. Bảng ChuyenCongTac ghi mỗi chuyến công tác một dòng với số tiền đã tạm ứng; ThucChi để trống (NULL) nghĩa là nhân viên chưa nộp chứng từ, chuyến đó chưa quyết toán. Xét các chuyến có ngày đi từ 01/07/2026 đến hết 30/09/2026. Lấy một dòng gồm: số chuyến; số chuyến chưa quyết toán; tổng tạm ứng của tất cả các chuyến; tổng thực chi của các chuyến đã quyết toán, chưa chuyến nào quyết toán thì ghi 0; số chuyến có thực chi vượt số đã tạm ứng.
 columns: [ Số chuyến, Chưa quyết toán, Tổng tạm ứng, Tổng thực chi, Chi vượt tạm ứng ]

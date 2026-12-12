@@ -13,31 +13,31 @@ describe('compatibility with the original conditional-count lesson', () => {
   it('imports the old v1 lesson as seen in 3.1 and leaves the newer 3.10 alone on round trip', () => {
     const parsed = parseProgress(JSON.stringify(legacy), nums);
     expect(parsed.ok).toBe(true); if (!parsed.ok) return;
-    expect(parsed.state).toEqual({ ...legacy, version: 5, lessons:{'3.1':{status:'seen', flagged:true, seenAt:10}}, lastLessonNum:'3.1', exercises:{'3-12-1':{doneAt:25},'3-9-1':{doneAt:15}} });
+    expect(parsed.state).toEqual({ ...legacy, version: 6, lessons:{'3.1':{status:'seen', flagged:true, seenAt:10}}, lastLessonNum:'3.1', exercises:{'3-12-1':{doneAt:25},'3-9-1':{doneAt:15}} });
     const current = {...parsed.state, lessons:{...parsed.state.lessons, '3.10':{status:'seen' as const, flagged:false,seenAt:40}},lastLessonNum:'3.10'};
     expect(parseProgress(serializeProgress(current), nums)).toEqual({ok:true,state:current,ignored:0});
   });
-  it('loads legacy storage without changing it; v5 wins even if an old tab later writes v1', () => {
+  it('loads legacy storage without changing it; v6 wins even if an old tab later writes v1', () => {
     const st=mem(), old=JSON.stringify(legacy); st.setItem('sqlserver-course:progress:v1',old);
     const migrated=loadProgress(st,nums); expect(migrated.state.lastLessonNum).toBe('3.1');
-    expect(STORAGE_KEY).toBe('sqlserver-course:progress:v5');
+    expect(STORAGE_KEY).toBe('sqlserver-course:progress:v6');
     expect(saveProgress(st,migrated.state)).toBe(true);
     st.setItem('sqlserver-course:progress:v1',JSON.stringify({...legacy,lastLessonNum:'3.9'}));
     expect(loadProgress(st,nums).state).toEqual(migrated.state);
-    expect(loadProgress(st,nums).state.version).toBe(5);
+    expect(loadProgress(st,nums).state.version).toBe(6);
     expect(st.getItem('sqlserver-course:progress:v1')).not.toBeNull();
   });
   it('keeps legacy progress when saving is blocked', () => {
     const old=JSON.stringify(legacy); const st={getItem:(k:string)=>k.endsWith(':v1')?old:null,setItem:()=>{throw Error('full');}};
     const result=loadProgress(st,nums); expect(result.state.lastLessonNum).toBe('3.1');
     expect(saveProgress(st,result.state)).toBe(false); expect(st.getItem('sqlserver-course:progress:v1')).toBe(old);
-    expect(emptyState().version).toBe(5);
+    expect(emptyState().version).toBe(6);
   });
-  it('backs up corrupt v5 without silently restoring a stale v1 copy', () => {
+  it('backs up corrupt v6 without silently restoring a stale v1 copy', () => {
     const st=mem(); st.setItem('sqlserver-course:progress:v1',JSON.stringify(legacy));
-    st.setItem(STORAGE_KEY,'{broken v5');
+    st.setItem(STORAGE_KEY,'{broken v6');
     expect(loadProgress(st,nums)).toEqual({state:emptyState(),problem:'corrupt'});
-    expect(st.getItem('sqlserver-course:progress:corrupt-backup')).toBe('{broken v5');
+    expect(st.getItem('sqlserver-course:progress:corrupt-backup')).toBe('{broken v6');
     expect(st.getItem('sqlserver-course:progress:v1')).toBe(JSON.stringify(legacy));
   });
   it('moves legacy count drafts only to 3.12; new lessons never inherit them and v2 drafts win', () => {
@@ -84,7 +84,7 @@ it('moves v2 progress by lesson identity and clears removed lessons before reusi
   st.setItem('sqlserver-course:progress:v1', JSON.stringify(legacy));
   const migrated = loadProgress(st, known).state;
   expect(migrated).toEqual({
-    ...old, version: 5, lessons: { '3.12': done, '4.1': seen, '5.6': seen }, lastLessonNum: '5.6',
+    ...old, version: 6, lessons: { '3.12': done, '4.1': seen, '5.6': seen }, lastLessonNum: '5.6',
   });
   expect(parseProgress(JSON.stringify({ ...old, lastLessonNum: '4.10' }), known)).toMatchObject({
     ok: true, ignored: 2, state: { lastLessonNum: null },
@@ -107,7 +107,7 @@ it('keeps completed 3.1 and moves CTE separately when importing v3', () => {
   st.setItem('sqlserver-course:progress:v3', JSON.stringify(old));
   const migrated = loadProgress(st, nums).state;
   expect(migrated).toEqual({
-    ...old, version: 5, lessons: { '3.1': { ...completed, flagged: true }, '3.12': cte }, lastLessonNum: '3.12',
+    ...old, version: 6, lessons: { '3.1': { ...completed, flagged: true }, '3.12': cte }, lastLessonNum: '3.12',
   });
   expect(parseProgress(serializeProgress(migrated), nums)).toEqual({ ok: true, state: migrated, ignored: 0 });
   expect(st.getItem('sqlserver-course:progress:v3')).toBe(JSON.stringify(old));
@@ -130,7 +130,7 @@ it.each([
   const known = ['3.14', '3.15', '3.16', '3.17', '3.18', '3.19'];
   const result = parseProgress(JSON.stringify(old), known, true);
   expect(result).toMatchObject({
-    ok: true, ignored: 1, state: { version: 5, lastLessonNum: null, exercises: old.exercises },
+    ok: true, ignored: 1, state: { version: 6, lastLessonNum: null, exercises: old.exercises },
   });
   if (!result.ok) throw Error(result.error);
   expect(result.state.lessons).toEqual({ '3.16': done, '3.18': seen, '3.19': { ...done, flagged: Boolean(outline) } });
@@ -146,7 +146,7 @@ it('loads outline-only v4 progress as seen in 3.19 and preserves the old snapsho
   storage.setItem('sqlserver-course:progress:v4', saved);
   const { state } = loadProgress(storage, ['3.18', '3.19']);
   expect(state).toMatchObject({
-    version: 5, lastLessonNum: '3.19', lessons: { '3.19': { status: 'seen', flagged: true, seenAt: 10 } },
+    version: 6, lastLessonNum: '3.19', lessons: { '3.19': { status: 'seen', flagged: true, seenAt: 10 } },
   });
   expect(state.lessons['3.18']).toBeUndefined();
   expect(state.lessons['3.19'].doneAt).toBeUndefined();

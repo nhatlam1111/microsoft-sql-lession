@@ -6,9 +6,9 @@ import { createHash } from 'node:crypto';
 import { createRunner } from '../../api/src/runner';
 import { localConfig } from '../../api/src/local-config';
 
-const body = readFileSync('src/content/lessons/2-8-ham-ngay-tham-nien.mdx', 'utf8').replace(/\r\n?/g, '\n');
+const body = readFileSync('src/content/lessons/2-11-moc-thoi-gian-hr.mdx', 'utf8').replace(/\r\n?/g, '\n');
 const match = body.match(/<AnimatedFlow query=\{(`[^]*?`)\} steps=\{([^]*?)\} animation="2-8-dates"/);
-if (!match) throw new Error('Không tìm thấy AnimatedFlow 2.8');
+if (!match) throw new Error('Không tìm thấy AnimatedFlow 2.11');
 const query = runInNewContext(match[1]);
 const steps = JSON.parse(JSON.stringify(runInNewContext(`(${match[2]})`)));
 const runner = createRunner(localConfig());

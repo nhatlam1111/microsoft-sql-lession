@@ -3,7 +3,7 @@ chapter: '2-8'
 order: 3
 title: Kỳ lương đầu tiên
 difficulty: vua
-lessons: [ 2-8-ham-ngay-tham-nien ]
+lessons: [ 2-11-moc-thoi-gian-hr ]
 prompt: >-
   Kỳ lương đầu tiên của người mới kết thúc vào ngày cuối của tháng họ vào làm. Từ bảng NhanSu, lấy mã nhân viên và ngày cuối tháng đó cho mọi dòng.
 columns: [ MaNV, Cuối kỳ lương đầu ]

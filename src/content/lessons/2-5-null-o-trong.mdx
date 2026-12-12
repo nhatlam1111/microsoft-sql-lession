@@ -176,6 +176,14 @@ Gửi chị Hạnh `8` hồ sơ phòng `VH` chưa có ngày nghỉ việc. Danh 
 - **Lấy hồ sơ của một phòng đã có giá trị email.** Giữ điều kiện mã phòng rồi dùng `AND` với `Email IS NOT NULL`. Kết quả cho biết trường email có giá trị. Việc kiểm định dạng hoặc khả năng liên hệ cần kiểm tra riêng.
 - **Ghi nhãn thiếu email cho toàn bộ hồ sơ của một phòng.** Dùng `WHERE` để lọc theo mã phòng và giữ `COALESCE` ở `SELECT`. Như vậy cả hồ sơ có và thiếu email đều vào danh sách.
 
+Khi rà bản xuất, một ô nhìn trống có thể là `NULL` hoặc chuỗi rỗng. Thử ba giá trị giả lập với `IS NULL` và giá trị dự phòng cùng kiểu. Với email, dùng nhãn dạng chuỗi. Với số, dùng một số để thấy phép kiểm có giữ nguyên `0` hay không.
+
+| Giá trị thử | `IS NULL` | `COALESCE` với giá trị dự phòng |
+| --- | --- | --- |
+| Email `NULL` | Đúng | `COALESCE(NULL, N'(chưa có)')` trả `(chưa có)` |
+| Email `''` | Sai | `COALESCE('', N'(chưa có)')` trả chuỗi rỗng |
+| Số `0` | Sai | `COALESCE(0, 20)` trả `0` |
+
 **Loại một ngày nghỉ và vẫn giữ người chưa nghỉ.** Khi rà cả phòng Vận hành, chị Hạnh muốn loại hồ sơ đã nghỉ đúng ngày `30/06/2026`. `NgayNghiViec <> '20260630'` cho `UNKNOWN` ở `NV044` vì ngày nghỉ đang thiếu. Thêm `OR NgayNghiViec IS NULL` để giữ hồ sơ này. Đặt ngoặc quanh hai vế để điều kiện phòng `VH` áp dụng cho cả hai nhóm.
 
 <Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]
@@ -226,7 +234,22 @@ WHERE MaPB = 'VH'
   }
 ]} animation="2-5-exclusion-null" />
 
-Kết quả có `9` dòng. Chỉ dùng `<>` ở cột ngày nghỉ thì còn `NV041`, người nghỉ ngày `2026-08-15`. Tương tự, tránh đưa `NULL` vào danh sách loại trừ. Với `MaPB NOT IN ('KD', NULL)`, dòng `KD` bị loại và mọi mã khác cho `UNKNOWN`, nên `WHERE` không giữ dòng nào.
+Kết quả có `9` dòng. Chỉ dùng `<>` ở cột ngày nghỉ thì còn `NV041`, người nghỉ ngày `2026-08-15`. Thứ tự dòng có thể khác hình vì câu chưa có `ORDER BY`.
+
+<Result columns={["Mã nhân viên", "Họ tên", "Ngày nghỉ việc"]} rows={[
+  ["NV008", "Phan Văn Lợi", null],
+  ["NV015", "Dương Văn Nam", null],
+  ["NV019", "Châu Văn Phúc", null],
+  ["NV024", "Võ Thị Thanh", null],
+  ["NV027", "Đinh Công Hậu", null],
+  ["NV031", "Ông Văn Tú", null],
+  ["NV037", "Giang Văn Bình", null],
+  ["NV041", "Hà Văn Quý", "2026-08-15"],
+  ["NV044", "Lã Thị Oanh", null],
+]} />
+
+Khi dùng danh sách loại trừ, tránh đưa `NULL` vào danh sách. Với `MaPB NOT IN ('KD', NULL)`, dòng `KD` bị loại và mọi mã khác cho `UNKNOWN`, nên `WHERE` không giữ dòng nào.
+
 Cách đếm và tính tổng khi có `NULL` học ở bài 3.1. Cách kiểm chuỗi rỗng và chất lượng dữ liệu học ở bài 3.19.
 
 ## Hay nhầm ở đâu

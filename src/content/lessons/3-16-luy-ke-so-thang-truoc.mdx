@@ -7,7 +7,7 @@ area: A5
 kind: full
 minutes: 35
 prerequisites:
-  - "2.8"
+  - "2.10"
   - "3.12"
   - "3.14"
   - "3.15"
@@ -32,7 +32,7 @@ Lấy các dòng `DonNghiPhep` có `TuNgay` từ `01/08/2026` đến hết `31/1
 
 Trong Excel, đặt tổng ngày tháng vào cột `B`, từ dòng `2`. Công thức `=SUM($B$2:B2)` cộng từ ô đầu cố định đến dòng hiện tại. Khi bạn kéo xuống dòng `3`, công thức thành `=SUM($B$2:B3)`. Với ba tổng `14.0`, `20.0`, `11.0`, lũy kế lần lượt là `14.0`, `34.0`, `45.0`.
 
-Trong SQL, dùng **`EOMONTH(TuNgay)`** đã học ở 2.8 để mọi ngày cùng tháng có chung một khóa: ngày cuối tháng. `GROUP BY EOMONTH(TuNgay)` tạo một dòng mỗi tháng, `SUM(SoNgay)` là tổng trên dòng đó. Cột `Thang` mang ngày cuối tháng chỉ để đại diện tháng, không nói rằng các đơn đều bắt đầu hôm ấy. Câu đầu kiểm tra bảng đầu vào cho cửa sổ.
+Trong SQL, dùng **`EOMONTH(TuNgay)`** đã học ở 2.10 để mọi ngày cùng tháng có chung một khóa: ngày cuối tháng. `GROUP BY EOMONTH(TuNgay)` tạo một dòng mỗi tháng, `SUM(SoNgay)` là tổng trên dòng đó. Cột `Thang` mang ngày cuối tháng chỉ để đại diện tháng, không nói rằng các đơn đều bắt đầu hôm ấy. Câu đầu kiểm tra bảng đầu vào cho cửa sổ.
 
 <Sql code={`WITH TongTheoThang AS (
 \tSELECT EOMONTH(TuNgay) AS [Thang], SUM(SoNgay) AS [TongNgay]

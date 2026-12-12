@@ -1,4 +1,5 @@
 import { conditionalCountMerge, currentLessonSlug, lessonMoves, renumberedLessons, windowLessonMoves } from './lesson-moves.mjs';
+import { hrmRoutes } from './hrm-moves.mjs';
 
 /** Bookmarks continue to point to the same lesson or exercise after renumbering. */
 export function lessonRedirectRoutes(base) {
@@ -11,7 +12,7 @@ export function lessonRedirectRoutes(base) {
       from, conditionalCountMerge.to, conditionalCountMerge.exerciseCount, conditionalCountMerge.firstExercise,
     ]),
   ];
-  return Object.fromEntries(moves.flatMap(([from, previous, count, firstExercise = 1]) => {
+  const routes = Object.fromEntries(moves.flatMap(([from, previous, count, firstExercise = 1]) => {
     const to = currentLessonSlug(previous);
     if (!to) return [];
     return [
@@ -22,4 +23,5 @@ export function lessonRedirectRoutes(base) {
       ]),
     ];
   }));
+  return { ...routes, ...hrmRoutes(base) };
 }

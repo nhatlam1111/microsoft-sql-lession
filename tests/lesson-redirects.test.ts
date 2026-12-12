@@ -50,3 +50,20 @@ it('requires refresh, canonical and a fallback link to the same redirect destina
   expect(findLessonRedirectProblems(html.replace('rel="canonical"','rel="other"'),target)).not.toEqual([]);
   expect(findLessonRedirectProblems(html.replace('<a href=', '<span data-href='),target)).not.toEqual([]);
 });
+
+it('includes redirects for the former date and CASE lessons alongside existing redirects', () => {
+  const base = '/microsoft-sql-lession';
+  const redirects = lessonRedirectRoutes(base);
+  for (const [from, to] of [
+    ['2-8-ham-ngay-tham-nien', '2-11-moc-thoi-gian-hr'],
+    ['2-9-case-when-ham-if', '2-12-case-when-ham-if'],
+  ]) {
+    expect(redirects[`/bai/${from}/`]).toBe(`${base}/bai/${to}/`);
+    for (const n of [1, 2, 3]) {
+      expect(redirects[`/bai/${from}/bai-tap/${n}/`]).toBe(`${base}/bai/${to}/bai-tap/${n}/`);
+    }
+  }
+  for (const slug of ['2-8-chuyen-kieu-du-lieu', '2-9-tinh-toan-ty-le', '2-10-ham-ngay']) {
+    expect(redirects[`/bai/${slug}/`]).toBeUndefined();
+  }
+});

@@ -3,7 +3,7 @@ chapter: '2-8'
 order: 1
 title: Ngày hết thử việc
 difficulty: de
-lessons: [ 2-8-ham-ngay-tham-nien ]
+lessons: [ 2-11-moc-thoi-gian-hr ]
 prompt: >-
   Ngày hết thử việc được ghi là ngày sau ngày bắt đầu đúng hai tháng, ví dụ bắt đầu 10/03/2026 thì ghi 10/05/2026. Từ bảng ThuViec, lấy mã nhân viên và ngày hết thử việc cho mọi dòng.
 columns: [ MaNV, Ngày hết thử việc ]

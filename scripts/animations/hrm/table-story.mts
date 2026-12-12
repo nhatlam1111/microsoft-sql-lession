@@ -85,7 +85,7 @@ export function orderBeats(step: FlowStep, input: TableState, index: number, not
   assert.deepEqual(ordered.columns, input.columns);
   const rows = ordered.rows.filter((_, row) => input.keys.includes(ordered.keys[row]));
   assert.equal(rows.length, input.keys.length);
-  const target = tableState({ ...ordered, rows });
+  const target = { ...ordered, rows, keys: ordered.keys.filter(key => input.keys.includes(key)) };
   const options = { columns: keys, still: still(index, 'order', alt), holdMs: 2800 };
   return sortChanges(step.focus, input, target, note, options);
 }

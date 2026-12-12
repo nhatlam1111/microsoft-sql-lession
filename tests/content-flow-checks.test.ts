@@ -10,8 +10,8 @@ it.each([
   ['2-4-sap-xep-va-top', [45, 45], ['TrangThai']],
   ['2-5-null-o-trong', [10, 45, 8], ['MaPB', 'NgayNghiViec']],
   ['2-7-ham-chuoi-tieng-viet', [10, 10], ['MaPB']],
-  ['2-8-ham-ngay-tham-nien', [20, 13, 3], ['NgayKetThuc', 'NgayKetThuc']],
-  ['2-9-case-when-ham-if', [45, 48, 45], ['TrangThai', 'NgayVaoLam']],
+  ['2-11-moc-thoi-gian-hr', [20, 13, 3], ['NgayKetThuc', 'NgayKetThuc']],
+  ['2-12-case-when-ham-if', [45, 48, 45], ['TrangThai', 'NgayVaoLam']],
   ['3-1-count-sum-avg', [14, 15, 16, 9], ['TrangThai', 'TuNgay', 'TuNgay']],
   ['3-2-group-by-pivottable', [45, 45], ['TrangThai']],
   ['3-3-having-loc-sau-khi-gop', [45, 45], ['TrangThai']],
@@ -31,7 +31,7 @@ it.each([
 it.each([
   ['2-1-chon-cot-dat-ten-cot', 'HoTen'], ['2-2-where-loc-nhu-autofilter', 'HoTen'], ['2-3-and-or-in-between-like', 'HoTen'],
   ['2-4-sap-xep-va-top', 'HoTen'], ['2-5-null-o-trong', 'HoTen'], ['2-6-distinct-bo-dong-trung', 'MaPB'], ['2-7-ham-chuoi-tieng-viet', 'HoTen'],
-  ['2-8-ham-ngay-tham-nien', 'NgayKetThuc', 'HopDong'], ['2-9-case-when-ham-if', 'NgayVaoLam'],
+  ['2-11-moc-thoi-gian-hr', 'NgayKetThuc', 'HopDong'], ['2-12-case-when-ham-if', 'NgayVaoLam'],
   ['3-1-count-sum-avg', 'SoNgay', 'DonNghiPhep'],
   ['3-2-group-by-pivottable', 'MaPB'],
   ['3-3-having-loc-sau-khi-gop', 'MaPB'],
@@ -48,12 +48,12 @@ it.each([
 });
 
 it('2.8 shows a NULL end date as UNKNOWN, not as a false comparison', () => {
-  const where = lessonBlocks('2-8-ham-ngay-tham-nien').steps.find(s => s.clause === 'WHERE')!;
+  const where = lessonBlocks('2-11-moc-thoi-gian-hr').steps.find(s => s.clause === 'WHERE')!;
   expect(where.checks?.rows).toContainEqual(['HD2015-001', null, null]);
 });
 
 it('2.9 shows one record stopping at each CASE branch and one reaching ELSE', () => {
-  const select = lessonBlocks('2-9-case-when-ham-if').steps.find(s => s.clause === 'SELECT')!;
+  const select = lessonBlocks('2-12-case-when-ham-if').steps.find(s => s.clause === 'SELECT')!;
   expect(select.checks?.rows).toEqual([['NV003', true, null], ['NV025', false, true], ['NV045', false, false]]);
   expect(select.checks?.labels).toEqual(['Từ 3 năm trở lên', 'Từ 1 đến dưới 3 năm', 'Dưới 1 năm']);
   expect(select.checks?.totals).toEqual([33, 8, 4]);

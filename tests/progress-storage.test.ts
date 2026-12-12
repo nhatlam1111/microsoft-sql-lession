@@ -39,3 +39,26 @@ it('round-trips through serializeProgress', () => {
   const st = mem(); st.setItem(STORAGE_KEY, serializeProgress(demoState(5)));
   expect(loadProgress(st, ALL_NUMS).state).toEqual(demoState(5));
 });
+
+it('opens v5 progress when v6 is absent, then prefers the saved v6 copy', () => {
+  const st = mem();
+  const v5Key = 'sqlserver-course:progress:v5';
+  const old = JSON.stringify({
+    version: 5,
+    lessons: { '2.8': { status: 'seen', flagged: true, seenAt: 10 } },
+    lastLessonNum: '2.8',
+  });
+  st.setItem('sqlserver-course:progress:v4', '{"version":4,"lessons":{}}');
+  st.setItem(v5Key, old);
+  const migrated = loadProgress(st, ALL_NUMS);
+  expect(migrated).toMatchObject({
+    problem: null,
+    state: { version: 6, lessons: { '2.11': { status: 'seen', flagged: true, seenAt: 10 } }, lastLessonNum: '2.11' },
+  });
+  expect(saveProgress(st, migrated.state)).toBe(true);
+  expect(STORAGE_KEY).toBe('sqlserver-course:progress:v6');
+  expect(st.getItem(STORAGE_KEY)).toBe(serializeProgress(migrated.state));
+  expect(st.getItem(v5Key)).toBe(old);
+  st.setItem(v5Key, '{"version":5,"lessons":{}}');
+  expect(loadProgress(st, ALL_NUMS)).toEqual(migrated);
+});
