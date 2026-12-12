@@ -1,0 +1,632 @@
+[
+  {
+    "id": "2-1-select",
+    "slug": "2-1-chon-cot-dat-ten-cot",
+    "fingerprint": "829f3e46a1af3f12db262db07545ef3e29e95475d0efcef1c9ae7b0a01bc1da2",
+    "files": {
+      "aliases.png": "2a935f266e75dea3279e0c2838b6ef868ad562861a5e0930a58cf9e946a9ebca",
+      "animation.gif": "c532b1149bcbd8b6277f19dce3f27b238e246dba4b737e314cb00c7ef3dd54ac",
+      "from.png": "a61f424143cbb7e1916f8b18d473e80276d194e1c612d20302db009554980ac7",
+      "manifest.json": "a97d0496dd025815f44189249b0e02256c8affcdc3bd0e30a73d9df1d8c97131",
+      "poster.png": "a61f424143cbb7e1916f8b18d473e80276d194e1c612d20302db009554980ac7",
+      "select.png": "216305470df568de650d2043d1d1a272b43019a422bd56c00e34b2fc4039af75"
+    }
+  },
+  {
+    "id": "2-2-where",
+    "slug": "2-2-where-loc-nhu-autofilter",
+    "fingerprint": "cf1621e058bbba2c5cc330f0d242e5f9338d7daf11265a929f8b81b8f2282362",
+    "files": {
+      "animation.gif": "3cbb591fe87d4eda9162a1644f20e8e76501f1ae378b3f9fca219af398a71335",
+      "from.png": "e466d0175b71c329a51105582fbca1502f7804b312b1a179633fcc39c4de6cb7",
+      "manifest.json": "33fa57059fee914525783df11a540c61968f71a23146eb44c0f3c37def0bee57",
+      "poster.png": "e466d0175b71c329a51105582fbca1502f7804b312b1a179633fcc39c4de6cb7",
+      "select.png": "d122b996e9a2a1e92adf08c11ca364e64aabeca449adf20ecb1e3deb4a3f8e7f",
+      "where.png": "fab8a879d763a58d3bc3907182db4ab0722eec83abe8777c23d18ef9ad4a0f8f"
+    }
+  },
+  {
+    "id": "2-3-conditions",
+    "slug": "2-3-and-or-in-between-like",
+    "fingerprint": "cdae408c1eed0811f60808c804b415895fd5c1675fc36b96b840f037ff72ba8c",
+    "files": {
+      "animation.gif": "9c48429fbe0a2a351d253704d695f6fe4a54dcd1aba325ec888c835bac700804",
+      "from.png": "db2f55bd6d2d392991833c80a2c2919a92f99cd0bbb20a940010b8bcef7f7661",
+      "manifest.json": "eb22f132de5a45440729f699aa27c23448f226bc204ff2bd480e2380ff0742c2",
+      "poster.png": "db2f55bd6d2d392991833c80a2c2919a92f99cd0bbb20a940010b8bcef7f7661",
+      "select.png": "ef17fba77038e48250406746b00d511ba7c96c8c34cafe5aef5375a4691231d9",
+      "where.png": "ab7f8d4b8e24dd88c04863c73a34c72b70c1039479269bb2ff3fb22cba33dc69"
+    }
+  },
+  {
+    "id": "2-3-exclusion",
+    "slug": "2-3-and-or-in-between-like",
+    "fingerprint": "5eb42bfd7cec9ca00e9da75c2d9695c9663c92ad7c8ef398ae8605072b4937cf",
+    "files": {
+      "animation.gif": "1edd528216fb24e5fb8531f54df9c8496b5922377969bff4bab3c8434b1a9c33",
+      "from.png": "9782a1793c4374aa615b74d1eb5b6986cd75de9563c326abf4f4785a40fed4e8",
+      "manifest.json": "0ae01a3b1c77474b2c9ce1d5054e30606f55b29d5e55a304a26895feeae1f657",
+      "poster.png": "9782a1793c4374aa615b74d1eb5b6986cd75de9563c326abf4f4785a40fed4e8",
+      "select.png": "96eea8a8757270f5b0d4233af4694cf18ebf23ab189c8eac412d08dac5e45341",
+      "where.png": "d01e1371e005b7e7392f9ba6f3af8597c37647737112105299854a69ef7da1d3"
+    }
+  },
+  {
+    "id": "2-4-order-top",
+    "slug": "2-4-sap-xep-va-top",
+    "fingerprint": "59366b934a596570460c154b3f1d91c79861453b27102d7ae87523db7dd656fa",
+    "files": {
+      "animation.gif": "596af106de9e1a1afee8bcc916fe5d3c9ce69b7a18e0324ae60fdd579912db23",
+      "from.png": "e90da18e75955113e721d8e4ac8e53eb6b37935d0db2cd2d46d0e810fdd05d95",
+      "manifest.json": "b4f18773a6323dcd5074ee29ac90eb8794e944323e1adbf262b0a4bd6a4fe3a9",
+      "order.png": "c9448a1f2a7b3591eeea2f1d1a6a947f7c953acb1d6518a6c48e59d4d10f123c",
+      "poster.png": "e90da18e75955113e721d8e4ac8e53eb6b37935d0db2cd2d46d0e810fdd05d95",
+      "select.png": "1d206601ecc7f3dba20f9264290c71b81a8c3e4c2206c2873e68cccb744ff02e",
+      "top.png": "2d7f72c904fb27797931791ffac79aaf6327288f14cc3914865ec01e3751cb4f",
+      "where.png": "88e8cb9cd145f72143820eb7aeedbc36c52b18d75eb91866805ed24b701b9f6d"
+    }
+  },
+  {
+    "id": "2-4-top-with-ties",
+    "slug": "2-4-sap-xep-va-top",
+    "fingerprint": "e4309b797a82193640a96e6a528c8f6df5c6312fe5b6845960189b6927346e5b",
+    "files": {
+      "animation.gif": "5926d6b1178c4fe7a3b3a91ace3678d6d178726c24ad91114eb7e490e08477f6",
+      "from.png": "a991f67e613a9e5377de8f9de6093ac33aa58e42e3a3474a86c2639336be8344",
+      "manifest.json": "714c614e897a5c98f8171e74ea23f1bac6ce848eec6ed8f8c7ebdc036d736c6c",
+      "order.png": "41ffa4564664c87e8bc947a302817b6304ed318727561241f391b5906b649ad8",
+      "poster.png": "a991f67e613a9e5377de8f9de6093ac33aa58e42e3a3474a86c2639336be8344",
+      "select.png": "ad763368f02b059a1b115507be9d6b73e5cf9aeb696165a653bde7cfbb0a1809",
+      "top.png": "b5a89b810ac2b76abdfb2c56bcf82071c0afe34bd5d5eaa0bd6315f50ba9e574",
+      "where.png": "27cd452d400c81aee09a42352318e4f0320db01a18b664cfa51d0977d970f47f"
+    }
+  },
+  {
+    "id": "2-5-null",
+    "slug": "2-5-null-o-trong",
+    "fingerprint": "15d07b483e387cb697dcd7a80cb3272a0429f0d555b8ebdd1d4533b22d66950c",
+    "files": {
+      "animation.gif": "2bdd151cc1cb69d849efd656335841b85e5635015f59f641c46aaeba466648a1",
+      "from.png": "2b145010f4419b107f85a5a0b49fba583f1f2b016071573dd323eb9662b95506",
+      "manifest.json": "3a41db072c8cf660da6617fd22593fa5e0d5af13d16881e65b0c07740ad2cff5",
+      "order.png": "71c45a9bf4164beba2215949835b512824424ac3e50d91b04a94ed50585404cd",
+      "poster.png": "2b145010f4419b107f85a5a0b49fba583f1f2b016071573dd323eb9662b95506",
+      "select.png": "a8370acbae699e6415bcee1df6557342c3fa4763d9508dfd04f87714d5ba8d03",
+      "where.png": "bab61babace30e4228849d932ba54298dd81cf44612426967d469ea5c01bd057"
+    }
+  },
+  {
+    "id": "2-5-exclusion-null",
+    "slug": "2-5-null-o-trong",
+    "fingerprint": "a72ae4e4f9fcb7d4f3632ab015fd0c35e9832d475281f4e2dfb20b7b8d45245c",
+    "files": {
+      "animation.gif": "b2df10560f5b17b9d2f8e8ec4dd4cf75ecff4619599aeaf237263ce29eb8c1b6",
+      "from.png": "25f64182a53bb7eac1dda992a1cd59a39e1dcab3ee0c654f31f35aa53df2cc92",
+      "manifest.json": "6db2b650fe9119301f5aed853b471a93b09a903554e23a2d49d20c6c0e1b1ed9",
+      "poster.png": "25f64182a53bb7eac1dda992a1cd59a39e1dcab3ee0c654f31f35aa53df2cc92",
+      "select.png": "fab401f7f0a9cf1fc342ae4e7ed33abc5cccee4f71d75b88a1ba00f2ee212df5",
+      "where.png": "a047f70529968187d496581bf9b2ca46499a1d64d7ff1522947b121af0900dbb"
+    }
+  },
+  {
+    "id": "2-6-distinct",
+    "slug": "2-6-distinct-bo-dong-trung",
+    "fingerprint": "c68e10cc0d9c9dca513f0b79ca6747a05c1c080308674b7a979fb57c40071640",
+    "files": {
+      "animation.gif": "3f064c28e80a17dd3f15d9a37399502ddecb355d8056530360849f87d1377965",
+      "distinct.png": "12df939750833c8d7b8c9a45fdac369c7ef20b4d92c03967ed1e0b560baea4cf",
+      "from.png": "30ae28105fb29a422fd631447f568df1184fb50a07e4f21d6b31f7b111b02f6e",
+      "manifest.json": "cef87e5a28c2af06e35732e164dc7ce566139daf193392f4102e2c218b8fdcec",
+      "order.png": "272979d66543db2dc73f235874779495989ad5e7914275120c1d2dcbaccd24e2",
+      "poster.png": "30ae28105fb29a422fd631447f568df1184fb50a07e4f21d6b31f7b111b02f6e",
+      "select.png": "3954b4998bf8f7cd4f67fe094da1e2293e6ce5364a5f1c49c1dea41498b85705"
+    }
+  },
+  {
+    "id": "2-7-strings",
+    "slug": "2-7-ham-chuoi-tieng-viet",
+    "fingerprint": "2912b38c85b8823363fdec32ce389e91a9c0f7903c83cf6658a26ade56e17d1f",
+    "files": {
+      "animation.gif": "d553f0a5fea57af1cb07a9d8fda9a0c1faadd4b912e1e80d9165e9e2f43f4c7d",
+      "from.png": "8ba8b3de76c26658ab9ba84861046deaa0cf442a313a41fafed537319e7322ab",
+      "manifest.json": "f4f4c982a9ee07d9e14a6c356c1b982f6a949809b002f76cde1237929e292c15",
+      "order.png": "2e103f82af943fc4cc40dd2e97d67527ce3d0babaa79184c997dcb5e4e367d7c",
+      "poster.png": "8ba8b3de76c26658ab9ba84861046deaa0cf442a313a41fafed537319e7322ab",
+      "select.png": "d28ee3e0da2e431dab64afd67a59d00b21e30873f4a9485df35a3e6f68cdcff8",
+      "where.png": "027ae324dc6b81610cb7e2b2d7dae2184fd11b4255620fa0af7157338d48354f"
+    }
+  },
+  {
+    "id": "2-8-dates",
+    "slug": "2-8-ham-ngay-tham-nien",
+    "fingerprint": "78fb34ba476edf3aa944fbb13368da020db06b55c8c7ff7f82f4916ededf7a3f",
+    "files": {
+      "animation.gif": "abf66b693e967fb471865ffd4e76d4bbabe733955ac99503032c252401460916",
+      "from.png": "7dc968c61a026c08d6ed93191d60445e9cf9893fa090075a2a9d57fa73228da2",
+      "manifest.json": "747bbbf0aa6933211149ef674ba2cf0531ea85594267e926ec5bb9882cc89168",
+      "order.png": "5ea9429fc39faee2e1c870cbcb1b87ea113809a447638ee556f84ba32f47cae8",
+      "poster.png": "7dc968c61a026c08d6ed93191d60445e9cf9893fa090075a2a9d57fa73228da2",
+      "select.png": "498b5aa1b71f617de4becf3f6ff9e89357e5dbed2b27d1d5878cfa03aac838d7",
+      "where.png": "40265005c28724ede839f229dae9d1f6a99bb20ff8b002bce9890eab69f68f74"
+    }
+  },
+  {
+    "id": "2-9-case",
+    "slug": "2-9-case-when-ham-if",
+    "fingerprint": "bad7539656495d2d56399543c22c47f46ba591e2f6a6d5826d7e1c860244abb6",
+    "files": {
+      "animation.gif": "6a52f2ead5466931b2b48693f10c69882d3617139a1db629693f1081eeea2017",
+      "from.png": "0b1fb2d06e30df64ade446143bc2526973edd8166aa212259a29baa374125c0d",
+      "manifest.json": "6b965bc06796185d8acf698d9e441d509ca653f2a9d5961d4bdc383e5256836a",
+      "order.png": "28260852c48edc9a9bf83549d28e79f78e5f7a3a2c43520adfdc54b85c2ea1b9",
+      "poster.png": "0b1fb2d06e30df64ade446143bc2526973edd8166aa212259a29baa374125c0d",
+      "select.png": "469405d0824eca9dba124cffe912a6413cd0555d8bcf53db1e67f40578818792",
+      "where.png": "b5bc4273f11926ff7499db9333206511d49d44b7a94aef2019b1dc90b08d5b07"
+    }
+  },
+  {
+    "id": "3-1-aggregate",
+    "slug": "3-1-count-sum-avg",
+    "fingerprint": "5799d66cedec71ae70e76d8fe09368387b0251f928c37e14e0904086eb016791",
+    "files": {
+      "animation.gif": "368e923146ccc8ad944405942cf329abd38d4d67c204c4faf1510e1ed86cd7e3",
+      "manifest.json": "98260d189ce8874b7a0dfc1f45b91bff84cdab283b151a32f85391a7aeae8eea",
+      "poster.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
+      "step-1.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
+      "step-2.png": "23a86da8d1efd37674d52b81e2c8e36e195b40296bed7ad0bda205f5bb9eea01",
+      "step-3-1.png": "4eb995eb0f717908eb4271f5f127e3bf6a3048fb2bdf37022b33ca8ee9e9eb61",
+      "step-3-2.png": "8b040dd8f2fbb4c7f644605cf8fde0011b7392bb1ac56a54d9a2e32ca3085bbe",
+      "step-3.png": "d2dd1afa1dccdda2e0905906f36222d997c24927810a8836235a63d46479c47e"
+    }
+  },
+  {
+    "id": "3-10-scalar-subquery",
+    "slug": "3-10-subquery-trong-select",
+    "fingerprint": "4a86edf8cca416b4eed7239de91a438117e32ac27d5919e6eae82b5eea6f3aab",
+    "files": {
+      "animation.gif": "99dbe6f96c99a89671b530658f851f53b83acf87a54708f7533ceda5d2bc324a",
+      "manifest.json": "7319c847eef3aa30040e41d5b639c225e831cafe8376e313ae60bfe2747e9d08",
+      "poster.png": "6b2fb706b3d908cb950356ddd16115d3085214c48dad4721797a54821017695f",
+      "step-1.png": "6b2fb706b3d908cb950356ddd16115d3085214c48dad4721797a54821017695f",
+      "step-2-1.png": "0e864a760db2f9749e0c689d4936b9eae03a9fa56efc1a83ba76328ecaab52f1",
+      "step-2-2.png": "0b49c41f4853c389e56b25735a7f6797451053f67f2d2f25504eb1882eaa67bd",
+      "step-2-3.png": "2fce438549b028f312d571dbb021a97bdc3e68d78c8031ad82616d763b149eea",
+      "step-2.png": "4fcbb7b24b1c06fbc40f15d8d4377246d5fe5a9fbd7330a71a6751be3d716e42",
+      "step-3.png": "0339581850e1c93c62e872945045a91f889cbd9572d8519e10f3236dfc86454a"
+    }
+  },
+  {
+    "id": "3-11-derived-table",
+    "slug": "3-11-subquery-trong-from",
+    "fingerprint": "9dcbb9babe643cbd28913d2d3adaaf350a7143bbb3b73924bfef1b31d22317a4",
+    "files": {
+      "animation.gif": "4333910d76b6aefbea23016260167fb6295316d35b38640c554e4959c7a99f8a",
+      "manifest.json": "f09d1276dbb82cd9ce0269db41ac532329af5e068fbdf59a0e767223fc4dfd44",
+      "poster.png": "f4f163effcd90396725eeef3d6a498ae4d76591af395eac29f68f6199f11b042",
+      "step-1-1.png": "9a6bbe32bbec689b10edb02e669288425ad90ab6be9a745e90894010589ea57a",
+      "step-1.png": "cc4612850fa414fbd433ad1ca62b8ddb0e8744db4096602f03f642c1dad5d53c",
+      "step-2.png": "a9045008246f2d014e2da193b430bf5d5554b5723937b69250cc1bf85a64e890",
+      "step-3.png": "0a325c64c4a7a10d1e22efed2ed24ba72e3fba1fff7093c3a5834849aad8f83c",
+      "step-4.png": "4614a21ee082460482e70d262655c431f14327ddc1c4f8a0d95cb13a0faa3ebd"
+    }
+  },
+  {
+    "id": "3-12-cte",
+    "slug": "3-12-cte-tung-buoc",
+    "fingerprint": "eaaff8a6b1cfca86f2f69881991dc162ec14f369581ced3eb4a7d0e48be662fb",
+    "files": {
+      "animation.gif": "39e5dd266e0f138d3490be9194f6ed96cb55a200c50b543d30fd78609a7de4c3",
+      "manifest.json": "86f2f2a0691235fe28995035c79b967f5fbaf371e916c94a7c90a62fe71fce44",
+      "poster.png": "6b0815c04922b2686e61a5528a286509436a27cabb27a6a5477feb32b1557d5f",
+      "step-1.png": "6b0815c04922b2686e61a5528a286509436a27cabb27a6a5477feb32b1557d5f",
+      "step-2-1.png": "f63518ad59e32dd49c7258845792f2d170002449cdfd322cacb2ba6c5ea9549d",
+      "step-2.png": "9ba306bab51f428f613f6c3872c7bf74138aaa5a37b91163e4a45d3b4a4d8235",
+      "step-3.png": "2508121a51fe9411272595a31417cc61198066511cbd53f31d2ac370ae6caaf5",
+      "step-4.png": "9b4b5f340f548198a96cc5ba5b88fb51a58952c4c8efd4ad7b783c8f8f023805",
+      "step-5.png": "bcc987cca306b1e21bb6169d7b84ab793fba2f74e54ed2a978a308cd327638b9",
+      "step-6.png": "d24d89ee544fb3964f477140e9fb49bfa5c567a6118ee2c0a27311b393821660"
+    }
+  },
+  {
+    "id": "3-13-row-number",
+    "slug": "3-13-xep-hang-row-number-rank",
+    "fingerprint": "fbe7936a5725e082fd85a9f8bc0258c9cbde01296b3a69d7bc8795cc9be16961",
+    "files": {
+      "animation.gif": "d6a034bbd2a2c6f3a8e335dbaacd053594ac88c2baea7cbafbc286ccf4cf11ef",
+      "manifest.json": "c8225b012e5640f8dd493cc553ce488bd536b846d2cf9f75d95b32c9185cf196",
+      "poster.png": "a4c06ef85b1014f86a76c651ce8829f4fa39bb45bd7f5b899f7d74ec237025b8",
+      "step-1-1.png": "68f6b48f55cc17a0218e35b1717025bfe61ac19cf0a091403f98200f1b428b71",
+      "step-1.png": "320eab7b51a606c42080f603176ef07ba24dfececfa9edaa95626a1074a40445",
+      "step-2.png": "30a2189531b18c4416ee3cf6d7bee055dca1b6a45cedd6c46c7a6a98c64e7ef0",
+      "step-3.png": "d13cac608a86408b86102bdc457b93dcf7771338472feb26ebba7ba78dfdd7c2",
+      "step-4.png": "51a41f163267873973821f8dde98795c81b6b3e4b395d66a6a0dd9861a6be923"
+    }
+  },
+  {
+    "id": "3-13-nv021-rank",
+    "slug": "3-13-xep-hang-row-number-rank",
+    "fingerprint": "77c525a271811c390efc90079f2a3f9c4ca169de175c5493b72e20390e72863b",
+    "files": {
+      "animation.gif": "594b4fa7fc11295fb1d364b2ddf421e5fedc2dbac62e10e58e1422baa427a632",
+      "manifest.json": "1aa2d58d6bac7e30542e6382c32927a4543f7908a40debff1add46358b399ce4",
+      "poster.png": "6d09aa18f00d63c43fb88232b49c69372ed6448061086871bb623967299bda28",
+      "step-1.png": "6620015ea18ea81b0cc7f0763e09c68d3e97eb5a53fd86be7a04aa6b233c13fd",
+      "step-2.png": "adebd84f9bed526e7205cccbb19994b2431b098e8896b667c45ba9c245aaa36e",
+      "step-3.png": "219b07772c4e6c08c97ed7ecda93a86a6992f28b74aadbd12f14797a5ddf3716"
+    }
+  },
+  {
+    "id": "3-13-ranking-ties",
+    "slug": "3-13-xep-hang-row-number-rank",
+    "fingerprint": "c2cffb4f83281eeb4c0f1275048ed7e2422b33c399bd36d4bcd92f5c5307dfdb",
+    "files": {
+      "animation.gif": "3972f07e3878252041a2acd44a685ecbdd43d6cfa8443afe83b55b6dabc000cb",
+      "manifest.json": "cf27e35736849221efb71dbd7dc4a14bcc8cf2da750e12e93e1283a12bec2e9f",
+      "poster.png": "cba79b369928a1faacc4c1382da41c39078a6c5ff01ff94cdaab7dfdba79b2ff",
+      "step-1.png": "cba79b369928a1faacc4c1382da41c39078a6c5ff01ff94cdaab7dfdba79b2ff",
+      "step-2-1.png": "b1dc45762b2a874d0e2c78b37c015fb9acd6e236fb9bf8a65435007c422ca977",
+      "step-2-2.png": "ac14e760a3893ee4c3a7a9051a242759100746e7800a65c313e7d0ff0b40d53b",
+      "step-2-3.png": "fa599afd0a9d46f1cae9880fe973e8d031cb619e87acaa6b1ab1d8a2e8eef22d",
+      "step-2.png": "cdd2e1f0e6fa2fe4e3314e542081a0cdca27acb1c772e653a2e32f9fac14c189",
+      "step-3.png": "317918a30a6d17292dbbec6e7018585c758299054f91f73c22de0b68a9487bbc"
+    }
+  },
+  {
+    "id": "3-14-window-offsets",
+    "slug": "3-14-truy-xuat-dong",
+    "fingerprint": "9d4c4f5fddbedc86189800c05af33a67adfc3a6040834fcb7d3caf684dd656e2",
+    "files": {
+      "animation.gif": "19f0509af8f5605a0b7801cc7910484d8acf6475ed9e058f4d149b137e92ecd3",
+      "manifest.json": "aee581df6162495f3e54e4aaec7a5265cc91c6b45c7653d01aff9df702357a57",
+      "poster.png": "8015ea301de30986b2b5dd80fe39a5fc25e87cd073b06455d5ac84d59318849f",
+      "step-1.png": "8015ea301de30986b2b5dd80fe39a5fc25e87cd073b06455d5ac84d59318849f",
+      "step-2.png": "c183ca495f4f2ce53a23ce1f0b651e5ec0ad303616444528131c1ba80d6e1639",
+      "step-3-1.png": "7cada1613c13a12cf9c9a460a3aa2732214bd4467b10963b38cf233a18d603d2",
+      "step-3-2.png": "93bba6e066ab328f4de17043643f41d2bcff5fd2e8b1e463915cbf88e25e797e",
+      "step-3-3.png": "468303c851c311d5b21c883324d77ef834f6582d60ec136f3fdae1ffff402731",
+      "step-3-4.png": "1250903e0f7927a0f974761d82d51157c61bf4ab7bd65b47e79cdba8babbc62d",
+      "step-3.png": "e5356dc5d160f3a0e83994537c538732b61b64b14f1d32b374ac0c6a3bf20df0",
+      "step-4.png": "2b795d5f5d8792ea33d819acfebb67c918f592d8a6e5a894b6687af545d0ee62"
+    }
+  },
+  {
+    "id": "3-14-filter-after-lead",
+    "slug": "3-14-truy-xuat-dong",
+    "fingerprint": "aa2ce1bd1e5f88f0e72cdb65fe530beacefca23b305596957d6d9f26ce5d86a7",
+    "files": {
+      "animation.gif": "fe968877e4fa39026e8044109ccd6d81914fce98378bc13d9654ab745b788d01",
+      "manifest.json": "e9c2e631bd06be01a3c1ab40aea9d1ad2d3f159380c2ca0de32f14ed80a2fe96",
+      "poster.png": "e1c1612f3b84ba4480ccf7dec02eabaa5a8b19032ea03f91e43cd849e8ad62e1",
+      "step-1.png": "9a2ffc72359e6b104ec1438365f1cff172f4cc757ee4959d6d50a9f4bd1d86c0",
+      "step-2.png": "e163ec029f79c6c7e50b3bc06af4633f239f59577a6caaf458fdd603087fbba4",
+      "step-3.png": "50e716a37377654f8542498cf69f155717c34cacdbf0461f0e30abe74f9d815f"
+    }
+  },
+  {
+    "id": "3-15-window-aggregate",
+    "slug": "3-15-tong-hop-voi-over",
+    "fingerprint": "a75fe3b65fe9c2f722c6676eeeaa4d3fc53c5cba6c04ccba126d01483b152463",
+    "files": {
+      "animation.gif": "cfc2111df585bf39ae7b7451b23fc5498c336f4e892da4b254a6f9ec0d74199c",
+      "manifest.json": "dfa748c2d64853e081263d59803a11edf3fd2e5dad4233cb0fe5d19b4f941dec",
+      "poster.png": "1b99f28380275f6dee1ecb97875ae22e579165dadb125dac0de307403a18cb3c",
+      "step-1.png": "1b99f28380275f6dee1ecb97875ae22e579165dadb125dac0de307403a18cb3c",
+      "step-2-1.png": "d855f0fbeac795f9404c4c13437d18c27614ee9268449a495936451a0c11c5ee",
+      "step-2.png": "3fbad9aee0fe6f9d9a191d3eaffadd99379f2362cb0fe6868a823ef639b26f00",
+      "step-3.png": "dbdb70ddb0237cefd2436a26e1a060bc56c568ba9c22bf7630fba587faea9443",
+      "step-4-1.png": "cdca404f0e245b256337a75139772e655d6079f89b115d8f7471fc87c13521d5",
+      "step-4-2.png": "b918891ddb21edddc9a4b1a16ff601650fa2dce9b3f7447c885a75221163c0b5",
+      "step-4-3.png": "4f405c933a112841d0ef499ff4ce60d24031579bbc071f90606234768cc6eb02",
+      "step-4-4.png": "9b9d7c879b1fc4d2c606d1f63455406b38aa8a3eb39337aeda16f89429434964",
+      "step-4.png": "1aaf009304e0e4f0dbc485b293b7b91e35bf6646744f3ffb420850e6c6c4efb0",
+      "step-5.png": "cfd2d7fb49b26beffbe813bdbee698e644be28de493ae1f046af739bb8a568b6"
+    }
+  },
+  {
+    "id": "3-16-monthly-input",
+    "slug": "3-16-luy-ke-so-thang-truoc",
+    "fingerprint": "d7b851caf58a04649b1ca13e0f53b4a3d1c78e3e516e195c35ec840e80d19b70",
+    "files": {
+      "animation.gif": "d171dcbf1a78c599eb19737bf7e31a890314ea26f844fc5fd252a5c69c69e845",
+      "manifest.json": "34be7667c16f2a99c3f6cd7403ed56edfef232cfb30d23b709db3c93f826f071",
+      "poster.png": "9ecb419da2c8c112bf283e410dde8465f1e82b74ea00ae455890e51cad231f40",
+      "step-1.png": "6a9b79eb7e120befd0ba272e241359c2ed046cc34c259b8aa37bc9b770e43288",
+      "step-2.png": "6400c8929a8529b90fe36f096376bf2610070a584b20fc9060d430eca8afe12e",
+      "step-3-1.png": "f261ad0d151c57bb87427825e29f825acd84000eb5f8edbc79039e5fa56cef7a",
+      "step-3.png": "a27eb1a589e0548586eb24f1c5b8c9659d38d8acffc3d212dec4521e8352f64c",
+      "step-4.png": "fae4955de86ef1fea24330db6cbc19275b0c88275439801b1ba0c65235090173",
+      "step-5.png": "013fe7a92a2eb053002257f965d5c8a5d5744b652399f481257e82d42649c887"
+    }
+  },
+  {
+    "id": "3-16-running-total",
+    "slug": "3-16-luy-ke-so-thang-truoc",
+    "fingerprint": "eb5d7f9a91839528f2d37d0dda271512c4a62469a52b5e195fca75d8be06edf4",
+    "files": {
+      "animation.gif": "a658b28463a62b60336fe1b71c50f2584d6cc05c9f6bce0c1a5b49efa9551b16",
+      "manifest.json": "94feadd35829ea3ac3889dd122440fba4639df429aa7fbb8957b6c315519b23e",
+      "poster.png": "1a5c9e3747adc3be8296d641893ddbbd57ca2591e72abb343616fa47c21452e3",
+      "step-1.png": "1a5c9e3747adc3be8296d641893ddbbd57ca2591e72abb343616fa47c21452e3",
+      "step-2-1.png": "24453c06a585ebcd7270d2879dc6752d69bc0123db2b8bd46724e0fba6080370",
+      "step-2-2.png": "157fa3a26bd88859d5e0e114578c09dd82142f31db39aa45ecaf7d8c4efb4b72",
+      "step-2-3.png": "a166d6504da3be947fb3e7d8265ab166c559cbed17277a80ead378fad572bc40",
+      "step-2-4.png": "f37ae432691d47a5bf0b3fce7b4ab3311d6f22d52c288569941b30f64c310336",
+      "step-2-5.png": "c928df4051d556404f736033a35b1c4daab89220a19a0dee65df7944a7a7bc8d",
+      "step-2-6.png": "53ff16e617cef35ebe74c95999be7a31299bbf4457fe512bb20f43d5025d0b05",
+      "step-2.png": "4b2fb62f8c61b4bc9b90189f22e23c8b9813f059436231f75cde9d8ba6f5f295",
+      "step-3.png": "722059f5039d1c5182343adba51b2a372536520dcc4fcfd6576cf682380ad108",
+      "step-4-1.png": "9357e1fed7b8fa9dbffe015bbc80c2d69f019466c734d0bbd63e403f34b40a00",
+      "step-4.png": "6ad458ca14f9b3830d356568c4e63f039a7a4bc81f88664c4a93f92967188f9b",
+      "step-5.png": "4279379dc48325bbdb4fadb9b16c3320217288d00a48f6be9cbca4677fbaa7d4"
+    }
+  },
+  {
+    "id": "3-17-window-statistics",
+    "slug": "3-17-thong-ke-cua-so",
+    "fingerprint": "ac54d437beb2fe33e209b61d438468493035fd4b21e6207f8e0d80b43640cdab",
+    "files": {
+      "animation.gif": "824e2034d0e5686a0a6b5791701d1511114bfe7e8f60b77034cfc41bc6b4bc23",
+      "manifest.json": "ac3f676b53e23289ce79617c30cd032adbda9f5b6fbb8c59c9c52d384bca2e19",
+      "poster.png": "a2607c2ccd0eb2b05ab7c01fa3973b39aafae599477d107c3d5f04967657f527",
+      "step-1.png": "a2607c2ccd0eb2b05ab7c01fa3973b39aafae599477d107c3d5f04967657f527",
+      "step-2.png": "693a83be18ff17f6c1ab4cba5f0af65f569a190c8e92484f89c62dea2fa94bff",
+      "step-3-1.png": "f4378b3faa29656894495b1d1a33c5e23b5efed7a66f775a861e3a4ab38e687c",
+      "step-3-2.png": "54238fb347e413fb3e8c643f02f2ca83bbe19d270e37abb5e4885e783a843f75",
+      "step-3-3.png": "3fa39b7b101d9d52ba310cddb752d3beacecf98e3c7d1b6cfdbff9687f68b9da",
+      "step-3.png": "4455a5df45983c4cfee71f4e9e035bbe456dff697d6af2f4fceb9593013ecf4c",
+      "step-4.png": "1f0123439d751791c22d9c776c8c7366d9ae2684d44a9d12bb38f1bb08670be9"
+    }
+  },
+  {
+    "id": "3-18-pivot-input",
+    "slug": "3-18-pivot-xoay-bang",
+    "fingerprint": "4c4a50cb52474b7ab0d2fb845e4d9ea0c8371c56ba6ea35cf44e1fb94da68476",
+    "files": {
+      "animation.gif": "8172b5d438d055576798e5c5d6710bef7a7d2db3c71c2ce97b81408000575533",
+      "manifest.json": "e9a26736df11e731e98ebc26232aa8e3a63804663dac146d6175c8053234f41b",
+      "poster.png": "c9a5e13f69cb4e60d4a651a36ac6f7c1df4773f99b6be51bfca7651a8e43d1d8",
+      "step-1-1.png": "58d001f0200256b70c3270e3fa77157459549dfe4ad669fb3d5330a96cdef442",
+      "step-1.png": "04287ff77031ef0f1c888d86da0bb3e2e6a4c74be2dd5e19cc19aee7a97f6be4",
+      "step-2.png": "8ead3fdfe3bb68ec66e585d93e2a88aef45a75423dc2eeebc7f64b7012257292",
+      "step-3.png": "e736b002531a7fe82443ab6ad371e78abe8eba6ca5f89647f44af172984fdee6",
+      "step-4.png": "094f309118856cf18d409c20ccdc82d30e7ba1175ce96a56ec81e2be0571bbf7"
+    }
+  },
+  {
+    "id": "3-18-pivot-case",
+    "slug": "3-18-pivot-xoay-bang",
+    "fingerprint": "3614b5904a27932fed3e06129e2f9ac85cb65a18e53054e49e5bdf95df9d537e",
+    "files": {
+      "animation.gif": "f53c39c65164f6ea265885ba2a3bc7f3e347add752421488db57267ee9acb559",
+      "manifest.json": "96f60724606a9f53e255e8ecc0a5fa54a5530075cdcb8dd6c217836ed85d9192",
+      "poster.png": "9586fc2673513aed8452bdb93ae360fd2ad00a317441e9f0ec09e83e3fd138bb",
+      "step-1.png": "e811263a835f256a2b5821dd0796b3d529270b28bcca59f175971327db5fcd32",
+      "step-2.png": "9486d9c52da6e135de74625d77ded096221b8c7a3e7580dd054a43a6e9f004cb",
+      "step-3.png": "38d227a0d3228d10b54731e91e132eac34a20017a3031c4155156681ebbdd39f",
+      "step-4-1.png": "106208719c3367f9ab396443e111a74857d0c8a39c09ac5d1cfd900ce246cfb0",
+      "step-4-2.png": "4662f02cb8c54cadad0cf49a3134c75beb613eef2cbe718167c27a71f27a84fa",
+      "step-4-3.png": "d6dd711e3dde0365dce71c7c51cd84f5ee103e4672892c196bdc86836fe239b8",
+      "step-4-4.png": "1459c080dfe84b4989ef4bb5d1fe7e5c690b63e5eaa86a53bbd5bf030583a750",
+      "step-4.png": "bc50e7fbdb9d4dbe74a5fd893a7b808686226dafa47794d7769fa4e2a52f202a",
+      "step-5.png": "93d68ff650a44f1e9d7a0f92153cea9bdabb04baae61de0ee9b87e3dac9c30c7"
+    }
+  },
+  {
+    "id": "3-18-pivot-sum",
+    "slug": "3-18-pivot-xoay-bang",
+    "fingerprint": "e55ea494c5a1ff60c9b677aae5c1c4d7233de814f740edc481b1dba8a7cd127a",
+    "files": {
+      "animation.gif": "728cc85c9f23626f682c0bbbefa7b169a80c935ceaa90a84856111060b525e75",
+      "manifest.json": "79098dc28787a8f1d22564cd1b40388dc1f3e6ea95737a5a25317eeb1af5c08b",
+      "poster.png": "4ae4153707b2eedf3eba07a4e522517c69076a5b30686f465fcb8525e63877f3",
+      "step-1.png": "252af3866943b8212105d83dec6764b9860597f84175907a9a92e75ea8c3fca4",
+      "step-2-1.png": "94dd30b734b6ea377ca4c8be4e31ff24569986c6f3b06d8e676fac9479820103",
+      "step-2-2.png": "e55ce13443c1ee1c5aa0160f9b9d9a50a199eceff12a00ce10047d4eba8ff686",
+      "step-2-3.png": "9ef3cb8c2a61540a32fb76314eb5a74c052b036e01827c62fbdb79da11367c62",
+      "step-2.png": "3024982cde1d2706e6fd83afda1108b42e17db1b607aa38e76492d4b2e382639",
+      "step-3.png": "93e9c89caa6b5fc16411f18eb9a4af910d6970aae9dc17362e72a6221638cca3",
+      "step-4.png": "bb843c71a244c6d7e9f3b9321c6f3b1d25c1855b326170bc79cfecf5fffe7fb9"
+    }
+  },
+  {
+    "id": "3-19-duplicate-ids",
+    "slug": "3-19-soi-chat-luong-du-lieu",
+    "fingerprint": "7cfdee4a84b9dea8d97e9afbd2006819ebd55315243219fff1af08ae1e956221",
+    "files": {
+      "animation.gif": "5f389cd1a596a62ddc905c4f8fe72ae940d445821055d0feed9e61c95f1cf621",
+      "manifest.json": "eb825391ae80444b9a55226fac13c5faebc66f78395d0f8992ee4144ceaa25f8",
+      "poster.png": "7aa9a24f2870ebba38a763f5e39de6002abc3e96b58232257921032a4b804554",
+      "step-1.png": "7aa9a24f2870ebba38a763f5e39de6002abc3e96b58232257921032a4b804554",
+      "step-2-1.png": "d85f579fe4fe2354685c66967d60ebf828022952fd7c47ecab58b761f47d8b12",
+      "step-2-2.png": "d3deed7fdd9b406a0c965e2c75ecc6367a9a9344bad6df4343b895e186414e34",
+      "step-2.png": "157e3ca169de91550288e057934b71f97f97f1f1f6da47341b2709486ee7e3bc",
+      "step-3.png": "bc8081b30d934a767cb7c5587523e061a3ac34af9344ceb99a14219bc58b4fff",
+      "step-4.png": "8e7592aebbf9716a819a7b41432b9b7d5d1a35525406b820b1f85747c1bedcfa",
+      "step-5.png": "d3b72a205b65fbdfe1f11ecc5f4334100142f093f9a3f7a559cbdbf67c6a8613"
+    }
+  },
+  {
+    "id": "3-19-missing-email",
+    "slug": "3-19-soi-chat-luong-du-lieu",
+    "fingerprint": "758ffe44f5d343af37ce7f1d58847e3e15eaeb822e5e3a8e3a05aec7ff66f32f",
+    "files": {
+      "animation.gif": "049cd99329d6564ef9c9a6b913b54d147262c07e1b67688a0bc38367f76d206c",
+      "manifest.json": "ec6c9e6146517cddd753a02b2b2b474035ec687a50686e2e2678fb56c3f4146a",
+      "poster.png": "e6c0a1bb8bdef364671a6f26937826f00fef7f34c6f161b3738c6ed93a6c903d",
+      "step-1.png": "e6c0a1bb8bdef364671a6f26937826f00fef7f34c6f161b3738c6ed93a6c903d",
+      "step-2-1.png": "045867af541f1fff0817d7da2a62e8f6b201e2b65fd907fb5ee689acd6e8462e",
+      "step-2-2.png": "087f77485c1c16726a7ec6a84306eeff06c5e993dee8c1ccda4814916ab29c9c",
+      "step-2.png": "945732d4f58347b798bea4ecce23c54190dcf7ecdf3d7f632742a671190e5285",
+      "step-3.png": "beac1bbb16c73c0ea99acf2fa43ea6acfd465a953cc753ec930075f9bdf56325",
+      "step-4.png": "4852d86ce45d0e098a5f49aaf0065cf81058b37c737293bd26cb66bbd1bb4755"
+    }
+  },
+  {
+    "id": "3-19-date-order",
+    "slug": "3-19-soi-chat-luong-du-lieu",
+    "fingerprint": "c36723b7fb1412fc4bb74abfe1c792d7998b9dbe130c933beb926c9a609178e1",
+    "files": {
+      "animation.gif": "8717a7ef03c0231662dc43ecfafd8be476bd77118be870068ee66beb96406db4",
+      "manifest.json": "ac2d6890b4c6e07dadad3e764b49e29b9296d6ff91df5dec7ce9287abeabb54e",
+      "poster.png": "f6f7c59498c82d6d21d0cbb99ef995c81829f85d7d3f46c2557fdf868b8779e8",
+      "step-1.png": "f6f7c59498c82d6d21d0cbb99ef995c81829f85d7d3f46c2557fdf868b8779e8",
+      "step-2.png": "519418818c94d4154e9d71dd145074228dd17ea4dc685a601e5c3be1f72cf1a5",
+      "step-3.png": "a198ba7e027ce0fb507975b0b83d1fb36c9ca8b636e5ed399909e1f1c8b2e7c6",
+      "step-4.png": "590bf0fc435f9b48c82701e078ed30dd7c4c10c7b7a920e5464d9143cf087dd0"
+    }
+  },
+  {
+    "id": "3-2-group-by",
+    "slug": "3-2-group-by-pivottable",
+    "fingerprint": "6f3699dd732377de08d795581470ce06dfc5f0c730ac738f5c092ca2690db5c3",
+    "files": {
+      "animation.gif": "3046d0b9e0e8bc2dfafe912843631731fb5bfad73a9c7a00bc4ed5c2b6505c91",
+      "manifest.json": "e9626b180b5cb09b7ef160138faea478e7dc5241b1f774e5ce6ed7aea7abb30b",
+      "poster.png": "95966b90f4ef2196380b4f56357a9658a562de2e11e8c4f0fa08163816676849",
+      "step-1.png": "95966b90f4ef2196380b4f56357a9658a562de2e11e8c4f0fa08163816676849",
+      "step-2.png": "31e0f230a26806f6e95b3ce94569853f5e4fbe7d51029d0a174875f307fde89d",
+      "step-3.png": "f1a187e31290435720f3c4a4cafdfeb9d8d9407ab86ad14f7312c73298644a2b",
+      "step-4-1.png": "44d3bf4098d70b60accda580eb595249256f1a058cfb1747f3fdaa5be6df13a4",
+      "step-4-2.png": "2db2271bb3deccb79036531690550f0a4e54697659a7c58b4680b4ec0c87ea3d",
+      "step-4-3.png": "8503dce0563756593a8245d88bceee95ee9ce7939d7c5217f5df0e18114a2fdf",
+      "step-4.png": "bdc3d72c945ac213cc5c671b444481f3cdb2025b02fdc07f1227f6ad6bf2bb9d",
+      "step-5.png": "a25d7b16e0033142851154d93897dbfe4133c549a8a3cafd130211c05f08f366"
+    }
+  },
+  {
+    "id": "3-3-having",
+    "slug": "3-3-having-loc-sau-khi-gop",
+    "fingerprint": "11ff2ba3ae79bb88b4cc622bf4a3fe7521c79e7dfc82754ea761ea92a2487d25",
+    "files": {
+      "animation.gif": "9f8522ae028b6cf719215a269206614b3093c22b4d888f7427a53187d762328b",
+      "manifest.json": "0b72ba7f477a6a87a77f67ffe3581dd9364820ab127c40ccbb1f6f48c4bda6e8",
+      "poster.png": "4fab15646e3d4b014a08b787be600f954aa043f374165318f03fa639ed26141d",
+      "step-1.png": "b8f42301faca510045d100c93ff7034a2a7a947f315eda254011c593cf15707a",
+      "step-2.png": "504bca23cb916e9e5deb066d9a35d8113ef4c37193c9c91b25771ee0336ff941",
+      "step-3-1.png": "94b643deda17b4cfeeb57dc514b75ead700bd546865feb8b5504359d24be782a",
+      "step-3-2.png": "59670c6e198254bbdf216d05539931d9bbaf9b053f0740373a50581ce3b0a710",
+      "step-3-3.png": "5dd78b7b9dc9bac63521b57f17315c72bc653c603aa8a3308720c8031cd46949",
+      "step-3.png": "8b91346b1eb37cacff50ef9aad635b56a4f284eb2d29b667e39854aa2929f731",
+      "step-4.png": "f4578412b206f8ca2563f42f4ff77f1fce806069f62e65d3dec472c3f4426172",
+      "step-5.png": "69b4477398eb5212c6678683fb9e65fd9314ed420c7abf252468ebb8262333de",
+      "step-6.png": "89e86a785981b6c63963554c156de4058532155b174b55aa51a8687ee84045d1"
+    }
+  },
+  {
+    "id": "3-4-inner-join",
+    "slug": "3-4-inner-join-vlookup",
+    "fingerprint": "83a85645df114d8136e8931124452ae52a7b164bea0e109b95a189e3f4f58653",
+    "files": {
+      "animation.gif": "5b4acd44d9f3cf4c0f986b289fe421ba37c1a33787e766526e2d0d622d3f0635",
+      "manifest.json": "b32deff95136a91014b00781b3553cb23f48c84c7d21b738b2d59ee9786f40aa",
+      "poster.png": "c252a5762e29a5ff1c89a273172ef8e7304227e8f11de2db854c115411b558d4",
+      "step-1.png": "c252a5762e29a5ff1c89a273172ef8e7304227e8f11de2db854c115411b558d4",
+      "step-2-1.png": "2cc96b4a58f7407874bd00b559ae0c08b86569c8b2912bd201eb8e74e4bd2743",
+      "step-2-2.png": "e7a46ebc3de0a1e4eca6ad7443c1606831bb2890420ec3981f0671e9c1d5a139",
+      "step-2.png": "d34a8ba0257e966c3d46a347533d818f27cb662d68ab47307946b377161ba818",
+      "step-3.png": "cf1562086df8d133548bded9a6c37873e61cd51e7060404e5469d741e954844d",
+      "step-4.png": "0f28aaabac82cbfe2d42086b51a1e8ff908c0ebdaa70d23588153fcbc9ad1423"
+    }
+  },
+  {
+    "id": "3-5-left-join",
+    "slug": "3-5-left-join",
+    "fingerprint": "96c74ac10b15720eaed2fcc4221bd9d772ac6b45ceedfce92779e25bd70f26d7",
+    "files": {
+      "animation.gif": "05ed4d14e2ed89208075c86550dd7bcad66f45479a5e5616c2c4776cf44d172e",
+      "manifest.json": "ca86114da0fb29eef6c58fdb3d3b8e619f34e43b8bfd6677f49cdebe13ae2396",
+      "poster.png": "22b2185fec0d4a37906f4fbf7adbe5b5176e5cbad52e5f3f3e6a2917f12e4aa8",
+      "step-1.png": "22b2185fec0d4a37906f4fbf7adbe5b5176e5cbad52e5f3f3e6a2917f12e4aa8",
+      "step-2-1.png": "507e0ccbd95a07cc4bb761fd57e0cf1c42360be2fb3c1ff3285aea58ebdb8b6b",
+      "step-2-2.png": "f0f991a08ca239cfb6805ad159baf960d5fcf8e4140acf3c118b5c15b45dc961",
+      "step-2-3.png": "5fd23f14485d01268fd14dc44c4397db8fc43b801bf867bb609d1c60b7a5a176",
+      "step-2-4.png": "333096125f31c5ac5ee9050131de6efe41af58695412200331db301014529d31",
+      "step-2.png": "b2cde0b4d6097c9e861a0e9c8257ab88886584b3e092584eb0ce05680219f651",
+      "step-3.png": "f1364bcc56bef35c3271cb62be9f6452077c14586ef6f73ddbd3747c7cf9e58c",
+      "step-4.png": "903daaf188c3528a5b1bfdea6d1c005feb2b3feb2dd26037ca1092e1ae6104ec",
+      "step-5.png": "1a42f6a7b66a8791ea4cf502184eb6c8c4b264d2dddaf3415cdc92a9d79c61d4"
+    }
+  },
+  {
+    "id": "3-6-multi-join",
+    "slug": "3-6-ket-nhieu-bang",
+    "fingerprint": "07cf5ccf187681aa65d5a29c9c42182438bedb34f07bf568cd5a3f888c83b1b7",
+    "files": {
+      "animation.gif": "a174f2dce0cf20585364ac3f8fc4c2229d248fca5daf079b946a660ec2094bad",
+      "manifest.json": "ea68847db3ff32416e1446de992260b77cc9707147aad0056db710ca12dfb335",
+      "poster.png": "0bdaef262c990092c68f9b672ca57d645d5abbf9e56aba39c3f98e756d04508e",
+      "step-1.png": "0bdaef262c990092c68f9b672ca57d645d5abbf9e56aba39c3f98e756d04508e",
+      "step-2-1.png": "694a964fa0c10d888976d7b5bc0da3ba96fb13d85139423d1b0bd15e3e4be94f",
+      "step-2.png": "0557d61840d129b1c02f6fbc23f2ae13d2c4b97022002ade254c036d6f200c61",
+      "step-3-1.png": "1d8ba072f8c3cb092425a98e807b25025fd9f562df58d359f31931e1b6c4e9f1",
+      "step-3.png": "476612ef49969058db44ce0a5eedebf0f03109a676bffafd6126a03bcbb81b62",
+      "step-4.png": "627e08dc818f8bb9b2f904cf88737944a294f182653182616e28fc4f1e685f74",
+      "step-5.png": "21768b1251e0c383180a09c615ae3705e20ae101099fead4474d7061a41d2eb7"
+    }
+  },
+  {
+    "id": "3-7-self-join",
+    "slug": "3-7-self-join-quan-ly",
+    "fingerprint": "72188ccf61d6eb91a5b49d48a3c22b853a95f423ada507d4d4c1c8ee113082c7",
+    "files": {
+      "animation.gif": "cc8d41af7c04c65cad0b5586d8d6e5f24e1f2b846f92c6bfd433c473cbcc75f2",
+      "manifest.json": "879d426d114fcaf64c9045ee26a5e94a1a6880d7ebe87ba4cb6cf35d54a7e32d",
+      "poster.png": "397320747cf30fa31008791c78a56704b36fe3eb4deb9947505950c7ce2bfb9d",
+      "step-1.png": "397320747cf30fa31008791c78a56704b36fe3eb4deb9947505950c7ce2bfb9d",
+      "step-2-1.png": "12a84eaa989a5a1c9d702e6b4b5ecdc07990851d6231f5e2bbc4be7eb4609960",
+      "step-2-2.png": "1162a5d595547c355a0bdf6752800624f8d23769bb0d667f63b44ff4b06dbbfa",
+      "step-2-3.png": "013ced766d09b265990963f4a72b3b294dbff6f400b18226e75eedc970d6e57e",
+      "step-2-4.png": "7b8765d40982d7ebdb7d50b7faa908c088a6f199a1f830f162f15197057943e6",
+      "step-2.png": "c768aed14777bc7ac31d0092fc99b4ac887bb3e9e93b166729b857e4f55ec15d",
+      "step-3-1.png": "0a7f91fb9c41e8af41b5c80249c71be016aad270d6b650a67146b870fc929b31",
+      "step-3.png": "6a49037bfc09599a4464cb16583a4623ac4664eb457654798cd5a51cdf4da278",
+      "step-4.png": "a9e69bf60e47118ad94ad9d3a64e55c8b4427a7aa382e3d3e8411f26d3aff165"
+    }
+  },
+  {
+    "id": "3-8-union",
+    "slug": "3-8-union-gop-danh-sach",
+    "fingerprint": "60806a1978fe26e41b6a8c0e023953d65c9f8862fddea85f885e1f1534435a7b",
+    "files": {
+      "animation.gif": "37541c05e0c350211ccf81d51836696d1642648218339a6e66603bc8a9a951c9",
+      "manifest.json": "4033b3814a0c36f86c331cd847eef3fda42183fb2070deb898ff560043f78be7",
+      "poster.png": "41367df1629745a31afb5fb3d4260f97a9a1cea25baf532ad75d71cc3f9a83fc",
+      "step-1.png": "41367df1629745a31afb5fb3d4260f97a9a1cea25baf532ad75d71cc3f9a83fc",
+      "step-2.png": "c18058b415b1cbcbf5765dd32648e8ae901ba59f6249e42c9e2fc673e2f2fe0e",
+      "step-3-1.png": "8fb33895bae9f88d3ed80208e381730d39556687e622e90dfa5e51680ad8f487",
+      "step-3-2.png": "928eb2a5654373b7cdf5f71c6972f5f5b3058a3d8feb4de5257bcc2c295e46e2",
+      "step-3.png": "b2e2ac8429a7afd79617875bf8b3cf9fc80f2941a5f9a114c71bb74b73b5b656",
+      "step-4.png": "3dc5efbe82823533c1942e8daf11ab2087755ef9376b4c32e3eaaa0a8673e034"
+    }
+  },
+  {
+    "id": "3-8-union-all",
+    "slug": "3-8-union-gop-danh-sach",
+    "fingerprint": "14bb55274e5dfea67b388a82fcc8f963aec24a998e99305aec685c820853f5e4",
+    "files": {
+      "animation.gif": "b558edb743a0621990e0c6840c66c5e2578e665a7ffc77a91da24de42aa6f2ea",
+      "manifest.json": "0efae43dfb1522cc07f6175b351f407bf6180e00ff1c7e3295d70878067dc951",
+      "poster.png": "4093d9ea7ad518d482515f7672c4e0d33c75706aac2685143973194ea77bf6ee",
+      "step-1.png": "4093d9ea7ad518d482515f7672c4e0d33c75706aac2685143973194ea77bf6ee",
+      "step-2.png": "15119263d09ac96832631a4900692fc2e43f4f42b0f70cfc767dd99ae37222db",
+      "step-3.png": "e9f8055ff1ffa1e751d580fa11201993017889ba52e1859603f7f0e0e7f68b23",
+      "step-4.png": "bfd2d2106ffaeb8abe0d85d680af97ce8358171d11a3b2098c82431f8c1c2293"
+    }
+  },
+  {
+    "id": "3-9-subquery-in",
+    "slug": "3-9-subquery",
+    "fingerprint": "ad733515f49652d00d61f4a489d48b69efcbb265120d37859a869761316ce2a6",
+    "files": {
+      "animation.gif": "1404d7211e76901bac6b5fa274a4f7c996089d81cb873418b06ee0583e3f3736",
+      "manifest.json": "0ef044029d3a6cabed490289bf779b941eb318d735b5e44b4ef0b1e8d0b3dbc6",
+      "poster.png": "13290ba66185cbcebb3433ef2ee9e230c006deafabfd0d93521796e1a19a0c61",
+      "step-1.png": "13290ba66185cbcebb3433ef2ee9e230c006deafabfd0d93521796e1a19a0c61",
+      "step-2-1.png": "bf77fe73e3eeaf1d5faeb71557d32c1a755ccca75d80bf1a7fafdc0852231299",
+      "step-2-2.png": "e03e9b02dd32d057500de30c3f22b997369b77daf9986438192a5c7475b29063",
+      "step-2.png": "7d3b4dabb645c600d9c407abf0f4daae8c6cb2740c3b9e408aa256fd583b1001",
+      "step-3.png": "f878f3d90211de4678b2c85998c5fd8866fd7f4f9f6afd6cfbbb20f5eac9cab7",
+      "step-4.png": "c630fdfe75d47309ca079dcc57468746abc70a0ecbe30756b0fa0cc56d05315d"
+    }
+  }
+]
