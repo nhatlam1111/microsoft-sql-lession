@@ -1,0 +1,117 @@
+---
+num: "3.21"
+title: UAT báo cáo phòng ban tại ngày chốt
+shortTitle: UAT báo cáo phòng ban
+level: 3
+area: A6
+kind: full
+minutes: 25
+prerequisites:
+  - "3.6"
+  - "3.11"
+  - "3.16"
+  - "3.18"
+  - "3.20"
+goal: tái hiện sai lệch, sửa nguồn phòng lịch sử và bàn giao bằng chứng
+excel: Đối chiếu các dòng theo mã và mốc đã chốt
+summary: tái hiện sai lệch, sửa nguồn phòng lịch sử và bàn giao bằng chứng.
+---
+
+## Tình huống
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="10:15" initial="H">
+Hai bản báo cáo đều có ba người nhưng số của Kinh doanh và Kế toán khác nhau. Em đối chiếu ngày chốt 31/08, tìm mã lệch và gửi bước tái hiện để đội phát triển sửa.
+</Chat>
+
+UAT là kiểm thử nghiệm thu của người dùng. Chị Hạnh dùng kết quả thử để xác nhận báo cáo có đáp ứng yêu cầu nghiệp vụ. Dùng đúng lịch sử công tác giả lập từ bài 3.16 cho NV001, NV002 và NV003. Giả định test đã xác nhận mỗi mã trong nhóm khớp đúng một giai đoạn tại ba mốc.
+
+<Key>So đúng phòng theo ngày chốt và theo từng mã, rồi mới đối chiếu tổng.</Key>
+
+## Đọc truy vấn hiện tại rồi thử ngày chuyển phòng
+
+### Cấu trúc mới trong bài
+
+Truy vấn bên dưới lấy phòng từ NhanVien. Đây là phòng hiện lưu của từng người. DISTINCT thu các dòng bị lặp về một mã và phòng, nên số người nhìn vẫn đúng. Kiểm cột đang được SELECT và hỏi cột ấy mô tả ngày nào.
+
+Sau khi tìm nguyên nhân, hãy chọn MaPB từ QuaTrinh và đặt điều kiện hiệu lực cho giai đoạn. Với nhóm test, giữ các hồ sơ đã vào làm và chưa nghỉ ngày chốt như bài 3.18. Đếm khớp như 3.16 trước khi dùng mẫu này cho tập dữ liệu khác.
+
+| Ngày chốt | Phòng đúng của NV001 | Số KD đúng | Số KT đúng |
+| --- | --- | --- | --- |
+| 31/08/2026 | KD | 3 | 0 |
+| 01/09/2026 | KT | 2 | 1 |
+| 02/09/2026 | KT | 2 | 1 |
+
+NV002 và NV003 giữ KD ở cả ba mốc. Mốc trước điều chuyển phơi ra sai lệch khi query dùng phòng hiện tại. Hai mốc sau giúp thử ngày bắt đầu có được tính hay không.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`WITH QuaTrinh AS (
+\tSELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+),
+\tMucLuong AS (
+\tSELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+)
+SELECT DISTINCT n.MaNV,n.MaPB
+FROM NhanVien AS n INNER JOIN QuaTrinh AS q ON n.MaNV=q.MaNV
+WHERE n.NgayVaoLam <= '20260831' AND (n.NgayNghiViec IS NULL OR n.NgayNghiViec > '20260831')
+ORDER BY n.MaNV;`} />
+
+Ở ngày 31/08, truy vấn hiện tại lấy KT cho NV001. Theo đoạn lịch sử giả lập, phòng cần trả là KD. Tổng số vẫn là ba người.
+
+<Result db="Dữ liệu minh họa" columns={["MaNV","MaPB"]} rows={[["NV001","KT"],["NV002","KD"],["NV003","KD"]]} total={3} />
+
+Để thử bản sửa, giữ phần `WITH` trên và thay câu phía sau bằng đoạn dưới. Mốc thử là 30/08, một ngày trước mốc được giao.
+
+<Sql copy={false} title="Đoạn thay sau WITH cho ca thử 30/08" code={`SELECT q.MaNV, q.MaPB
+FROM QuaTrinh AS q INNER JOIN NhanVien AS n ON n.MaNV = q.MaNV
+WHERE n.NgayVaoLam <= '20260830'
+\tAND (n.NgayNghiViec IS NULL OR n.NgayNghiViec > '20260830')
+\tAND q.TuNgay <= '20260830'
+\tAND (q.DenNgay IS NULL OR (q.DenNgay >= '20260830' AND q.DenNgay >= q.TuNgay))
+ORDER BY q.MaNV;`} />
+
+Kết quả thử ở 30/08 là cả ba mã thuộc KD. Kiểm riêng NV001, từ phòng hiện lưu KT sang phòng KD theo lịch sử, rồi đổi mốc trong phần `WHERE` sau CTE và kiểm lại theo bảng ngày chốt. Giữ nguyên ngày trong `QuaTrinh` vì đó là lịch sử dùng chung cho các ca thử. Gửi chị Hạnh ca thử và truy vấn đã dùng để đội phát triển tái hiện.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. Nếu chỉ kiểm tổng công ty, kết quả ba người chưa chứng minh từng phòng đúng. Dùng các mốc trước, đúng và sau ngày chuyển.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Thử ngày biên.** Dùng cùng ba mã trước, đúng và sau ngày chuyển phòng để kiểm ngày bắt đầu.
+- **Ghi phiếu bàn giao.** Ghi ngày chốt, quy tắc, mã lệch, mong đợi, thực tế và câu `SELECT` tái hiện. Nêu phạm vi thử chỉ có ba mã.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[["Kiểm theo mã","Đối chiếu MaNV và MaPB tại ngày chốt"],["Bằng chứng","Ngày chốt, luật, mã, mong đợi, thực tế, SELECT và giới hạn"]]} />
+
+<details>
+<summary>Em sẽ ghi gì ở dòng NV001 trong phiếu UAT 31/08?</summary>
+
+Ngày chốt 31/08/2026, NV001 mong đợi KD, thực tế KT. Ghi điều kiện hiệu lực, đính kèm SELECT đang lấy phòng hiện tại và nêu nhóm chỉ có ba mã giả lập.
+
+</details>
+
+## Bài tập
+
+<Exercises />

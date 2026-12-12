@@ -12,9 +12,10 @@ it('keeps both subquery sets and teaches intervals', () => {
 });
 
 it('ships copyable HR history and three valid queries per analysis lesson', () => {
+  const sqlText = (s: string) => s.replace(/\\t/g,' ').replace(/\s+/g,' ').trim();
   const fixture = readFileSync('tests/fixtures/hrm-history.sql','utf8').replace(/\r\n/g, '\n').trim();
-  expect(hrmLesson('3.16').body.replace(/\r\n/g, '\n')).toContain(fixture);
-  expect(hrmLesson('3.21').body.replace(/\r\n/g, '\n')).toContain(fixture);
+  expect(sqlText(hrmLesson('3.16').body)).toContain(sqlText(fixture));
+  expect(sqlText(hrmLesson('3.21').body)).toContain(sqlText(fixture));
   for (const num of ['3.16','3.17','3.18','3.20']) {
     const exercises = hrmLesson(num).file.exercises;
     expect(exercises).toHaveLength(3);

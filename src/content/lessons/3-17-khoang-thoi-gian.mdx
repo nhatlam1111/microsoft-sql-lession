@@ -1,0 +1,408 @@
+---
+num: "3.17"
+title: Khoảng thời gian giao nhau và gián đoạn
+shortTitle: Khoảng thời gian
+level: 3
+area: A5
+kind: full
+minutes: 25
+prerequisites:
+  - "2.10"
+  - "3.7"
+  - "3.11"
+  - "3.16"
+goal: xác định hai khoảng giao nhau, liền ngày hoặc có ngày trống
+excel: Đối chiếu các dòng theo mã và mốc đã chốt
+summary: xác định hai khoảng giao nhau, liền ngày hoặc có ngày trống.
+---
+
+## Tình huống
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="10:15" initial="H">
+Em thử đối chiếu các giai đoạn hợp đồng xem hai khoảng nào trùng ngày, nối tiếp hay còn ngày trống. Tách riêng dòng nào ghi ngày kết thúc trước ngày bắt đầu.
+</Chat>
+
+Dùng các cặp giả lập H01–H10 trong tháng 9. Mỗi khoảng gồm cả hai đầu. Ngày kết thúc NULL nghĩa là còn mở. Quy tắc xác nhận chồng lấn là lỗi cần hỏi chủ nghiệp vụ vì một người có thể được phép mang hai loại hồ sơ.
+
+<Key>Cùng mã người, ghép mỗi cặp một lần rồi so hai đầu khoảng.</Key>
+
+## Ghép hai khoảng của cùng người
+
+### Cấu trúc mới trong bài
+
+Dùng self join như bài 3.7 với hai bí danh a và b. Ghép cùng MaNV, thêm a.Ma < b.Ma để tránh ghép một dòng với chính nó và để cặp đảo không lặp. Mã chỉ dùng để chọn một chiều của cặp. Mã lớn hơn có thể bắt đầu sớm hơn.
+
+Hai khoảng giao nhau khi đầu mỗi khoảng còn nằm trước hoặc đúng cuối khoảng kia. Xét từng vế với IS NULL cho cuối mở. Từ ngày 1 tới ngày 5 và từ ngày 5 tới ngày 8 cùng giữ ngày 5 nên giao nhau. Nếu chưa giao mà DATEDIFF(day, ngày kết thúc, ngày bắt đầu) bằng 1 theo một trong hai chiều, hai khoảng liền ngày. Từ ngày 1 tới ngày 5 và từ ngày 7 tới ngày 8 bỏ trống ngày 6.
+
+Lọc ngày đảo trước khi gắn nhãn cặp. Để gửi danh sách ngày đảo, lọc riêng WHERE DenNgay < TuNgay trên CTE Khoang. Dòng kết thúc NULL không thỏa điều kiện đó.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`WITH Khoang AS (
+\tSELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+\tFROM (VALUES
+\t\t('H01', 'NV001', '20260901', '20260905'),
+\t\t('H02', 'NV001', '20260905', '20260908'),
+\t\t('H03', 'NV002', '20260901', '20260905'),
+\t\t('H04', 'NV002', '20260906', '20260908'),
+\t\t('H05', 'NV003', '20260901', '20260905'),
+\t\t('H06', 'NV003', '20260907', '20260908'),
+\t\t('H07', 'NV004', '20260901', '20260905'),
+\t\t('H08', 'NV004', '20260904', NULL),
+\t\t('H09', 'NV005', '20260908', '20260907'),
+\t\t('H10', 'NV005', '20260906', '20260910')
+\t) AS d(Ma,MaNV,BatDau,KetThuc)
+)
+SELECT a.MaNV, a.Ma AS Ma1, b.Ma AS Ma2,
+\tCASE
+\t\tWHEN (a.DenNgay IS NULL OR b.TuNgay <= a.DenNgay)
+\t\tAND (b.DenNgay IS NULL OR a.TuNgay <= b.DenNgay) THEN N'Giao nhau'
+\t\tWHEN DATEDIFF(day,a.DenNgay,b.TuNgay)=1 OR DATEDIFF(day,b.DenNgay,a.TuNgay)=1 THEN N'Liền ngày'
+\t\tELSE N'Gián đoạn' END AS QuanHe
+FROM Khoang AS a INNER JOIN Khoang AS b
+\tON a.MaNV=b.MaNV AND a.Ma < b.Ma
+WHERE (a.DenNgay IS NULL OR a.DenNgay >= a.TuNgay)
+\tAND (b.DenNgay IS NULL OR b.DenNgay >= b.TuNgay)
+ORDER BY a.MaNV,a.Ma,b.Ma;`} />
+
+<AnimatedFlow query={`WITH Khoang AS (
+\tSELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+\tFROM (VALUES
+\t\t('H01', 'NV001', '20260901', '20260905'),
+\t\t('H02', 'NV001', '20260905', '20260908'),
+\t\t('H03', 'NV002', '20260901', '20260905'),
+\t\t('H04', 'NV002', '20260906', '20260908'),
+\t\t('H05', 'NV003', '20260901', '20260905'),
+\t\t('H06', 'NV003', '20260907', '20260908'),
+\t\t('H07', 'NV004', '20260901', '20260905'),
+\t\t('H08', 'NV004', '20260904', NULL),
+\t\t('H09', 'NV005', '20260908', '20260907'),
+\t\t('H10', 'NV005', '20260906', '20260910')
+\t) AS d(Ma,MaNV,BatDau,KetThuc)
+)
+SELECT a.MaNV, a.Ma AS Ma1, b.Ma AS Ma2,
+\tCASE
+\t\tWHEN (a.DenNgay IS NULL OR b.TuNgay <= a.DenNgay)
+\t\tAND (b.DenNgay IS NULL OR a.TuNgay <= b.DenNgay) THEN N'Giao nhau'
+\t\tWHEN DATEDIFF(day,a.DenNgay,b.TuNgay)=1 OR DATEDIFF(day,b.DenNgay,a.TuNgay)=1 THEN N'Liền ngày'
+\t\tELSE N'Gián đoạn' END AS QuanHe
+FROM Khoang AS a INNER JOIN Khoang AS b
+\tON a.MaNV=b.MaNV AND a.Ma < b.Ma
+WHERE (a.DenNgay IS NULL OR a.DenNgay >= a.TuNgay)
+\tAND (b.DenNgay IS NULL OR b.DenNgay >= b.TuNgay)
+ORDER BY a.MaNV,a.Ma,b.Ma;`} steps={[
+  {
+    "clause": "CTE",
+    "focus": "WITH Khoang",
+    "sql": "WITH Khoang AS (\n    SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay\n    FROM (VALUES\n        ('H01', 'NV001', '20260901', '20260905'),\n        ('H02', 'NV001', '20260905', '20260908'),\n        ('H03', 'NV002', '20260901', '20260905'),\n        ('H04', 'NV002', '20260906', '20260908'),\n        ('H05', 'NV003', '20260901', '20260905'),\n        ('H06', 'NV003', '20260907', '20260908'),\n        ('H07', 'NV004', '20260901', '20260905'),\n        ('H08', 'NV004', '20260904', NULL),\n        ('H09', 'NV005', '20260908', '20260907'),\n        ('H10', 'NV005', '20260906', '20260910')\n    ) AS d(Ma,MaNV,BatDau,KetThuc)\n)\nSELECT Ma,MaNV,TuNgay,DenNgay FROM Khoang ORDER BY Ma;",
+    "meaning": "Đọc bản trích hợp đồng giả lập, giữ ngày đảo để kiểm riêng.",
+    "columns": [
+      "Ma",
+      "MaNV",
+      "TuNgay",
+      "DenNgay"
+    ],
+    "rows": [
+      [
+        "H01",
+        "NV001",
+        "2026-09-01",
+        "2026-09-05"
+      ],
+      [
+        "H02",
+        "NV001",
+        "2026-09-05",
+        "2026-09-08"
+      ],
+      [
+        "H03",
+        "NV002",
+        "2026-09-01",
+        "2026-09-05"
+      ],
+      [
+        "H04",
+        "NV002",
+        "2026-09-06",
+        "2026-09-08"
+      ],
+      [
+        "H05",
+        "NV003",
+        "2026-09-01",
+        "2026-09-05"
+      ],
+      [
+        "H06",
+        "NV003",
+        "2026-09-07",
+        "2026-09-08"
+      ],
+      [
+        "H07",
+        "NV004",
+        "2026-09-01",
+        "2026-09-05"
+      ],
+      [
+        "H08",
+        "NV004",
+        "2026-09-04",
+        null
+      ],
+      [
+        "H09",
+        "NV005",
+        "2026-09-08",
+        "2026-09-07"
+      ],
+      [
+        "H10",
+        "NV005",
+        "2026-09-06",
+        "2026-09-10"
+      ]
+    ],
+    "total": 10,
+    "title": "Đọc bản trích hợp đồng giả lập, giữ ngày đảo để kiểm riêng.",
+    "detail": "Đủ 10 khoảng giả lập. H09 có ngày kết thúc nhỏ hơn ngày bắt đầu."
+  },
+  {
+    "clause": "INNER JOIN",
+    "focus": "ON a.MaNV=b.MaNV AND a.Ma < b.Ma",
+    "sql": "WITH Khoang AS (\n    SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay\n    FROM (VALUES\n        ('H01', 'NV001', '20260901', '20260905'),\n        ('H02', 'NV001', '20260905', '20260908'),\n        ('H03', 'NV002', '20260901', '20260905'),\n        ('H04', 'NV002', '20260906', '20260908'),\n        ('H05', 'NV003', '20260901', '20260905'),\n        ('H06', 'NV003', '20260907', '20260908'),\n        ('H07', 'NV004', '20260901', '20260905'),\n        ('H08', 'NV004', '20260904', NULL),\n        ('H09', 'NV005', '20260908', '20260907'),\n        ('H10', 'NV005', '20260906', '20260910')\n    ) AS d(Ma,MaNV,BatDau,KetThuc)\n)\nSELECT a.MaNV, a.Ma AS Ma1, b.Ma AS Ma2, a.TuNgay AS Tu1, a.DenNgay AS Den1, b.TuNgay AS Tu2, b.DenNgay AS Den2\nFROM Khoang AS a INNER JOIN Khoang AS b\n    ON a.MaNV=b.MaNV AND a.Ma < b.Ma\nORDER BY a.MaNV,a.Ma,b.Ma;",
+    "meaning": "Ghép cùng MaNV, giữ mã nhỏ trước. Cặp có ngày sai vẫn xuất hiện ở bước này.",
+    "columns": [
+      "MaNV",
+      "Ma1",
+      "Ma2",
+      "Tu1",
+      "Den1",
+      "Tu2",
+      "Den2"
+    ],
+    "rows": [
+      [
+        "NV001",
+        "H01",
+        "H02",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-05",
+        "2026-09-08"
+      ],
+      [
+        "NV002",
+        "H03",
+        "H04",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-06",
+        "2026-09-08"
+      ],
+      [
+        "NV003",
+        "H05",
+        "H06",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-07",
+        "2026-09-08"
+      ],
+      [
+        "NV004",
+        "H07",
+        "H08",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-04",
+        null
+      ],
+      [
+        "NV005",
+        "H09",
+        "H10",
+        "2026-09-08",
+        "2026-09-07",
+        "2026-09-06",
+        "2026-09-10"
+      ]
+    ],
+    "total": 5,
+    "title": "Ghép mỗi cặp cùng mã một lần.",
+    "detail": "Có năm cặp, gồm cặp H09–H10 của NV005."
+  },
+  {
+    "clause": "WHERE",
+    "focus": "WHERE (a.DenNgay IS NULL OR a.DenNgay >= a.TuNgay)",
+    "sql": "WITH Khoang AS (\n    SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay\n    FROM (VALUES\n        ('H01', 'NV001', '20260901', '20260905'),\n        ('H02', 'NV001', '20260905', '20260908'),\n        ('H03', 'NV002', '20260901', '20260905'),\n        ('H04', 'NV002', '20260906', '20260908'),\n        ('H05', 'NV003', '20260901', '20260905'),\n        ('H06', 'NV003', '20260907', '20260908'),\n        ('H07', 'NV004', '20260901', '20260905'),\n        ('H08', 'NV004', '20260904', NULL),\n        ('H09', 'NV005', '20260908', '20260907'),\n        ('H10', 'NV005', '20260906', '20260910')\n    ) AS d(Ma,MaNV,BatDau,KetThuc)\n)\nSELECT a.MaNV, a.Ma AS Ma1, b.Ma AS Ma2, a.TuNgay AS Tu1, a.DenNgay AS Den1, b.TuNgay AS Tu2, b.DenNgay AS Den2\nFROM Khoang AS a INNER JOIN Khoang AS b\n    ON a.MaNV=b.MaNV AND a.Ma < b.Ma\nWHERE (a.DenNgay IS NULL OR a.DenNgay >= a.TuNgay)\n  AND (b.DenNgay IS NULL OR b.DenNgay >= b.TuNgay)\nORDER BY a.MaNV,a.Ma,b.Ma;",
+    "meaning": "Hai đầu ngày của H09 không hợp lệ nên cặp H09–H10 bị loại.",
+    "columns": [
+      "MaNV",
+      "Ma1",
+      "Ma2",
+      "Tu1",
+      "Den1",
+      "Tu2",
+      "Den2"
+    ],
+    "rows": [
+      [
+        "NV001",
+        "H01",
+        "H02",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-05",
+        "2026-09-08"
+      ],
+      [
+        "NV002",
+        "H03",
+        "H04",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-06",
+        "2026-09-08"
+      ],
+      [
+        "NV003",
+        "H05",
+        "H06",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-07",
+        "2026-09-08"
+      ],
+      [
+        "NV004",
+        "H07",
+        "H08",
+        "2026-09-01",
+        "2026-09-05",
+        "2026-09-04",
+        null
+      ]
+    ],
+    "total": 4,
+    "title": "Bỏ cặp có ngày đảo.",
+    "detail": "Còn bốn cặp hợp lệ.",
+    "checks": {
+      "conditions": [
+        "Khoảng a hợp lệ",
+        "Khoảng b hợp lệ"
+      ],
+      "rows": [
+        [
+          "NV001",
+          true,
+          true
+        ],
+        [
+          "NV002",
+          true,
+          true
+        ],
+        [
+          "NV003",
+          true,
+          true
+        ],
+        [
+          "NV004",
+          true,
+          true
+        ],
+        [
+          "NV005",
+          false,
+          true
+        ]
+      ],
+      "totals": [
+        4,
+        5,
+        4
+      ]
+    }
+  },
+  {
+    "clause": "SELECT",
+    "focus": "THEN N'Giao nhau'",
+    "sql": "WITH Khoang AS (\n    SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay\n    FROM (VALUES\n        ('H01', 'NV001', '20260901', '20260905'),\n        ('H02', 'NV001', '20260905', '20260908'),\n        ('H03', 'NV002', '20260901', '20260905'),\n        ('H04', 'NV002', '20260906', '20260908'),\n        ('H05', 'NV003', '20260901', '20260905'),\n        ('H06', 'NV003', '20260907', '20260908'),\n        ('H07', 'NV004', '20260901', '20260905'),\n        ('H08', 'NV004', '20260904', NULL),\n        ('H09', 'NV005', '20260908', '20260907'),\n        ('H10', 'NV005', '20260906', '20260910')\n    ) AS d(Ma,MaNV,BatDau,KetThuc)\n)\nSELECT a.MaNV, a.Ma AS Ma1, b.Ma AS Ma2,\n    CASE\n      WHEN (a.DenNgay IS NULL OR b.TuNgay <= a.DenNgay)\n       AND (b.DenNgay IS NULL OR a.TuNgay <= b.DenNgay) THEN N'Giao nhau'\n      WHEN DATEDIFF(day,a.DenNgay,b.TuNgay)=1 OR DATEDIFF(day,b.DenNgay,a.TuNgay)=1 THEN N'Liền ngày'\n      ELSE N'Gián đoạn' END AS QuanHe\nFROM Khoang AS a INNER JOIN Khoang AS b\n    ON a.MaNV=b.MaNV AND a.Ma < b.Ma\nWHERE (a.DenNgay IS NULL OR a.DenNgay >= a.TuNgay)\n  AND (b.DenNgay IS NULL OR b.DenNgay >= b.TuNgay)\nORDER BY a.MaNV,a.Ma,b.Ma;",
+    "meaning": "Gắn nhãn theo thứ tự giao nhau, liền ngày, gián đoạn.",
+    "columns": [
+      "MaNV",
+      "Ma1",
+      "Ma2",
+      "QuanHe"
+    ],
+    "rows": [
+      [
+        "NV001",
+        "H01",
+        "H02",
+        "Giao nhau"
+      ],
+      [
+        "NV002",
+        "H03",
+        "H04",
+        "Liền ngày"
+      ],
+      [
+        "NV003",
+        "H05",
+        "H06",
+        "Gián đoạn"
+      ],
+      [
+        "NV004",
+        "H07",
+        "H08",
+        "Giao nhau"
+      ]
+    ],
+    "total": 4,
+    "title": "Gắn nhãn theo thứ tự giao nhau, liền ngày, gián đoạn.",
+    "detail": "Kết quả bước này có 4 dòng."
+  }
+]} animation="3-17-overlap" />
+
+NV001 có ngày 05/09 thuộc cả hai khoảng. NV002 liền ngày, NV003 hở ngày 06/09 và NV004 có một khoảng mở giao với khoảng trước. H09 bị loại khỏi cặp để rà ngày đảo.
+
+<Result db="Dữ liệu minh họa" columns={["MaNV","Ma1","Ma2","QuanHe"]} rows={[["NV001","H01","H02","Giao nhau"],["NV002","H03","H04","Liền ngày"],["NV003","H05","H06","Gián đoạn"],["NV004","H07","H08","Giao nhau"]]} total={4} />
+
+Gửi chị Hạnh hai mã khoảng và ngày giao nhau của NV001 để chị xác minh hợp đồng.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. Chỉ so đầu khoảng thứ hai với cuối khoảng thứ nhất có thể bỏ sót quan hệ khi mã và ngày không cùng thứ tự. Nhớ kiểm hai chiều.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- Đổi nguồn giả lập từ hợp đồng sang đơn nghỉ để kiểm cùng quy tắc ngày. Xác nhận với HR trước khi coi hồ sơ trùng là sai.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[["Ghép cặp","a.MaNV=b.MaNV và a.Ma < b.Ma"],["Hai khoảng","Hai đầu cùng tính, cuối NULL là mở"]]} />
+
+<details>
+<summary>Hai khoảng 01–05 và 05–08 có liền ngày không?</summary>
+
+Cả hai cùng chứa ngày 05 nên giao nhau.
+
+</details>
+
+## Bài tập
+
+<Exercises />

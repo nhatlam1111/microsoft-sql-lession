@@ -1,0 +1,54 @@
+{
+  "fingerprint": "1e4b21bccab71761270f8759c50d7bf60400cda36382c245506ea896ae101402",
+  "sources": [
+    "scripts/animations/level-three/3-16-effective.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/hrm-stages.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/hrm-stages.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 620,
+  "files": {
+    "animation.gif": "06acd7cbc397ba7443d8f482ef62712cd2002c080a2cfa73a4b0297c15b59133",
+    "poster.png": "c7830aa697cd13972822dc5361c9ec1554402910df6c8662ed20b43bfa724f07",
+    "step-1.png": "c7830aa697cd13972822dc5361c9ec1554402910df6c8662ed20b43bfa724f07",
+    "step-2.png": "d44152d2a8102b2bb1beda740092b5c558d909b84b39105d20354524ef1e2e33",
+    "step-3.png": "3c1e27f414026e79f7895f4d17c1ba76182f19eec80e51fb1fa46e274b37f795"
+  },
+  "alt": "NV001 đổi phòng, NV002 nhận lương mới. Chỉ điền giá trị khi đếm đúng một giai đoạn.",
+  "caption": "NV001 đổi phòng, NV002 nhận lương mới. Chỉ điền giá trị khi đếm đúng một giai đoạn.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. Hai dòng NV001 thuộc hai giai đoạn khác nhau."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "FROM. Tại ngày chốt, mỗi nguồn của NV001 khớp một dòng."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "SELECT. Điền phòng KT và mức lương của NV001."
+    }
+  ]
+}

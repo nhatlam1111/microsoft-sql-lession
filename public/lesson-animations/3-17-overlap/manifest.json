@@ -1,0 +1,60 @@
+{
+  "fingerprint": "69682f7a2346be3c8d1d214f44aa96bff30a2758896b4a44d9c8c42fdefb9a57",
+  "sources": [
+    "scripts/animations/level-three/3-17-overlap.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/hrm-stages.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/hrm-stages.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 700,
+  "files": {
+    "animation.gif": "aadfa39f576dbbf731cb2b9f0c8b9b5077a31d57c7b8abdeb07b8f02d20f3f00",
+    "poster.png": "a300d973f8a834bf1c141c719d7cf95f2e47a1d84f4b044533db1efe64b80321",
+    "step-1.png": "a300d973f8a834bf1c141c719d7cf95f2e47a1d84f4b044533db1efe64b80321",
+    "step-2.png": "25a3ce734a2ef62ab4d015b39d7fe4e3ecf5b5aa24e17d0d5b0e580709454772",
+    "step-3.png": "c2124dfdad579b9b66f16e6adf41c82775bcb80f34426dbc2204179df1db7c4b",
+    "step-4.png": "cda1c2fcf2971cc83e603c94015d87ef8b8e4b0a10eaf458d4e67f459afb8904"
+  },
+  "alt": "So hai khoảng của cùng người. Ngày 05/09 có mặt ở cả H01 và H02.",
+  "caption": "So hai khoảng của cùng người. Ngày 05/09 có mặt ở cả H01 và H02.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. H01 kết thúc ngày 05/09. H02 bắt đầu đúng ngày đó."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "INNER JOIN. Ghép một cặp H01 và H02 của NV001, giữ cả cặp sai ngày ở bước kết."
+    },
+    {
+      "step": 2,
+      "file": "step-3.png",
+      "alt": "WHERE. Loại cặp H09–H10 vì ngày kết thúc H09 đứng trước ngày bắt đầu."
+    },
+    {
+      "step": 3,
+      "file": "step-4.png",
+      "alt": "SELECT. Hai khoảng cùng chứa ngày 05/09 nên gắn nhãn giao nhau."
+    }
+  ]
+}

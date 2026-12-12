@@ -1,0 +1,100 @@
+lesson: 3-20-doi-soat-cong-luong
+exercises:
+  - id: hrm-3-20-1
+    title: Đếm số dòng chấm công trong kỳ
+    summary: Đếm số dòng chấm công trong kỳ.
+    prompt: Với mỗi mã có dòng ChamCong trong tháng 9/2026, đếm số ngày có chấm công. Xếp mã tăng dần.
+    columns:
+      - MaNV
+      - NgayCong
+    ordered: true
+    kind: query
+    answer: |-
+      WITH Cong AS (
+          SELECT MaNV, COUNT(*) AS NgayCong
+          FROM ChamCong WHERE Ngay >= '20260901' AND Ngay < '20261001'
+          GROUP BY MaNV
+      )
+      SELECT MaNV,NgayCong FROM Cong ORDER BY MaNV;
+  - id: hrm-3-20-2
+    title: Kiểm số ngày phép theo lịch
+    summary: Kiểm số ngày phép theo lịch.
+    prompt: |-
+      Dùng đoạn WITH Lich dưới đây. Tìm các mã có ít nhất một ngày trong lịch tháng 9/2026 thuộc đơn phép năm đã duyệt, rồi đếm số ngày của mỗi mã. Nếu một ngày xuất hiện hai lần, chỉ đếm một. Xếp MaNV tăng dần.
+
+      WITH Lich AS (
+          SELECT CAST(d.Ngay AS date) AS Ngay
+          FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)
+      )
+    columns:
+      - MaNV
+      - SoNgayPhep
+    ordered: true
+    kind: query
+    answer: |-
+      WITH Lich AS (
+          SELECT CAST(d.Ngay AS date) AS Ngay
+          FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)
+      ),
+      PhepNgay AS (
+          SELECT DISTINCT p.MaNV, l.Ngay
+          FROM DonNghiPhep AS p INNER JOIN Lich AS l ON l.Ngay BETWEEN p.TuNgay AND p.DenNgay
+          WHERE p.LoaiNghi=N'Phép năm' AND p.TrangThai=N'Đã duyệt'
+      ),
+      Phep AS (
+          SELECT p.MaNV, COUNT(*) AS SoNgayPhep,
+                 COUNT(c.Ngay) AS SoNgayTrungCong
+          FROM PhepNgay AS p LEFT JOIN ChamCong AS c ON c.MaNV=p.MaNV AND c.Ngay=p.Ngay
+          GROUP BY p.MaNV
+      )
+      SELECT MaNV,SoNgayPhep FROM Phep ORDER BY MaNV;
+  - id: hrm-3-20-3
+    title: Gửi các dòng cần xác minh
+    summary: Gửi các dòng cần xác minh.
+    prompt: Giữ mọi mã từ công, phép năm hoặc lương kỳ 2026-09. Theo cách tính đã giảng, lập công mong đợi rồi trừ khỏi ngày công trên lương. Chỉ trả mã thiếu một trong hai số công hoặc hai số khác nhau. Sắp MaNV tăng dần. Lịch dùng đúng 20 ngày đã cho trong bài.
+    columns:
+      - MaNV
+      - CongMongDoi
+      - NgayCongThucTe
+      - ChenhLech
+    ordered: true
+    kind: query
+    answer: |-
+      WITH Cong AS (
+          SELECT MaNV, COUNT(*) AS NgayCong
+          FROM ChamCong WHERE Ngay >= '20260901' AND Ngay < '20261001'
+          GROUP BY MaNV
+      ),
+      Lich AS (
+          SELECT CAST(d.Ngay AS date) AS Ngay
+          FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)
+      ),
+      PhepNgay AS (
+          SELECT DISTINCT p.MaNV, l.Ngay
+          FROM DonNghiPhep AS p INNER JOIN Lich AS l ON l.Ngay BETWEEN p.TuNgay AND p.DenNgay
+          WHERE p.LoaiNghi=N'Phép năm' AND p.TrangThai=N'Đã duyệt'
+      ),
+      Phep AS (
+          SELECT p.MaNV, COUNT(*) AS SoNgayPhep,
+                 COUNT(c.Ngay) AS SoNgayTrungCong
+          FROM PhepNgay AS p LEFT JOIN ChamCong AS c ON c.MaNV=p.MaNV AND c.Ngay=p.Ngay
+          GROUP BY p.MaNV
+      ),
+      Luong AS (SELECT MaNV,NgayCongThucTe FROM BangLuong WHERE KyLuong='2026-09'),
+      DanhSach AS (
+          SELECT MaNV FROM Cong UNION SELECT MaNV FROM Phep UNION SELECT MaNV FROM Luong
+      ),
+      SoSanh AS (
+          SELECT d.MaNV,
+                 CASE WHEN c.NgayCong IS NOT NULL AND COALESCE(p.SoNgayTrungCong,0)=0
+                      THEN c.NgayCong + COALESCE(p.SoNgayPhep,0) END AS CongMongDoi,
+                 l.NgayCongThucTe
+          FROM DanhSach AS d
+          LEFT JOIN Cong AS c ON c.MaNV=d.MaNV
+          LEFT JOIN Phep AS p ON p.MaNV=d.MaNV
+          LEFT JOIN Luong AS l ON l.MaNV=d.MaNV
+      )
+      SELECT MaNV,CongMongDoi,NgayCongThucTe,NgayCongThucTe-CongMongDoi AS ChenhLech
+      FROM SoSanh
+      WHERE CongMongDoi IS NULL OR NgayCongThucTe IS NULL OR CongMongDoi <> NgayCongThucTe
+      ORDER BY MaNV;

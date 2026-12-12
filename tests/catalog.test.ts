@@ -45,9 +45,10 @@ it('groups lessons 5.4 through 5.8 under data rescue within Administrator', () =
 });
 
 import { readCatalog } from './helpers/lessons';
-it('delivers 12 basic lessons while keeping all 19 intermediate lessons', () => {
+it('delivers 12 basic lessons while keeping 21 intermediate lessons', () => {
   const entries = readCatalog();
-  expect([2,3].map(level => entries.filter(e => e.level === level).length)).toEqual([12,19]);
+  expect([2,3].map(level => entries.filter(e => e.level === level).length)).toEqual([12,21]);
   expect(entries.find(e => e.num === '3.1')?.prerequisites).toContain('2.12');
-  for (const num of ['3.16','3.18']) expect(entries.find(e => e.num === num)?.prerequisites).toContain('2.10');
+  expect(entries.find(e => e.num === '3.15')?.prerequisites).toContain('2.10');
+  expect(entries.find(e => e.num === '3.18')?.prerequisites).toContain('2.9');
 });

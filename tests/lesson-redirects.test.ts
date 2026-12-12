@@ -14,8 +14,8 @@ it.each(['3-10-dem-co-dieu-kien', '3-12-dem-co-dieu-kien'])('redirects %s and it
 it('redirects moved exercises to the same exercise and leaves removed lessons out', () => {
   const redirects = lessonRedirectRoutes('/microsoft-sql-lession');
   expect(redirects).toMatchObject({
-    '/bai/4-2-xep-hang-row-number-rank/bai-tap/3/': '/microsoft-sql-lession/bai/3-13-xep-hang-row-number-rank/bai-tap/3/',
-    '/bai/3-14-xep-hang-row-number-rank/bai-tap/3/': '/microsoft-sql-lession/bai/3-13-xep-hang-row-number-rank/bai-tap/3/',
+    '/bai/4-2-xep-hang-row-number-rank/bai-tap/3/': '/microsoft-sql-lession/bai/3-12-xep-hang-row-number-rank/bai-tap/3/',
+    '/bai/3-14-xep-hang-row-number-rank/bai-tap/3/': '/microsoft-sql-lession/bai/3-12-xep-hang-row-number-rank/bai-tap/3/',
     '/bai/6-5-update-quen-where/bai-tap/2/': '/microsoft-sql-lession/bai/5-6-update-quen-where/bai-tap/2/',
   });
   expect(redirects).not.toHaveProperty('/bai/4-9-power-query-excel/');
@@ -25,10 +25,7 @@ it('resolves past window and quality lesson URLs directly to the new menu', () =
   const base = '/microsoft-sql-lession';
   const redirects = lessonRedirectRoutes(base);
   for (const [from, to] of [
-    ['4-3-luy-ke-so-thang-truoc', '3-16-luy-ke-so-thang-truoc'],
-    ['3-15-luy-ke-so-thang-truoc', '3-16-luy-ke-so-thang-truoc'],
-    ['3-14-luy-ke-so-thang-truoc', '3-16-luy-ke-so-thang-truoc'],
-    ['3-15-pivot-xoay-bang', '3-18-pivot-xoay-bang'],
+    ['3-18-pivot-xoay-bang', '3-15-pivot-xoay-bang'],
     ['4-6-soi-chat-luong-du-lieu', '3-19-soi-chat-luong-du-lieu'],
     ['3-16-soi-chat-luong-du-lieu', '3-19-soi-chat-luong-du-lieu'],
   ]) {
@@ -66,4 +63,12 @@ it('includes redirects for the former date and CASE lessons alongside existing r
   for (const slug of ['2-8-chuyen-kieu-du-lieu', '2-9-tinh-toan-ty-le', '2-10-ham-ngay']) {
     expect(redirects[`/bai/${slug}/`]).toBeUndefined();
   }
+});
+
+it('does not redirect the live PIVOT slug or retired exercise URLs', () => {
+  const r = lessonRedirectRoutes('');
+  expect(r['/bai/3-15-pivot-xoay-bang/']).toBeUndefined();
+  expect(r['/bai/3-16-luy-ke-so-thang-truoc/']).toBeUndefined();
+  expect(r['/bai/3-17-thong-ke-cua-so/']).toBeUndefined();
+  expect(r['/bai/3-14-truy-xuat-dong/bai-tap/2/']).toBeUndefined();
 });

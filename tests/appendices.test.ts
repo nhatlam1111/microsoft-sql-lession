@@ -49,7 +49,7 @@ describe('independent reference catalog', () => {
     expect(appendixNeighbors(entries, 'PL.1').next?.num).toBe('PL.2');
     expect(appendixNeighbors(entries, 'PL.6').next).toBeUndefined();
     expect(neighbors(main, '5.8').next).toBeUndefined();
-    expect(main).toHaveLength(55);
+    expect(main).toHaveLength(57);
     expect(LEVELS).toHaveLength(5);
   });
 

@@ -49,7 +49,7 @@ describe('presentation metadata stays outside course progress', () => {
     expect(presentationsForLevel(entries, 1)).toHaveLength(2);
     expect(presentationsForLevel(entries, 2)).toEqual([]);
     expect(presentationNavEntries([deck])).toEqual([{ slug: deck.slug, title: deck.title, sourceLessons: deck.sourceLessons }]);
-    expect(main).toHaveLength(55);
+    expect(main).toHaveLength(57);
     expect(LEVELS).toHaveLength(5);
   });
 

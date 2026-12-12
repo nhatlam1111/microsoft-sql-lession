@@ -1,7 +1,7 @@
 import { z } from 'astro/zod';
 import { withBase } from './paths';
 import { findUnprefixedUnicodeStrings } from './tsql-lexer';
-import { hrmExerciseId } from '../data/hrm-moves.mjs';
+import { hrmExerciseIdV7 as hrmExerciseId } from '../data/hrm-moves.mjs';
 import { exerciseLessonNum } from '../data/lesson-moves.mjs';
 import type { ExerciseFile, PublicExercise } from './exercise-types';
 

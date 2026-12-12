@@ -1,5 +1,5 @@
 {
-  "fingerprint": "9d4c4f5fddbedc86189800c05af33a67adfc3a6040834fcb7d3caf684dd656e2",
+  "fingerprint": "1f5e066cac839c518985b55edebd8dd64d4c0342442783bec9d28609aa09203a",
   "sources": [
     "scripts/animations/level-three/3-14-window-offsets.mts",
     "scripts/animations/level-three/in-place-table.mjs",
@@ -23,19 +23,17 @@
   "width": 1080,
   "height": 850,
   "files": {
-    "animation.gif": "19f0509af8f5605a0b7801cc7910484d8acf6475ed9e058f4d149b137e92ecd3",
-    "poster.png": "8015ea301de30986b2b5dd80fe39a5fc25e87cd073b06455d5ac84d59318849f",
-    "step-1.png": "8015ea301de30986b2b5dd80fe39a5fc25e87cd073b06455d5ac84d59318849f",
-    "step-2.png": "c183ca495f4f2ce53a23ce1f0b651e5ec0ad303616444528131c1ba80d6e1639",
-    "step-3-1.png": "7cada1613c13a12cf9c9a460a3aa2732214bd4467b10963b38cf233a18d603d2",
-    "step-3-2.png": "93bba6e066ab328f4de17043643f41d2bcff5fd2e8b1e463915cbf88e25e797e",
-    "step-3-3.png": "468303c851c311d5b21c883324d77ef834f6582d60ec136f3fdae1ffff402731",
-    "step-3-4.png": "1250903e0f7927a0f974761d82d51157c61bf4ab7bd65b47e79cdba8babbc62d",
-    "step-3.png": "e5356dc5d160f3a0e83994537c538732b61b64b14f1d32b374ac0c6a3bf20df0",
-    "step-4.png": "2b795d5f5d8792ea33d819acfebb67c918f592d8a6e5a894b6687af545d0ee62"
+    "animation.gif": "8381ba4f8f0124cf894e96d8c52015badcfa91aa9dd97207f7bcdea4e0b1fbce",
+    "poster.png": "77d498bca1dd722b17cdc87a6ecfef0d315da477db42ba0555cb8d37801662e8",
+    "step-1.png": "77d498bca1dd722b17cdc87a6ecfef0d315da477db42ba0555cb8d37801662e8",
+    "step-2.png": "37a4fe504542afbfd11396273d548f3e7e8f1ca843cec2c94b5eebd12b8408f8",
+    "step-3-1.png": "abfe264c793cf073131ab8e852d017959e17dbef9768df250760f4bbe7525589",
+    "step-3-2.png": "1f0751051feca2347e17ab3f31193f27d3181f28fce3bcdd1487eb4ea04afb93",
+    "step-3.png": "416fcbed7733729299d2a92a461451659313374848f9a67a2639e654760d212c",
+    "step-4.png": "d549d13b740c93ca8339f5d5753d364758c9ce9bd43680a97446175c84d8e048"
   },
-  "alt": "Giữ khóa MaNV và KyLuong. NV001 đọc 21 ở tháng 8 và 19 ở tháng 9 trong cùng nhóm, và lấy cả hai biên của khung. NV041 chỉ có tháng 8, đồng thời thiếu dòng trước và dòng sau nên cả hai kết quả là NULL.",
-  "caption": "Từ phần trích bảy dòng lương, WHERE giữ đúng năm dòng của NV001, NV032 và NV041. Bốn hàm ghi kết quả cạnh khóa MaNV/KyLuong, giữ đủ cả năm dòng.",
+  "alt": "Giữ khóa MaNV và KyLuong. NV001 đọc 21 ở tháng 8 và 19 ở tháng 9 trong cùng nhóm. NV041 chỉ có tháng 8, đồng thời thiếu dòng trước và dòng sau nên cả hai kết quả là NULL.",
+  "caption": "Từ phần trích bảy dòng lương, WHERE giữ đúng năm dòng của NV001, NV032 và NV041. Hai hàm ghi kết quả cạnh khóa MaNV/KyLuong, giữ đủ cả năm dòng.",
   "scenes": [
     {
       "step": 0,
@@ -50,27 +48,17 @@
     {
       "step": 2,
       "file": "step-3-1.png",
-      "alt": "SELECT. LAG: ghim NV001 tháng 9. Dòng trước trong cùng mã có 21 ngày công."
+      "alt": "SELECT. LAG đọc 21 ngày từ dòng trước của NV001."
     },
     {
       "step": 2,
       "file": "step-3-2.png",
-      "alt": "SELECT. LEAD: ghim NV001 tháng 8. Dòng sau trong cùng mã có 19 ngày công."
-    },
-    {
-      "step": 2,
-      "file": "step-3-3.png",
-      "alt": "SELECT. Khung bao trọn NV001. Biên đầu là tháng 8, đưa 21 về ô CongKyDau."
-    },
-    {
-      "step": 2,
-      "file": "step-3-4.png",
-      "alt": "SELECT. Vẫn khung ấy. Biên cuối là tháng 9, đưa 19 về ô CongKyCuoi của tháng 8."
+      "alt": "SELECT. LEAD đọc 19 ngày từ dòng sau của NV001."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "SELECT. NV041 chỉ có một dòng. Trước và sau đều NULL. Hai biên đều là dòng tháng 8 có 10 ngày."
+      "alt": "SELECT. NV041 chỉ có một dòng. Trước và sau đều NULL."
     },
     {
       "step": 3,

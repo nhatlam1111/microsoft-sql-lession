@@ -16,7 +16,7 @@ const LEGACY_LAYOUT_SLUGS = new Set([
 
 // Frozen migration list: lessons with a query keep the old subsections until each one is edited; remove a lesson when it moves to two.
 const PENDING_TWO_SUBSECTIONS = new Set([
-  '3-16-luy-ke-so-thang-truoc', '3-18-pivot-xoay-bang', '3-19-soi-chat-luong-du-lieu',
+  '3-15-pivot-xoay-bang', '3-19-soi-chat-luong-du-lieu',
 ]);
 
 describe('lesson files', () => {
@@ -24,13 +24,13 @@ describe('lesson files', () => {
   it('every frontmatter passes the schema', () => {
     for (const f of files) expect(lessonSchema.safeParse(f.data).success, f.slug).toBe(true);
   });
-  it('matches the 55 course entries (num, area, kind)', () => {
+  it('matches the 57 course entries (num, area, kind)', () => {
     expect(readCatalog().map(e => `${e.num} ${e.area}${e.kind === 'full' ? ' full' : ''}`)).toEqual(EXPECTED);
   });
   it('passes the catalog rules', () => expect(validateCatalog(readCatalog())).toEqual([]));
-  it('has 7, 6, 6, 8, 11, 4, 5, 8 lessons in areas A1..A8', () => {
+  it('has 7, 6, 6, 7, 12, 6, 5, 8 lessons in areas A1..A8', () => {
     const count = (a: string) => readCatalog().filter(e => e.area === a).length;
-    expect(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'].map(count)).toEqual([7, 6, 6, 8, 11, 4, 5, 8]);
+    expect(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'].map(count)).toEqual([7, 6, 6, 7, 12, 6, 5, 8]);
   });
   it('uses exactly the section headings of its kind, in order', () => {
     for (const f of files) {
@@ -115,8 +115,8 @@ describe('lesson files', () => {
     '2-8-chuyen-kieu-du-lieu', '2-9-tinh-toan-ty-le', '2-10-ham-ngay',
     '2-11-moc-thoi-gian-hr', '2-12-case-when-ham-if', '3-4-inner-join-vlookup', '3-5-left-join',
     '3-6-ket-nhieu-bang', '3-7-self-join-quan-ly', '3-8-union-gop-danh-sach', '3-9-subquery',
-    '3-10-subquery-trong-select', '3-11-subquery-trong-from', '3-12-cte-tung-buoc',
-    '3-13-xep-hang-row-number-rank', '3-14-truy-xuat-dong', '3-15-tong-hop-voi-over',
+    '3-10-subquery-select-from', '3-11-cte-tung-buoc',
+    '3-12-xep-hang-row-number-rank', '3-13-truy-xuat-dong', '3-14-tong-hop-voi-over',
   ])('%s teaches structure separately and diagrams the runnable statement', slug => {
     const { body } = lessonBlocks(slug);
     const main = lessonMainSection(body);

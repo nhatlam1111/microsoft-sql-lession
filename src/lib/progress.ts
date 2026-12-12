@@ -1,4 +1,5 @@
 import { legacyExerciseId, legacyLessonNum } from './curriculum-version';
+import { numAtV7 as migrateIntermediate } from '../data/hrm-moves.mjs';
 import {
   mergedFromNum, migrateLessonNumToV3, migrateLessonNumToV4, migrateLessonNumToV5, migrateLessonNumToV6, qualityOutlineNum,
 } from '../data/lesson-moves.mjs';
@@ -9,7 +10,7 @@ export type Icon = MainStatus | 'flag';
 export interface LessonProgress { status: 'seen' | 'done'; flagged: boolean; seenAt: number; doneAt?: number }
 
 export interface ProgressState {
-  version: 6;
+  version: 7;
   lessons: Record<string, LessonProgress>;
   lastLessonNum: string | null;
   lastActiveAt: number | null;
@@ -17,9 +18,9 @@ export interface ProgressState {
   exercises?: Record<string, { doneAt: number }>;
 }
 
-export const STORAGE_KEY = 'sqlserver-course:progress:v6';
+export const STORAGE_KEY = 'sqlserver-course:progress:v7';
 export const PREVIOUS_STORAGE_KEYS = [
-  'sqlserver-course:progress:v5', 'sqlserver-course:progress:v4', 'sqlserver-course:progress:v3',
+  'sqlserver-course:progress:v6', 'sqlserver-course:progress:v5', 'sqlserver-course:progress:v4', 'sqlserver-course:progress:v3',
   'sqlserver-course:progress:v2', 'sqlserver-course:progress:v1',
 ];
 
@@ -31,7 +32,7 @@ export const IMPORT_ERRORS = {
 const DAY_MS = 86_400_000;
 
 export function emptyState(): ProgressState {
-  return { version: 6, lessons: {}, lastLessonNum: null, lastActiveAt: null };
+  return { version: 7, lessons: {}, lastLessonNum: null, lastActiveAt: null };
 }
 
 export function statusOf(s: ProgressState, num: string): MainStatus {
@@ -115,13 +116,14 @@ export function parseProgress(text: string, knownNums: string[], keepUnknown = f
   const bad = { ok: false as const, error: IMPORT_ERRORS.badShape };
   if (!isObject(raw) || !isObject(raw.lessons)) return bad;
   const version = raw.version;
-  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6) return bad;
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7) return bad;
   const numAtV3 = (num: string) => version >= 3 ? num : migrateLessonNumToV3(version === 1 ? legacyLessonNum(num) : num);
   const numAtV4 = (num: string | null) => num === null || version >= 4 ? num : migrateLessonNumToV4(num);
   const numAtV5 = (num: string | null) => num === null || version >= 5 ? num : migrateLessonNumToV5(num);
   const numAtV6 = (num: string | null) => num === null || version >= 6 ? num : migrateLessonNumToV6(num);
+  const numAtV7 = (num: string | null) => num === null || version >= 7 ? num : migrateIntermediate(num);
   const rawLast = raw.lastLessonNum ?? null;
-  const last = typeof rawLast === 'string' ? numAtV6(numAtV5(numAtV4(numAtV3(rawLast)))) : rawLast;
+  const last = typeof rawLast === 'string' ? numAtV7(numAtV6(numAtV5(numAtV4(numAtV3(rawLast))))) : rawLast;
   const active = raw.lastActiveAt ?? null;
   if (last !== null && typeof last !== 'string') return bad;
   if (active !== null && !isNum(active)) return bad;
@@ -138,20 +140,34 @@ export function parseProgress(text: string, knownNums: string[], keepUnknown = f
   const known = new Set(knownNums);
   const lessons: Record<string, LessonProgress> = {};
   const mergedLessons = new Map<string, LessonProgress>();
+  const subqueries = new Map<string, LessonProgress>();
   let ignored = 0;
   for (const [rawNum, value] of Object.entries(raw.lessons)) {
     const v3Num = numAtV3(rawNum);
     const v4Num = numAtV4(v3Num);
-    const num = numAtV6(numAtV5(v4Num));
+    const v6Num = numAtV6(numAtV5(v4Num));
+    const num = numAtV7(v6Num);
     const lesson = parseLesson(value);
     if (!lesson) return bad;
     if (num === null || (!known.has(num) && !keepUnknown)) {
       ignored++;
+    } else if (version < 7 && (v6Num === '3.10' || v6Num === '3.11')) {
+      subqueries.set(v6Num, lesson);
     } else if ((version < 4 && v3Num === mergedFromNum) || (version < 5 && v4Num === qualityOutlineNum)) {
       mergedLessons.set(num, lesson);
     } else {
       lessons[num] = lesson;
     }
+  }
+  const subqueryProgress = [...subqueries.values()];
+  if (subqueryProgress.length) {
+    const done = subqueryProgress.length === 2 && subqueryProgress.every(p => p.status === 'done');
+    lessons['3.10'] = {
+      status: done ? 'done' : 'seen',
+      flagged: subqueryProgress.some(p => p.flagged),
+      seenAt: Math.min(...subqueryProgress.map(p => p.seenAt)),
+      ...(done ? { doneAt: Math.max(...subqueryProgress.map(p => p.doneAt ?? p.seenAt)) } : {}),
+    };
   }
   for (const [num, mergedLesson] of mergedLessons) {
     const existing = lessons[num];
@@ -161,7 +177,7 @@ export function parseProgress(text: string, knownNums: string[], keepUnknown = f
   }
   return {
     ok: true,
-    state: { version: 6, lessons, lastLessonNum: last !== null && known.has(last) ? last : null, lastActiveAt: active, ...(exercises ? { exercises } : {}) },
+    state: { version: 7, lessons, lastLessonNum: last !== null && known.has(last) ? last : null, lastActiveAt: active, ...(exercises ? { exercises } : {}) },
     ignored,
   };
 }
@@ -177,7 +193,7 @@ export function demoState(now: number): ProgressState {
   lessons['2.11'] = { status: 'seen', flagged: true, seenAt: earlier };
   lessons['3.7'] = { status: 'seen', flagged: false, seenAt: last };
   lessons['3.5'] = { status: 'seen', flagged: false, seenAt: last };
-  return { version: 6, lessons, lastLessonNum: '3.5', lastActiveAt: last };
+  return { version: 7, lessons, lastLessonNum: '3.5', lastActiveAt: last };
 }
 
 export function exportFileName(now: number): string {

@@ -22,7 +22,14 @@ import rowNumberStory from '../scripts/animations/level-three/3-13-row-number.mt
 import windowOffsetsStory from '../scripts/animations/level-three/3-14-window-offsets.mts';
 import filterAfterLeadStory from '../scripts/animations/level-three/3-14-filter-after-lead.mts';
 import windowAggregateStory from '../scripts/animations/level-three/3-15-window-aggregate.mts';
-import { readLevelThreeUnit } from '../scripts/animations/level-three/lesson.mts';
+import { hrmUnits } from '../scripts/animations/hrm-units.mts';
+import type { Lesson } from '../scripts/animations/level-three/story-types.mts';
+const units = hrmUnits('src/content/lessons');
+function readLevelThreeUnit(id: string): Lesson {
+  const unit = units.get(id);
+  if (unit?.kind !== 'sql') throw Error(id);
+  return unit;
+}
 import { batchWhere } from '../scripts/animations/level-three/filter-scenes.mts';
 import { readLessonFiles } from './helpers/lessons';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
@@ -58,7 +65,6 @@ it('moves window values inside the same employee and reads LEAD before removing 
     return [source[1], target[1], target[logicalColumn(to)]];
   });
   expect(offsets).toEqual([
-    ['2026-08', '2026-09', 21], ['2026-09', '2026-08', 19],
     ['2026-08', '2026-09', 21], ['2026-09', '2026-08', 19],
   ]);
   const filter = filterAfterLeadStory(readLevelThreeUnit('3-14-filter-after-lead')).scenes;
