@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -97,4 +98,10 @@ describe('presentation search', () => {
     expect(searchItems(items, 'vlookup').filter(entry => entry.section === 'lesson').map(entry => entry.num))
       .toEqual(searchLessons(main, 'vlookup', AREAS).map(entry => entry.num));
   });
+});
+
+it('points the date slide to the date-functions lesson after renumbering', () => {
+  const source = readFileSync('src/content/presentations/lam-quen.mdx', 'utf8');
+  expect(source).toContain('Bài 2.10 giải thích các hàm ngày tháng');
+  expect(source).not.toMatch(/ngày giờ đi sâu ở 2\.8/);
 });
