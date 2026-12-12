@@ -1,0 +1,148 @@
+lesson: 3-17-khoang-thoi-gian
+exercises:
+  - id: hrm-3-17-1
+    title: Phân loại khoảng của đơn nghỉ
+    summary: Phân loại khoảng của đơn nghỉ.
+    prompt: |-
+      Dùng dữ liệu đơn nghỉ giả lập dưới đây. Ghép hai khoảng cùng MaNV, giữ mỗi cặp một lần với mã bé trước và bỏ ngày đảo. Trả nhãn Giao nhau, Liền ngày hoặc Gián đoạn. Xếp MaNV, Ma1, Ma2 tăng dần.
+
+      WITH Khoang AS (
+          SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+          FROM (VALUES
+              ('P01', 'NV001', '20261001', '20261005'),
+              ('P02', 'NV001', '20261005', '20261008'),
+              ('P03', 'NV002', '20261001', '20261005'),
+              ('P04', 'NV002', '20261006', '20261008'),
+              ('P05', 'NV003', '20261001', '20261005'),
+              ('P06', 'NV003', '20261007', '20261008'),
+              ('P07', 'NV004', '20261001', '20261005'),
+              ('P08', 'NV004', '20261004', NULL),
+              ('P09', 'NV005', '20261008', '20261007')
+          ) AS d(Ma,MaNV,BatDau,KetThuc)
+      )
+    columns:
+      - MaNV
+      - Ma1
+      - Ma2
+      - QuanHe
+    ordered: true
+    kind: query
+    answer: |-
+      WITH Khoang AS (
+          SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+          FROM (VALUES
+              ('P01', 'NV001', '20261001', '20261005'),
+              ('P02', 'NV001', '20261005', '20261008'),
+              ('P03', 'NV002', '20261001', '20261005'),
+              ('P04', 'NV002', '20261006', '20261008'),
+              ('P05', 'NV003', '20261001', '20261005'),
+              ('P06', 'NV003', '20261007', '20261008'),
+              ('P07', 'NV004', '20261001', '20261005'),
+              ('P08', 'NV004', '20261004', NULL),
+              ('P09', 'NV005', '20261008', '20261007')
+          ) AS d(Ma,MaNV,BatDau,KetThuc)
+      )
+      SELECT a.MaNV, a.Ma AS Ma1, b.Ma AS Ma2,
+          CASE
+            WHEN (a.DenNgay IS NULL OR b.TuNgay <= a.DenNgay)
+             AND (b.DenNgay IS NULL OR a.TuNgay <= b.DenNgay) THEN N'Giao nhau'
+            WHEN DATEDIFF(day,a.DenNgay,b.TuNgay)=1 OR DATEDIFF(day,b.DenNgay,a.TuNgay)=1 THEN N'Liền ngày'
+            ELSE N'Gián đoạn' END AS QuanHe
+      FROM Khoang AS a INNER JOIN Khoang AS b
+          ON a.MaNV=b.MaNV AND a.Ma < b.Ma
+      WHERE (a.DenNgay IS NULL OR a.DenNgay >= a.TuNgay)
+        AND (b.DenNgay IS NULL OR b.DenNgay >= b.TuNgay)
+      ORDER BY a.MaNV,a.Ma,b.Ma;
+  - id: hrm-3-17-2
+    title: Tách danh sách ngày đảo
+    summary: Tách danh sách ngày đảo.
+    prompt: |-
+      Tìm dòng giả lập có ngày kết thúc nhỏ hơn ngày bắt đầu. Xếp Ma tăng dần.
+
+      WITH Khoang AS (
+          SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+          FROM (VALUES
+              ('H01', 'NV001', '20260901', '20260905'),
+              ('H02', 'NV001', '20260905', '20260908'),
+              ('H03', 'NV002', '20260901', '20260905'),
+              ('H04', 'NV002', '20260906', '20260908'),
+              ('H05', 'NV003', '20260901', '20260905'),
+              ('H06', 'NV003', '20260907', '20260908'),
+              ('H07', 'NV004', '20260901', '20260905'),
+              ('H08', 'NV004', '20260904', NULL),
+              ('H09', 'NV005', '20260908', '20260907')
+          ) AS d(Ma,MaNV,BatDau,KetThuc)
+      )
+    columns:
+      - Ma
+      - TuNgay
+      - DenNgay
+    ordered: true
+    kind: query
+    answer: |-
+      WITH Khoang AS (
+          SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+          FROM (VALUES
+              ('H01', 'NV001', '20260901', '20260905'),
+              ('H02', 'NV001', '20260905', '20260908'),
+              ('H03', 'NV002', '20260901', '20260905'),
+              ('H04', 'NV002', '20260906', '20260908'),
+              ('H05', 'NV003', '20260901', '20260905'),
+              ('H06', 'NV003', '20260907', '20260908'),
+              ('H07', 'NV004', '20260901', '20260905'),
+              ('H08', 'NV004', '20260904', NULL),
+              ('H09', 'NV005', '20260908', '20260907')
+          ) AS d(Ma,MaNV,BatDau,KetThuc)
+      )
+      SELECT Ma,TuNgay,DenNgay FROM Khoang WHERE DenNgay < TuNgay ORDER BY Ma;
+  - id: hrm-3-17-3
+    title: Đọc hai đầu khoảng trước khi kết luận
+    summary: Đọc hai đầu khoảng trước khi kết luận.
+    prompt: |-
+      Trả duy nhất mỗi cặp đơn nghỉ cùng MaNV, mã bé trước. Loại ngày đảo và giữ đủ hai đầu ngày để rà. Xếp MaNV, Ma1, Ma2 tăng dần.
+
+      WITH Khoang AS (
+          SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+          FROM (VALUES
+              ('P01', 'NV001', '20261001', '20261005'),
+              ('P02', 'NV001', '20261005', '20261008'),
+              ('P03', 'NV002', '20261001', '20261005'),
+              ('P04', 'NV002', '20261006', '20261008'),
+              ('P05', 'NV003', '20261001', '20261005'),
+              ('P06', 'NV003', '20261007', '20261008'),
+              ('P07', 'NV004', '20261001', '20261005'),
+              ('P08', 'NV004', '20261004', NULL),
+              ('P09', 'NV005', '20261008', '20261007')
+          ) AS d(Ma,MaNV,BatDau,KetThuc)
+      )
+    columns:
+      - MaNV
+      - Ma1
+      - Ma2
+      - Tu1
+      - Den1
+      - Tu2
+      - Den2
+    ordered: true
+    kind: query
+    answer: |-
+      WITH Khoang AS (
+          SELECT Ma, MaNV, CAST(BatDau AS date) AS TuNgay, CAST(KetThuc AS date) AS DenNgay
+          FROM (VALUES
+              ('P01', 'NV001', '20261001', '20261005'),
+              ('P02', 'NV001', '20261005', '20261008'),
+              ('P03', 'NV002', '20261001', '20261005'),
+              ('P04', 'NV002', '20261006', '20261008'),
+              ('P05', 'NV003', '20261001', '20261005'),
+              ('P06', 'NV003', '20261007', '20261008'),
+              ('P07', 'NV004', '20261001', '20261005'),
+              ('P08', 'NV004', '20261004', NULL),
+              ('P09', 'NV005', '20261008', '20261007')
+          ) AS d(Ma,MaNV,BatDau,KetThuc)
+      )
+      SELECT a.MaNV, a.Ma AS Ma1, b.Ma AS Ma2, a.TuNgay AS Tu1, a.DenNgay AS Den1, b.TuNgay AS Tu2, b.DenNgay AS Den2
+      FROM Khoang AS a INNER JOIN Khoang AS b
+          ON a.MaNV=b.MaNV AND a.Ma < b.Ma
+      WHERE (a.DenNgay IS NULL OR a.DenNgay >= a.TuNgay)
+        AND (b.DenNgay IS NULL OR b.DenNgay >= b.TuNgay)
+      ORDER BY a.MaNV,a.Ma,b.Ma;

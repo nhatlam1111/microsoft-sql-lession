@@ -1,0 +1,354 @@
+---
+num: "3.15"
+title: "PIVOT: xoay bảng như Excel"
+shortTitle: PIVOT
+level: 3
+area: A5
+kind: full
+minutes: 35
+prerequisites:
+  - "3.1"
+  - "3.11"
+  - "2.10"
+goal: bạn chọn đúng hàng, cột và phép tổng hợp để xoay dữ liệu thành báo cáo ma trận
+excel: PivotTable với vùng Columns
+summary: PIVOT tạo các cột đã chọn từ giá trị nguồn; SUM hoặc COUNT quyết định ý nghĩa từng ô.
+---
+
+## Tình huống
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="10:35" initial="H">
+Bảng tháng vừa rồi chị muốn đổi cách nhìn: mỗi tháng một dòng, phép năm, nghỉ ốm và việc riêng nằm ở ba cột cạnh nhau. Em cộng ngày trên tất cả đơn bắt đầu từ tháng 8 đến tháng 10 để chị so từng loại nhé.
+</Chat>
+
+Lấy các dòng `DonNghiPhep` có `TuNgay` từ `01/08/2026` đến hết `31/10/2026`, bất kể trạng thái. Cộng nguyên `SoNgay` vào tháng bắt đầu, kể cả khi đơn kéo sang tháng sau. Đây là số ngày **trên đơn đang lưu**, không phải ngày thực nghỉ hay chỉ ngày đã duyệt; dữ liệu chưa chứng nhận đầy đủ cho cả kỳ.
+
+<Key>Chọn tháng làm hàng, loại nghỉ làm cột, còn số ngày trong mỗi ô là tổng của đúng tổ hợp tháng–loại.</Key>
+
+## Từ danh sách đơn đến bảng tháng và loại nghỉ
+
+### Chọn hàng, cột và giá trị cần cộng
+
+**PivotTable** là bảng tổng hợp trong Excel. Trong vùng cấu hình, **Rows** chọn nội dung chia hàng, **Columns** chọn giá trị trải ngang, **Values** chọn số cần cộng hoặc đếm. Với yêu cầu này, đặt tháng vào Rows, loại nghỉ vào Columns, số ngày vào Values và chọn phép cộng. Khi dữ liệu nguồn đổi, cần cập nhật nguồn và làm mới PivotTable phù hợp; không mặc nhiên mở file là bảng đã cập nhật.
+
+SQL dùng **`PIVOT`** để biến các giá trị được chọn của một cột nguồn thành các cột kết quả, đồng thời tổng hợp giá trị từng ô. Trước khi xoay, CTE `Nguon` chỉ lấy ba vai trò cần thiết: `Thang`, `LoaiNghi`, `SoNgay`. `EOMONTH(TuNgay)` đã học ở 2.10 tạo ngày cuối tháng làm khóa chung, không đổi ngày bắt đầu thật của đơn.
+
+<Sql code={`WITH Nguon AS (
+\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
+)
+SELECT Thang, LoaiNghi, SoNgay
+FROM Nguon
+ORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;`} />
+
+<AnimatedFlow query={`WITH Nguon AS (
+\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
+)
+SELECT Thang, LoaiNghi, SoNgay
+FROM Nguon
+ORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;`} steps={[
+  {
+    "clause": "CTE",
+    "title": "Chuẩn bị ba cột trong Nguon",
+    "focus": "WITH Nguon AS (",
+    "input": "`DonNghiPhep` trong khoảng ngày của bài, giữ mọi trạng thái.",
+    "meaning": "`EOMONTH(TuNgay)` lấy ngày cuối tháng bắt đầu. Mỗi đơn giữ nguyên `LoaiNghi` và `SoNgay`.",
+    "detail": "Đủ 20 đơn trong nguồn. Bảng trích 10 dòng theo thứ tự của câu xem nguồn.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang, LoaiNghi, SoNgay\nFROM Nguon\nORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "rows": [["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]],
+    "columns": ["Thang","LoaiNghi","SoNgay"],
+    "total": 20
+  },
+  {
+    "clause": "FROM",
+    "title": "Đọc bảng Nguon",
+    "focus": "FROM Nguon",
+    "meaning": "Câu ngoài dùng đủ 20 dòng đã chuẩn bị trong `Nguon`.",
+    "detail": "Vẫn một dòng mỗi đơn. Bảng trích 10 dòng.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang, LoaiNghi, SoNgay\nFROM Nguon\nORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "rows": [["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]],
+    "columns": ["Thang","LoaiNghi","SoNgay"],
+    "total": 20
+  },
+  {
+    "clause": "SELECT",
+    "title": "Lấy ba cột làm nguồn cho báo cáo",
+    "focus": "SELECT Thang, LoaiNghi, SoNgay",
+    "meaning": "Câu ngoài lấy `Thang`, `LoaiNghi` và `SoNgay` của từng đơn.",
+    "detail": "Vẫn 20 dòng và ba cột. Bảng trích 10 dòng.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang, LoaiNghi, SoNgay\nFROM Nguon\nORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "rows": [["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]],
+    "columns": ["Thang","LoaiNghi","SoNgay"],
+    "total": 20
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Sắp các dòng để đọc kết quả",
+    "focus": "ORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "meaning": "Xếp theo tháng, rồi loại nghỉ tăng dần. Trong mỗi tổ hợp, xếp số ngày giảm dần.",
+    "detail": "Mười dòng đầu của 20 dòng. Các đơn tháng 8 có bốn giá trị Phép năm: 5, 3, 2 và 2.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang, LoaiNghi, SoNgay\nFROM Nguon\nORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "rows": [["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]],
+    "columns": ["Thang","LoaiNghi","SoNgay"],
+    "total": 20
+  }
+]} animation="3-18-pivot-input" />
+
+<Result columns={["Thang","LoaiNghi","SoNgay"]} rows={[["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]]} total={20} />
+
+Bảng trích mười dòng đầu trong `20` dòng nguồn và sắp theo thứ tự để đối chiếu. Tháng 8 có nhiều dòng `Phép năm`. Cộng số ngày trên các dòng đó vào cùng một ô. **Độ chi tiết đầu ra** là một dòng mỗi tháng, khác một dòng mỗi đơn ở nguồn.
+
+### Các cột được xoay và ô không có dữ liệu
+
+Trong câu chính cuối phần này, `SUM(SoNgay)` là phép cộng cho từng ô; `FOR LoaiNghi` chọn cột chứa các giá trị cần trải ngang; `IN ([Phép năm], [Nghỉ ốm], [Việc riêng])` ghi rõ ba cột sẽ có. Dấu ngoặc vuông ở đây bao tên cột kết quả có dấu hoặc khoảng trắng, không phải dấu nháy của một chuỗi. `AS p` đặt bí danh cho nguồn sau xoay để câu ngoài đọc `p.[Phép năm]`.
+
+Các cột nguồn còn lại ngoài cột xoay và cột được tổng hợp là khóa nhóm hàng. Ở đây chỉ còn `Thang`, nên mỗi tháng một dòng. Nếu giữ thêm `MaDon` trong `Nguon`, nó cũng tham gia chia nhóm và báo cáo bị tách theo từng mã đơn; bỏ cột ấy khỏi `SELECT` ngoài không sửa được bước chia nhóm trước đó.
+
+`IN` chỉ định sẵn các cột. Khi nguồn có loại nghỉ mới, bạn phải sửa danh sách để thêm cột. Danh sách cột không tạo hàng cho tháng vắng trong nguồn. Muốn đủ các tháng hoặc đổi danh sách loại phải chuẩn bị nguồn và yêu cầu báo cáo riêng; bài này chỉ lấy các tháng đang có trong phạm vi.
+
+Với `SUM`, tổ hợp không có giá trị để cộng cho `NULL`: tháng 8 chưa có dòng `Việc riêng`, tháng 10 chưa có dòng `Nghỉ ốm`. Không tự hiểu thiếu dòng là đã xác nhận số ngày bằng `0`. Nếu báo cáo quy ước ô thiếu hiển thị `0`, có thể dùng `COALESCE` ở cột kết quả như bài 2.5; đó là lựa chọn hiển thị cần nói rõ.
+
+Nếu mục tiêu là **đếm đơn theo trạng thái**, đổi ba vai trò: `LoaiNghi` làm hàng, `TrangThai` làm cột, `MaDon` làm giá trị đếm. `MaDon` là khóa chính không `NULL`, nên `COUNT(MaDon)` đếm số đơn; tổ hợp vắng nhận `0`, khác `SUM` ở trên. Mảnh cú pháp dưới chỉ để đọc, phải đặt trong câu đầy đủ với nguồn ba cột tương ứng:
+
+<Sql copy={false} code={`PIVOT (
+\tCOUNT(MaDon)
+\tFOR TrangThai IN ([Đã duyệt], [Chờ duyệt], [Từ chối])
+) AS p`} />
+
+Muốn các tháng nằm ngang thay cho loại nghỉ, đổi nguồn thành `LoaiNghi`, `ThangSo = MONTH(TuNgay)` và `SoNgay`; phần xoay dùng `SUM(SoNgay) FOR ThangSo IN ([8], [9])`. Cột còn lại là `LoaiNghi`, nên mỗi loại một dòng. Khi chỉ dùng số tháng, phải lọc đúng năm và khoảng tháng ở nguồn để không cộng lẫn tháng của nhiều năm.
+
+### Viết cùng bảng bằng CASE đã học
+
+Ở 3.1, mỗi biểu thức tổng có một điều kiện riêng. Với cùng `Nguon`, nhóm theo `Thang` và viết ba biểu thức `SUM(CASE...)` cũng tạo được ba cột ngày. Bỏ `ELSE` để dòng không khớp góp `NULL`; khi cả nhóm không có loại ấy, ô tổng vẫn là `NULL`, khớp cách `SUM` trong `PIVOT` xử lý ở đây.
+
+<Sql code={`WITH Nguon AS (
+\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
+)
+SELECT Thang,
+\tSUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam],
+\tSUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm],
+\tSUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]
+FROM Nguon
+GROUP BY Thang
+ORDER BY Thang ASC;`} />
+
+<AnimatedFlow query={`WITH Nguon AS (
+\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
+)
+SELECT Thang,
+\tSUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam],
+\tSUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm],
+\tSUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]
+FROM Nguon
+GROUP BY Thang
+ORDER BY Thang ASC;`} steps={[
+  {
+    "clause": "CTE",
+    "title": "Chuẩn bị ba cột trong Nguon",
+    "focus": "WITH Nguon AS (",
+    "input": "`DonNghiPhep` trong khoảng ngày của bài, giữ mọi trạng thái.",
+    "meaning": "`EOMONTH(TuNgay)` lấy ngày cuối tháng bắt đầu. Mỗi đơn giữ nguyên `LoaiNghi` và `SoNgay`.",
+    "detail": "Đủ 20 đơn trong nguồn. Bảng trích 10 dòng theo thứ tự của câu xem nguồn.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang, LoaiNghi, SoNgay\nFROM Nguon\nORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "rows": [["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]],
+    "columns": ["Thang","LoaiNghi","SoNgay"],
+    "total": 20
+  },
+  {
+    "clause": "FROM",
+    "title": "Đọc bảng Nguon",
+    "focus": "FROM Nguon",
+    "meaning": "Câu ngoài dùng đủ 20 dòng đã chuẩn bị trong `Nguon`.",
+    "detail": "Vẫn một dòng mỗi đơn. Bảng trích 10 dòng.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang, LoaiNghi, SoNgay\nFROM Nguon\nORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "rows": [["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]],
+    "columns": ["Thang","LoaiNghi","SoNgay"],
+    "total": 20
+  },
+  {
+    "clause": "GROUP BY",
+    "title": "Gom các đơn có cùng khóa tháng",
+    "focus": "GROUP BY Thang",
+    "meaning": "Gom theo `Thang`. Các đơn trong cùng tháng là đầu vào cho ba phép cộng.",
+    "detail": "Có ba khóa tháng. Dòng tháng đại diện cho cả nhóm đơn cùng khóa.",
+    "columns": ["Thang"],
+    "rows": [["2026-08-31"],["2026-09-30"],["2026-10-31"]],
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang FROM Nguon GROUP BY Thang;"
+  },
+  {
+    "clause": "SELECT",
+    "title": "Cộng riêng ba loại nghỉ trong mỗi tháng",
+    "focus": "SUM(CASE",
+    "meaning": "Mỗi `CASE` giữ `SoNgay` của loại đang xét và trả `NULL` cho các loại khác. `SUM` bỏ qua NULL, và trả NULL nếu cả nhóm không có giá trị để cộng.",
+    "detail": "Ba dòng tháng. Phép năm tháng 8 nhận 5 + 3 + 2 + 2 = 12, còn Việc riêng nhận NULL.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang,\n\tSUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam],\n\tSUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm],\n\tSUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]\nFROM Nguon\nGROUP BY Thang\nORDER BY Thang ASC;",
+    "rows": [["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]],
+    "columns": ["Thang","NgayPhepNam","NgayNghiOm","NgayViecRieng"],
+    "total": 3
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Sắp các dòng để đọc kết quả",
+    "focus": "ORDER BY Thang ASC;",
+    "meaning": "Trình bày khóa `Thang` tăng dần.",
+    "detail": "Ba tháng theo thứ tự 8, 9, 10. Giữ nguyên hai ô NULL.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang,\n\tSUM(CASE WHEN LoaiNghi = N'Phép năm' THEN SoNgay END) AS [NgayPhepNam],\n\tSUM(CASE WHEN LoaiNghi = N'Nghỉ ốm' THEN SoNgay END) AS [NgayNghiOm],\n\tSUM(CASE WHEN LoaiNghi = N'Việc riêng' THEN SoNgay END) AS [NgayViecRieng]\nFROM Nguon\nGROUP BY Thang\nORDER BY Thang ASC;",
+    "rows": [["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]],
+    "columns": ["Thang","NgayPhepNam","NgayNghiOm","NgayViecRieng"],
+    "total": 3
+  }
+]} animation="3-18-pivot-case" />
+
+<Result columns={["Thang","NgayPhepNam","NgayNghiOm","NgayViecRieng"]} rows={[["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]]} total={3} />
+
+Nếu thêm `ELSE 0`, những ô thiếu ở báo cáo này thành `0`; lúc ấy không còn cùng cách biểu diễn thiếu với câu `PIVOT` bên dưới. Chọn cách viết theo báo cáo cần đọc và bảo trì, không mặc định một cách luôn nhanh hơn. Ở bài này chỉ cần ba vai trò và cách tính mỗi ô; đánh giá truy vấn chậm và kế hoạch thực thi học ở 4.6–4.7.
+
+### Câu lệnh cho tình huống
+
+<Sql code={`WITH Nguon AS (
+\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
+)
+SELECT p.Thang, p.[Phép năm] AS [NgayPhepNam],
+\tp.[Nghỉ ốm] AS [NgayNghiOm], p.[Việc riêng] AS [NgayViecRieng]
+FROM Nguon
+PIVOT (
+\tSUM(SoNgay)
+\tFOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])
+) AS p
+ORDER BY p.Thang ASC;`} />
+
+<AnimatedFlow query={`WITH Nguon AS (
+\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'
+)
+SELECT p.Thang, p.[Phép năm] AS [NgayPhepNam],
+\tp.[Nghỉ ốm] AS [NgayNghiOm], p.[Việc riêng] AS [NgayViecRieng]
+FROM Nguon
+PIVOT (
+\tSUM(SoNgay)
+\tFOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])
+) AS p
+ORDER BY p.Thang ASC;`} steps={[
+  {
+    "clause": "CTE",
+    "title": "Chuẩn bị ba cột trong Nguon",
+    "focus": "WITH Nguon AS (",
+    "input": "`DonNghiPhep` trong khoảng ngày của bài, giữ mọi trạng thái.",
+    "meaning": "`EOMONTH(TuNgay)` lấy ngày cuối tháng bắt đầu. Mỗi đơn giữ nguyên `LoaiNghi` và `SoNgay`.",
+    "detail": "Đủ 20 đơn trong nguồn. Bảng trích 10 dòng theo thứ tự của câu xem nguồn.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT Thang, LoaiNghi, SoNgay\nFROM Nguon\nORDER BY Thang ASC, LoaiNghi ASC, SoNgay DESC;",
+    "rows": [["2026-08-31","Nghỉ ốm",2],["2026-08-31","Phép năm",5],["2026-08-31","Phép năm",3],["2026-08-31","Phép năm",2],["2026-08-31","Phép năm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",2],["2026-09-30","Nghỉ ốm",1],["2026-09-30","Phép năm",3],["2026-09-30","Phép năm",3]],
+    "columns": ["Thang","LoaiNghi","SoNgay"],
+    "total": 20
+  },
+  {
+    "clause": "FROM",
+    "title": "Xoay Nguon thành bảng p",
+    "focus": "FROM Nguon\nPIVOT (\n\tSUM(SoNgay)\n\tFOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])\n) AS p",
+    "meaning": "`PIVOT` trong nguồn `FROM` giữ `Thang` làm hàng, dùng các loại trong `IN` làm cột, rồi cộng đúng `SoNgay` của từng tổ hợp.",
+    "detail": "Nguồn `p` có ba tháng. Tháng 8 thiếu Việc riêng, tháng 10 thiếu Nghỉ ốm, nên `SUM` để hai ô là `NULL`.",
+    "columns": ["Thang","Phép năm","Nghỉ ốm","Việc riêng"],
+    "rows": [["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]],
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT p.Thang, p.[Phép năm], p.[Nghỉ ốm], p.[Việc riêng]\nFROM Nguon\nPIVOT (\n\tSUM(SoNgay)\n\tFOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])\n) AS p;"
+  },
+  {
+    "clause": "SELECT",
+    "title": "Chọn và đặt tên cột của báo cáo",
+    "focus": "SELECT p.Thang, p.[Phép năm] AS [NgayPhepNam]",
+    "meaning": "Đọc tháng và ba cột ngày từ nguồn `p`, rồi đặt tên cột theo báo cáo.",
+    "detail": "Ba dòng có đúng các giá trị của câu SUM(CASE...).",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT p.Thang, p.[Phép năm] AS [NgayPhepNam],\n\tp.[Nghỉ ốm] AS [NgayNghiOm], p.[Việc riêng] AS [NgayViecRieng]\nFROM Nguon\nPIVOT (\n\tSUM(SoNgay)\n\tFOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])\n) AS p\nORDER BY p.Thang ASC;",
+    "rows": [["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]],
+    "columns": ["Thang","NgayPhepNam","NgayNghiOm","NgayViecRieng"],
+    "total": 3
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Sắp các dòng để đọc kết quả",
+    "focus": "ORDER BY p.Thang ASC;",
+    "meaning": "Trình bày khóa `Thang` tăng dần.",
+    "detail": "Ba tháng theo thứ tự 8, 9, 10. Giữ nguyên hai ô NULL.",
+    "sql": "WITH Nguon AS (\n\tSELECT EOMONTH(TuNgay) AS [Thang], LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TuNgay >= '20260801' AND TuNgay < '20261101'\n)\nSELECT p.Thang, p.[Phép năm] AS [NgayPhepNam],\n\tp.[Nghỉ ốm] AS [NgayNghiOm], p.[Việc riêng] AS [NgayViecRieng]\nFROM Nguon\nPIVOT (\n\tSUM(SoNgay)\n\tFOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])\n) AS p\nORDER BY p.Thang ASC;",
+    "rows": [["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]],
+    "columns": ["Thang","NgayPhepNam","NgayNghiOm","NgayViecRieng"],
+    "total": 3
+  }
+]} animation="3-18-pivot-sum" />
+
+<Result columns={["Thang","NgayPhepNam","NgayNghiOm","NgayViecRieng"]} rows={[["2026-08-31",12,2,null],["2026-09-30",12,5,3],["2026-10-31",10,null,1]]} total={3} mark={[1,3]} />
+
+Bảng gửi chị Hạnh có `3` dòng, mỗi tháng một dòng. Tháng 9 có `12.0` ngày phép năm, `5.0` ngày nghỉ ốm và `3.0` ngày việc riêng, cộng lại được `20.0` ngày trên đơn. Hai dòng được đánh dấu cho thấy ô `NULL` ở tổ hợp thiếu. Câu ngoài đặt tên cột và sắp tháng tăng dần; thứ tự các cột do danh sách `SELECT` quyết định.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Mang mọi cột nguồn vào PIVOT.** Mã đơn hoặc cột chi tiết còn lại có thể chia thêm nhóm; báo cáo không còn một dòng mỗi tháng.
+2. **Đổi SUM thành COUNT mà vẫn gọi kết quả là ngày.** `COUNT(MaDon)` đếm đơn, không cộng `SoNgay`; hai phép cũng khác ở tổ hợp không có giá trị.
+3. **Ghi hai tháng bằng số nhưng không chốt năm.** Các đơn cùng số tháng ở nhiều năm có thể bị cộng chung, dù tên cột chỉ hiện một tháng.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Đặt chỉ tiêu cạnh nhau:** trải các loại thành cột để đối chiếu trên cùng một dòng tháng.
+- **Đổi góc nhìn của báo cáo:** chọn lại vai trò hàng và cột, giữ đúng phép cộng hoặc đếm cho từng ô.
+- **Kiểm bảng ma trận:** quay về nguồn ba vai trò để biết vì sao có thêm hàng, thiếu cột hoặc ô chưa có dữ liệu.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Hàng, cột và giá trị tổng hợp','PIVOT (SUM(SoNgay) FOR LoaiNghi IN ([Phép năm], [Nghỉ ốm], [Việc riêng])) AS p'],
+  ['Mỗi biểu thức là một chỉ tiêu riêng','SUM(CASE WHEN LoaiNghi = N\'Phép năm\' THEN SoNgay END)'],
+  ['Đếm đơn bằng khóa không NULL','COUNT(MaDon)'],
+]} />
+
+**Tự kiểm tra trước khi bấm "Đã học xong":**
+
+<details>
+<summary>Vì sao nguồn của bảng tháng không giữ <code>MaDon</code>?</summary>
+
+Vì cột còn lại ấy cũng tham gia chia nhóm khi xoay. Giữ nó sẽ tách theo mã đơn, dù câu ngoài không chọn hiển thị mã.
+
+</details>
+
+<details>
+<summary>Ô thiếu của <code>SUM</code> và <code>COUNT(MaDon)</code> có cùng là <code>NULL</code> không?</summary>
+
+Với ô thiếu trong các ví dụ trên, `SUM` trả `NULL` vì không có giá trị để cộng. `COUNT` trả `0` vì không có khóa để đếm. Khi đọc báo cáo, giữ hai cách hiểu này.
+
+</details>
+
+<details>
+<summary>Muốn đếm đơn từng loại theo trạng thái thì chọn hàng, cột và phép tổng hợp thế nào?</summary>
+
+Chọn `LoaiNghi` làm hàng, `TrangThai` làm cột và `COUNT(MaDon)` đếm số đơn trong mỗi ô. Nguồn chỉ cần ba cột tương ứng để không chia thêm nhóm.
+
+</details>
+
+<details>
+<summary>Dùng <code>MONTH(TuNgay)</code> làm cột tháng thì cần giữ điều kiện nào?</summary>
+
+Phải lọc đúng năm và khoảng tháng muốn báo cáo trước khi xoay. Cùng số tháng ở nhiều năm không tự trở thành các cột riêng.
+
+</details>
+
+## Bài tập
+
+Ba đề đổi phạm vi, phép tính và vai trò hàng/cột. Bộ chấm so kết quả, vị trí cột và thứ tự theo đề, không kiểm bí danh hoặc buộc dùng PIVOT; hãy tự đối chiếu kỹ thuật đang luyện.
+
+<Exercises />

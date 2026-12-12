@@ -1,0 +1,291 @@
+---
+num: "3.1"
+title: COUNT, SUM, AVG, MIN, MAX và đếm có điều kiện
+shortTitle: Tổng hợp có điều kiện
+level: 3
+area: A5
+kind: full
+minutes: 30
+prerequisites:
+  - "2.5"
+  - "2.12"
+goal: bạn tổng hợp đúng phạm vi, phân biệt đếm dòng với đếm giá trị và dùng CASE để đếm hoặc cộng theo điều kiện
+excel: COUNT, COUNTA, SUM, AVERAGE, MIN, MAX, COUNTIFS, SUMIFS
+summary: Đối chiếu hai tổng số ngày trên cùng danh sách đơn nghỉ bằng COUNT, SUM và CASE.
+---
+
+## Tình huống
+
+Tháng 10/2026, chị Hạnh đối chiếu hai báo cáo đơn nghỉ trước khi gửi số liệu tháng 9.
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="9:20" initial="H">
+Bảng tổng hợp ghi 16 ngày, còn bảng bàn giao ghi 12. Bảng bàn giao chỉ theo dõi đơn từ hai ngày trở lên. Em tính lại trên các đơn đã duyệt bắt đầu trong tháng 9 giúp chị nhé. Chị cần số đơn, tổng ngày, bình quân làm tròn hai chữ số thập phân, số ngày ít nhất và nhiều nhất. Trên cùng dòng, cho chị thêm số đơn từ hai ngày trở lên và tổng ngày của riêng các đơn đó để chị đối chiếu số 12.
+</Chat>
+
+Đọc bảng `DonNghiPhep`, mỗi dòng là một đơn. Giữ các đơn có `TrangThai = N'Đã duyệt'` và `TuNgay` từ `2026-09-01` đến trước `2026-10-01`. Đơn nào bắt đầu trong tháng 9 thì cộng nguyên `SoNgay` vào tháng 9, kể cả phần kéo sang tháng sau.
+
+<Key>Tính chỉ tiêu chung và phần của các đơn từ hai ngày trở lên trên cùng một dòng.</Key>
+
+## Đối chiếu hai báo cáo trên cùng một dòng
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn có thể chép các đơn đã duyệt bắt đầu trong tháng 9 sang một sheet riêng. Với vùng số ngày `C2:C10`, `SUM` cộng tất cả số ngày ở `C11`, `COUNTIFS` đếm ô có giá trị từ `2` ở `C12`, còn `SUMIFS` chỉ cộng các giá trị đạt ngưỡng ở `C13`. Hình đánh dấu ba ô kết quả này.
+
+<Excel sheets="Đơn đã duyệt bắt đầu tháng 9" cell="C13" formula={'=SUMIFS(C2:C10,C2:C10,">=2")'} selected="C13" mark={['C11', 'C12', 'C13']} numeric={['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10']} rows={[
+  ['Mã đơn', 'Từ ngày', 'Số ngày'],
+  ['DP001', '2026-09-07', 2],
+  ['DP002', '2026-09-15', 1],
+  ['DP003', '2026-09-21', 3],
+  ['DP004', '2026-09-10', 1],
+  ['DP011', '2026-09-03', 2],
+  ['DP013', '2026-09-16', 3],
+  ['DP016', '2026-09-14', 1],
+  ['DP017', '2026-09-08', 2],
+  ['DP019', '2026-09-11', 1],
+  ['Tổng ngày', '', 16],
+  ['Số đơn từ 2 ngày', '', 5],
+  ['Ngày bàn giao', '', 12],
+]} />
+
+Trong SQL, **hàm tổng hợp** tính một giá trị từ cả tập dòng. Viết mỗi phép tính sau `SELECT`, cách nhau bằng dấu phẩy, rồi dùng `AS` đặt tên cột kết quả như bài 2.1. Khi câu chỉ chọn các phép tổng hợp và không có `GROUP BY` (phần chia dòng thành từng nhóm, học ở bài 3.2), SQL Server trả một dòng, mỗi phép tính cho một ô.
+
+**Chọn phạm vi chung bằng `WHERE`.** Viết ngày theo dạng `yyyymmdd` như bài 2.2. `TuNgay >= '20260901'` lấy cả ngày đầu tháng 9 và `TuNgay < '20261001'` dừng trước ngày đầu tháng 10. Nối hai mốc với điều kiện trạng thái bằng `AND` để mọi phép tính dùng cùng tập đơn. Bỏ `WHERE` khi cần tính trên toàn bộ bảng.
+
+**Đếm đơn hay đếm giá trị đã có.** `COUNT(*)` đếm mỗi dòng qua `WHERE` một lần. `COUNT(SoNgay)` đếm mỗi giá trị `SoNgay` khác `NULL`, kể cả `0`. Hai cách cùng trả `9` vì `SoNgay` được khai báo `NOT NULL` trong bộ mẫu. Với cột văn bản có thể thiếu, chuỗi rỗng `''` vẫn được đếm vì khác `NULL`, như bài 2.5.
+
+Trong Excel, `COUNT(C2:C10)` đếm các ô số ngày, còn `COUNTA(A2:A10)` đếm các ô mã đơn đã điền. `COUNT(cột)` của SQL đếm cả giá trị chữ khác `NULL`, nên ở điểm này gần `COUNTA` hơn. Dấu `*` trong `COUNT(*)` yêu cầu đếm dòng. Ở bài 2.1, dấu này đứng riêng sau `SELECT` để chọn mọi cột.
+
+**Chọn cột cần tính.** `SUM(SoNgay)` cộng số ngày, `AVG(SoNgay)` tính bình quân như `AVERAGE` trong Excel, còn `MIN(SoNgay)` và `MAX(SoNgay)` lấy mức nhỏ nhất và lớn nhất. Cả bốn hàm bỏ qua `NULL` và vẫn tính `0`. Giả định một cột số ngày có ba giá trị `2`, `NULL`, `0`. Trong `3` dòng, chỉ `2` dòng có giá trị để tính `AVG`. Dùng `2` làm mẫu số, bạn có bình quân `(2 + 0) / 2 = 1`.
+
+**Làm tròn sau khi tính bình quân.** `SoNgay` có kiểu `decimal(4,1)`, nên `AVG(SoNgay)` giữ phần lẻ. Khi cần hai chữ số sau dấu thập phân, bọc kết quả bằng `CAST(AVG(SoNgay) AS decimal(10,2))`. `CAST`, đã gặp ở bài 2.8, đổi kiểu của giá trị bình quân thành số có tối đa `10` chữ số, trong đó có `2` chữ số phần lẻ như kiểu `decimal` ở bài 1.3. Khi bớt chữ số phần lẻ, `CAST` làm tròn, nên `1.777…` thành `1.78`. Khi đề yêu cầu giữ kết quả gốc, dùng `AVG(SoNgay)`.
+
+**Tính riêng phần bàn giao.** Cả `9` đơn qua `WHERE` đều đi vào các chỉ tiêu chung. Đặt `CASE` trong ngoặc của hàm để chọn phần đóng góp của từng đơn. Hai cột `CASE` bên dưới cho biết `COUNT` và `SUM` nhận giá trị nào.
+
+| Mã đơn | `SoNgay` | `CASE` cho `COUNT` | `CASE` cho `SUM` |
+|---|---:|---:|---:|
+| `DP001` | `2.0` | `1` | `2.0` |
+| `DP002` | `1.0` | `NULL` | `0.0` |
+| `DP003` | `3.0` | `1` | `3.0` |
+| `DP004` | `1.0` | `NULL` | `0.0` |
+| `DP011` | `2.0` | `1` | `2.0` |
+| `DP013` | `3.0` | `1` | `3.0` |
+| `DP016` | `1.0` | `NULL` | `0.0` |
+| `DP017` | `2.0` | `1` | `2.0` |
+| `DP019` | `1.0` | `NULL` | `0.0` |
+
+**Đếm đơn.** `COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)` đếm `5` giá trị `1`. Bốn đơn dưới ngưỡng nhận `NULL` vì `CASE` bỏ `ELSE`, như bài 2.12. Nếu thêm `ELSE 0`, `COUNT` sẽ đếm cả `9` đơn vì `0` khác `NULL`.
+
+**Cộng ngày.** `SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)` cộng cả chín giá trị trong cột cuối. Bốn đơn dưới ngưỡng góp `0.0` ngày. Ba đơn hai ngày và hai đơn ba ngày góp `3 × 2.0 + 2 × 3.0 = 12.0` ngày. `ELSE 0` giữ cho tổng bằng `0` khi có đơn qua `WHERE` mà không đơn nào đạt ngưỡng, như phần Vận dụng bên dưới. `CASE` trả một kiểu chung với `SoNgay`, nên số `0` hiện là `0.0`.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`SELECT COUNT(*) AS [SoDon],
+\tSUM(SoNgay) AS [TongNgay],
+\tCAST(AVG(SoNgay) AS decimal(10,2)) AS [BinhQuan],
+\tMIN(SoNgay) AS [ItNhat], MAX(SoNgay) AS [NhieuNhat],
+\tCOUNT(CASE WHEN SoNgay >= 2 THEN 1 END) AS [SoDonTuHaiNgay],
+\tSUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END) AS [TongNgayTuHaiNgay]
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001';`} />
+
+Minh họa diễn giải **thứ tự xử lý logic** của câu truy vấn. Mở **Xem từng bước**, đến phần `SELECT` để lần từ số ngày trên các đơn đến từng ô kết quả.
+
+<AnimatedFlow query={`SELECT COUNT(*) AS [SoDon],
+\tSUM(SoNgay) AS [TongNgay],
+\tCAST(AVG(SoNgay) AS decimal(10,2)) AS [BinhQuan],
+\tMIN(SoNgay) AS [ItNhat], MAX(SoNgay) AS [NhieuNhat],
+\tCOUNT(CASE WHEN SoNgay >= 2 THEN 1 END) AS [SoDonTuHaiNgay],
+\tSUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END) AS [TongNgayTuHaiNgay]
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001';`} steps={[
+  {
+    clause: 'FROM',
+    title: 'Lấy các đơn nghỉ đang lưu.',
+    focus: 'FROM DonNghiPhep',
+    input: 'Bảng `DonNghiPhep` trong database.',
+    meaning: '`FROM` chọn bảng này làm nguồn, chưa lọc đơn, chưa chọn cột kết quả hoặc tính tổng hợp.',
+    detail: 'Nguồn có `20` đơn. Ảnh phía trên và bảng dưới đây trích những đơn khác nhau, cùng chỉ hiện bốn cột đang theo dõi.',
+    sql: `SELECT MaDon, TuNgay, SoNgay, TrangThai
+FROM DonNghiPhep;`,
+    columns: ['MaDon', 'TuNgay', 'SoNgay', 'TrangThai'],
+    rows: [
+      ['DP001', '2026-09-07', '2.0', 'Đã duyệt'],
+      ['DP010', '2026-09-28', '3.0', 'Từ chối'],
+      ['DP018', '2026-08-31', '3.0', 'Đã duyệt'],
+      ['DP008', '2026-10-12', '2.0', 'Chờ duyệt'],
+      ['DP005', '2026-08-17', '5.0', 'Đã duyệt'],
+    ],
+    total: 20,
+    preview: ['MaDon', 'TuNgay', 'TrangThai'],
+  },
+  {
+    clause: 'WHERE',
+    title: 'Giữ đơn đã duyệt bắt đầu tháng 9.',
+    focus: "WHERE TrangThai = N'Đã duyệt'\n\tAND TuNgay >= '20260901' AND TuNgay < '20261001'",
+    inputColumns: ['MaDon', 'TrangThai', 'TuNgay'],
+    meaning: '`WHERE` xét từng đơn; `AND` yêu cầu trạng thái và cả hai mốc ngày đều đúng trước khi đưa đơn vào phép tính.',
+    detail: 'Còn `9` đơn, vẫn bốn cột đang theo dõi. Chưa tính số đơn hay tổng ngày.',
+    checks: {
+      conditions: ["TrangThai = N'Đã duyệt'", "TuNgay >= '20260901'", "TuNgay < '20261001'"],
+      rows: [['DP001', true, true, true], ['DP010', false, true, true], ['DP018', true, false, true], ['DP008', false, true, false], ['DP005', true, false, true]],
+      totals: [14, 15, 16, 9],
+    },
+    sql: `SELECT MaDon, TuNgay, SoNgay, TrangThai
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001';`,
+    columns: ['MaDon', 'TuNgay', 'SoNgay', 'TrangThai'],
+    rows: [
+      ['DP001', '2026-09-07', '2.0', 'Đã duyệt'],
+      ['DP002', '2026-09-15', '1.0', 'Đã duyệt'],
+      ['DP003', '2026-09-21', '3.0', 'Đã duyệt'],
+      ['DP004', '2026-09-10', '1.0', 'Đã duyệt'],
+      ['DP011', '2026-09-03', '2.0', 'Đã duyệt'],
+      ['DP013', '2026-09-16', '3.0', 'Đã duyệt'],
+      ['DP016', '2026-09-14', '1.0', 'Đã duyệt'],
+      ['DP017', '2026-09-08', '2.0', 'Đã duyệt'],
+      ['DP019', '2026-09-11', '1.0', 'Đã duyệt'],
+    ],
+    total: 9,
+    preview: ['MaDon', 'TuNgay', 'SoNgay'],
+  },
+  {
+    clause: 'SELECT',
+    title: 'Tính chỉ tiêu chung và chỉ tiêu bàn giao.',
+    focus: "SELECT COUNT(*) AS [SoDon],\n\tSUM(SoNgay) AS [TongNgay],\n\tCAST(AVG(SoNgay) AS decimal(10,2)) AS [BinhQuan],\n\tMIN(SoNgay) AS [ItNhat], MAX(SoNgay) AS [NhieuNhat],\n\tCOUNT(CASE WHEN SoNgay >= 2 THEN 1 END) AS [SoDonTuHaiNgay],\n\tSUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END) AS [TongNgayTuHaiNgay]",
+    inputColumns: ['MaDon', 'SoNgay'],
+    meaning: '`SELECT` xét cả `9` đơn qua `WHERE`. Hai biểu thức có `CASE` xác định mỗi đơn đóng góp gì cho hai ô bàn giao. Phần đối chiếu theo tần suất bên dưới tính đủ cả chín đơn.',
+    examples: [{
+      title: 'Từ số ngày của chín đơn đến năm ô kết quả',
+      note: 'Minh họa đối chiếu cả `9` đơn bằng số lần xuất hiện của từng giá trị `SoNgay`, không liệt kê lại từng đơn hoặc tạo thêm bảng trong database.',
+      table: {
+        columns: ['SoNgay', 'Số đơn có giá trị này'],
+        rows: [['1.0', 4], ['2.0', 3], ['3.0', 2]],
+      },
+      calculations: [
+        { expression: 'COUNT(*)', explanation: 'Đếm mỗi đơn một lần: `4 + 3 + 2 = 9` đơn.', column: 'SoDon', value: 9 },
+        { expression: 'SUM(SoNgay)', explanation: 'Cộng số ngày của các đơn: `4 × 1.0 + 3 × 2.0 + 2 × 3.0 = 16.0` ngày.', column: 'TongNgay', value: '16.0' },
+        { expression: 'CAST(AVG(SoNgay) AS decimal(10,2))', explanation: 'Cả `9` số ngày đều khác `NULL`. `AVG` lấy tổng `16.0` chia `9`, được khoảng `1.777…`; `CAST` làm tròn kết quả tới hai chữ số thập phân.', column: 'BinhQuan', value: '1.78' },
+        { expression: 'MIN(SoNgay)', explanation: 'So các giá trị số ngày trong phạm vi; nhỏ nhất là `1.0`.', column: 'ItNhat', value: '1.0' },
+        { expression: 'MAX(SoNgay)', explanation: 'So các giá trị số ngày trong phạm vi; lớn nhất là `3.0`.', column: 'NhieuNhat', value: '3.0' },
+      ],
+    }, {
+      title: 'Hai chỉ tiêu của bảng bàn giao',
+      note: 'Bảng minh họa đủ chín đơn theo tần suất. Hai cột CASE cho biết giá trị mà một đơn có số ngày tương ứng đóng góp.',
+      table: {
+        columns: ['SoNgay', 'Số đơn', 'CASE cho COUNT', 'CASE cho SUM'],
+        rows: [['1.0', 4, null, '0.0'], ['2.0', 3, 1, '2.0'], ['3.0', 2, 1, '3.0']],
+      },
+      calculations: [
+        { expression: 'COUNT(CASE WHEN SoNgay >= 2 THEN 1 END)', explanation: 'Bỏ bốn giá trị `NULL`. Ba đơn hai ngày và hai đơn ba ngày cho `3 + 2 = 5` đơn.', column: 'SoDonTuHaiNgay', value: 5 },
+        { expression: 'SUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END)', explanation: 'Cộng phần đóng góp của cả chín đơn, được `4 × 0.0 + 3 × 2.0 + 2 × 3.0 = 12.0` ngày.', column: 'TongNgayTuHaiNgay', value: '12.0' },
+      ],
+    }],
+    detail: 'Kết quả có `1` dòng, gồm `5` chỉ tiêu chung và `2` chỉ tiêu bàn giao.',
+    sql: `SELECT COUNT(*) AS [SoDon],
+\tSUM(SoNgay) AS [TongNgay],
+\tCAST(AVG(SoNgay) AS decimal(10,2)) AS [BinhQuan],
+\tMIN(SoNgay) AS [ItNhat], MAX(SoNgay) AS [NhieuNhat],
+\tCOUNT(CASE WHEN SoNgay >= 2 THEN 1 END) AS [SoDonTuHaiNgay],
+\tSUM(CASE WHEN SoNgay >= 2 THEN SoNgay ELSE 0 END) AS [TongNgayTuHaiNgay]
+FROM DonNghiPhep
+WHERE TrangThai = N'Đã duyệt'
+\tAND TuNgay >= '20260901' AND TuNgay < '20261001';`,
+    columns: ['SoDon', 'TongNgay', 'BinhQuan', 'ItNhat', 'NhieuNhat', 'SoDonTuHaiNgay', 'TongNgayTuHaiNgay'],
+    rows: [[9, '16.0', '1.78', '1.0', '3.0', 5, '12.0']],
+    total: 1,
+  },
+]} animation="3-1-aggregate" />
+
+Trong `20` đơn đang lưu, `9` đơn vừa có trạng thái `Đã duyệt` vừa bắt đầu trong tháng 9. Vì câu chỉ chọn các phép tổng hợp và không chia nhóm, cả `9` đơn tạo thành một dòng có bảy chỉ tiêu. Trong đó có ba đơn `2.0` ngày và hai đơn `3.0` ngày, nên `CASE` đưa `5` đơn vào số đếm bàn giao và `3 × 2.0 + 2 × 3.0 = 12.0` ngày vào tổng bàn giao.
+
+<Result columns={['SoDon', 'TongNgay', 'BinhQuan', 'ItNhat', 'NhieuNhat', 'SoDonTuHaiNgay', 'TongNgayTuHaiNgay']} rows={[
+  [9, '16.0', '1.78', '1.0', '3.0', 5, '12.0'],
+]} />
+
+Hai số chị Hạnh cần đối chiếu đều khớp. Tổng của `9` đơn là `16.0` ngày và phần bàn giao là `12.0` ngày. Phần chênh `4.0` ngày đến từ bốn đơn một ngày.
+
+Số ngày mỗi đơn trong báo cáo chung từ `1.0` đến `3.0`, bình quân `1.78` sau khi làm tròn. `DP018` bắt đầu `2026-08-31` nên thuộc kỳ tháng 8 theo cách tính này, dù kết thúc ngày `2026-09-04`.
+
+### Vận dụng trên cùng tình huống
+
+**Khi không có dòng nào qua `WHERE`.** Nếu đổi mốc sang một tháng chưa có đơn, câu chỉ chọn các hàm tổng hợp và không có `GROUP BY` vẫn trả một dòng. `COUNT(*)` và `COUNT(SoNgay)` trả `0`. `SUM`, `AVG`, `MIN` và `MAX` trả `NULL` vì không có giá trị để tính.
+
+**Khi có đơn nhưng không đơn nào đạt ngưỡng bàn giao.** Giả sử phạm vi chỉ còn các đơn `1.0` ngày. `CASE` chỉ đưa `NULL` vào `COUNT` nên số đơn bàn giao là `0`. Với `SUM`, mỗi đơn góp `0` nhờ `ELSE 0` nên tổng bàn giao cũng bằng `0`. Nếu `WHERE` loại hết đơn, `CASE` không có dòng nào để đưa `0` vào `SUM`, nên tổng lại là `NULL`.
+
+Khi đổi phần cần kiểm trong `CASE`, bạn có thể thay so sánh ngưỡng bằng một điều kiện đã học. Dùng phép so sánh bằng cho trạng thái, hoặc dùng `IS NULL` và `IS NOT NULL` như bài 2.5 để kiểm cột còn thiếu hay đã có giá trị. Khi cần chọn nhiều mã cho *mọi* chỉ tiêu, dùng `IN` trong `WHERE` như bài 2.3.
+
+**Đọc thêm · đếm bằng `SUM`.** `SUM(CASE WHEN SoNgay >= 2 THEN 1 ELSE 0 END)` cộng `1` cho đơn đạt ngưỡng và `0` cho các đơn còn lại. Cách này đếm được `5` đơn trong báo cáo tháng 9. Khi `WHERE` loại hết dòng, cách này trả `NULL`, còn `COUNT(CASE … END)` trả `0`.
+
+Ở bài này chỉ cần tổng hợp cả phạm vi đã chọn. Bài 3.2 tính riêng từng nhóm, còn bài 3.3 lọc nhóm theo số liệu vừa tính.
+
+Khi kiểm danh sách hợp đồng, `COUNT(*)` đếm số hợp đồng còn `COUNT(DISTINCT MaNV)` đếm số mã nhân viên có giá trị. Nếu một người có ba hợp đồng, người đó đóng góp 3 vào số dòng và 1 vào số người.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Đếm đơn rồi gọi là số người.** Một người có thể có nhiều đơn, nên số đơn có thể lớn hơn số người. Đếm người khác nhau nằm ngoài bài này.
+2. **Đưa điều kiện bàn giao vào `WHERE`.** Các đơn một ngày biến mất khỏi cả chỉ tiêu chung, làm tổng chung giảm từ `16.0` còn `12.0` ngày.
+3. **Đổi `SoNgay` sang số nguyên trước khi tính bình quân.** Các đơn đang là ngày tròn nên tưởng vô hại, nhưng `AVG` trên số nguyên trả số nguyên và cắt phần lẻ của chính bình quân. Đổi kết quả sang hai chữ số thập phân sau đó không lấy lại được.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Tổng hợp đơn nghỉ:** đếm đơn, cộng và tính bình quân số ngày trong một phạm vi trạng thái/thời gian đã xác định để trả lời một dòng báo cáo.
+- **Kiểm mức đầy đủ của dữ liệu:** đối chiếu số hồ sơ với số giá trị khác `NULL` trong một cột, như email, để biết phần còn thiếu cần rà.
+- **Tìm giới hạn thời gian:** dùng `MIN` và `MAX` trên cột ngày để xác định ngày sớm nhất, muộn nhất trong phạm vi cần đối chiếu.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Đếm dòng trong vùng đã chọn', 'COUNT(*) đếm mọi dòng qua WHERE'],
+  ['Đếm ô đã có dữ liệu', 'COUNT(cột) chỉ đếm giá trị khác NULL'],
+  ['SUM, AVERAGE, MIN, MAX', 'SUM, AVG, MIN, MAX bỏ NULL; số 0 vẫn tham gia'],
+  ['COUNTIFS và SUMIFS', 'CASE chọn phần đóng góp của từng dòng trước khi SUM cộng hoặc COUNT đếm'],
+  ['Tính trên vùng không có dữ liệu', 'Không GROUP BY: một dòng, COUNT = 0, bốn hàm còn lại = NULL'],
+]} />
+
+**Tự kiểm tra:**
+
+<details>
+<summary>Với các đơn đã lọc, <code>COUNT(*)</code> và <code>COUNT(SoNgay)</code> có bằng nhau không?</summary>
+
+Cả hai đều bằng `9` vì `SoNgay` là `NOT NULL` trong bộ mẫu. `COUNT(*)` đếm dòng, còn `COUNT(SoNgay)` đếm giá trị khác `NULL`. Với cột cho phép thiếu giá trị, hai cách có thể cho số đếm khác nhau.
+
+</details>
+
+<details>
+<summary>Với các giá trị minh họa <code>2</code>, <code>NULL</code>, <code>0</code>, đếm dòng, đếm giá trị và tính bình quân khác nhau thế nào?</summary>
+
+`COUNT(*) = 3`, `COUNT(cột) = 2`, `AVG(cột) = 1`: `NULL` không tham gia các phép tính theo cột, còn `0` vẫn được tính. Đây là ví dụ minh họa, không phải ba đơn trong bảng mẫu có `SoNgay NOT NULL`.
+
+</details>
+
+<details>
+<summary>Không có đơn phù hợp thì tổng số ngày bằng <code>0</code> hay <code>NULL</code>?</summary>
+
+`SUM(SoNgay)` trả `NULL`. Trong câu tổng hợp không `GROUP BY`, kết quả vẫn có một dòng và `COUNT(*)` bằng `0`.
+
+</details>
+
+<details>
+<summary>Nếu thêm <code>ELSE 0</code> vào <code>CASE</code> bên trong <code>COUNT</code>, số đơn bàn giao đổi thế nào?</summary>
+
+Kết quả tăng từ `5` lên `9`. Bốn đơn một ngày nhận `0`, và `COUNT` đếm cả `0`.
+
+</details>
+
+## Bài tập
+
+Ba đề đầu luyện đếm, tổng hợp và xử lý phạm vi rỗng. Ba đề sau dùng điều kiện riêng cho từng chỉ tiêu. Bộ chấm so giá trị và thứ tự cột, không kiểm tên alias. Mỗi đề trả một dòng nên không yêu cầu sắp xếp.
+
+<Exercises />

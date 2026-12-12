@@ -1,0 +1,145 @@
+---
+num: "3.18"
+title: Số người đầu kỳ, cuối kỳ và tỷ lệ nghỉ
+shortTitle: Chỉ số nhân sự
+level: 3
+area: A5
+kind: full
+minutes: 25
+prerequisites:
+  - "2.9"
+  - "3.1"
+  - "3.11"
+  - "3.16"
+goal: đếm biến động và đọc tử số, mẫu số của tỷ lệ nghỉ
+excel: Đối chiếu các dòng theo mã và mốc đã chốt
+summary: đếm biến động và đọc tử số, mẫu số của tỷ lệ nghỉ.
+---
+
+## Tình huống
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="10:15" initial="H">
+Cho chị số người đầu tháng 9, số vào, số nghỉ và số cuối tháng. Gửi tỷ lệ nghỉ dùng bình quân hai mốc cho chị đối chiếu.
+</Chat>
+
+Dùng toàn bộ hồ sơ NhanVien. Giả định mỗi mã có một đợt làm việc và ngày nghỉ việc là ngày đầu không còn làm. Đầu kỳ chốt hết 31/08, cuối kỳ chốt hết 30/09. Tính cả công ty vì dữ liệu không lưu lịch sử phòng.
+
+<Key>Đối chiếu số đầu kỳ cộng vào và trừ nghỉ với số cuối kỳ.</Key>
+
+## Đếm theo ngày rồi tính tỷ lệ
+
+### Cấu trúc mới trong bài
+
+Dùng COUNT(CASE WHEN … THEN 1 END) như bài 3.1. Đầu kỳ giữ người vào trước 01/09 và chưa nghỉ tại cuối 31/08. Ngày nghỉ bằng 01/09 vẫn tính đầu kỳ và tính vào số nghỉ tháng 9. Cuối kỳ kiểm điều kiện tương tự tại mốc trước 01/10. Dòng vào và nghỉ được đếm với khoảng từ 01/09 tới trước 01/10. Nguồn có một dòng mỗi MaNV nên mỗi người chỉ được đếm một lần trong từng chỉ tiêu.
+
+Tỷ lệ mẫu bằng số nghỉ chia bình quân đầu và cuối kỳ, nhân 100. Dùng 2.0 để phần bình quân giữ phần lẻ, NULLIF tránh chia cho 0 và ROUND làm tròn ở cuối như bài 2.9. Khi đổi mốc kỳ, sửa cả bốn điều kiện để các chỉ tiêu cùng phạm vi.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`WITH Dem AS (
+    SELECT COUNT(CASE WHEN NgayVaoLam < '20260901' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20260901') THEN 1 END) AS DauKy,
+           COUNT(CASE WHEN NgayVaoLam >= '20260901' AND NgayVaoLam < '20261001' THEN 1 END) AS Vao,
+           COUNT(CASE WHEN NgayNghiViec >= '20260901' AND NgayNghiViec < '20261001' THEN 1 END) AS Nghi,
+           COUNT(CASE WHEN NgayVaoLam < '20261001' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20261001') THEN 1 END) AS CuoiKy
+    FROM NhanVien
+)
+SELECT DauKy,Vao,Nghi,CuoiKy,
+    ROUND(100.0 * Nghi / NULLIF((DauKy + CuoiKy) / 2.0,0),2) AS TyLeNghi
+FROM Dem;`} />
+
+<AnimatedFlow query={`WITH Dem AS (
+    SELECT COUNT(CASE WHEN NgayVaoLam < '20260901' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20260901') THEN 1 END) AS DauKy,
+           COUNT(CASE WHEN NgayVaoLam >= '20260901' AND NgayVaoLam < '20261001' THEN 1 END) AS Vao,
+           COUNT(CASE WHEN NgayNghiViec >= '20260901' AND NgayNghiViec < '20261001' THEN 1 END) AS Nghi,
+           COUNT(CASE WHEN NgayVaoLam < '20261001' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20261001') THEN 1 END) AS CuoiKy
+    FROM NhanVien
+)
+SELECT DauKy,Vao,Nghi,CuoiKy,
+    ROUND(100.0 * Nghi / NULLIF((DauKy + CuoiKy) / 2.0,0),2) AS TyLeNghi
+FROM Dem;`} steps={[
+  {
+    "clause": "CTE",
+    "focus": "WITH Dem",
+    "sql": "WITH Dem AS (\n    SELECT COUNT(CASE WHEN NgayVaoLam < '20260901' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20260901') THEN 1 END) AS DauKy,\n           COUNT(CASE WHEN NgayVaoLam >= '20260901' AND NgayVaoLam < '20261001' THEN 1 END) AS Vao,\n           COUNT(CASE WHEN NgayNghiViec >= '20260901' AND NgayNghiViec < '20261001' THEN 1 END) AS Nghi,\n           COUNT(CASE WHEN NgayVaoLam < '20261001' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20261001') THEN 1 END) AS CuoiKy\n    FROM NhanVien\n)\nSELECT DauKy,Vao,Nghi,CuoiKy FROM Dem;",
+    "meaning": "Đếm bốn chỉ tiêu trên cùng tập hồ sơ, theo mốc ngày.",
+    "columns": [
+      "DauKy",
+      "Vao",
+      "Nghi",
+      "CuoiKy"
+    ],
+    "rows": [
+      [
+        42,
+        1,
+        0,
+        43
+      ]
+    ],
+    "total": 1,
+    "title": "Đếm bốn chỉ tiêu trên cùng tập hồ sơ, theo mốc ngày.",
+    "detail": "Kết quả bước này có 1 dòng."
+  },
+  {
+    "clause": "SELECT",
+    "focus": "ROUND(100.0 * Nghi",
+    "sql": "WITH Dem AS (\n    SELECT COUNT(CASE WHEN NgayVaoLam < '20260901' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20260901') THEN 1 END) AS DauKy,\n           COUNT(CASE WHEN NgayVaoLam >= '20260901' AND NgayVaoLam < '20261001' THEN 1 END) AS Vao,\n           COUNT(CASE WHEN NgayNghiViec >= '20260901' AND NgayNghiViec < '20261001' THEN 1 END) AS Nghi,\n           COUNT(CASE WHEN NgayVaoLam < '20261001' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20261001') THEN 1 END) AS CuoiKy\n    FROM NhanVien\n)\nSELECT DauKy,Vao,Nghi,CuoiKy,\n    ROUND(100.0 * Nghi / NULLIF((DauKy + CuoiKy) / 2.0,0),2) AS TyLeNghi\nFROM Dem;",
+    "meaning": "Chia số nghỉ cho bình quân hai mốc và làm tròn.",
+    "columns": [
+      "DauKy",
+      "Vao",
+      "Nghi",
+      "CuoiKy",
+      "TyLeNghi"
+    ],
+    "rows": [
+      [
+        42,
+        1,
+        0,
+        43,
+        0
+      ]
+    ],
+    "total": 1,
+    "title": "Chia số nghỉ cho bình quân hai mốc và làm tròn.",
+    "detail": "Kết quả bước này có 1 dòng."
+  }
+]} animation="3-18-headcount" />
+
+Chị Hạnh có 42 người đầu kỳ, 1 người vào và 0 người nghỉ. Tính 42 + 1 − 0 được 43, khớp số cuối kỳ. Tỷ lệ nghỉ là 0%.
+
+<Result columns={["DauKy","Vao","Nghi","CuoiKy","TyLeNghi"]} rows={[[42,1,0,43,0]]} total={1} />
+
+Chị Hạnh dùng các dòng trên để đối chiếu yêu cầu trước khi áp dụng cho tập hồ sơ khác.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. Đừng dùng trạng thái hiện tại thay cho ngày vào và ngày nghỉ. Một hồ sơ đã nghỉ trong tháng vẫn có thể thuộc số đầu kỳ.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- So đếm đầu và cuối kỳ trước khi gửi chỉ tiêu biến động nhân sự.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[["Số nghỉ","Ngày nghỉ từ đầu kỳ đến trước kỳ sau"],["Tỷ lệ","Số nghỉ / bình quân hai mốc × 100"]]} />
+
+<details>
+<summary>Người nghỉ ngày 01/09 có trong số đầu tháng 9 không?</summary>
+
+Có, vì mốc đầu là hết ngày 31/08. Người đó cũng được tính vào số nghỉ tháng 9.
+
+</details>
+
+## Bài tập
+
+<Exercises />

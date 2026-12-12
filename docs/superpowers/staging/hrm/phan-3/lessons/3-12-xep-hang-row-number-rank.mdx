@@ -1,0 +1,376 @@
+---
+num: "3.12"
+title: "Hàm cửa sổ: xếp hạng"
+shortTitle: Xếp hạng
+level: 3
+area: A5
+kind: full
+minutes: 35
+prerequisites:
+  - "3.11"
+goal: bạn chọn được một dòng gần nhất trong mỗi nhóm và phân biệt đánh số với đồng hạng
+excel: Sắp xếp rồi đánh số từng nhóm
+summary: Chọn hợp đồng gần nhất với ROW_NUMBER, đọc đồng hạng với RANK và DENSE_RANK, nhận biết chia nhóm bằng NTILE.
+---
+
+## Tình huống
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="09:35" initial="H">
+Mỗi mã nhân viên có hợp đồng, em lấy cho chị một hợp đồng có ngày bắt đầu gần nhất nhưng không sau ngày 21/10/2026. Chị cần mã nhân viên, mã hợp đồng và ngày bắt đầu để tra hồ sơ.
+</Chat>
+
+Trong `HopDong`, giữ các dòng có `NgayBatDau <= '20261021'`, bất kể trạng thái nhân viên. Nếu một mã có nhiều hợp đồng cùng ngày bắt đầu, chọn `MaHD` lớn hơn theo thứ tự sắp giảm dần. Đây là quy tắc chọn **mới nhất theo ngày bắt đầu đã lưu**, không xác nhận hợp đồng còn hiệu lực hay hợp lệ pháp lý.
+
+<Key>Chia dòng theo mã nhân viên, đánh số mới nhất trước, rồi lấy dòng số 1 ở mỗi nhóm.</Key>
+
+## Giữ dòng chi tiết khi đánh số và xếp hạng
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn có thể sắp hợp đồng theo mã nhân viên, rồi sắp ngày mới nhất trước trong từng mã. Khi đổi mã, bạn bắt đầu đánh số lại từ `1`. **Hàm cửa sổ** trong SQL tính thêm một giá trị trên mỗi dòng dựa vào các dòng trong cùng nhóm. `GROUP BY` ở bài 3.2 thì thu mỗi nhóm thành một dòng tổng hợp.
+
+**`ROW_NUMBER()`** gán một số thứ tự riêng cho mỗi dòng. `OVER (...)` cho biết cách chia nhóm và sắp dòng để tính số. `PARTITION BY MaNV` bắt đầu lại từ `1` với mỗi mã. `ORDER BY NgayBatDau DESC, MaHD DESC` đặt ngày mới trước, rồi dùng mã hợp đồng giảm dần để phân định khi cùng ngày.
+
+`MaHD` là khóa duy nhất nên hai cột này xác định vị trí của từng dòng trong nhóm. Trong CTE, `WHERE` áp dụng mốc ngày trước khi đánh số, để hợp đồng bắt đầu sau mốc không chiếm vị trí đầu. Câu ngoài mới lọc `SoThuTu = 1` vì kết quả cửa sổ đã trở thành một cột của nguồn `XepHopDong`.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`WITH XepHopDong AS (
+\tSELECT MaNV, MaHD, NgayBatDau,
+\t\tROW_NUMBER() OVER (
+\t\t\tPARTITION BY MaNV
+\t\t\tORDER BY NgayBatDau DESC, MaHD DESC
+\t\t) AS [SoThuTu]
+\tFROM HopDong
+\tWHERE NgayBatDau <= '20261021'
+)
+SELECT xh.MaNV, xh.MaHD, xh.NgayBatDau
+FROM XepHopDong AS xh
+WHERE xh.SoThuTu = 1
+ORDER BY xh.MaNV ASC;`} />
+
+Theo dõi cách đánh số hợp đồng trong CTE ở đầu ảnh động. Mở **Xem từng bước** và xem bước `FROM` của câu ngoài để đối chiếu bảng CTE đã có số thứ tự.
+
+<AnimatedFlow query={`WITH XepHopDong AS (
+\tSELECT MaNV, MaHD, NgayBatDau,
+\t\tROW_NUMBER() OVER (
+\t\t\tPARTITION BY MaNV
+\t\t\tORDER BY NgayBatDau DESC, MaHD DESC
+\t\t) AS [SoThuTu]
+\tFROM HopDong
+\tWHERE NgayBatDau <= '20261021'
+)
+SELECT xh.MaNV, xh.MaHD, xh.NgayBatDau
+FROM XepHopDong AS xh
+WHERE xh.SoThuTu = 1
+ORDER BY xh.MaNV ASC;`} steps={[
+  {
+    "clause": "FROM",
+    "title": "Đọc 55 hợp đồng đã đánh số",
+    "focus": "FROM XepHopDong AS xh",
+    "meaning": "`FROM` dùng kết quả CTE làm nguồn câu ngoài.",
+    "detail": "`55` hợp đồng thuộc `46` mã, trích mười dòng để đối chiếu.",
+    "sql": "WITH XepHopDong AS (\n\tSELECT MaNV, MaHD, NgayBatDau,\n\t\tROW_NUMBER() OVER (\n\t\t\tPARTITION BY MaNV\n\t\t\tORDER BY NgayBatDau DESC, MaHD DESC\n\t\t) AS [SoThuTu]\n\tFROM HopDong\n\tWHERE NgayBatDau <= '20261021'\n)\nSELECT xh.MaHD, xh.MaNV, xh.NgayBatDau, xh.SoThuTu\nFROM XepHopDong AS xh\nORDER BY CASE WHEN xh.MaNV = 'NV021' THEN 0 ELSE 1 END, xh.MaNV ASC, xh.SoThuTu ASC;",
+    "columns": [
+      "MaHD",
+      "MaNV",
+      "NgayBatDau",
+      "SoThuTu"
+    ],
+    "rows": [["HD2024-005","NV021","2024-09-01",1],["HD2021-002","NV021","2021-09-01",2],["HD2021-001","NV021","2021-07-01",3],["HD2024-018","NV001","2024-03-01",1],["HD2024-021","NV002","2024-04-01",1],["HD2023-104","NV003","2023-06-01",1],["HD2015-001","NV004","2015-01-05",1],["HD2016-001","NV005","2016-03-14",1],["HD2016-003","NV006","2016-08-01",1],["HD2017-001","NV007","2017-02-13",1]],
+    "total": 55,
+    "input": "Nguồn `XepHopDong` lấy từ `HopDong` sau lọc ngày và đánh số trong từng mã.",
+    "preview": [
+      "MaNV",
+      "MaHD",
+      "SoThuTu"
+    ],
+    "examples": [
+      {
+        "title": "Ba hợp đồng của NV021",
+        "note": "Toàn bộ hợp đồng của NV021 đạt mốc ngày.",
+        "table": {
+          "columns": [
+            "MaHD",
+            "NgayBatDau",
+            "SoThuTu"
+          ],
+          "rows": [["HD2024-005","2024-09-01",1],["HD2021-002","2021-09-01",2],["HD2021-001","2021-07-01",3]]
+        },
+        "calculations": [
+          {
+            "expression": "ROW_NUMBER()",
+            "explanation": "Ngày bắt đầu mới nhất trong nhóm NV021.",
+            "column": "SoThuTu",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "mark": [
+      1
+    ]
+  },
+  {
+    "clause": "WHERE",
+    "title": "Giữ số thứ tự 1",
+    "focus": "WHERE xh.SoThuTu = 1",
+    "meaning": "`WHERE` ngoài lọc cột số thứ tự đã được CTE tính.",
+    "detail": "Mỗi mã có hợp đồng trong phạm vi giữ một dòng: `46` dòng. Bảng trích vẫn hiện số thứ tự để kiểm điều kiện.",
+    "sql": "WITH XepHopDong AS (\n\tSELECT MaNV, MaHD, NgayBatDau,\n\t\tROW_NUMBER() OVER (\n\t\t\tPARTITION BY MaNV\n\t\t\tORDER BY NgayBatDau DESC, MaHD DESC\n\t\t) AS [SoThuTu]\n\tFROM HopDong\n\tWHERE NgayBatDau <= '20261021'\n)\nSELECT xh.MaHD, xh.MaNV, xh.NgayBatDau, xh.SoThuTu\nFROM XepHopDong AS xh\nWHERE xh.SoThuTu = 1\nORDER BY CASE WHEN xh.MaNV = 'NV021' THEN 0 ELSE 1 END, xh.MaNV ASC;",
+    "columns": [
+      "MaHD",
+      "MaNV",
+      "NgayBatDau",
+      "SoThuTu"
+    ],
+    "rows": [["HD2024-005","NV021","2024-09-01",1],["HD2024-018","NV001","2024-03-01",1],["HD2024-021","NV002","2024-04-01",1],["HD2023-104","NV003","2023-06-01",1],["HD2015-001","NV004","2015-01-05",1],["HD2016-001","NV005","2016-03-14",1],["HD2016-003","NV006","2016-08-01",1],["HD2017-001","NV007","2017-02-13",1],["HD2015-002","NV008","2015-09-01",1],["HD2025-007","NV009","2025-05-06",1]],
+    "total": 46,
+    "inputColumns": [
+      "MaHD",
+      "MaNV",
+      "SoThuTu"
+    ],
+    "preview": [
+      "MaNV",
+      "MaHD",
+      "SoThuTu"
+    ],
+    "mark": [
+      1
+    ],
+    "checks": {
+      "conditions": [
+        "SoThuTu = 1"
+      ],
+      "rows": [["HD2024-005",true],["HD2021-002",false],["HD2021-001",false],["HD2024-018",true],["HD2024-021",true]],
+      "totals": [
+        46,
+        46
+      ]
+    }
+  },
+  {
+    "clause": "SELECT",
+    "title": "Lấy mã và ngày bắt đầu",
+    "focus": "SELECT xh.MaNV, xh.MaHD, xh.NgayBatDau",
+    "meaning": "`SELECT` chọn ba cột cần báo cáo.",
+    "detail": "Số thứ tự được dùng để lọc, không cần gửi trong ba cột cuối.",
+    "sql": "WITH XepHopDong AS (\n\tSELECT MaNV, MaHD, NgayBatDau,\n\t\tROW_NUMBER() OVER (\n\t\t\tPARTITION BY MaNV\n\t\t\tORDER BY NgayBatDau DESC, MaHD DESC\n\t\t) AS [SoThuTu]\n\tFROM HopDong\n\tWHERE NgayBatDau <= '20261021'\n)\nSELECT xh.MaNV, xh.MaHD, xh.NgayBatDau\nFROM XepHopDong AS xh\nWHERE xh.SoThuTu = 1\nORDER BY xh.MaNV ASC;",
+    "columns": [
+      "MaNV",
+      "MaHD",
+      "NgayBatDau"
+    ],
+    "rows": [["NV001","HD2024-018","2024-03-01"],["NV002","HD2024-021","2024-04-01"],["NV003","HD2023-104","2023-06-01"],["NV004","HD2015-001","2015-01-05"],["NV005","HD2016-001","2016-03-14"],["NV006","HD2016-003","2016-08-01"],["NV007","HD2017-001","2017-02-13"],["NV008","HD2015-002","2015-09-01"],["NV009","HD2025-007","2025-05-06"],["NV010","HD2016-002","2016-06-01"]],
+    "total": 46
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Sắp mã nhân viên tăng dần",
+    "focus": "ORDER BY xh.MaNV ASC",
+    "meaning": "`ORDER BY` ngoài sắp bảng kết quả.",
+    "detail": "Thứ tự trong `OVER` dùng để đánh số, không thay thế việc sắp bảng cuối.",
+    "sql": "WITH XepHopDong AS (\n\tSELECT MaNV, MaHD, NgayBatDau,\n\t\tROW_NUMBER() OVER (\n\t\t\tPARTITION BY MaNV\n\t\t\tORDER BY NgayBatDau DESC, MaHD DESC\n\t\t) AS [SoThuTu]\n\tFROM HopDong\n\tWHERE NgayBatDau <= '20261021'\n)\nSELECT xh.MaNV, xh.MaHD, xh.NgayBatDau\nFROM XepHopDong AS xh\nWHERE xh.SoThuTu = 1\nORDER BY xh.MaNV ASC;",
+    "columns": [
+      "MaNV",
+      "MaHD",
+      "NgayBatDau"
+    ],
+    "rows": [["NV001","HD2024-018","2024-03-01"],["NV002","HD2024-021","2024-04-01"],["NV003","HD2023-104","2023-06-01"],["NV004","HD2015-001","2015-01-05"],["NV005","HD2016-001","2016-03-14"],["NV006","HD2016-003","2016-08-01"],["NV007","HD2017-001","2017-02-13"],["NV008","HD2015-002","2015-09-01"],["NV009","HD2025-007","2025-05-06"],["NV010","HD2016-002","2016-06-01"]],
+    "total": 46
+  }
+]} animation="3-13-row-number" />
+
+Trong `55` hợp đồng đạt mốc có `46` mã. Khi đánh số, ba hợp đồng của `NV021` nhận số `1` đến `3` theo thứ tự ngày giảm dần. `HD2024-005` có ngày mới nhất nên mang số `1`. Câu ngoài chỉ giữ dòng số `1` của từng mã, sau đó sắp danh sách theo mã nhân viên.
+
+<Result columns={["MaNV","MaHD","NgayBatDau"]} rows={[["NV001","HD2024-018","2024-03-01"],["NV002","HD2024-021","2024-04-01"],["NV003","HD2023-104","2023-06-01"],["NV004","HD2015-001","2015-01-05"],["NV005","HD2016-001","2016-03-14"],["NV006","HD2016-003","2016-08-01"],["NV007","HD2017-001","2017-02-13"],["NV008","HD2015-002","2015-09-01"],["NV009","HD2025-007","2025-05-06"],["NV010","HD2016-002","2016-06-01"]]} total={46} />
+
+Gửi chị Hạnh `46` dòng. Mỗi mã có hợp đồng trong phạm vi góp một dòng. Bảng trích mười dòng đầu theo mã. `NV047` và `NV048` vắng trong bảng vì chưa có hợp đồng.
+
+### Vận dụng trên cùng tình huống
+
+Để kiểm riêng một mã trước khi lấy dòng mới nhất, cho `SELECT` cuối đọc cả cột `SoThuTu` từ CTE. Giữ điều kiện mã của người cần kiểm và bỏ điều kiện `SoThuTu = 1` để thấy các vị trí đã gán. Dưới đây là câu đối chiếu riêng `NV021`.
+
+<Sql copy={false} title="Đối chiếu số thứ tự của NV021" code={`WITH XepHopDong AS (
+\tSELECT MaNV, MaHD, NgayBatDau,
+\t\tROW_NUMBER() OVER (
+\t\t\tPARTITION BY MaNV
+\t\t\tORDER BY NgayBatDau DESC, MaHD DESC
+\t\t) AS [SoThuTu]
+\tFROM HopDong
+\tWHERE NgayBatDau <= '20261021'
+)
+SELECT MaNV, MaHD, NgayBatDau, SoThuTu
+FROM XepHopDong
+WHERE MaNV = 'NV021'
+ORDER BY SoThuTu ASC;`} />
+
+<AnimatedFlow query={`WITH XepHopDong AS (
+\tSELECT MaNV, MaHD, NgayBatDau,
+\t\tROW_NUMBER() OVER (
+\t\t\tPARTITION BY MaNV
+\t\t\tORDER BY NgayBatDau DESC, MaHD DESC
+\t\t) AS [SoThuTu]
+\tFROM HopDong
+\tWHERE NgayBatDau <= '20261021'
+)
+SELECT MaNV, MaHD, NgayBatDau, SoThuTu
+FROM XepHopDong
+WHERE MaNV = 'NV021'
+ORDER BY SoThuTu ASC;`} steps={[
+  {
+    "clause": "CTE",
+    "title": "Đánh số hợp đồng trong từng mã",
+    "focus": "WITH XepHopDong AS (",
+    "meaning": "Sau khi lọc mốc ngày, `ROW_NUMBER` bắt đầu lại ở mỗi `MaNV`.",
+    "detail": "`55` hợp đồng nhận số thứ tự. Bảng trích ưu tiên nhóm `NV021`.",
+    "sql": "WITH XepHopDong AS (\n\tSELECT MaNV, MaHD, NgayBatDau,\n\t\tROW_NUMBER() OVER (\n\t\t\tPARTITION BY MaNV\n\t\t\tORDER BY NgayBatDau DESC, MaHD DESC\n\t\t) AS [SoThuTu]\n\tFROM HopDong\n\tWHERE NgayBatDau <= '20261021'\n)\nSELECT xh.MaHD, xh.MaNV, xh.NgayBatDau, xh.SoThuTu\nFROM XepHopDong AS xh\nORDER BY CASE WHEN xh.MaNV = 'NV021' THEN 0 ELSE 1 END, xh.MaNV ASC, xh.SoThuTu ASC;",
+    "columns": ["MaHD","MaNV","NgayBatDau","SoThuTu"],
+    "rows": [["HD2024-005","NV021","2024-09-01",1],["HD2021-002","NV021","2021-09-01",2],["HD2021-001","NV021","2021-07-01",3],["HD2024-018","NV001","2024-03-01",1],["HD2024-021","NV002","2024-04-01",1],["HD2023-104","NV003","2023-06-01",1],["HD2015-001","NV004","2015-01-05",1],["HD2016-001","NV005","2016-03-14",1],["HD2016-003","NV006","2016-08-01",1],["HD2017-001","NV007","2017-02-13",1]],
+    "total": 55,
+    "preview": ["MaHD","MaNV","SoThuTu"]
+  },
+  {
+    "clause": "WHERE",
+    "title": "Chỉ giữ nhóm NV021",
+    "focus": "WHERE MaNV = 'NV021'",
+    "meaning": "Câu ngoài lọc theo `MaNV` và giữ các số thứ tự đã tính.",
+    "detail": "Cả `3` hợp đồng của `NV021` đều còn, mang số `1`, `2`, `3`.",
+    "sql": "WITH XepHopDong AS (\n\tSELECT MaNV, MaHD, NgayBatDau,\n\t\tROW_NUMBER() OVER (\n\t\t\tPARTITION BY MaNV\n\t\t\tORDER BY NgayBatDau DESC, MaHD DESC\n\t\t) AS [SoThuTu]\n\tFROM HopDong\n\tWHERE NgayBatDau <= '20261021'\n)\nSELECT MaNV, MaHD, NgayBatDau, SoThuTu\nFROM XepHopDong\nWHERE MaNV = 'NV021'\nORDER BY SoThuTu ASC;",
+    "columns": ["MaNV","MaHD","NgayBatDau","SoThuTu"],
+    "rows": [["NV021","HD2024-005","2024-09-01",1],["NV021","HD2021-002","2021-09-01",2],["NV021","HD2021-001","2021-07-01",3]],
+    "preview": ["MaNV","MaHD","SoThuTu"]
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Trình bày theo số thứ tự tăng dần",
+    "focus": "ORDER BY SoThuTu ASC;",
+    "meaning": "Câu ngoài hiện các hợp đồng của `NV021` từ số nhỏ đến số lớn.",
+    "detail": "Ba dòng bắt đầu bằng `HD2024-005`, rồi đến `HD2021-002` và `HD2021-001`.",
+    "sql": "WITH XepHopDong AS (\n\tSELECT MaNV, MaHD, NgayBatDau,\n\t\tROW_NUMBER() OVER (\n\t\t\tPARTITION BY MaNV\n\t\t\tORDER BY NgayBatDau DESC, MaHD DESC\n\t\t) AS [SoThuTu]\n\tFROM HopDong\n\tWHERE NgayBatDau <= '20261021'\n)\nSELECT MaNV, MaHD, NgayBatDau, SoThuTu\nFROM XepHopDong\nWHERE MaNV = 'NV021'\nORDER BY SoThuTu ASC;",
+    "columns": ["MaNV","MaHD","NgayBatDau","SoThuTu"],
+    "rows": [["NV021","HD2024-005","2024-09-01",1],["NV021","HD2021-002","2021-09-01",2],["NV021","HD2021-001","2021-07-01",3]]
+  }
+]} animation="3-13-nv021-rank" />
+
+<Result columns={["MaNV","MaHD","NgayBatDau","SoThuTu"]} rows={[["NV021","HD2024-005","2024-09-01",1],["NV021","HD2021-002","2021-09-01",2],["NV021","HD2021-001","2021-07-01",3]]} total={3} />
+
+Khi cần đồng hạng theo ngày, **`RANK()`** cho cùng ngày cùng hạng rồi lấy vị trí của dòng đầu tiên mang ngày khác làm hạng tiếp theo. **`DENSE_RANK()`** đánh hạng liên tiếp theo từng ngày khác nhau. Dưới đây là bốn hợp đồng trong phạm vi báo cáo, lấy riêng để so ngày bắt đầu giữa các hợp đồng. Bỏ `PARTITION BY` để bốn dòng sau lọc được tính chung.
+
+<Sql copy={false} title="Đối chiếu hạng trên bốn hợp đồng" code={`SELECT MaHD, MaNV, NgayBatDau,
+\tROW_NUMBER() OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [SoThuTu],
+\tRANK() OVER (ORDER BY NgayBatDau DESC) AS [Hang],
+\tDENSE_RANK() OVER (ORDER BY NgayBatDau DESC) AS [HangLienTuc],
+\tNTILE(3) OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [Nhom]
+FROM HopDong
+WHERE MaHD IN ('HD2024-018', 'HD2024-002', 'HD2023-104', 'HD2023-003')
+ORDER BY NgayBatDau DESC, MaHD DESC;`} />
+
+<AnimatedFlow query={`SELECT MaHD, MaNV, NgayBatDau,
+\tROW_NUMBER() OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [SoThuTu],
+\tRANK() OVER (ORDER BY NgayBatDau DESC) AS [Hang],
+\tDENSE_RANK() OVER (ORDER BY NgayBatDau DESC) AS [HangLienTuc],
+\tNTILE(3) OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [Nhom]
+FROM HopDong
+WHERE MaHD IN ('HD2024-018', 'HD2024-002', 'HD2023-104', 'HD2023-003')
+ORDER BY NgayBatDau DESC, MaHD DESC;`} steps={[
+  {
+    "clause": "WHERE",
+    "title": "Giữ bốn mã hợp đồng để đối chiếu",
+    "focus": "WHERE MaHD IN ('HD2024-018', 'HD2024-002', 'HD2023-104', 'HD2023-003')",
+    "meaning": "Chọn bốn mã `MaHD` từ `HopDong`, gồm hai cặp cùng ngày.",
+    "detail": "Bốn dòng qua lọc. Các hàm sẽ cùng tính trên bốn dòng này.",
+    "sql": "SELECT MaHD, MaNV, NgayBatDau\nFROM HopDong\nWHERE MaHD IN ('HD2024-018', 'HD2024-002', 'HD2023-104', 'HD2023-003')\nORDER BY NgayBatDau DESC, MaHD DESC;",
+    "columns": ["MaHD","MaNV","NgayBatDau"],
+    "rows": [["HD2024-018","NV001","2024-03-01"],["HD2024-002","NV018","2024-03-01"],["HD2023-104","NV003","2023-06-01"],["HD2023-003","NV017","2023-06-01"]],
+    "input": "Bảng `HopDong` có `55` hợp đồng."
+  },
+  {
+    "clause": "SELECT",
+    "title": "Tính bốn cột xếp hạng trên cùng bốn dòng",
+    "focus": "SELECT MaHD, MaNV, NgayBatDau,",
+    "meaning": "`ROW_NUMBER` và `NTILE(3)` phân định theo `MaHD`. `RANK` và `DENSE_RANK` chỉ xét ngày.",
+    "detail": "Vẫn `4` dòng. Cột `Hang` cho `1, 1, 3, 3`, cột `HangLienTuc` cho `1, 1, 2, 2` và cột `Nhom` cho `1, 1, 2, 3`.",
+    "sql": "SELECT MaHD, MaNV, NgayBatDau,\n\tROW_NUMBER() OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [SoThuTu],\n\tRANK() OVER (ORDER BY NgayBatDau DESC) AS [Hang],\n\tDENSE_RANK() OVER (ORDER BY NgayBatDau DESC) AS [HangLienTuc],\n\tNTILE(3) OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [Nhom]\nFROM HopDong\nWHERE MaHD IN ('HD2024-018', 'HD2024-002', 'HD2023-104', 'HD2023-003')\nORDER BY NgayBatDau DESC, MaHD DESC;",
+    "columns": ["MaHD","MaNV","NgayBatDau","SoThuTu","Hang","HangLienTuc","Nhom"],
+    "rows": [["HD2024-018","NV001","2024-03-01",1,1,1,1],["HD2024-002","NV018","2024-03-01",2,1,1,1],["HD2023-104","NV003","2023-06-01",3,3,2,2],["HD2023-003","NV017","2023-06-01",4,3,2,3]]
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Trình bày từ ngày mới đến ngày cũ",
+    "focus": "ORDER BY NgayBatDau DESC, MaHD DESC;",
+    "meaning": "Cùng ngày thì trình bày mã hợp đồng lớn trước.",
+    "detail": "Thứ tự trình bày giữ nguyên các cặp đồng hạng đã tính theo ngày.",
+    "sql": "SELECT MaHD, MaNV, NgayBatDau,\n\tROW_NUMBER() OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [SoThuTu],\n\tRANK() OVER (ORDER BY NgayBatDau DESC) AS [Hang],\n\tDENSE_RANK() OVER (ORDER BY NgayBatDau DESC) AS [HangLienTuc],\n\tNTILE(3) OVER (ORDER BY NgayBatDau DESC, MaHD DESC) AS [Nhom]\nFROM HopDong\nWHERE MaHD IN ('HD2024-018', 'HD2024-002', 'HD2023-104', 'HD2023-003')\nORDER BY NgayBatDau DESC, MaHD DESC;",
+    "columns": ["MaHD","MaNV","NgayBatDau","SoThuTu","Hang","HangLienTuc","Nhom"],
+    "rows": [["HD2024-018","NV001","2024-03-01",1,1,1,1],["HD2024-002","NV018","2024-03-01",2,1,1,1],["HD2023-104","NV003","2023-06-01",3,3,2,2],["HD2023-003","NV017","2023-06-01",4,3,2,3]]
+  }
+]} animation="3-13-ranking-ties" />
+
+<Result columns={["MaHD","MaNV","NgayBatDau","SoThuTu","Hang","HangLienTuc","Nhom"]} rows={[["HD2024-018","NV001","2024-03-01",1,1,1,1],["HD2024-002","NV018","2024-03-01",2,1,1,1],["HD2023-104","NV003","2023-06-01",3,3,2,2],["HD2023-003","NV017","2023-06-01",4,3,2,3]]} total={4} />
+
+Hai dòng ngày `2024-03-01` cùng hạng `1`. Sau hai dòng đó, `RANK` gán hạng `3` cho cả hai dòng ngày `2023-06-01`. Với `DENSE_RANK`, ngày này là ngày khác thứ hai nên nhận hạng `2`. Giữ `MaHD` trong thứ tự đánh số hoặc thứ tự trình bày để phân định các dòng cùng ngày. Thêm mã duy nhất vào thứ tự của `RANK` và `DENSE_RANK` sẽ làm mất đồng hạng theo ngày.
+
+**`NTILE(3)`** chia các dòng đã sắp thành ba nhóm có số dòng gần bằng nhau. Nhóm đầu nhận `2` dòng, hai nhóm còn lại mỗi nhóm `1` dòng. Hai hợp đồng ngày `2023-06-01` nằm ở hai nhóm khác nhau vì hàm chia theo vị trí dòng.
+
+Để giữ tối đa hai hợp đồng mỗi mã, giữ `PARTITION BY MaNV` trong CTE và đổi điều kiện ngoài thành `SoThuTu <= 2`. Nếu lấy đến hạng `3` trên bảng bốn hợp đồng, `RANK` giữ cả `4` dòng vì hai dòng cuối cùng hạng `3`. Khi yêu cầu mỗi nhóm có tối đa một số dòng, dùng `ROW_NUMBER` và phân định thứ tự trước khi lọc.
+
+Ở bài này chỉ cần đánh số, giữ đồng hạng và lọc dòng theo mục tiêu đã chốt. Bài 3.13 dùng cùng cách chia nhóm và sắp thứ tự để lấy giá trị từ một dòng khác.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Dùng GROUP BY để lấy cả dòng mới nhất.** Tổng hợp `MAX(NgayBatDau)` chỉ cho ngày lớn nhất, chưa chọn được các cột còn lại của cùng một hợp đồng. Đánh số giữ dòng chi tiết rồi lọc mới chọn cả dòng theo thứ tự đã chốt.
+2. **Thấy số thứ tự rồi bỏ ORDER BY cuối.** Thứ tự trong `OVER` phục vụ phép tính; bảng trả về vẫn cần `ORDER BY` riêng để bảo đảm cách trình bày.
+3. **Gọi dòng mới nhất là hợp đồng còn hiệu lực.** Dòng được chọn có thể đã hết hạn hoặc có dữ liệu ngày sai. Đánh số không kiểm giúp ý nghĩa hay tính đúng của hồ sơ.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Chọn hồ sơ gần nhất từng mã:** đặt phạm vi ngày, chọn khóa phân định rồi giữ số `1` để lấy đúng một dòng theo quy tắc.
+- **Giới hạn số dòng từng nhóm:** dùng `PARTITION BY` và số thứ tự để lấy tối đa một số đơn mỗi loại, thay vì `TOP` chung cho cả bảng.
+- **Giữ người đồng hạng:** xếp hạng theo chỉ tiêu chung và chốt cách xử lý điểm cắt trước khi lọc.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Đánh số riêng từng dòng trong nhóm','ROW_NUMBER() OVER (PARTITION BY MaNV ORDER BY NgayBatDau DESC, MaHD DESC)'],
+  ['Đồng hạng, hạng sau có thể nhảy','RANK() OVER (ORDER BY SoNgay DESC)'],
+  ['Đồng hạng, hạng sau liền nhau','DENSE_RANK() OVER (ORDER BY SoNgay DESC)'],
+]} />
+
+**Tự kiểm tra trước khi bấm "Đã học xong":**
+
+<details>
+<summary>Vì sao cần cả <code>PARTITION BY MaNV</code> và mã hợp đồng trong thứ tự đánh số?</summary>
+
+Với `PARTITION BY`, `ROW_NUMBER` bắt đầu lại từ `1` cho mỗi nhân viên. Nếu hai hợp đồng cùng ngày, dùng `MaHD` duy nhất để xác định hợp đồng đứng trước.
+
+</details>
+
+<details>
+<summary>Hai dòng cùng hạng <code>1</code> thì hạng tiếp theo của <code>RANK</code> và <code>DENSE_RANK</code> là bao nhiêu?</summary>
+
+`RANK` tiếp theo là `3`, còn `DENSE_RANK` là `2`, như hai hợp đồng ngày 01/03/2024 và hai hợp đồng ngày 01/06/2023 trong bảng minh họa.
+
+</details>
+
+<details>
+<summary>Giữ hạng đến <code>3</code> có bảo đảm tối đa ba dòng mỗi nhóm không?</summary>
+
+Không nếu dùng `RANK` hoặc `DENSE_RANK`, vì có đồng hạng. Muốn tối đa ba dòng, dùng `ROW_NUMBER` với thứ tự phân định rõ rồi lọc số thứ tự đến `3` ở câu ngoài.
+
+</details>
+
+## Bài tập
+
+Ba đề luyện đánh số theo nhóm, giữ đồng hạng và giới hạn số dòng. Với đơn nghỉ, áp dụng từng loại thay cho từng mã khi đề yêu cầu chia theo `LoaiNghi`. Đánh số riêng dùng `MaDon` để phân định các đơn bằng `SoNgay`. Nếu cần đồng hạng theo số ngày, chỉ đưa `SoNgay` vào thứ tự tính hạng. Bộ chấm kiểm giá trị và thứ tự dòng.
+
+<Exercises />
