@@ -26,7 +26,7 @@ Ví dụ điền dòng «Cần nhìn thấy» cho bài 2.2.
 
 Khi thêm hoặc sửa cảnh, áp dụng [quy ước §2.6a](../../docs/quy-uoc.md#26a-ảnh-động-và-hình-tĩnh-theo-bước-thí-điểm-bài-21). Các mục dựng lại bên dưới mô tả cách các renderer hiện có xuất tài nguyên của từng bài.
 
-## Dựng lại GIF bài 2.1–2.9
+## Dựng lại GIF bài 2.1–2.12
 
 Cần Node 24+, Chrome, Python có Pillow và các dependency của repo. Chạy lệnh từ thư mục gốc.
 
@@ -39,12 +39,15 @@ Cần Node 24+, Chrome, Python có Pillow và các dependency của repo. Chạy
 | 2.5 | `npm run render:null-gif` |
 | 2.6 | `npm run render:distinct-gif` |
 | 2.7 | `npm run render:strings-gif` |
-| 2.8 | `npm run render:dates-gif` |
-| 2.9 | `npm run render:case-gif` |
+| 2.8 | `node scripts/animations/render-hrm.mts 2-8-convert` |
+| 2.9 | `node scripts/animations/render-hrm.mts 2-9-ratio` |
+| 2.10 | `node scripts/animations/render-hrm.mts 2-10-month` |
+| 2.11 | `node scripts/animations/render-hrm.mts 2-8-dates` |
+| 2.12 | `node scripts/animations/render-hrm.mts 2-9-case` |
 
-`PYTHON` chọn executable Python. `CHROME_CHANNEL` mặc định là `chrome`. Bộ dựng đọc `query` và `steps` trong MDX, đối chiếu SQL hiển thị và gọi `checkFlow`. Các bài 2.1–2.3 dùng `single-table-scene.mjs` và `single-table-scene.css`. Các bài 2.4–2.9 dùng HTML `order-top-scene.html`, `table-flow-scene.mjs` và bộ dựng `render-table-flow.mts`.
+`PYTHON` chọn executable Python. `CHROME_CHANNEL` mặc định là `chrome`. Bộ dựng đọc `query` và `steps` trong MDX, đối chiếu SQL hiển thị và gọi `checkFlow`. Các bài 2.1–2.3 dùng `single-table-scene.mjs` và `single-table-scene.css`. Các bài 2.4–2.12 dùng HTML `order-top-scene.html`, `table-flow-scene.mjs` và bộ dựng `render-table-flow.mts`.
 
-Để xuất thử, thêm `-- <thư-mục-đích>` vào bất kỳ lệnh npm nào ở trên. Ví dụ, `npm run render:select-gif -- temp/gif-preview/2-1-select` xuất GIF, ảnh tĩnh và manifest vào thư mục đã chọn.
+Để xuất thử, thêm `-- <thư-mục-đích>` vào lệnh npm hoặc thêm đường dẫn đích ngay sau mã GIF với lệnh `node`. Ví dụ, `npm run render:select-gif -- temp/gif-preview/2-1-select` xuất GIF, ảnh tĩnh và manifest vào thư mục đã chọn.
 
 Trong ba cảnh dùng chung, tiêu đề và gốc bảng giữ nguyên qua các thao tác. `SELECT` làm mờ và thu `GioiTinh`, giữ thứ tự cột theo danh sách chọn, rồi đổi chữ tiêu đề bằng `AS`. Bìa lấy từ khung mở đầu đã mã hóa. Các ảnh sau WHERE, SELECT và AS lấy từ khung đã ổn định của trạng thái tương ứng trên timeline, kể cả sau khi đổi thời lượng. Khi sửa nguồn dùng chung, chạy lại cả ba lệnh `render:select-gif`, `render:where-gif` và `render:conditions-gif` để cập nhật fingerprint.
 
@@ -64,7 +67,15 @@ Chạy `node scripts/animations/check-single-table-scene.mts` để kiểm hình
 
 Chạy `node scripts/animations/check-table-flow-scene.mts` để kiểm ba cảnh 2.4–2.6, gồm thứ tự ở đường cắt TOP, giá trị của COALESCE và phép so cả cặp. Khi đổi nhịp hay CSS/JS dùng chung, dựng lại các bộ có ghi phụ thuộc ấy trong manifest.
 
-Ở 2.7–2.9, `expression-table-story.mts` dùng chung chuyển động một bảng. `WHERE` thu dòng trượt, giá trị tính hiện trên từng hàng, sau đó thu cột ngoài SELECT và đổi tiêu đề bằng AS. `ORDER BY` dịch nguyên dòng. Dùng `node scripts/animations/check-expression-table-scene.mts` để kiểm kịch bản hàm chuỗi, ngày và CASE.
+Ở 2.7, 2.11 và 2.12, `expression-table-story.mts` dùng chung chuyển động một bảng. `WHERE` thu dòng trượt, giá trị tính hiện trên từng hàng, sau đó thu cột ngoài SELECT và đổi tiêu đề bằng AS. `ORDER BY` dịch nguyên dòng.
+
+`render-hrm.mts` tra thuộc tính `animation` trong MDX để tìm bài sở hữu mã. Khi có bản bài trong `docs/superpowers/staging/hrm/phan-2/lessons`, lệnh dùng bản đó và xuất mặc định vào thư mục `animations/<mã>` cùng nhánh staging. Với bài ở `src/content/lessons`, lệnh xuất vào `public/lesson-animations/<mã>`. Bộ dựng dùng một bản sao MDX tạm để chuyển đúng số bài mà lệnh dựng cũ cần cho hai mã ngày tháng và CASE.
+
+| Mã | Theo dõi trong bảng |
+|---|---|
+| `2-8-convert` | Mã `001` vẫn có hai số 0 đầu và đọc `03/04/2026` thành `2026-04-03`. Dòng `004` có ba dấu cách và nhận `NULL` sau khi cắt. |
+| `2-9-ratio` | Lọc theo kỳ lương và mã. Theo NV001 kỳ `2026-09` qua 19 công thực tế, 20 công chuẩn, chênh lệch −1 và tỷ lệ 95%. |
+| `2-10-month` | Cộng một ngày vào cuối tháng 10 và tháng 11 để lấy hai mốc lọc. Giữ ngày 13/11 và 14/11, rồi xếp ngày 13/11 lên trước. |
 
 Chrome nạp bản Latin và tiếng Việt của Be Vietnam Pro và JetBrains Mono trước khi chụp. Nếu một bản font tải lỗi, lệnh dừng và báo tên font cùng bản lỗi. Mặc định, ảnh bìa, ảnh tĩnh và manifest nằm cùng GIF tại `public/lesson-animations/<mã>`. Manifest khóa dữ liệu bước, script đầu vào, phụ thuộc dựng và hash ảnh xuất. Bài 2.1 có thêm ảnh tĩnh đổi bí danh trong cùng bước `SELECT`.
 

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readLessonUnits, type LessonUnit } from '../../.agents/skills/sql-course-gif/scripts/lesson-units.mts';
-import { readAnimation } from '../../src/lib/animation-assets.ts';
+import { animationFingerprint, readAnimation } from '../../src/lib/animation-assets.ts';
 
 export function hrmUnits(folder: string): Map<string, LessonUnit> {
   const units = new Map<string, LessonUnit>();
@@ -39,4 +39,38 @@ if (import.meta.main && process.argv[2] === 'snapshot') {
   }
   writeFileSync(snapshotPath(level), JSON.stringify(records, null, 2) + '\n', { flag: 'wx' });
   console.log(records.length, 'GIF');
+}
+
+type RecordHash = { id: string; files: Record<string, string> };
+
+export function compareHrmAssets(level: 2 | 3) {
+  const original: RecordHash[] = JSON.parse(readFileSync(snapshotPath(2), 'utf8'));
+  const baseline = new Map(original.filter(r => r.id.startsWith(level + '-')).map(r => [r.id, r.files]));
+  const staging = 'docs/superpowers/staging/hrm/phan-2';
+  const staged = existsSync(join(staging, 'lessons')) ? hrmUnits(join(staging, 'lessons')) : new Map<string, LessonUnit>();
+  const units = hrmUnits('src/content/lessons');
+  for (const [id, unit] of staged) units.set(id, unit);
+  const kept: string[] = [], changed: string[] = [], added: string[] = [];
+  for (const [id, unit] of units) {
+    if (!id.startsWith(level + '-')) continue;
+    if (unit.kind !== 'sql') throw new Error(id);
+    const pending = join(staging, 'animations', id);
+    const dir = existsSync(pending) ? pending : join('public/lesson-animations', id);
+    if (dir === pending) {
+      const m = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+      if (animationFingerprint(unit.query, unit.steps, m.sources) !== m.fingerprint)
+        throw new Error('Ảnh chưa khớp bài ' + id);
+      const actual = hashes(dir);
+      for (const file of ['animation.gif', 'poster.png', ...m.scenes.map((scene: { file: string }) => scene.file)]) {
+        if (!actual[file] || actual[file] !== m.files[file]) throw new Error(`Ảnh ${id}/${file} chưa khớp manifest`);
+      }
+    } else readAnimation(id, unit.query, unit.steps);
+    const actual = hashes(dir);
+    const before = baseline.get(id);
+    if (!before) added.push(id);
+    else if (JSON.stringify(actual) === JSON.stringify(before)) kept.push(id);
+    else changed.push(id);
+    baseline.delete(id);
+  }
+  return { kept: kept.sort(), changed: changed.sort(), added: added.sort(), removed: [...baseline.keys()].sort() };
 }

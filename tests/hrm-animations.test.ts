@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { hrmUnits } from '../scripts/animations/hrm-units.mts';
+import { hrmUnits, compareHrmAssets } from '../scripts/animations/hrm-units.mts';
 
 let folder: string;
 
@@ -37,3 +37,10 @@ it('rejects duplicate GIF owners', () => {
   lesson(12, flow('2-8-dates'))
   expect(() => hrmUnits(folder)).toThrow(/trùng/i)
 })
+
+it('keeps all twelve original basic illustrations', () => {
+  const a = compareHrmAssets(2);
+  expect(a.kept).toHaveLength(12);
+  expect(a.added).toEqual(['2-10-month', '2-8-convert', '2-9-ratio']);
+  expect([...a.changed, ...a.removed]).toEqual([]);
+}, 20000);

@@ -1,0 +1,53 @@
+{
+  "fingerprint": "f24720f6e8302c1b61e9c41013ef11333d3d3c2d9257c1af78f88b8119cab971",
+  "sources": [
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
+    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/hrm/render-table.mts",
+    "scripts/animations/hrm/table-story.mts",
+    "scripts/animations/hrm/2-8-convert.mts"
+  ],
+  "width": 1080,
+  "height": 675,
+  "files": {
+    "animation.gif": "cb944309eb794fc2aa0fe5d73881ac7b0d5343744cb4798b795ecb943456c01b",
+    "from.png": "817cf53858ea95f974c4dad57a7dfd6fa0c22e64eea2ae7b05bd1d828b5aae55",
+    "select.png": "aac2c7f1e5242c093a39ab1f388ff5e56f1a61ae722565d6b87df6f0bac8dda9",
+    "order.png": "7cd00ade5fe3f334f2b77a3c34f4c3c5455c6c72d8711f884110623d89402742",
+    "poster.png": "817cf53858ea95f974c4dad57a7dfd6fa0c22e64eea2ae7b05bd1d828b5aae55"
+  },
+  "caption": "Bốn dòng giả lập từ tệp HR, gồm ngày hợp lệ, ngày sai, NULL và chuỗi có ba dấu cách.",
+  "alt": "Mỗi dòng mở thêm ô văn bản đã dọn và ô ngày. Mã 001 thành ngày 3/4/2026. Dòng 002, 003 và 004 có ngày đọc được là NULL.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "from.png",
+      "alt": "Bốn dòng tệp HR có mã 001 đến 004 và cột ngày dạng văn bản."
+    },
+    {
+      "step": 1,
+      "file": "select.png",
+      "alt": "Bốn dòng có cột gốc, cột đã dọn và ngày đọc được. Mã 001 vẫn giữ hai số 0 đầu."
+    },
+    {
+      "step": 2,
+      "file": "order.png",
+      "alt": "Kết quả theo thứ tự 001 đến 004. 001 có ngày 2026-04-03, ba dòng còn lại có ngày NULL."
+    }
+  ]
+}

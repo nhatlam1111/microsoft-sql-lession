@@ -1,0 +1,59 @@
+{
+  "fingerprint": "1023203136d4e8241cba18bda767554a8abf2195a10fd1c0f1aa34dce278da1d",
+  "sources": [
+    "scripts/animations/order-top-scene.html",
+    "scripts/animations/table-flow-scene.mjs",
+    "scripts/animations/single-table-scene.css",
+    "scripts/animations/animation-palette.css",
+    "scripts/animations/render-table-flow.mts",
+    "scripts/animations/table-flow-story.mts",
+    "scripts/animations/storyboard.mts",
+    "scripts/animations/select-story.ts",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff",
+    "scripts/animations/hrm/render-table.mts",
+    "scripts/animations/hrm/table-story.mts",
+    "scripts/animations/hrm/2-9-ratio.mts"
+  ],
+  "width": 1080,
+  "height": 640,
+  "files": {
+    "animation.gif": "43124d94f53185f175334dfddaa8ad2cac5c7823a1ecec7b3f98ec2852fcb06d",
+    "from.png": "a0400125899b247c85c753c98841cae52cc544a6ca256494f091239c41b6e99a",
+    "where.png": "69d813f7185f06ac9282e45dc2c55e04a9bfa6f04271784cd0651be1408cbf4e",
+    "select.png": "60759d599befb3df70893843f16c0c547b8edb08d22f40d066783550e4105ad5",
+    "order.png": "a07fc2186739d1cf2c82cc6762228befc2fd80fabec6df0f5eb0fc06726680e9",
+    "poster.png": "a0400125899b247c85c753c98841cae52cc544a6ca256494f091239c41b6e99a"
+  },
+  "caption": "Trích bảng lương để theo dõi ba nhân viên kỳ 2026-09 với 20 công chuẩn.",
+  "alt": "WHERE giữ ba mã trong kỳ 2026-09. Trên dòng NV001, 19 ngày công so với 20 công chuẩn cho chênh lệch −1 công và tỷ lệ 95%.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "from.png",
+      "alt": "Phần trích đầu vào gồm ba mã cần tính cùng hồ sơ bị loại."
+    },
+    {
+      "step": 1,
+      "file": "where.png",
+      "alt": "Ba dòng của kỳ 2026-09 còn lại với số ngày công thực tế."
+    },
+    {
+      "step": 2,
+      "file": "select.png",
+      "alt": "Ba dòng có công chuẩn, chênh lệch công và tỷ lệ phần trăm. NV001 có −1 công và 95%."
+    },
+    {
+      "step": 3,
+      "file": "order.png",
+      "alt": "Kết quả theo thứ tự NV001, NV004 và NV005. Tỷ lệ lần lượt là 95%, 100% và 90%."
+    }
+  ]
+}
