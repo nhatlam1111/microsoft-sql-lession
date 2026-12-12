@@ -107,7 +107,7 @@ A SQL study workbench: the knowledge map is the visual signature, white reading 
 
 - Audience and job: a learner reading, querying and analyzing SQL Server data through familiar Excel examples, based on README.md and the maintained course specifications.
 - Language: Vietnamese UI and prose; SQL identifiers and authentic Excel/SSMS labels retain their original language.
-- Usage: desktop study at widths from 1280px. Preserve the existing notice below 1024px and existing navigation at every width.
+- Usage: desktop study at widths from 1280px. Preserve the existing notice below 1024px and existing navigation at every width. Below 960px pages stay readable without a horizontal page scrollbar; see Layout.
 - Register: a learning product with interactive workspaces; the home page remains a knowledge map.
 - Restraint: preserve routes, actions, progress semantics and tool replicas. Lesson authoring follows the approved content structure in docs/quy-uoc.md and docs/lesson-template.md; style-only work preserves the current lesson's wording and order.
 - Anti-references: marketing heroes, decorative gradients, floating cards around every paragraph, or a new navigation model.
@@ -141,6 +141,8 @@ Fresh exercise editors contain no SQL and show an input placeholder in `--ink-3`
 ## Layout
 
 Retain the three-column lesson grid (272px sidebar, flexible article, 248px rail), the two-column exercise workspace, and the existing popup/drawer placement. Use the established 4/8px rhythm for spacing. Keep the main reading surface white and the rail cool grey. Tables and code own horizontal overflow; the document should not acquire a horizontal scrollbar at supported widths.
+
+Below 960px, `--topbar` is 112px and the navigation takes a second row that scrolls sideways; a keyboard-focused item scrolls fully into view. The lesson and appendix grid becomes one column in source order: the course list in a 240px scroll box, the article, then the page contents. Exercise columns stack, unclassed prose tables scroll by themselves and RunFlow drawers fit the screen. Up to 560px a linear RunFlow reads as one column in step order; the union layout keeps two input columns. This is a reading fallback: the mindmap keeps its desktop geometry. Check with `scripts/check-narrow-browser.mts`.
 
 Mindmap dimensions remain root 190×58, area 214×52, lesson 236×30. ERD retains its fixed canvas, node positions and row heights. These compact diagram elements are deliberate geometry exceptions to general control sizing. Never apply a global button minimum height to them. SQL editor textarea/highlight share all text metrics and padding. Do not add global scrollbar gutters that separate their content boxes.
 

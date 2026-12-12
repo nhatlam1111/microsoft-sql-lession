@@ -67,3 +67,6 @@
   --ease-ui: cubic-bezier(0.2, 0.7, 0.2, 1);
   --topbar: 64px;
 }
+
+/* Below 960px the top bar holds two rows: search and progress, then the navigation. */
+@media (max-width: 959px) { :root { --topbar: 112px; } }
