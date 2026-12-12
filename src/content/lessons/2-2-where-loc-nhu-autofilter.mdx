@@ -15,13 +15,13 @@ summary: Từ AutoFilter đến WHERE, lọc hồ sơ theo mã, trạng thái ti
 
 ## Tình huống
 
-Tháng 10/2026, chị Hạnh cần một nhóm hồ sơ để đối chiếu:
+Tháng 10/2026, chị Hạnh cần đối chiếu danh sách hồ sơ của phòng Kinh doanh.
 
 <Chat who="Chị Hạnh · Phòng Nhân sự" time="10:20" initial="H">
 Chị cần đối chiếu toàn bộ hồ sơ đang gán phòng Kinh doanh, mã KD, kể cả người đã nghỉ. Em lấy giúp chị mã nhân viên, họ tên, mã phòng và trạng thái. Đặt tiêu đề tiếng Việt như lần trước nhé.
 </Chat>
 
-Đối chiếu theo mã phòng hiện lưu trong bảng `NhanVien`. Chị Hạnh cần mọi hồ sơ mang mã `KD`, bất kể trạng thái hay ngày vào làm. Chị chưa yêu cầu thứ tự dòng.
+Dùng mã phòng hiện lưu trong bảng `NhanVien`. Lấy mọi hồ sơ mang mã `KD`, bất kể trạng thái hay ngày vào làm. Chị Hạnh để ngỏ thứ tự dòng.
 
 <Key>Giữ các hồ sơ có `MaPB` bằng `KD`, rồi lấy bốn cột chị Hạnh cần.</Key>
 
@@ -29,7 +29,7 @@ Chị cần đối chiếu toàn bộ hồ sơ đang gán phòng Kinh doanh, mã
 
 ### Cấu trúc mới trong bài
 
-Trong Excel, chọn vùng dữ liệu có tiêu đề rồi bấm **Data > Filter** để bật **AutoFilter**. Mở bộ lọc ở `MaPB`, bỏ chọn **(Select All)** rồi chỉ chọn `KD`. Excel ẩn những dòng ngoài bộ lọc, nên số dòng trong hình nhảy cóc. Hình Excel minh họa ba hồ sơ còn hiển thị, đánh dấu mã phòng ở `C3`, `C4`, `C21` và trạng thái đã nghỉ ở `D21`.
+Trong Excel, chọn vùng dữ liệu có tiêu đề rồi bấm **Data > Filter** để bật **AutoFilter**. Mở bộ lọc ở `MaPB`, bỏ chọn **(Select All)** rồi chỉ chọn `KD`. Bạn thấy số dòng nhảy cóc vì Excel ẩn các dòng ngoài bộ lọc. Trong ba hồ sơ minh họa, hãy xem mã phòng ở `C3`, `C4`, `C21` và trạng thái đã nghỉ ở `D21`.
 
 <Excel sheets="NhanVien" rowNumbers={[1, 3, 4, 21]} mark={['C3', 'C4', 'C21', 'D21']} rows={[
   ['MaNV', 'HoTen', 'MaPB', 'TrangThai'],
@@ -44,7 +44,7 @@ Trong SQL, **`WHERE`** lọc các dòng trả về mà vẫn giữ nguyên dữ 
 FROM NhanVien
 WHERE MaPB = 'KD';`} />
 
-Đọc `MaPB = 'KD'` là phép so sánh mã phòng của từng hồ sơ với giá trị `'KD'`. Viết tên cột nguồn `MaPB` trực tiếp và đặt giá trị chữ trong nháy đơn. `WHERE` chỉ giữ dòng khi điều kiện đúng.
+Với `MaPB = 'KD'`, bạn so mã phòng của từng hồ sơ với giá trị `'KD'`. Viết tên cột nguồn `MaPB` trực tiếp và đặt giá trị chữ trong nháy đơn. `WHERE` chỉ giữ dòng khi điều kiện đúng.
 
 ### Đọc câu SQL qua các bước
 
@@ -128,7 +128,7 @@ Bảng trích sáu dòng và đánh dấu `NV020`. Thứ tự dòng có thể kh
   ['NV020', 'Kiều Thị Hạnh', 'KD', 'Đã nghỉ'],
 ]} total={14} mark={[6]} />
 
-Bạn có thể báo chị Hạnh rằng dữ liệu mẫu có `14` hồ sơ mang mã phòng `KD`, gồm `13` hồ sơ `Đang làm` và `1` hồ sơ `Đã nghỉ` là `NV020`.
+Gửi chị Hạnh `14` hồ sơ mang mã `KD` trong dữ liệu mẫu. Danh sách gồm `13` hồ sơ `Đang làm` và `1` hồ sơ `Đã nghỉ`, mã `NV020`.
 
 ### Vận dụng trên cùng tình huống
 

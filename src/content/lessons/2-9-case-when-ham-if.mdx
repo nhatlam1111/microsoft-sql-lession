@@ -21,7 +21,7 @@ Chị Hạnh chuẩn bị danh sách nhân sự tháng 10/2026:
 Em lấy giúp chị các hồ sơ đang làm, thêm nhóm thâm niên tính đến ngày 21/10/2026: dưới 1 năm, từ 1 đến dưới 3 năm, từ 3 năm trở lên. Chị cần mã nhân viên, họ tên, ngày vào làm và nhóm; xếp mã tăng dần nhé.
 </Chat>
 
-Giả định dữ liệu đang mở là **bản chốt**, tức bản được lưu tại ngày `2026-10-21` để đối chiếu về sau: chỉ lấy `TrangThai` bằng `Đang làm` và `NgayVaoLam` không sau ngày đó. Bảng chỉ giữ trạng thái hiện tại, nên đổi mốc ngày trong câu lệnh không tự dựng lại danh sách đang làm ở quá khứ.
+Giả sử bạn đang đọc **bản chốt**, tức bản dữ liệu lưu tại ngày `2026-10-21` để có thể đối chiếu về sau. Chọn hồ sơ có `TrangThai` bằng `Đang làm` và `NgayVaoLam` không sau ngày đó. Bảng chỉ giữ trạng thái hiện tại, nên bạn không thể dựng lại danh sách đang làm trong quá khứ bằng cách đổi mốc ngày trong câu lệnh.
 
 <Key>Mỗi hồ sơ trong phạm vi cần một nhãn dựa trên số năm làm việc đã tròn.</Key>
 
@@ -38,7 +38,7 @@ Trong Excel, bạn có thể đặt một hàm `IF` bên trong hàm `IF` khác. 
   ['NV045', '2026-07-01', 'Dưới 1 năm'],
 ]} />
 
-Trong `SELECT`, **`CASE`** là biểu thức chọn giá trị cho một cột kết quả. Mỗi dòng được giữ nhận một giá trị từ biểu thức đó. Đoạn dưới đây là phần tạo nhãn thâm niên, trích từ câu lệnh đầy đủ.
+Trong `SELECT`, **`CASE`** là biểu thức chọn giá trị cho một cột kết quả. Biểu thức trả một giá trị cho mỗi dòng qua lọc. Đoạn trích dưới đây tạo nhãn thâm niên trong câu lệnh đầy đủ.
 
 <Sql copy={false} title="Đoạn trích tạo nhãn thâm niên" code={`SELECT ...,
 \tCASE
@@ -51,7 +51,7 @@ Mỗi nhánh có `WHEN` để viết điều kiện và `THEN` để ghi giá tr
 
 **Mốc kỷ niệm** là ngày vào làm cộng số năm cần xét bằng `DATEADD` như bài 2.8. Mốc đủ ba năm của `NV025` là `2026-11-01`, sau ngày chốt. `DATEDIFF(year, NgayVaoLam, '20261021')` cho `3` vì đếm ba lần qua đầu năm. Điều kiện mốc kỷ niệm dùng `<=` để tính cả hồ sơ vừa đủ năm đúng ngày chốt.
 
-**Thứ tự nhánh quyết định nhãn.** Với các điều kiện so sánh trong bài, `CASE` chọn `THEN` của `WHEN` đúng đầu tiên từ trên xuống. `NV003` đã qua cả mốc `2024-06-01` (đủ một năm) lẫn mốc `2026-06-01` (đủ ba năm). Xét mốc ba năm trước thì hồ sơ nhận `Từ 3 năm trở lên`, đúng như ô `C2` trong Excel.
+**Thứ tự nhánh quyết định nhãn.** Với các điều kiện so sánh trong bài, `CASE` chọn `THEN` của `WHEN` đúng đầu tiên từ trên xuống. `NV003` đã qua cả mốc `2024-06-01` (đủ một năm) lẫn mốc `2026-06-01` (đủ ba năm). Bạn đặt mốc ba năm lên trước để `NV003` nhận nhãn `Từ 3 năm trở lên`, giống kết quả ở ô `C2` trong Excel.
 
 `NgayVaoLam` có ràng buộc `NOT NULL` như bài 1.4. Trong số hồ sơ đã vào làm tại ngày chốt, khi cả hai điều kiện đều sai thì hồ sơ nhận nhãn `Dưới 1 năm`. Nhãn chỉ có trong kết quả truy vấn.
 
@@ -206,7 +206,7 @@ ORDER BY MaNV ASC;`,
   ["NV010","Đỗ Thị Hồng","2016-06-01","Từ 3 năm trở lên"],
 ]} total={45} mark={[3]} />
 
-Danh sách gửi chị Hạnh có đủ bốn cột và `45` hồ sơ theo mã tăng dần. Trong toàn bộ danh sách có `4` hồ sơ dưới `1` năm, `8` hồ sơ từ `1` đến dưới `3` năm và `33` hồ sơ từ `3` năm trở lên.
+Gửi chị Hạnh bốn cột cho `45` hồ sơ, xếp mã tăng dần. Theo nhãn thâm niên, có `4` hồ sơ dưới `1` năm, `8` hồ sơ từ `1` đến dưới `3` năm và `33` hồ sơ từ `3` năm trở lên.
 
 ### Vận dụng trên cùng tình huống
 
@@ -263,7 +263,7 @@ Danh sách gửi chị Hạnh có đủ bốn cột và `45` hồ sơ theo mã t
 <details>
 <summary>Nếu chỉ giữ nhánh kiểm đủ ba năm và bỏ <code>ELSE</code>, dòng <code>NV025</code> có còn trong kết quả không? Ô nhãn nhận gì?</summary>
 
-Còn. Hồ sơ qua `WHERE`, nhưng điều kiện đủ ba năm chưa đúng, nên ô nhãn nhận `NULL`.
+`NV025` vẫn qua `WHERE` và có mặt trong kết quả. Hồ sơ chưa đủ ba năm nên ô nhãn nhận `NULL`.
 
 </details>
 

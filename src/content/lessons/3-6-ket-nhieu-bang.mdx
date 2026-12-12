@@ -22,7 +22,7 @@ Chị Hạnh đối chiếu bảng lương gần nhất trong tháng 10/2026:
 Em lấy các dòng lương kỳ 2026-09, thêm họ tên, mã và loại hợp đồng phù hợp tại ngày 30/09 giúp chị. Chị cần kiểm từng người, nên đừng để một khoản thực lĩnh xuất hiện nhiều lần vì lấy cả hợp đồng cũ nhé.
 </Chat>
 
-Quy tắc báo cáo: hợp đồng **ứng viên tại mốc** có `NgayBatDau <= '20260930'` và (`NgayKetThuc IS NULL` hoặc `NgayKetThuc >= '20260930'`), gồm cả ngày bằng mốc. Không lọc trạng thái hiện tại. Đây là đối chiếu theo ngày đã lưu, không chứng nhận hiệu lực pháp lý hay tính lại lương cả tháng.
+Để chọn hợp đồng **ứng viên tại mốc**, kiểm `NgayBatDau <= '20260930'` và (`NgayKetThuc IS NULL` hoặc `NgayKetThuc >= '20260930'`). Hai điều kiện ngày đều tính cả ngày bằng mốc. Bạn đối chiếu theo ngày đã lưu, bất kể trạng thái hiện tại. Việc xác nhận hiệu lực pháp lý và tính lại lương cả tháng nằm ngoài báo cáo này.
 
 <Key>Mỗi dòng lương cần đi cùng đúng hồ sơ và số hợp đồng ứng viên đã kiểm, không lặp số thực lĩnh.</Key>
 
@@ -56,7 +56,7 @@ INNER JOIN BangLuong AS bl ON bl.MaNV = nv.MaNV
 \tAND bl.KyLuong = '2026-09'
 ORDER BY bl.MaNV ASC, hd.MaHD ASC;`} />
 
-Minh họa lần theo luồng dữ liệu logic qua các phép kết. Mở **Xem từng bước** để xem mã, ngày và kỳ của các dòng được nhận.
+Mở **Xem từng bước** để theo dõi luồng dữ liệu logic qua từng phép kết. Đối chiếu mã, ngày và kỳ để biết vì sao mỗi dòng khớp.
 
 <AnimatedFlow query={`SELECT bl.MaNV, nv.HoTen, hd.MaHD,
 \thd.LoaiHD, bl.ThucLinh
@@ -407,7 +407,7 @@ ORDER BY bl.MaNV ASC, hd.MaHD ASC;`} steps={[
   }
 ]} animation="3-6-multi-join" />
 
-Từ `48` hồ sơ, phép kết theo mốc ngày giữ `45` cặp hồ sơ–hợp đồng. Phép kết lương giữ `43` cặp có dòng kỳ `2026-09`. Với `NV021`, chỉ `HD2024-005` qua điều kiện ngày, rồi dòng lương cùng mã cung cấp `16457000` đồng.
+Từ `48` hồ sơ, phép kết theo mốc ngày giữ `45` cặp hồ sơ–hợp đồng. Khi kết với bảng lương, chỉ `43` cặp có dòng lương kỳ `2026-09`. Với `NV021`, chỉ `HD2024-005` qua điều kiện ngày, rồi dòng lương cùng mã cung cấp `16457000` đồng.
 
 Bảng trích năm dòng đầu và đánh dấu khoản thực lĩnh `13285000` đồng của `NV001`.
 
@@ -510,7 +510,7 @@ Là cặp `KyLuong`, `MaNV`; cùng người có thể có lương nhiều kỳ, 
 <details>
 <summary>Vì sao lương của <code>NV021</code> lặp ba lần nếu lấy mọi hợp đồng?</summary>
 
-Một dòng lương khớp ba hợp đồng cùng mã, tạo ba cặp; đó không phải ba khoản lương khác nhau.
+Một dòng lương khớp ba hợp đồng cùng mã và tạo ba cặp. Cả ba cặp đều mang cùng một khoản lương.
 
 </details>
 
@@ -524,7 +524,7 @@ Không. Hợp đồng có thể chồng ngày; cần kiểm số ứng viên the
 <details>
 <summary>Đã kiểm tối đa một ứng viên mỗi mã thì còn cần đối chiếu số dòng lương gốc không?</summary>
 
-Có. `INNER JOIN` vẫn có thể bỏ dòng không có cặp khớp; kiểm trùng chưa chứng minh đủ dòng.
+Bạn vẫn cần đối chiếu số dòng vì `INNER JOIN` có thể bỏ dòng thiếu cặp khớp, kể cả khi mỗi mã có tối đa một ứng viên.
 
 </details>
 

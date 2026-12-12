@@ -23,7 +23,7 @@ Tháng 10/2026, chị Hạnh chuẩn bị phiếu ký nhận:
 Em lấy giúp chị các hồ sơ đang mang mã phòng IT để in phiếu ký nhận nhé. Ô nhãn trên phiếu ngắn nên chị cần nhãn dạng “007 - BÙI THANH SƠN”: ba số cuối của mã, rồi họ tên in hoa có dấu. Thêm cột số ký tự của họ tên để chị biết nhãn nào dài. Xếp theo mã tăng dần nhé.
 </Chat>
 
-Giả định của tình huống: lấy toàn bộ hồ sơ có `MaPB` bằng `IT` đang lưu, không thêm điều kiện trạng thái hay ngày vào làm. Đây là phòng hiện tại, không phải phòng tại một thời điểm trong quá khứ; nhãn chỉ dùng trong kết quả xuất.
+Lấy mọi hồ sơ có `MaPB` hiện lưu là `IT`, bất kể trạng thái hay ngày vào làm. Bạn dùng mã phòng hiện tại và chỉ tạo nhãn trong kết quả xuất.
 
 <Key>Từ mã và họ tên, tạo nhãn ngắn có dấu cho từng hồ sơ và đếm số ký tự họ tên.</Key>
 
@@ -40,7 +40,7 @@ Giả định của tình huống: lấy toàn bộ hồ sơ có `MaPB` bằng `
   ['NV017', 'Cao Minh Trí', '017 - CAO MINH TRÍ', 12],
 ]} />
 
-Trong SQL, **hàm chuỗi** xử lý giá trị chữ, chẳng hạn cắt một phần mã hoặc đếm ký tự của họ tên. Viết tên hàm rồi đặt các giá trị đầu vào trong ngoặc đơn, cách nhau bằng dấu phẩy. Đặt hàm trong `SELECT` để tính một giá trị cho từng dòng của kết quả.
+Trong SQL, **hàm chuỗi** xử lý giá trị chữ, chẳng hạn cắt một phần mã hoặc đếm ký tự của họ tên. Viết tên hàm rồi đặt các giá trị đầu vào trong ngoặc đơn, cách nhau bằng dấu phẩy. Đặt hàm trong `SELECT` để tính một giá trị trên từng dòng kết quả.
 
 Để làm nhãn của `NV007`, **`RIGHT(MaNV, 3)`** lấy tối đa `3` ký tự từ cuối mã, ra chuỗi `007` có số `0` đầu. **`UPPER(HoTen)`** đổi `Bùi Thanh Sơn` thành `BÙI THANH SƠN`, giữ dấu tiếng Việt. Bảng lưu `HoTen` bằng `nvarchar(100)`, kiểu dành cho **Unicode** như đã học ở bài 1.3. Khi tự viết chữ tiếng Việt trong SQL, đặt `N` ngay trước nháy đơn đầu để giữ ký tự, như `N'Bùi'`.
 
@@ -172,11 +172,11 @@ Trong `48` hồ sơ, chỉ `10` dòng có `MaPB` bằng `IT`. `NV003` thuộc `K
   ["NV048","048 - ĐỖ MINH QUÂN",12],
 ]} mark={[6, 9]} />
 
-Bạn có thể gửi chị Hạnh danh sách `10` nhãn để in phiếu ký nhận. Kiểm tra ô in với `NV035` và `NV046` trước vì hai hồ sơ này có họ tên dài nhất, `14` ký tự. Nhãn của mỗi hồ sơ đó dài `20` ký tự, gồm họ tên, ba chữ số của mã và dấu phân cách.
+Danh sách có `10` nhãn để chị Hạnh in phiếu ký nhận. Kiểm tra ô in với nhãn của `NV035` và `NV046` trước vì họ tên của hai hồ sơ này dài nhất, `14` ký tự. Nhãn của mỗi hồ sơ đó dài `20` ký tự, gồm họ tên, ba chữ số của mã và dấu phân cách.
 
 ### Vận dụng trên cùng tình huống
 
-**Cắt theo vị trí.** `LEFT(MaNV, 2)` lấy hai ký tự đầu, ra `NV` với `NV007`. `SUBSTRING(MaNV, 3, 3)` tương ứng `MID` của Excel. Số `3` thứ nhất là vị trí bắt đầu, đếm từ `1`, còn số `3` thứ hai là số ký tự cần lấy. Bắt đầu ở ký tự `0` ngay sau `NV` cho kết quả `007`.
+**Cắt theo vị trí.** `LEFT(MaNV, 2)` lấy hai ký tự đầu, ra `NV` với `NV007`. `SUBSTRING(MaNV, 3, 3)` tương ứng `MID` của Excel. Số `3` thứ nhất là vị trí bắt đầu, đếm từ `1`, còn số `3` thứ hai là số ký tự cần lấy. Hàm bắt đầu tại chữ số `0` ngay sau `NV` và lấy đủ ba ký tự `007`.
 
 Bạn cũng có thể đặt hàm trực tiếp trong điều kiện. Chẳng hạn, `WHERE SUBSTRING(MaNV, 3, 2) = '00'` lấy hai ký tự bắt đầu ở vị trí `3` của từng mã rồi so với `00`. Điều kiện này giữ `NV007` vì phần cắt ra là `00`, còn `NV011` cho `01` nên bị loại.
 
@@ -243,7 +243,7 @@ Vị trí đầu là `1`, nên hàm bắt đầu ở ký tự thứ ba là `0` r
 <details>
 <summary>Tiền tố <code>N</code> và <code>COLLATE Latin1_General_CI_AI</code> giải quyết hai việc gì khác nhau?</summary>
 
-`N` giữ ký tự Unicode trong chuỗi tự viết, như `N'Nguyễn'`. `COLLATE Latin1_General_CI_AI` chọn luật so sánh không phân biệt hoa thường và dấu; nó không khôi phục ký tự đã mất vì chuyển kiểu.
+`N` giữ ký tự Unicode trong chuỗi tự viết, như `N'Nguyễn'`. Dùng `COLLATE Latin1_General_CI_AI` để so sánh chữ không phân biệt hoa thường và dấu. Ký tự đã mất khi chuyển kiểu vẫn thiếu sau phép so sánh.
 
 </details>
 

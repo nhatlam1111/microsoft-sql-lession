@@ -21,7 +21,7 @@ Tháng 10/2026, chị Hạnh cần đối chiếu ngày công đã ghi trên b�
 Em lấy ngày công thực tế trong kỳ tháng 8 và tháng 9 của NV001, NV032, NV041 giúp chị. Với mỗi dòng, cho chị xem ngày công của dòng kỳ liền trước, liền sau, đầu tiên và cuối cùng đang có trong hai tháng đó, tính riêng từng người.
 </Chat>
 
-Đọc `NgayCongThucTe` từ `BangLuong`. Mỗi dòng là một kỳ lương đang lưu của một mã. Giữ `NULL` nếu không có dòng trước hoặc sau trong phạm vi. Báo cáo dùng ngày công đã lưu để đối chiếu.
+Dùng `NgayCongThucTe` đã lưu trong `BangLuong` để đối chiếu. Mỗi dòng ứng với một mã nhân viên trong một kỳ lương. Giữ `NULL` khi không có dòng trước hoặc sau trong phạm vi.
 
 <Key>Chia theo mã, xếp kỳ, rồi lấy giá trị theo vị trí dòng.</Key>
 
@@ -29,7 +29,7 @@ Em lấy ngày công thực tế trong kỳ tháng 8 và tháng 9 của NV001, N
 
 ### Cấu trúc mới trong bài
 
-Trong Excel, bạn có thể xếp các kỳ của từng người cạnh nhau rồi đọc ô ngay trên hoặc ngay dưới. Đến dòng cuối của một người, ô bên dưới có thể thuộc người khác. Phạm vi tìm ô cần dừng đúng chỗ đổi mã.
+Trong Excel, bạn có thể xếp các kỳ của từng người cạnh nhau rồi đọc ô ngay trên hoặc ngay dưới. Đến dòng cuối của một người, ô bên dưới có thể thuộc người khác. Khi đọc ô liền kề, bạn dừng ở chỗ đổi mã để khỏi lấy ngày công của người khác.
 
 Trong `OVER (...)`, `PARTITION BY MaNV` giữ phép tính trong từng người. `ORDER BY KyLuong ASC` bên trong `OVER` xếp kỳ cũ trước. Khóa gồm `KyLuong` và `MaNV` nên trong nhóm của một mã, mỗi kỳ xác định một vị trí. `ORDER BY` ngoài cùng dùng để trình bày bảng.
 
@@ -57,7 +57,7 @@ WHERE KyLuong IN ('2026-08', '2026-09')
 \tAND MaNV IN ('NV001', 'NV032', 'NV041')
 ORDER BY MaNV ASC, KyLuong ASC;`} />
 
-Minh họa theo luồng dữ liệu logic. Mở **Xem từng bước**, đến bước `SELECT` để lần giá trị ngày công theo vị trí trong từng nhóm.
+Mở **Xem từng bước** để theo dõi luồng dữ liệu logic. Tại bước `SELECT`, đối chiếu giá trị ngày công với vị trí của dòng trong từng nhóm.
 
 <AnimatedFlow query={`SELECT MaNV, KyLuong, NgayCongThucTe,
 \tLAG(NgayCongThucTe) OVER (PARTITION BY MaNV ORDER BY KyLuong ASC) AS [CongKyTruoc],
@@ -291,7 +291,7 @@ ORDER BY MaNV ASC;`} steps={[
   }
 ]} animation="3-14-filter-after-lead" />
 
-Khi đổi sang hợp đồng ở bài tập, hãy chọn thứ tự ngày bắt đầu rồi mã hợp đồng để phân định các dòng cùng ngày, như bài 3.13. Cột đưa vào hàm có thể là mã của dòng đầu hoặc cuối. Cột sắp xếp quyết định dòng nào được chọn.
+Khi đổi sang hợp đồng ở bài tập, hãy chọn thứ tự ngày bắt đầu rồi mã hợp đồng để phân định các dòng cùng ngày, như bài 3.13. Đưa cột mã vào hàm nếu đề cần mã của dòng đầu hoặc cuối. Dùng các cột sắp xếp để xác định dòng nào đứng ở vị trí đó.
 
 Ở bài này chỉ cần xác định đúng nhóm, thứ tự và vị trí cần lấy. Bài 3.16 dùng khung theo từng dòng để tính lũy kế.
 

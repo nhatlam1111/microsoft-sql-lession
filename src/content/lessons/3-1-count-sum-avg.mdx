@@ -22,7 +22,7 @@ Tháng 10/2026, chị Hạnh đối chiếu hai báo cáo đơn nghỉ trước 
 Bảng tổng hợp ghi 16 ngày, còn bảng bàn giao ghi 12. Bảng bàn giao chỉ theo dõi đơn từ hai ngày trở lên. Em tính lại trên các đơn đã duyệt bắt đầu trong tháng 9 giúp chị nhé. Chị cần số đơn, tổng ngày, bình quân làm tròn hai chữ số thập phân, số ngày ít nhất và nhiều nhất. Trên cùng dòng, cho chị thêm số đơn từ hai ngày trở lên và tổng ngày của riêng các đơn đó để chị đối chiếu số 12.
 </Chat>
 
-Giả định: lấy bảng `DonNghiPhep` đang lưu; một dòng là một đơn. Phạm vi là `TrangThai = N'Đã duyệt'` và `TuNgay` từ `2026-09-01` đến trước `2026-10-01`. Cộng toàn bộ `SoNgay` của các đơn này, không phân bổ ngày nghỉ theo từng tháng.
+Đọc bảng `DonNghiPhep`, mỗi dòng là một đơn. Giữ các đơn có `TrangThai = N'Đã duyệt'` và `TuNgay` từ `2026-09-01` đến trước `2026-10-01`. Đơn nào bắt đầu trong tháng 9 thì cộng nguyên `SoNgay` vào tháng 9, kể cả phần kéo sang tháng sau.
 
 <Key>Tính chỉ tiêu chung và phần của các đơn từ hai ngày trở lên trên cùng một dòng.</Key>
 
@@ -56,11 +56,11 @@ Trong SQL, **hàm tổng hợp** tính một giá trị từ cả tập dòng. V
 
 Trong Excel, `COUNT(C2:C10)` đếm các ô số ngày, còn `COUNTA(A2:A10)` đếm các ô mã đơn đã điền. `COUNT(cột)` của SQL đếm cả giá trị chữ khác `NULL`, nên ở điểm này gần `COUNTA` hơn. Dấu `*` trong `COUNT(*)` yêu cầu đếm dòng. Ở bài 2.1, dấu này đứng riêng sau `SELECT` để chọn mọi cột.
 
-**Chọn cột cần tính.** `SUM(SoNgay)` cộng số ngày, `AVG(SoNgay)` tính bình quân như `AVERAGE` trong Excel, còn `MIN(SoNgay)` và `MAX(SoNgay)` lấy mức nhỏ nhất và lớn nhất. Cả bốn hàm bỏ qua `NULL` và vẫn tính `0`. Giả định một cột số ngày có ba giá trị `2`, `NULL`, `0`. Có `3` dòng, nhưng mẫu số của `AVG` chỉ là `2` vì có hai giá trị đã biết, nên bình quân là `(2 + 0) / 2 = 1`.
+**Chọn cột cần tính.** `SUM(SoNgay)` cộng số ngày, `AVG(SoNgay)` tính bình quân như `AVERAGE` trong Excel, còn `MIN(SoNgay)` và `MAX(SoNgay)` lấy mức nhỏ nhất và lớn nhất. Cả bốn hàm bỏ qua `NULL` và vẫn tính `0`. Giả định một cột số ngày có ba giá trị `2`, `NULL`, `0`. Trong `3` dòng, chỉ `2` dòng có giá trị để tính `AVG`. Dùng `2` làm mẫu số, bạn có bình quân `(2 + 0) / 2 = 1`.
 
 **Làm tròn sau khi tính bình quân.** `SoNgay` có kiểu `decimal(4,1)`, nên `AVG(SoNgay)` giữ phần lẻ. Khi cần hai chữ số sau dấu thập phân, bọc kết quả bằng `CAST(AVG(SoNgay) AS decimal(10,2))`. `CAST`, đã gặp ở bài 2.8, đổi kiểu của giá trị bình quân thành số có tối đa `10` chữ số, trong đó có `2` chữ số phần lẻ như kiểu `decimal` ở bài 1.3. Khi bớt chữ số phần lẻ, `CAST` làm tròn, nên `1.777…` thành `1.78`. Khi đề yêu cầu giữ kết quả gốc, dùng `AVG(SoNgay)`.
 
-**Tính riêng phần bàn giao.** Cả `9` đơn qua `WHERE` đều đi vào các chỉ tiêu chung. Đặt `CASE` trong ngoặc của hàm để chọn giá trị mà từng đơn đưa vào chỉ tiêu bàn giao. Một cột bên dưới là đầu vào cho `COUNT`, cột còn lại là đầu vào cho `SUM`.
+**Tính riêng phần bàn giao.** Cả `9` đơn qua `WHERE` đều đi vào các chỉ tiêu chung. Đặt `CASE` trong ngoặc của hàm để chọn phần đóng góp của từng đơn. Hai cột `CASE` bên dưới cho biết `COUNT` và `SUM` nhận giá trị nào.
 
 | Mã đơn | `SoNgay` | `CASE` cho `COUNT` | `CASE` cho `SUM` |
 |---|---:|---:|---:|
@@ -206,7 +206,7 @@ Trong `20` đơn đang lưu, `9` đơn vừa có trạng thái `Đã duyệt` v�
   [9, '16.0', '1.78', '1.0', '3.0', 5, '12.0'],
 ]} />
 
-Hai số chị Hạnh cần đối chiếu đều khớp. `16.0` ngày là tổng của cả `9` đơn, còn `12.0` ngày là phần dành cho bàn giao. Phần chênh `4.0` ngày đến từ bốn đơn một ngày.
+Hai số chị Hạnh cần đối chiếu đều khớp. Tổng của `9` đơn là `16.0` ngày và phần bàn giao là `12.0` ngày. Phần chênh `4.0` ngày đến từ bốn đơn một ngày.
 
 Số ngày mỗi đơn trong báo cáo chung từ `1.0` đến `3.0`, bình quân `1.78` sau khi làm tròn. `DP018` bắt đầu `2026-08-31` nên thuộc kỳ tháng 8 theo cách tính này, dù kết thúc ngày `2026-09-04`.
 
@@ -257,7 +257,7 @@ Khi đổi phần cần kiểm trong `CASE`, bạn có thể thay so sánh ngư�
 <details>
 <summary>Với các đơn đã lọc, <code>COUNT(*)</code> và <code>COUNT(SoNgay)</code> có bằng nhau không?</summary>
 
-Có, đều bằng `9` vì `SoNgay` là `NOT NULL` trong bộ mẫu. `COUNT(*)` đếm dòng, còn `COUNT(SoNgay)` đếm giá trị khác `NULL`; hai cách đếm có thể khác nhau với cột được phép thiếu.
+Cả hai đều bằng `9` vì `SoNgay` là `NOT NULL` trong bộ mẫu. `COUNT(*)` đếm dòng, còn `COUNT(SoNgay)` đếm giá trị khác `NULL`. Với cột cho phép thiếu giá trị, hai cách có thể cho số đếm khác nhau.
 
 </details>
 

@@ -15,13 +15,13 @@ summary: Từ một dòng cho cả công ty đến một dòng cho mỗi phòng;
 
 ## Tình huống
 
-Tháng 10/2026, chị Hạnh muốn tách con số chung thành từng phòng:
+Tháng 10/2026, chị Hạnh cần biết mỗi phòng có bao nhiêu hồ sơ đang làm.
 
 <Chat who="Chị Hạnh · Phòng Nhân sự" time="10:05" initial="H">
 Em đếm giúp chị số hồ sơ đang làm theo từng mã phòng nhé. Phòng đông nhất để trên cùng; nếu bằng nhau thì xếp mã phòng tăng dần. Chị chỉ cần mã phòng và số hồ sơ.
 </Chat>
 
-Đọc các dòng `NhanVien` có `TrangThai = N'Đang làm'` và dùng `MaPB` hiện lưu cho báo cáo tháng 10. Mỗi hồ sơ là một dòng có mã `MaNV` riêng vì cột này được khai báo là khóa chính.
+Đọc các dòng `NhanVien` có `TrangThai = N'Đang làm'` và dùng `MaPB` hiện lưu cho báo cáo tháng 10. Mỗi hồ sơ có một dòng với `MaNV` riêng vì đây là cột khóa chính.
 
 <Key>Trong phạm vi đang làm, mỗi mã phòng cần một dòng với số hồ sơ của phòng đó.</Key>
 
@@ -31,7 +31,7 @@ Em đếm giúp chị số hồ sơ đang làm theo từng mã phòng nhé. Phò
 
 Trong Excel, **PivotTable** tạo bảng tổng hợp từ danh sách. Đưa trạng thái vào **Filters** (bộ lọc) và chọn `Đang làm`. Đặt mã phòng ở **Rows** (nhãn dòng) để có một dòng cho mỗi phòng. Đặt mã nhân viên ở **Values** (giá trị tổng hợp) và chọn **Count**. PivotTable đếm các ô mã đã điền, nên mỗi hồ sơ có mã góp một lượt đếm.
 
-Hình minh họa bảng đã sắp theo số lượng giảm dần. Hai ô `A2`, `B2` cho biết phòng `KD` có `13` hồ sơ. Ô `B8` là **Grand Total** (tổng cộng) của tất cả các phòng.
+Trong hình, bảng xếp số lượng giảm dần. Xem hai ô `A2`, `B2` để nhận ra phòng `KD` có `13` hồ sơ. Ô `B8` là **Grand Total** (tổng cộng) của tất cả các phòng.
 
 <Excel sheets="PivotTable · Hồ sơ đang làm" cell="B2" formula="13" selected="B2" mark={['A2', 'B2', 'B8']} rows={[
   ['Mã phòng', 'Count of MaNV'],
@@ -210,7 +210,7 @@ Trong `48` hồ sơ, `45` hồ sơ qua `WHERE` và tạo thành `6` nhóm theo m
   ['BGD', 2],
 ]} />
 
-Bạn có thể báo chị Hạnh rằng `KD` đứng đầu với `13` hồ sơ đang làm. Báo cáo có `6` mã phòng hiện lưu, tổng cộng `45` hồ sơ đang làm.
+Trong báo cáo gửi chị Hạnh, `KD` đứng đầu với `13` hồ sơ đang làm. Báo cáo có `6` mã phòng hiện lưu và tổng cộng `45` hồ sơ đang làm.
 
 ### Vận dụng trên cùng tình huống
 
@@ -267,7 +267,7 @@ Mỗi phòng vẫn có một nhóm vì mọi hồ sơ qua bộ lọc đều mang
 <details>
 <summary>Phòng không có hồ sơ qua <code>WHERE</code> có tự xuất hiện với số lượng <code>0</code> không?</summary>
 
-Không. `GROUP BY MaPB` chỉ tạo nhóm từ những dòng còn lại. Muốn giữ cả phòng không có hồ sơ cần lấy thêm danh mục phòng, học khi kết bảng.
+Phòng đó vắng trong kết quả vì `GROUP BY MaPB` chỉ tạo nhóm từ những dòng còn lại. Để giữ cả phòng không có hồ sơ, bạn cần lấy thêm danh mục phòng như ở phần kết bảng.
 
 </details>
 

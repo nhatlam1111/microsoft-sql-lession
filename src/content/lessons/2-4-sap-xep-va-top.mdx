@@ -21,7 +21,7 @@ Tháng 10/2026, chị Hạnh cần một danh sách ngắn để đối chiếu 
 Sếp cần năm hồ sơ đang làm có ngày vào làm gần nhất. Em lấy giúp chị mã nhân viên, họ tên, mã phòng và ngày vào làm, đặt tiêu đề tiếng Việt nhé. Nếu cùng ngày thì xếp mã nhân viên tăng dần cho dễ đối chiếu.
 </Chat>
 
-Xét hồ sơ có `TrangThai` là `Đang làm` trong bảng `NhanVien`, ở mọi phòng và mọi năm. “Gần nhất” được xác định theo `NgayVaoLam`.
+Lấy hồ sơ có `TrangThai` là `Đang làm` trong bảng `NhanVien`, ở mọi phòng và mọi năm. Dùng `NgayVaoLam` để xác định ai vào làm gần nhất.
 
 <Key>Lọc đúng nhóm đang làm, xếp ngày mới nhất trước, rồi lấy tối đa năm hồ sơ đầu.</Key>
 
@@ -46,7 +46,7 @@ Trong Excel, bạn lọc `TrangThai` để giữ hồ sơ `Đang làm`, chọn c
 
 **`DESC`** xếp giảm dần, nên ngày mới hơn đứng trước. **`ASC`** xếp tăng dần, nên ngày cũ hơn hoặc mã nhỏ hơn đứng trước trong cột tương ứng. Mỗi cột có hướng riêng, mặc định là `ASC` khi bỏ qua hướng.
 
-SQL Server xét các tiêu chí từ trái sang phải. Hai hồ sơ khác ngày được xếp theo `NgayVaoLam`. Khi cùng ngày, `MaNV ASC` đưa mã nhỏ hơn lên trước. Trong bảng `NhanVien`, `MaNV` được khai báo là khóa chính nên mỗi hồ sơ có một mã riêng để phân thứ tự.
+SQL Server xét các tiêu chí từ trái sang phải. SQL Server xếp hai hồ sơ khác ngày theo `NgayVaoLam`. Khi cùng ngày, `MaNV ASC` đưa mã nhỏ hơn lên trước. Mỗi hồ sơ có một `MaNV` riêng vì đây là khóa chính của bảng `NhanVien`.
 
 Viết **`TOP (5)`** ngay sau từ khóa `SELECT`, trước danh sách cột. Câu này lấy tối đa năm dòng đầu của cả danh sách đang làm đã sắp xếp, tính chung mọi phòng. Nếu ít hơn năm hồ sơ qua lọc, kết quả gồm tất cả hồ sơ qua lọc.
 
@@ -185,7 +185,7 @@ Bảng đánh dấu hồ sơ ở đầu và cuối danh sách gửi chị Hạnh
   ["NV044","Lã Thị Oanh","VH","2025-08-04"],
 ]} mark={[1,5]} />
 
-Bạn có thể gửi bảng này cho chị Hạnh. Danh sách gồm bốn hồ sơ vào làm năm `2026` và một hồ sơ vào làm năm `2025`, vì yêu cầu xét cả các năm.
+Gửi chị Hạnh bốn hồ sơ vào làm năm `2026` và một hồ sơ vào làm năm `2025`. Danh sách có cả hai năm vì yêu cầu xét hồ sơ đang làm ở mọi năm.
 
 ### Vận dụng trên cùng tình huống
 
@@ -266,7 +266,7 @@ ORDER BY NgayVaoLam DESC;`} steps={[
   }
 ]} animation="2-4-top-with-ties" />
 
-Trong hình giả lập, sau bốn hồ sơ đầu còn hai hồ sơ cùng ngày `2025-08-04`, nên kết quả có `6` dòng. Thứ tự của `NV040` và `NV044` trong hình chỉ để theo dõi. Với ngày thật trong `HRM_Demo`, truy vấn trả `5` dòng.
+Trong hình giả lập, sau bốn hồ sơ đầu còn hai hồ sơ cùng ngày `2025-08-04`, nên kết quả có `6` dòng. Hình đặt `NV040` và `NV044` theo thứ tự minh họa để bạn dễ theo dõi. Với ngày thật trong `HRM_Demo`, truy vấn trả `5` dòng.
 
 **Khi yêu cầu đổi phạm vi hoặc thứ tự.** Giữ một điều kiện cho mỗi yêu cầu lọc. Dùng `IN` để chọn một trong nhiều mã phòng, hoặc nối điều kiện mã phòng với điều kiện trạng thái bằng `AND` nếu cần cả hai (bài 2.2 và 2.3). Chọn cột theo đúng thứ tự đề yêu cầu như bài 2.1.
 

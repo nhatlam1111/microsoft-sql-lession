@@ -17,13 +17,13 @@ summary: Dùng kết quả SELECT bên trong để lọc hồ sơ mà không nh�
 
 ## Tình huống
 
-Trong tháng 10/2026, chị Hạnh cần thông tin của nhóm có đơn nghỉ vừa rà:
+Trong tháng 10/2026, chị Hạnh cần thông tin nhân viên có đơn nghỉ thuộc phạm vi vừa rà.
 
 <Chat who="Chị Hạnh · Phòng Nhân sự" time="09:35" initial="H">
 Chị cần mã, họ tên và mã phòng của người có ít nhất một đơn đã duyệt bắt đầu trong tháng 9. Mỗi hồ sơ nhân viên chỉ một dòng, không cần chi tiết từng đơn.
 </Chat>
 
-Giữ phạm vi đơn của bài 3.1: `TrangThai` là `Đã duyệt`, `TuNgay` từ `01/09` đến trước `01/10/2026`. Lấy thông tin hiện lưu của mọi hồ sơ `NhanVien`, không lọc trạng thái làm việc và không suy ra phòng tại thời điểm xin nghỉ.
+Giữ phạm vi đơn của bài 3.1. Chọn đơn có `TrangThai` là `Đã duyệt` và `TuNgay` từ `01/09` đến trước `01/10/2026`. Xét mọi hồ sơ `NhanVien`, bất kể trạng thái làm việc. Dùng mã phòng hiện lưu vì bài này đối chiếu hồ sơ hiện tại.
 
 <Key>Giữ hồ sơ khi có ít nhất một đơn phù hợp, không tạo thêm dòng theo từng đơn.</Key>
 
@@ -53,7 +53,7 @@ Câu con sau `IN` phải trả **một cột** để so với `nv.MaNV`; có th�
 
 ### Đọc câu SQL qua các bước
 
-Câu đầy đủ cho yêu cầu của chị Hạnh:
+Để lập danh sách cho chị Hạnh, dùng câu con lấy mã từ đơn rồi lọc hồ sơ theo danh sách mã đó.
 
 <Sql code={`SELECT nv.MaNV, nv.HoTen, nv.MaPB
 FROM NhanVien AS nv
@@ -226,7 +226,7 @@ Một cột để so với `nv.MaNV`; được nhiều dòng. `IN` kiểm mã c�
 <details>
 <summary>Nếu bỏ <code>dp.MaNV = nv.MaNV</code> trong ví dụ <code>EXISTS</code>, điều gì xảy ra?</summary>
 
-Nếu có bất kỳ đơn nào thỏa phần điều kiện còn lại, mọi hồ sơ nhân viên đều được giữ. Nếu không có đơn nào đạt, mọi hồ sơ đều bị loại. Kết quả kiểm sự tồn tại lúc này giống nhau cho mọi hồ sơ.
+Lúc này, `EXISTS` cho cùng kết quả ở mọi hồ sơ. Chỉ cần một đơn thỏa các điều kiện còn lại thì câu ngoài giữ tất cả hồ sơ. Nếu không có đơn nào đạt, câu ngoài loại tất cả.
 
 </details>
 
@@ -239,6 +239,6 @@ Không. Nó chỉ tìm hồ sơ không có đơn đã duyệt bắt đầu thán
 
 ## Bài tập
 
-Đọc rõ phạm vi đặt ở câu ngoài và câu con. Mục tiêu là luyện cách lọc bằng câu con; bộ chấm so kết quả, không bắt buộc bí danh hay một cú pháp duy nhất.
+Xác định điều kiện nào giới hạn hồ sơ ở câu ngoài và điều kiện nào giới hạn dữ liệu trong câu con. Các đề luyện lọc bằng câu con. Bộ chấm đối chiếu kết quả và chấp nhận các bí danh, cách viết tương đương.
 
 <Exercises />

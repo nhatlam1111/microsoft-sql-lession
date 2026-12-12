@@ -22,7 +22,7 @@ Chị Hạnh chuẩn bị danh sách nhân sự tháng 10/2026:
 Em lấy tất cả hồ sơ nhân viên, thêm tên phòng ban đầy đủ bên cạnh mã phòng giúp chị. Chị cần mã nhân viên, họ tên, mã phòng và tên phòng; xếp mã nhân viên tăng dần nhé.
 </Chat>
 
-Giả định: lấy mọi hồ sơ trong `NhanVien`, gồm cả người đã nghỉ. Tên phòng lấy theo `MaPB` hiện lưu, không phải phòng tại thời điểm vào làm hay một kỳ lương cũ.
+Lấy mọi hồ sơ trong `NhanVien`, gồm cả người đã nghỉ. Bạn tra tên phòng theo `MaPB` hiện lưu. Muốn biết phòng tại thời điểm vào làm hay một kỳ lương cũ, bạn cần dữ liệu của thời điểm đó.
 
 <Key>Mã phòng nằm ở hồ sơ, còn tên phòng nằm trong danh mục; cần tìm đúng cặp dòng theo mã.</Key>
 
@@ -46,7 +46,7 @@ INNER JOIN PhongBan AS pb ON pb.MaPB = nv.MaPB`} />
 
 `AS nv` và `AS pb` đặt **bí danh bảng** cho `NhanVien` và `PhongBan` trong câu lệnh. Ở bài 2.1, `AS` trong `SELECT` đặt tên cho cột kết quả. Ở đây, đặt bí danh trước dấu chấm để chỉ nguồn của cột, như `nv.MaPB` cho mã trên hồ sơ và `pb.MaPB` cho mã trong danh mục. Cách viết này phân biệt hai cột cùng tên và cho biết `pb.TenPB` phải lấy từ danh mục.
 
-Dựa vào liên kết đã học ở [bài 1.5](/microsoft-sql-lession/bai/1-5-doc-so-do-erd/), viết `ON pb.MaPB = nv.MaPB` để so mã phòng ở hai bảng. Điều kiện do bạn chọn. Hai cột trùng tên chưa đủ để SQL Server biết cần so chúng.
+Dựa vào liên kết đã học ở [bài 1.5](/microsoft-sql-lession/bai/1-5-doc-so-do-erd/), viết `ON pb.MaPB = nv.MaPB` để so mã phòng ở hai bảng. Bạn phải chỉ rõ hai cột cần so, kể cả khi chúng trùng tên.
 
 `INNER JOIN` tạo một dòng kết quả cho mỗi cặp thỏa `ON` trong câu này. Nếu một hồ sơ thiếu phòng khớp, nó không tạo ra dòng nào, còn công thức Excel vẫn để hồ sơ trên sheet và hiện `#N/A` ở ô trả tên. Nếu một hồ sơ khớp nhiều dòng danh mục, SQL trả đủ các cặp, còn `VLOOKUP` dò chính xác trả lần khớp đầu tiên.
 
@@ -163,7 +163,7 @@ ORDER BY nv.MaNV ASC;`,
 
 Trong bộ mẫu, `NOT NULL` buộc mỗi hồ sơ có mã phòng và khóa ngoại buộc mã ấy có trong `PhongBan`. Vì `PhongBan.MaPB` là khóa chính, mỗi mã chỉ có một dòng danh mục. Mỗi hồ sơ tạo đúng một cặp, nên `48` hồ sơ cho `48` dòng.
 
-Hồ sơ `NV001` khớp dòng danh mục có mã `KT`. `SELECT` lấy `NV001`, `Trần Thị Mai` và `KT` từ hồ sơ, rồi lấy `Kế toán` từ dòng danh mục vừa khớp. `ORDER BY` đưa `NV001` lên đầu bảng trích năm dòng dưới đây, nơi dòng này được đánh dấu.
+Hồ sơ `NV001` khớp dòng danh mục có mã `KT`. `SELECT` lấy `NV001`, `Trần Thị Mai` và `KT` từ hồ sơ, rồi lấy `Kế toán` từ dòng danh mục vừa khớp. Trong bảng trích năm dòng, bạn thấy `NV001` ở đầu nhờ `ORDER BY`. Hình đánh dấu dòng này.
 
 <Result columns={["MaNV","HoTen","MaPB","TenPB"]} rows={[
   ["NV001","Trần Thị Mai","KT","Kế toán"],
@@ -173,7 +173,7 @@ Hồ sơ `NV001` khớp dòng danh mục có mã `KT`. `SELECT` lấy `NV001`, `
   ["NV005","Vũ Thị Lan","KT","Kế toán"],
 ]} total={48} mark={[1]} />
 
-Bạn có thể gửi chị Hạnh danh sách `48` hồ sơ theo mã nhân viên tăng dần. Danh sách gồm cả người đã nghỉ và ghi tên phòng theo mã hiện lưu trên từng hồ sơ.
+Gửi chị Hạnh `48` hồ sơ theo mã nhân viên tăng dần, gồm cả người đã nghỉ. Tên phòng trên mỗi dòng ứng với mã hiện lưu của hồ sơ.
 
 ### Vận dụng trên cùng tình huống
 
@@ -226,7 +226,7 @@ Nếu cần giữ phòng có số hồ sơ **trên** một ngưỡng, viết đi
 <details>
 <summary>Một hồ sơ không có phòng khớp có còn trong kết quả <code>INNER JOIN</code> không?</summary>
 
-Không. `INNER JOIN` chỉ giữ các cặp thỏa điều kiện `ON`.
+Hồ sơ đó vắng trong kết quả vì `INNER JOIN` chỉ giữ các cặp thỏa điều kiện `ON`.
 
 </details>
 

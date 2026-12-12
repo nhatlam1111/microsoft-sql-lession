@@ -23,7 +23,7 @@ summary: Nhận diện và xác minh dữ liệu trùng, thiếu, sai qua CCCD, 
 Trước khi dùng dữ liệu nhân sự làm báo cáo, chị muốn xem chỗ nào cần rà lại: CCCD bị lặp giữa các hồ sơ, email còn thiếu cho danh sách liên hệ, và hợp đồng có ngày kết thúc trước ngày bắt đầu. Em tách rõ từng loại giúp chị nhé.
 </Chat>
 
-Rà toàn bộ `NhanVien` và `HopDong` ở mọi trạng thái, không chỉ hồ sơ đang làm. Ba điều kiện trên là **luật rà soát** được thống nhất cho tình huống; email thiếu không có nghĩa hệ thống đã khai báo nó là cột bắt buộc. Bộ mẫu giữ sẵn các dấu hiệu này để học, bạn không sửa dữ liệu dùng chung.
+Rà toàn bộ `NhanVien` và `HopDong`, bất kể trạng thái hồ sơ. Dùng ba điều kiện chị Hạnh đã nêu làm **luật rà soát**. Khi thấy email thiếu, bạn cần xem khai báo để xác định cột có bắt buộc hay không. Dùng các dấu hiệu có sẵn trong bộ mẫu để thực hành đọc dữ liệu, giữ nguyên dữ liệu dùng chung.
 
 <Key>Dùng `SELECT` trả ra các dòng cần xác minh theo từng luật, rồi nói rõ đang đếm nhóm trùng hay hồ sơ/hợp đồng.</Key>
 
@@ -53,7 +53,7 @@ Với danh sách liên hệ này, **email thiếu** gồm `Email IS NULL`, chu�
 
 Để gom số lượng của ba luật, mỗi nhánh trả hai cột cùng vị trí: mã luật cố định dạng chữ và `COUNT(*)` số dòng cần rà; dùng `UNION ALL` như bài 3.8, rồi `ORDER BY` mã ở cuối. Nhánh đếm không có `GROUP BY` vẫn trả một dòng với `0` nếu không có dòng khớp. Nhánh CCCD đếm trên danh sách hồ sơ sau bước kết với `SoTrung`, không đếm số nhóm. Nhánh email đọc các hồ sơ khớp luật thiếu; nhánh ngày đọc các hợp đồng khớp luật ngày.
 
-Một hồ sơ có thể vừa mang CCCD trùng vừa thiếu email. Vì vậy, tổng các số theo luật không phải số người riêng biệt; nhánh ngày còn đếm hợp đồng, khác đơn vị hồ sơ. Muốn thống nhất tên cột kết quả `UNION ALL`, đặt bí danh ở `SELECT` nhánh đầu; mỗi mã luật là chuỗi hằng đi cùng số đếm của nhánh đó.
+Hãy đọc số đếm theo từng luật. Một hồ sơ vừa mang CCCD trùng vừa thiếu email sẽ có mặt ở hai nhánh. Nhánh ngày lại đếm hợp đồng. Nếu cộng cả ba số, bạn không có số người riêng biệt. Muốn thống nhất tên cột kết quả `UNION ALL`, đặt bí danh ở `SELECT` nhánh đầu; mỗi mã luật là chuỗi hằng đi cùng số đếm của nhánh đó.
 
 ### Câu lệnh cho tình huống
 
@@ -111,7 +111,7 @@ ORDER BY SoCCCD ASC;`} steps={[
 
 <Result columns={["SoCCCD","SoHoSo"]} rows={[["000092242242",2]]} total={1} />
 
-Chị Hạnh nhận `1` nhóm CCCD, số `000092242242`, có `2` hồ sơ cần đối chiếu. Đây là số nhóm và số hồ sơ trong nhóm, chưa phải kết luận trùng người.
+Báo cáo cho chị Hạnh có `1` nhóm mang số CCCD `000092242242`, gồm `2` hồ sơ cần đối chiếu. Chị cần kiểm thêm để biết hai hồ sơ có thuộc cùng một người hay không.
 
 Tiếp theo, lấy hồ sơ chưa có email theo đúng quy ước vừa chốt:
 
@@ -216,7 +216,7 @@ ORDER BY MaHD ASC;`} steps={[
 
 Hợp đồng `HD2025-003` của `NV029` kết thúc `28/02/2025`, trước ngày bắt đầu `01/03/2025`. Chị Hạnh có `1` hợp đồng để đối chiếu bản gốc; câu lệnh chưa cho biết ngày nào phải sửa.
 
-Ba danh sách khép lại yêu cầu: `1` nhóm CCCD gồm `2` hồ sơ, `2` hồ sơ thiếu email và `1` hợp đồng đảo thứ tự ngày. Chuyển từng danh sách cho người phụ trách xác minh, không cộng các số thành số người có lỗi. Ở bài này chỉ cần tìm và mô tả dấu hiệu. Bài 4.2 giải thích các ràng buộc giúp chặn lỗi khi ghi.
+Chuyển cho người phụ trách ba danh sách để xác minh. Kết quả gồm `1` nhóm CCCD với `2` hồ sơ, `2` hồ sơ thiếu email và `1` hợp đồng có ngày kết thúc trước ngày bắt đầu. Giữ số đếm riêng của từng danh sách vì chúng không cho biết tổng số người có lỗi. Ở bài này chỉ cần tìm và mô tả dấu hiệu. Bài 4.2 giải thích các ràng buộc giúp chặn lỗi khi ghi.
 
 **Phần dự kiến bổ sung.** Các tình huống thực tế có nguồn kiểm chứng sẽ minh họa cách lần từ số liệu bất thường về dữ liệu gốc để chọn bước xác minh.
 
@@ -277,7 +277,7 @@ Không. Luật này dùng dấu `<`, chỉ giữ ngày kết thúc trước ngà
 <details>
 <summary>Vì sao đếm email thiếu theo phòng cần giữ mọi hồ sơ trước khi cộng có điều kiện?</summary>
 
-Để phòng có hồ sơ nhưng không ai thiếu vẫn xuất hiện với `0`. Nếu lọc thiếu trước khi nhóm, phòng ấy sẽ không còn dòng để tạo nhóm.
+Một phòng có hồ sơ nhưng không ai thiếu email vẫn cần một dòng với số `0`. Nếu lọc email thiếu trước khi nhóm, bạn sẽ loại hết các hồ sơ của phòng đó.
 
 </details>
 

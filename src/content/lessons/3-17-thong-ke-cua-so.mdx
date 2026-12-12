@@ -22,7 +22,7 @@ Tháng 10/2026, chị Hạnh đối chiếu một mẫu từ bảng lương thá
 Em lấy thực lĩnh của NV046, NV017, NV039 và NV035 trong kỳ tháng 9. Cho chị thấy mỗi mức đứng ở đâu trong bốn dòng này. Chị cần ngưỡng 75% theo hai cách, một cách cho phép tính giữa hai mức lương và một cách lấy mức có sẵn trong mẫu.
 </Chat>
 
-Mỗi dòng `BangLuong` là một mã trong một kỳ. Lấy `ThucLinh` bằng đồng của đúng bốn mã trong kỳ `2026-09`. Cả bốn dòng tính chung một lần.
+Mỗi dòng `BangLuong` ứng với một mã nhân viên trong một kỳ. Lấy `ThucLinh` bằng đồng của đúng bốn mã trong kỳ `2026-09` và dùng chung bốn dòng để tính các chỉ số.
 
 <Key>Thêm vị trí tương đối, tỷ lệ tích lũy và hai ngưỡng vào từng dòng.</Key>
 
@@ -32,11 +32,11 @@ Mỗi dòng `BangLuong` là một mã trong một kỳ. Lấy `ThucLinh` bằng 
 
 Sắp cột thực lĩnh trong Excel để đọc từ thấp đến cao. Hai dòng cùng mức tiền có cùng hạng như ở bài 3.13. Sau khi lọc còn bốn dòng, dãy tăng dần là **5.830.000, 15.693.000, 15.693.000, 17.266.000 đồng**.
 
-**Tỷ lệ tích lũy** cho biết bao nhiêu phần của tập có mức tiền nhỏ hơn hoặc bằng mức đang xét. `CUME_DIST() OVER (ORDER BY ThucLinh ASC)` đếm cả hai dòng bằng nhau. Với `NV017` ở mức `15.693.000`, có ba trong bốn dòng ở mức đó hoặc thấp hơn, nên kết quả là `3/4 = 0,75`.
+**Tỷ lệ tích lũy** cho biết bao nhiêu phần của tập có mức tiền nhỏ hơn hoặc bằng mức đang xét. `CUME_DIST() OVER (ORDER BY ThucLinh ASC)` đếm cả hai dòng bằng nhau. Ở dòng `NV017` với `15.693.000`, bạn đếm được ba trong bốn dòng có mức tiền bằng hoặc thấp hơn. Tỷ lệ là `3/4 = 0,75`.
 
 **Vị trí tương đối** của `PERCENT_RANK()` lấy hạng trong dãy theo cùng chiều tăng dần. Với tập từ hai dòng trở lên, lấy `hạng − 1` chia cho `số dòng − 1`. Hai dòng `15.693.000` cùng hạng `2`, nên mỗi dòng nhận `(2 − 1)/(4 − 1) = 1/3`. Dòng thấp nhất có vị trí `0`.
 
-**Phân vị 75%** (P75) là mức tiền ứng với mốc 75% khi đọc dãy từ thấp đến cao. Hai quy tắc dưới đây chuyển cùng mốc 75% thành hai ngưỡng có thể khác nhau. Với `PERCENTILE_CONT` và `PERCENTILE_DISC`, đặt mức `0.75` trong ngoặc của hàm và đặt chiều sắp xếp trong `WITHIN GROUP (ORDER BY ThucLinh ASC)`. `OVER ()` dùng cả bốn dòng sau lọc, nên mỗi ngưỡng lặp lại trên cả bốn dòng.
+**Phân vị 75%** (P75) là mức tiền ứng với mốc 75% khi đọc dãy từ thấp đến cao. Hai quy tắc cùng xét mốc 75% và có thể cho hai ngưỡng khác nhau. Với `PERCENTILE_CONT` và `PERCENTILE_DISC`, đặt mức `0.75` trong ngoặc của hàm và đặt chiều sắp xếp trong `WITHIN GROUP (ORDER BY ThucLinh ASC)`. `OVER ()` dùng cả bốn dòng sau lọc, nên mỗi ngưỡng lặp lại trên cả bốn dòng.
 
 - **`PERCENTILE_CONT`** đặt điểm P75 ở vị trí `1 + (4 − 1) × 0,75 = 3,25`. Đi một phần tư quãng từ dòng thứ ba đến dòng thứ tư cho `15.693.000 + 0,25 × (17.266.000 − 15.693.000) = 16.086.250` đồng. Cách tính giữa hai mức như vậy gọi là **nội suy**.
 - **`PERCENTILE_DISC`** chọn mức đầu tiên có tỷ lệ tích lũy đạt ít nhất `0,75`. Mức `15.693.000` có tỷ lệ đúng `0,75`, nên đây là ngưỡng lấy từ một giá trị thực tế trong mẫu.
@@ -126,7 +126,7 @@ Trong bốn dòng chị Hạnh cần, ngưỡng P75 cho phép nội suy là **16
 
 ### Vận dụng trên cùng tình huống
 
-Khi chị Hạnh cần tính vị trí hoặc ngưỡng của **cả kỳ**, giữ điều kiện `KyLuong` và bỏ điều kiện danh sách mã. Đổi `KyLuong` sang kỳ muốn xem. Khi tính **theo phòng**, kết `NhanVien` theo `MaNV` để lấy `MaPB` hiện lưu như ở bài 3.15. Lọc phòng cần đối chiếu rồi thay `OVER ()` bằng `OVER (PARTITION BY nv.MaPB)` ở cả hai hàm phân vị. Mỗi ngưỡng lúc đó tính trên các dòng lương thuộc một phòng qua lọc.
+Để tính vị trí hoặc ngưỡng của **cả kỳ** cho chị Hạnh, giữ điều kiện `KyLuong` và bỏ điều kiện danh sách mã. Đổi giá trị `KyLuong` sang kỳ muốn xem. Khi tính **theo phòng**, kết `NhanVien` theo `MaNV` để lấy `MaPB` hiện lưu như ở bài 3.15. Lọc phòng cần đối chiếu rồi thay `OVER ()` bằng `OVER (PARTITION BY nv.MaPB)` ở cả hai hàm phân vị. Mỗi ngưỡng lúc đó tính trên các dòng lương thuộc một phòng qua lọc.
 
 Ở bài này chỉ cần biết chọn cách lấy ngưỡng theo yêu cầu và đọc ngưỡng trong đúng tập đã lọc. Bài 3.18 tiếp tục với cách xoay một báo cáo để so các nhóm trên nhiều cột.
 
@@ -154,7 +154,7 @@ Khi chị Hạnh cần tính vị trí hoặc ngưỡng của **cả kỳ**, gi�
 <details>
 <summary>Vì sao NV017 và NV039 cùng nhận <code>0,75</code> và <code>1/3</code>?</summary>
 
-Mỗi dòng có ba trong bốn dòng ở mức tiền đó hoặc thấp hơn, nên tỷ lệ tích lũy là `3/4`. Hai dòng cùng hạng 2 nên vị trí tương đối cùng là `(2 − 1)/(4 − 1)`.
+Mỗi dòng có ba trong bốn dòng ở mức tiền đó hoặc thấp hơn, nên tỷ lệ tích lũy là `3/4`. Hai dòng cùng hạng `2`, nên bạn dùng cùng phép tính vị trí tương đối `(2 − 1)/(4 − 1)` cho cả hai.
 
 </details>
 

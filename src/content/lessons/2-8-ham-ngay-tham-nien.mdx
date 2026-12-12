@@ -29,7 +29,7 @@ Mỗi dòng trong `HopDong` là một hợp đồng. **Ngày chốt** là mốc 
 
 ### Cấu trúc mới trong bài
 
-Trong Excel, nếu ô lưu giá trị ngày, bạn có thể lấy ngày kết thúc trừ ngày chốt. Hình minh họa ba hợp đồng từ bộ mẫu. Ở ô `C2` được đánh dấu, `DATE(2026,10,21)` tạo ngày chốt và `B2` là ngày kết thúc của `HD2025-014`.
+Trong Excel, bạn lấy ngày kết thúc trừ ngày chốt khi ô chứa giá trị ngày. Hình lấy ba hợp đồng từ bộ mẫu. Tại ô `C2`, bạn dùng `DATE(2026,10,21)` để tạo ngày chốt rồi trừ mốc này khỏi `B2`, ngày kết thúc của `HD2025-014`.
 
 <Excel sheets="Minh họa rà hợp đồng" cell="C2" formula="=B2-DATE(2026,10,21)" mark={['C2']} numeric={['B2', 'B3', 'B4']} rows={[
   ['MaHD', 'NgayKetThuc', 'SoNgayConLai'],
@@ -42,7 +42,7 @@ Trong Excel, nếu ô lưu giá trị ngày, bạn có thể lấy ngày kết t
 
 **Tạo mốc trên.** `DATEADD(đơn vị, số lượng, ngày gốc)` trả ngày sau khi cộng số đơn vị vào ngày gốc. Viết đơn vị `day`, `month` hoặc `year` trực tiếp, không có dấu nháy. `DATEADD(day, 30, CAST('20261021' AS date))` cộng `30` ngày và trả `2026-11-20`.
 
-**Chọn ngày ở biên.** `NgayKetThuc >=` ngày chốt giữ ngày bằng hoặc sau mốc đó. `NgayKetThuc <=` mốc trên giữ ngày bằng hoặc trước mốc trên. Nối hai điều kiện bằng `AND` như bài 2.3. Vì tính cả ngày đầu và ngày cuối, khoảng cách `30` ngày bao phủ `31` ngày lịch.
+**Chọn ngày ở biên.** `NgayKetThuc >=` ngày chốt giữ ngày bằng hoặc sau mốc đó. `NgayKetThuc <=` mốc trên giữ ngày bằng hoặc trước mốc trên. Nối hai điều kiện bằng `AND` như bài 2.3. Hai mốc cách nhau `30` ngày. Khi tính cả ngày đầu và ngày cuối, bạn có `31` ngày lịch.
 
 `NgayKetThuc` là `NULL` với hợp đồng không xác định thời hạn trong bộ mẫu. So sánh với `NULL` cho `UNKNOWN` như bài 2.5, nên `WHERE` loại dòng đó.
 
@@ -169,7 +169,7 @@ Trong `55` hợp đồng, có `3` dòng qua cả hai điều kiện. `HD2025-014
   ["HD2024-008","NV036","2024-11-15","2026-11-14",24],
 ]} mark={[1]} />
 
-Danh sách để chị Hạnh rà có ba hợp đồng. Dòng đánh dấu cần xem trước vì còn `10` ngày. Quyết định gia hạn cần đối chiếu thêm hồ sơ của từng người.
+Trong ba hợp đồng cần rà, chị Hạnh xem dòng đánh dấu trước vì hợp đồng này còn `10` ngày. Chị đối chiếu hồ sơ từng người trước khi quyết định gia hạn.
 
 ### Vận dụng trên cùng tình huống
 
@@ -179,7 +179,7 @@ Danh sách để chị Hạnh rà có ba hợp đồng. Dòng đánh dấu cần
 
 **Tìm tháng kế tiếp.** `MONTH(ngày)` trả số tháng từ `1` đến `12`. Trong `MONTH(DATEADD(month, 1, CAST('20261021' AS date)))`, `DATEADD` trả `2026-11-21` trước, rồi `MONTH` lấy `11`. Để lọc theo tháng, so sánh hai số tháng bằng `=` trong `WHERE`.
 
-Khi cộng tháng bằng `DATEADD`, mốc tự chuyển sang năm sau nếu qua tháng `12`. Nếu tháng đích thiếu ngày tương ứng, hàm lấy ngày cuối tháng đó. Chẳng hạn, `HD2025-014` kết thúc ngày `2026-10-31`; cộng một tháng được `2026-11-30`.
+Khi cộng tháng bằng `DATEADD`, mốc tự chuyển sang năm sau nếu qua tháng `12`. Nếu tháng đích thiếu ngày tương ứng, hàm lấy ngày cuối tháng đó. Chẳng hạn, `HD2025-014` kết thúc ngày `2026-10-31`. Cộng một tháng vào ngày này, bạn được `2026-11-30`.
 
 **Đếm ranh giới tháng, năm.** Với `month`, `DATEDIFF` đếm các lần sang tháng mới. Từ ngày chốt đến ngày kết thúc `2026-11-14` của `HD2024-008`, hàm đếm `1` vì qua ngày `2026-11-01`. Với `year`, hàm đếm các lần sang năm mới. Từ `NgayBatDau` là `2024-11-15` đến `NgayKetThuc` của hợp đồng này, hàm đếm `2` vì qua đầu năm `2025` và `2026`.
 
@@ -225,7 +225,7 @@ Khi cộng tháng bằng `DATEADD`, mốc tự chuyển sang năm sau nếu qua 
 <details>
 <summary>Từ <code>2026-10-21</code> đến mốc sau <code>30</code> ngày, lấy cả hai đầu thì có bao nhiêu ngày lịch?</summary>
 
-Mốc trên là `2026-11-20`. Khoảng cách hai mốc là `30` ngày, nhưng tính cả ngày đầu và cuối có `31` ngày lịch; với cột `date`, dùng `>=` và `<=` để lấy cả hai đầu.
+Mốc trên là `2026-11-20`, cách mốc đầu `30` ngày. Đếm cả ngày đầu và ngày cuối được `31` ngày lịch. Với cột `date`, dùng `>=` và `<=` để giữ cả hai đầu.
 
 </details>
 
