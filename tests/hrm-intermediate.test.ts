@@ -25,3 +25,11 @@ it('ships copyable HR history and three valid queries per analysis lesson', () =
     }
   }
 });
+
+it('starts effective-date checks from the known employee list even when history is absent', () => {
+  const lesson = hrmLesson('3.16');
+  expect(lesson.body).toContain("NhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003'))");
+  for (const e of lesson.file.exercises) {
+    expect(e.answer, e.id).not.toContain('SELECT DISTINCT MaNV FROM QuaTrinh');
+  }
+});

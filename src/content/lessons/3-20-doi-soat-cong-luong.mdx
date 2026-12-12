@@ -33,7 +33,7 @@ Chạy thử trên bốn mã rồi mở rộng ra cả kỳ trong bài tập. D�
 
 Chấm công có khóa mã nhân viên và ngày. Lọc tháng 9 rồi COUNT(*) theo MaNV. Danh sách Lich có sẵn 20 ngày làm việc trong tháng, đã bỏ cuối tuần và hai ngày lễ đầu tháng. JOIN ngày lịch nằm giữa ngày đầu và cuối của đơn đã duyệt. Đơn đi qua tháng chỉ đóng góp những ngày lịch thuộc kỳ này. Ví dụ DP018 bắt đầu cuối tháng 8, nên chỉ đếm lịch tháng 9 nằm trong khoảng của đơn.
 
-Đơn `DP001` của `NV013` đã duyệt từ 07 đến 08/09. Cả hai ngày nằm trong `Lich`, nên tạo hai cặp mã và ngày. Giả sử có thêm một đơn phủ ngày 08/09 của cùng mã, `SELECT DISTINCT` giữ cặp `NV013, 08/09` một lần. Với `DP018` của `NV043`, lịch tháng 9 chỉ khớp ngày 03 và 04/09.
+Đơn `DP001` của `NV013` đã duyệt từ 07 đến 08/09. Cả hai ngày nằm trong `Lich`, nên tạo hai cặp mã và ngày. Giả sử có thêm một đơn phủ ngày 08/09 của cùng mã, `DISTINCT` giữ cặp `NV013, 08/09` một lần. Với `DP018` của `NV043`, lịch tháng 9 chỉ khớp ngày 03 và 04/09.
 
 Sau khi khử trùng, `LEFT JOIN` theo cả `MaNV` và `Ngay`. Hai dòng phép của `NV013` không khớp chấm công. `COUNT(*)` đếm đủ hai ngày phép, còn `COUNT(c.Ngay)` bỏ ô `NULL` nên trả 0 ngày trùng. Nếu một ngày có cả hai nguồn, giữ `NULL` ở công mong đợi để chị Hạnh xác minh.
 

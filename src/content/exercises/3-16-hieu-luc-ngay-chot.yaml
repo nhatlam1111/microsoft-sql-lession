@@ -4,7 +4,7 @@ exercises:
     title: Kiểm số giai đoạn trước khi đổi phòng
     summary: Kiểm số giai đoạn trước khi đổi phòng.
     prompt: |-
-      Dùng mẫu dưới đây. Đếm số phòng và số mức lương có hiệu lực tại 31/08/2026 cho từng mã trong QuaTrinh. Mỗi mã phải xuất hiện, số khớp thiếu ghi 0. Xếp MaNV tăng dần.
+      Dùng mẫu dưới đây. Đếm số phòng và số mức lương có hiệu lực tại 31/08/2026 cho ba mã NV001, NV002, NV003 trong NhanVien. Mỗi mã phải xuất hiện, số khớp thiếu ghi 0. Xếp MaNV tăng dần.
 
       WITH QuaTrinh AS (
           SELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay
@@ -49,7 +49,7 @@ exercises:
           UNION ALL
           SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
       ),
-      NhanSu AS (SELECT DISTINCT MaNV FROM QuaTrinh),
+      NhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003')),
       Phong AS (
           SELECT MaNV, COUNT(*) AS SoPhong, MAX(MaPB) AS MaPB
           FROM QuaTrinh WHERE TuNgay <= '20260831'
@@ -114,7 +114,7 @@ exercises:
           UNION ALL
           SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
       ),
-      NhanSu AS (SELECT DISTINCT MaNV FROM QuaTrinh),
+      NhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003')),
       Phong AS (
           SELECT MaNV, COUNT(*) AS SoPhong, MAX(MaPB) AS MaPB
           FROM QuaTrinh WHERE TuNgay <= '20260914'
@@ -134,7 +134,7 @@ exercises:
     title: Tìm lịch sử chưa phủ ngày chốt
     summary: Tìm lịch sử chưa phủ ngày chốt.
     prompt: |-
-      Xem số phòng và số mức lương khớp tại 31/07/2026. Giữ cả ba mã, số khớp thiếu ghi 0. Xếp MaNV tăng dần.
+      Xem số phòng và số mức lương khớp tại 31/07/2026. Lấy cả ba mã NV001, NV002, NV003 từ NhanVien, số khớp thiếu ghi 0. Xếp MaNV tăng dần.
 
       WITH QuaTrinh AS (
           SELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay
@@ -179,7 +179,7 @@ exercises:
           UNION ALL
           SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
       ),
-      NhanSu AS (SELECT DISTINCT MaNV FROM QuaTrinh),
+      NhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003')),
       Phong AS (
           SELECT MaNV, COUNT(*) AS SoPhong, MAX(MaPB) AS MaPB
           FROM QuaTrinh WHERE TuNgay <= '20260731'
