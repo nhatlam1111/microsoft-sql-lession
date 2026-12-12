@@ -45,10 +45,10 @@ it('keeps all twelve original basic illustrations', () => {
   expect([...a.changed, ...a.removed]).toEqual([]);
 }, 20000);
 
-it('adds four intermediate GIFs and updates only the offset GIF', () => {
+it('tracks four new intermediate GIFs and the revised aggregate and offset GIFs', () => {
   const a = compareHrmAssets(3);
-  expect(a.kept).toHaveLength(24);
-  expect(a.changed).toEqual(['3-14-window-offsets']);
+  expect(a.kept).toHaveLength(23);
+  expect(a.changed).toEqual(['3-1-aggregate', '3-14-window-offsets']);
   expect(a.added).toEqual(['3-16-effective','3-17-overlap','3-18-headcount','3-20-reconcile']);
   expect(a.removed).toEqual(['3-16-monthly-input','3-16-running-total','3-17-window-statistics']);
 }, 20000);

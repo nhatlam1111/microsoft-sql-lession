@@ -1,5 +1,5 @@
 {
-  "fingerprint": "5799d66cedec71ae70e76d8fe09368387b0251f928c37e14e0904086eb016791",
+  "fingerprint": "0c394188c878e93f3902b8196e5a2035bd218cd1dae85b9725d162beefee686f",
   "sources": [
     "scripts/animations/level-three/3-1-aggregate.mts",
     "scripts/animations/level-three/in-place-table.mjs",
@@ -21,18 +21,19 @@
     "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
   ],
   "width": 1080,
-  "height": 760,
+  "height": 750,
   "files": {
-    "animation.gif": "368e923146ccc8ad944405942cf329abd38d4d67c204c4faf1510e1ed86cd7e3",
-    "poster.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
-    "step-1.png": "c74e928154daa5a37a4dcfbb2f594588a3a94c09aad8745c740c21ea308f58dc",
-    "step-2.png": "23a86da8d1efd37674d52b81e2c8e36e195b40296bed7ad0bda205f5bb9eea01",
-    "step-3-1.png": "4eb995eb0f717908eb4271f5f127e3bf6a3048fb2bdf37022b33ca8ee9e9eb61",
-    "step-3-2.png": "8b040dd8f2fbb4c7f644605cf8fde0011b7392bb1ac56a54d9a2e32ca3085bbe",
-    "step-3.png": "d2dd1afa1dccdda2e0905906f36222d997c24927810a8836235a63d46479c47e"
+    "animation.gif": "d5ce9b026af88ded0c5baf7fd0c2a4904b6d33e32a119b93ac7f2aea0167b022",
+    "poster.png": "4a4e78e713f90830b89de5fbf7908881f32d2fe3436eecc428cd13c2ad72e11e",
+    "step-1.png": "4a4e78e713f90830b89de5fbf7908881f32d2fe3436eecc428cd13c2ad72e11e",
+    "step-2.png": "b5493accb477acd71bd2ce15972c49a7930400cde7ec64de3ab6975efa35bbaa",
+    "step-3-1.png": "ed54de908286db1cefb845f41c96ff5b163883d03e496570ae08f3c39a536a78",
+    "step-3-2.png": "e092cb146aa55fe26add0c7b4f045c03f9c52f001ee978a034a72f316af8917c",
+    "step-3-3.png": "3e45add42a9b6c1d08fcc21a778db685eaabb0dd533f7f00e058ca6f51833a8e",
+    "step-3.png": "a61c9d12be5c19d41259c3280552395b7967d1434ab95534a8fecbe52889118b"
   },
-  "alt": "Chín đơn đã duyệt bắt đầu tháng 9 được tổng hợp thành một dòng bảy chỉ tiêu; CASE phân biệt đơn từ hai ngày.",
-  "caption": "FROM trích 12 trong 20 đơn: chín đơn đạt và ba đơn bị loại. SELECT dùng đủ 9 đơn. Hai cột CASE là giá trị trung gian để minh họa, không có trong kết quả. Bảng kết quả xoay dọc chỉ để dễ đọc.",
+  "alt": "Chín đơn qua WHERE vào một nhóm minh họa. Bảy chỉ tiêu hiện trên dòng dưới nhóm, sau đó các dòng đơn thu lại để còn một dòng kết quả. DP001 đủ hai ngày và DP002 dưới ngưỡng đóng góp khác nhau qua CASE.",
+  "caption": "FROM trích 12 trong 20 đơn. Hình diễn giải phép tổng hợp toàn tập trong SELECT bằng một nhóm gồm cả chín đơn qua WHERE. Cột Nhóm và cột CASE giúp lần từng phép tính.",
   "scenes": [
     {
       "step": 0,
@@ -42,22 +43,27 @@
     {
       "step": 1,
       "file": "step-2.png",
-      "alt": "WHERE. Thu ba dòng trượt. Chín đơn đạt giữ nguyên thứ tự và bốn cột."
+      "alt": "WHERE. Thu ba dòng trượt. Bảng minh họa còn đủ chín đơn đạt với bốn cột."
     },
     {
       "step": 2,
       "file": "step-3-1.png",
-      "alt": "SELECT. AVG tính 16.0 ÷ 9 ≈ 1.777…; CAST làm tròn thành 1.78."
+      "alt": "SELECT. AVG tính 16.0 ÷ 9. CAST làm tròn thành 1.78."
     },
     {
       "step": 2,
       "file": "step-3-2.png",
-      "alt": "SELECT. COUNT bỏ 4 NULL, đếm 5 giá trị 1."
+      "alt": "SELECT. COUNT bỏ bốn NULL và đếm năm giá trị 1. Ô Đếm ≥2 nhận 5."
+    },
+    {
+      "step": 2,
+      "file": "step-3-3.png",
+      "alt": "SELECT. SUM cộng cả chín giá trị CASE. Ô Cộng ≥2 nhận 12.0 ngày."
     },
     {
       "step": 2,
       "file": "step-3.png",
-      "alt": "SELECT. SUM cộng cả 9 giá trị: 4 × 0.0 + 3 × 2.0 + 2 × 3.0 = 12.0."
+      "alt": "SELECT. AS đặt tên bảy cột trên dòng kết quả."
     }
   ]
 }
