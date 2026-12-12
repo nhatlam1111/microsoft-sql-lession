@@ -95,7 +95,7 @@ Script kiểm hai trình phát trên từng trang, điều khiển bàn phím, g
 
 ## Dựng lại GIF bài 3.1–3.19
 
-Hai chương dùng palette chung trong [animation-palette.css](animation-palette.css), cùng font và đặt SQL ở trên vùng dữ liệu. Sau khi đổi palette, dựng lại các bộ phụ thuộc ghi trong manifest. Bài 3.1 giữ bảng các đơn cạnh khu vực chỉ tiêu. Bài 3.2 và 3.3 giữ một bảng qua lọc, gom nhóm và tính số đếm. Các bài JOIN tách nguồn ở hai phía để theo dõi từng cặp.
+Hai chương dùng palette chung trong [animation-palette.css](animation-palette.css), cùng font và đặt SQL ở trên vùng dữ liệu. Sau khi đổi palette, dựng lại các bộ phụ thuộc ghi trong manifest. Bài 3.1 minh họa tổng hợp toàn tập ngay trong một bảng. Bài 3.2 và 3.3 giữ một bảng qua lọc, gom nhóm và tính số đếm. Các bài JOIN tách nguồn ở hai phía để theo dõi từng cặp.
 
 Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo. Lệnh tìm đúng số bài trong mã rồi đọc unit tương ứng trong MDX. Để xem thử, thêm đường dẫn thư mục đích, ví dụ `node scripts/animations/render-level-three.mts 3-5-left-join temp/gif-dot-5/3-5-left-join`.
 
@@ -131,7 +131,7 @@ Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo. L
 
 Kịch bản của từng bài nằm trong `scripts/animations/level-three`. Các cảnh mang chỉ số bước logic trong MDX. `in-place-table.mjs` theo khóa dòng và cột để giữ điểm neo, thay kích thước và đổi thứ tự. `group-scenes.mts` đưa khóa MaPB sang trái, cho các thành viên về cạnh nhau, gộp ô khóa dọc rồi mở dòng đếm bên dưới. Khi thu chi tiết, mỗi nhóm còn một dòng kết quả. Bài 3.2 hiện đủ thành viên BGD và NS. Bài 3.3 hiện đủ KD và IT trước khi xét ngưỡng của `HAVING`.
 
-Ở 3.1, phần tử `aggregates` ghi các dòng hoặc ô nguồn ở `from`, ô nhận kết quả ở `to` và tên hàm ở `keyword`. Một khung bao đầu vào của phép tính. Hai cột CASE giữ giá trị đóng góp theo từng đơn trước khi nối vào kết quả. Bản mô tả kết quả trình bày dọc bảy chỉ tiêu của một dòng để đọc dễ hơn.
+Ở 3.1, ô nhóm gộp dọc bao đủ chín đơn qua `WHERE` rồi kéo dài khi dòng tổng hợp mở ngay dưới chúng. Cột minh họa `CASE` lần lượt hiện đầu vào cho `COUNT` và `SUM`. Bảy ô chỉ tiêu giữ vị trí đến khi ảnh thu chi tiết, bỏ nhãn nhóm minh họa và đặt bí danh. Nhóm duy nhất diễn giải phép tổng hợp toàn tập trong `SELECT`.
 
 Các cảnh JOIN dùng `links` để nối khóa ở hai nguồn và `moves` để chuyển các ô đã đối chiếu về bảng `joinTable`. Bảng vừa kết giữ nguyên dữ liệu khi vào bước kế tiếp. [Phiếu cảnh 3.4–3.7](level-three/join-scenes.md) ghi các khóa, phần trích và mốc kiểm. Lệnh dựng lấy bìa, ảnh cuối từng bước và ảnh của cảnh khai `still` từ GIF đã mã hóa, rồi ghi hash vào manifest. Khi đổi đầu vào dùng chung, xuất lại mọi unit có khai báo nguồn đó trong manifest.
 

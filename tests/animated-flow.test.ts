@@ -321,33 +321,52 @@ it('3.3 filters the full group table before renaming the count in place', () => 
   expect(alias.to!.rows).toEqual(projection.left[0].rows);
 });
 
-it('keeps the nine inputs and prior results visible when drawing each aggregate', () => {
+it('lesson 3.1 inserts one subtotal below all nine inputs and collapses it to the SQL output', () => {
   const lesson = lessonBlocks('3-1-count-sum-avg');
   const inputs = lesson.steps[1].rows.map(([id, , days]) => [id, days]);
   const results = lesson.steps[2];
   const story = aggregateStory(lesson);
-  const [setup, ...scenes] = story.scenes.filter(scene => scene.step === 2);
-  expect(setup.left[0]).toEqual(story.scenes.findLast(scene => scene.step === 1)!.to);
-  expect(setup.to).toEqual(scenes[0].left[0]);
-  for (const scene of scenes) {
-    expect(scene.left[0].columns).toEqual(['MaDon', 'CASE cho COUNT', 'SoNgay', 'CASE cho SUM']);
-    expect(scene.left[0].rows.map(row => [row[0], row[2]])).toEqual(inputs);
-    expect(scene.right[0].rows.map(row => row[1])).toEqual(results.columns);
-  }
-  const operations = scenes.filter(scene => scene.aggregates?.length);
-  expect(operations.map(scene => scene.aggregates![0].keyword)).toEqual(['COUNT(*)', 'SUM', 'AVG', 'MIN', 'MAX', 'COUNT', 'SUM']);
+  const scenes = story.scenes.filter(scene => scene.step === 2);
+  for (const scene of scenes) expect(scene.right).toEqual([]);
+  const inserted = scenes.find(scene => scene.to?.totals)!;
+  const subtotal = inserted.to!;
+  const [group] = subtotal.rows[0];
+  expect(inserted.left[0].mergeColumn).toBe(0);
+  expect(subtotal.mergeColumn).toBe(0);
+  expect(subtotal.rows.slice(0, -1).map(row => row.slice(0, 3))).toEqual(inputs.map(row => [group, ...row]));
+  expect(subtotal.rows.at(-1)).toEqual([group, ...subtotal.columns.slice(1).map(() => '')]);
+
+  const operations = scenes.filter(scene => scene.reveal?.some(([, , row]) => row === inputs.length));
+  expect(operations).toHaveLength(results.columns.length);
   operations.forEach((scene, index) => {
-    const column = [undefined, 2, 2, 2, 2, 1, 3][index];
-    expect(scene.aggregates![0].from).toEqual(inputs.map((_, row) =>
-      column === undefined ? ['left', 0, row] : ['left', 0, row, column]));
-    expect(scene.aggregates![0].to).toEqual(['right', 0, index, 0]);
-    expect(scene.right[0].rows.slice(0, index + 1).map(row => row[0])).toEqual(results.rows[0].slice(0, index + 1));
+    const [table] = scene.left;
+    expect(table.columns).toEqual(subtotal.columns);
+    expect(table.rowKeys).toEqual(subtotal.rowKeys);
+    expect(table.rows.slice(0, -1).map(row => row.slice(1, 3))).toEqual(inputs);
+    expect(table.rows.at(-1)!.slice(4)).toEqual(results.rows[0].map((value, i) => i <= index ? value : ''));
+    expect(scene.reveal).toEqual([['left', 0, inputs.length, index + 3]]);
   });
-  expect(operations[5].left[0].rows.map(row => row[1])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? 1 : null));
-  expect(operations[6].left[0].rows.map(row => row[3])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? days : '0.0'));
-  const copies = scenes.flatMap(scene => scene.moves ?? []);
-  expect(copies).toHaveLength(4);
-  for (const { from, to } of copies) expect(Math.abs(Number(to[3]) - Number(from[3]))).toBe(1);
+  expect(operations[0].marks).toHaveLength(1 + inputs.length * 2);
+  const caseValues = (scene: typeof inserted) => scene.left[0].rows.slice(0, -1).map(row => row[3]);
+  expect(caseValues(operations[5])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? 1 : null));
+  expect(caseValues(operations[6])).toEqual(inputs.map(([, days]) => Number(days) >= 2 ? days : '0.0'));
+  const caseLinks = scenes.filter(scene => scene.links?.length);
+  expect(caseLinks).toHaveLength(4);
+  for (const scene of caseLinks) {
+    const [[from, to]] = scene.links!;
+    expect(from[2]).toBe(to[2]);
+    expect(Number(to[3]) - Number(from[3])).toBe(1);
+    expect(scene.reveal).toEqual([to]);
+  }
+  const [collapse, projection, alias] = scenes.slice(-3);
+  expect(collapse.left[0]).toEqual(operations.at(-1)!.left[0]);
+  expect(collapse.to!.rowKeys).toEqual(subtotal.rowKeys!.slice(-1));
+  expect(collapse.to!.rows).toEqual([[group, ...results.rows[0]]]);
+  expect(projection.left[0]).toEqual(collapse.to);
+  expect(projection.to!.rows).toEqual(results.rows);
+  expect(alias.left[0]).toEqual(projection.to);
+  expect(alias.to!.columns).toEqual(results.columns);
+  expect(alias.to!.rows).toEqual(results.rows);
 });
 
 it.each([
@@ -450,10 +469,10 @@ it('lessons 3.1–3.7 have a current GIF and a still for every logical step', ()
   }
 });
 
-it('lesson 3.1 keeps still pictures of AVG, the NULL-skipping COUNT and the final SUM', () => {
+it('lesson 3.1 keeps still pictures of AVG, the NULL-skipping COUNT, SUM and the final row', () => {
   const { query, steps } = lessonBlocks('3-1-count-sum-avg');
   const stills = readAnimation('3-1-aggregate', query, steps).scenes.filter(scene => scene.step === 2);
-  expect(stills.map(scene => scene.alt)).toEqual(['AVG tính', 'COUNT bỏ', 'SUM cộng'].map(text => expect.stringContaining(text)));
+  expect(stills.map(scene => scene.alt)).toEqual(['AVG tính', 'COUNT bỏ', 'SUM cộng', 'dòng kết quả'].map(text => expect.stringContaining(text)));
 });
 
 it('lesson 3.2 does not call the table sorted until the last row has moved', () => {
