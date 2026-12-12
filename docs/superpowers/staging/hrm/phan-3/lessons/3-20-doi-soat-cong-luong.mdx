@@ -1,0 +1,269 @@
+---
+num: "3.20"
+title: Đối soát ngày công, phép và bảng lương
+shortTitle: Đối soát ngày công
+level: 3
+area: A6
+kind: full
+minutes: 35
+prerequisites:
+  - "3.6"
+  - "3.8"
+  - "3.11"
+  - "3.17"
+  - "3.19"
+goal: gom nguồn theo mã, phát hiện số ngày lệch và giữ mã thiếu dữ liệu
+excel: Đối chiếu các dòng theo mã và mốc đã chốt
+summary: gom nguồn theo mã, phát hiện số ngày lệch và giữ mã thiếu dữ liệu.
+---
+
+## Tình huống
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="10:15" initial="H">
+Chị cần thử đối soát ngày công trên bảng lương tháng 9. Em cho xem số mong đợi từ chấm công và phép năm, số trên lương và chênh lệch từng người.
+</Chat>
+
+Chạy thử trên bốn mã rồi mở rộng ra cả kỳ trong bài tập. Dùng cách tính đơn giản hóa của công ty trong khóa. Công mong đợi bằng số ngày có chấm công cộng số ngày phép năm đã duyệt thuộc lịch làm việc của kỳ.
+
+<Key>Gom từng nguồn trước khi kết theo mã. Giữ cả hồ sơ có mặt ở một nguồn.</Key>
+
+## Dựng số mong đợi rồi đối chiếu
+
+### Cấu trúc mới trong bài
+
+Chấm công có khóa mã nhân viên và ngày. Lọc tháng 9 rồi COUNT(*) theo MaNV. Danh sách Lich có sẵn 20 ngày làm việc trong tháng, đã bỏ cuối tuần và hai ngày lễ đầu tháng. JOIN ngày lịch nằm giữa ngày đầu và cuối của đơn đã duyệt. Đơn đi qua tháng chỉ đóng góp những ngày lịch thuộc kỳ này. Ví dụ DP018 bắt đầu cuối tháng 8, nên chỉ đếm lịch tháng 9 nằm trong khoảng của đơn.
+
+SELECT DISTINCT giữ một cặp mã và ngày phép kể cả khi hai đơn phủ cùng ngày. Sau đó kết theo cả mã và ngày để kiểm phép trùng với chấm công. Một ngày có cả hai nguồn cần xác minh. Mẫu này để công mong đợi là NULL trong trường hợp đó.
+
+DanhSach dùng UNION để giữ mọi mã xuất hiện trong công, phép hoặc lương. Kết trái ba bảng đã thu về một dòng mỗi mã. Nếu không có dòng chấm công, giữ NULL ở công mong đợi để báo thiếu dữ liệu. Nếu có công mà không có phép năm đã duyệt, COALESCE tính phần phép là 0. Nếu thiếu dòng lương, giữ NULL ở số thực tế và chênh lệch. Khi cả hai số có giá trị, trừ số mong đợi khỏi số trên lương. Khi muốn chỉ gửi dòng cần rà, lọc hai cột thiếu hoặc hai số khác nhau ở câu cuối.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`WITH Cong AS (
+    SELECT MaNV, COUNT(*) AS NgayCong
+    FROM ChamCong WHERE Ngay >= '20260901' AND Ngay < '20261001'
+    GROUP BY MaNV
+),
+Lich AS (
+    SELECT CAST(d.Ngay AS date) AS Ngay
+    FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)
+),
+PhepNgay AS (
+    SELECT DISTINCT p.MaNV, l.Ngay
+    FROM DonNghiPhep AS p INNER JOIN Lich AS l ON l.Ngay BETWEEN p.TuNgay AND p.DenNgay
+    WHERE p.LoaiNghi=N'Phép năm' AND p.TrangThai=N'Đã duyệt'
+),
+Phep AS (
+    SELECT p.MaNV, COUNT(*) AS SoNgayPhep,
+           COUNT(c.Ngay) AS SoNgayTrungCong
+    FROM PhepNgay AS p LEFT JOIN ChamCong AS c ON c.MaNV=p.MaNV AND c.Ngay=p.Ngay
+    GROUP BY p.MaNV
+),
+Luong AS (SELECT MaNV,NgayCongThucTe FROM BangLuong WHERE KyLuong='2026-09'),
+DanhSach AS (
+    SELECT MaNV FROM Cong UNION SELECT MaNV FROM Phep UNION SELECT MaNV FROM Luong
+),
+SoSanh AS (
+    SELECT d.MaNV,
+           CASE WHEN c.NgayCong IS NOT NULL AND COALESCE(p.SoNgayTrungCong,0)=0
+                THEN c.NgayCong + COALESCE(p.SoNgayPhep,0) END AS CongMongDoi,
+           l.NgayCongThucTe
+    FROM DanhSach AS d
+    LEFT JOIN Cong AS c ON c.MaNV=d.MaNV
+    LEFT JOIN Phep AS p ON p.MaNV=d.MaNV
+    LEFT JOIN Luong AS l ON l.MaNV=d.MaNV
+)
+SELECT MaNV,CongMongDoi,NgayCongThucTe,NgayCongThucTe-CongMongDoi AS ChenhLech
+FROM SoSanh
+WHERE MaNV IN ('NV001','NV013','NV032','NV043')
+ORDER BY MaNV;`} />
+
+<AnimatedFlow query={`WITH Cong AS (
+    SELECT MaNV, COUNT(*) AS NgayCong
+    FROM ChamCong WHERE Ngay >= '20260901' AND Ngay < '20261001'
+    GROUP BY MaNV
+),
+Lich AS (
+    SELECT CAST(d.Ngay AS date) AS Ngay
+    FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)
+),
+PhepNgay AS (
+    SELECT DISTINCT p.MaNV, l.Ngay
+    FROM DonNghiPhep AS p INNER JOIN Lich AS l ON l.Ngay BETWEEN p.TuNgay AND p.DenNgay
+    WHERE p.LoaiNghi=N'Phép năm' AND p.TrangThai=N'Đã duyệt'
+),
+Phep AS (
+    SELECT p.MaNV, COUNT(*) AS SoNgayPhep,
+           COUNT(c.Ngay) AS SoNgayTrungCong
+    FROM PhepNgay AS p LEFT JOIN ChamCong AS c ON c.MaNV=p.MaNV AND c.Ngay=p.Ngay
+    GROUP BY p.MaNV
+),
+Luong AS (SELECT MaNV,NgayCongThucTe FROM BangLuong WHERE KyLuong='2026-09'),
+DanhSach AS (
+    SELECT MaNV FROM Cong UNION SELECT MaNV FROM Phep UNION SELECT MaNV FROM Luong
+),
+SoSanh AS (
+    SELECT d.MaNV,
+           CASE WHEN c.NgayCong IS NOT NULL AND COALESCE(p.SoNgayTrungCong,0)=0
+                THEN c.NgayCong + COALESCE(p.SoNgayPhep,0) END AS CongMongDoi,
+           l.NgayCongThucTe
+    FROM DanhSach AS d
+    LEFT JOIN Cong AS c ON c.MaNV=d.MaNV
+    LEFT JOIN Phep AS p ON p.MaNV=d.MaNV
+    LEFT JOIN Luong AS l ON l.MaNV=d.MaNV
+)
+SELECT MaNV,CongMongDoi,NgayCongThucTe,NgayCongThucTe-CongMongDoi AS ChenhLech
+FROM SoSanh
+WHERE MaNV IN ('NV001','NV013','NV032','NV043')
+ORDER BY MaNV;`} steps={[
+  {
+    "clause": "CTE",
+    "focus": "Cong AS",
+    "sql": "WITH Cong AS (\n    SELECT MaNV, COUNT(*) AS NgayCong\n    FROM ChamCong WHERE Ngay >= '20260901' AND Ngay < '20261001'\n    GROUP BY MaNV\n),Lich AS (\n    SELECT CAST(d.Ngay AS date) AS Ngay\n    FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)\n),\nPhepNgay AS (\n    SELECT DISTINCT p.MaNV, l.Ngay\n    FROM DonNghiPhep AS p INNER JOIN Lich AS l ON l.Ngay BETWEEN p.TuNgay AND p.DenNgay\n    WHERE p.LoaiNghi=N'Phép năm' AND p.TrangThai=N'Đã duyệt'\n),\nPhep AS (\n    SELECT p.MaNV, COUNT(*) AS SoNgayPhep,\n           COUNT(c.Ngay) AS SoNgayTrungCong\n    FROM PhepNgay AS p LEFT JOIN ChamCong AS c ON c.MaNV=p.MaNV AND c.Ngay=p.Ngay\n    GROUP BY p.MaNV\n)\nSELECT c.MaNV,c.NgayCong,COALESCE(p.SoNgayPhep,0) AS NgayPhep\nFROM Cong AS c LEFT JOIN Phep AS p ON p.MaNV=c.MaNV\nWHERE c.MaNV IN ('NV001','NV013','NV032','NV043') ORDER BY c.MaNV;",
+    "meaning": "Đếm công và phép theo mã, sau khi ràng buộc từng nguồn về kỳ tháng 9.",
+    "columns": [
+      "MaNV",
+      "NgayCong",
+      "NgayPhep"
+    ],
+    "rows": [
+      [
+        "NV001",
+        19,
+        0
+      ],
+      [
+        "NV013",
+        17,
+        2
+      ],
+      [
+        "NV032",
+        18,
+        0
+      ],
+      [
+        "NV043",
+        18,
+        2
+      ]
+    ],
+    "total": 4,
+    "title": "Đếm công và phép theo mã, sau khi ràng buộc từng nguồn về kỳ tháng 9.",
+    "detail": "Kết quả bước này có 4 dòng."
+  },
+  {
+    "clause": "FROM",
+    "focus": "FROM SoSanh",
+    "sql": "WITH Cong AS (\n    SELECT MaNV, COUNT(*) AS NgayCong\n    FROM ChamCong WHERE Ngay >= '20260901' AND Ngay < '20261001'\n    GROUP BY MaNV\n),\nLich AS (\n    SELECT CAST(d.Ngay AS date) AS Ngay\n    FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)\n),\nPhepNgay AS (\n    SELECT DISTINCT p.MaNV, l.Ngay\n    FROM DonNghiPhep AS p INNER JOIN Lich AS l ON l.Ngay BETWEEN p.TuNgay AND p.DenNgay\n    WHERE p.LoaiNghi=N'Phép năm' AND p.TrangThai=N'Đã duyệt'\n),\nPhep AS (\n    SELECT p.MaNV, COUNT(*) AS SoNgayPhep,\n           COUNT(c.Ngay) AS SoNgayTrungCong\n    FROM PhepNgay AS p LEFT JOIN ChamCong AS c ON c.MaNV=p.MaNV AND c.Ngay=p.Ngay\n    GROUP BY p.MaNV\n),\nLuong AS (SELECT MaNV,NgayCongThucTe FROM BangLuong WHERE KyLuong='2026-09'),\nDanhSach AS (\n    SELECT MaNV FROM Cong UNION SELECT MaNV FROM Phep UNION SELECT MaNV FROM Luong\n),\nSoSanh AS (\n    SELECT d.MaNV,\n           CASE WHEN c.NgayCong IS NOT NULL AND COALESCE(p.SoNgayTrungCong,0)=0\n                THEN c.NgayCong + COALESCE(p.SoNgayPhep,0) END AS CongMongDoi,\n           l.NgayCongThucTe\n    FROM DanhSach AS d\n    LEFT JOIN Cong AS c ON c.MaNV=d.MaNV\n    LEFT JOIN Phep AS p ON p.MaNV=d.MaNV\n    LEFT JOIN Luong AS l ON l.MaNV=d.MaNV\n)\nSELECT MaNV,CongMongDoi,NgayCongThucTe FROM SoSanh WHERE MaNV IN ('NV001','NV013','NV032','NV043') ORDER BY MaNV;",
+    "meaning": "Kết bảng đã gom và lập hai số cần đối chiếu.",
+    "columns": [
+      "MaNV",
+      "CongMongDoi",
+      "NgayCongThucTe"
+    ],
+    "rows": [
+      [
+        "NV001",
+        19,
+        19
+      ],
+      [
+        "NV013",
+        19,
+        20
+      ],
+      [
+        "NV032",
+        18,
+        19
+      ],
+      [
+        "NV043",
+        20,
+        20
+      ]
+    ],
+    "total": 4,
+    "title": "Kết bảng đã gom và lập hai số cần đối chiếu.",
+    "detail": "Kết quả bước này có 4 dòng."
+  },
+  {
+    "clause": "SELECT",
+    "focus": "NgayCongThucTe-CongMongDoi",
+    "sql": "WITH Cong AS (\n    SELECT MaNV, COUNT(*) AS NgayCong\n    FROM ChamCong WHERE Ngay >= '20260901' AND Ngay < '20261001'\n    GROUP BY MaNV\n),\nLich AS (\n    SELECT CAST(d.Ngay AS date) AS Ngay\n    FROM (VALUES ('20260903'),('20260904'),('20260907'),('20260908'),('20260909'),('20260910'),('20260911'),('20260914'),('20260915'),('20260916'),('20260917'),('20260918'),('20260921'),('20260922'),('20260923'),('20260924'),('20260925'),('20260928'),('20260929'),('20260930')) AS d(Ngay)\n),\nPhepNgay AS (\n    SELECT DISTINCT p.MaNV, l.Ngay\n    FROM DonNghiPhep AS p INNER JOIN Lich AS l ON l.Ngay BETWEEN p.TuNgay AND p.DenNgay\n    WHERE p.LoaiNghi=N'Phép năm' AND p.TrangThai=N'Đã duyệt'\n),\nPhep AS (\n    SELECT p.MaNV, COUNT(*) AS SoNgayPhep,\n           COUNT(c.Ngay) AS SoNgayTrungCong\n    FROM PhepNgay AS p LEFT JOIN ChamCong AS c ON c.MaNV=p.MaNV AND c.Ngay=p.Ngay\n    GROUP BY p.MaNV\n),\nLuong AS (SELECT MaNV,NgayCongThucTe FROM BangLuong WHERE KyLuong='2026-09'),\nDanhSach AS (\n    SELECT MaNV FROM Cong UNION SELECT MaNV FROM Phep UNION SELECT MaNV FROM Luong\n),\nSoSanh AS (\n    SELECT d.MaNV,\n           CASE WHEN c.NgayCong IS NOT NULL AND COALESCE(p.SoNgayTrungCong,0)=0\n                THEN c.NgayCong + COALESCE(p.SoNgayPhep,0) END AS CongMongDoi,\n           l.NgayCongThucTe\n    FROM DanhSach AS d\n    LEFT JOIN Cong AS c ON c.MaNV=d.MaNV\n    LEFT JOIN Phep AS p ON p.MaNV=d.MaNV\n    LEFT JOIN Luong AS l ON l.MaNV=d.MaNV\n)\nSELECT MaNV,CongMongDoi,NgayCongThucTe,NgayCongThucTe-CongMongDoi AS ChenhLech\nFROM SoSanh\nWHERE MaNV IN ('NV001','NV013','NV032','NV043')\nORDER BY MaNV;",
+    "meaning": "Trừ số mong đợi khỏi số ghi trên lương.",
+    "columns": [
+      "MaNV",
+      "CongMongDoi",
+      "NgayCongThucTe",
+      "ChenhLech"
+    ],
+    "rows": [
+      [
+        "NV001",
+        19,
+        19,
+        0
+      ],
+      [
+        "NV013",
+        19,
+        20,
+        1
+      ],
+      [
+        "NV032",
+        18,
+        19,
+        1
+      ],
+      [
+        "NV043",
+        20,
+        20,
+        0
+      ]
+    ],
+    "total": 4,
+    "title": "Trừ số mong đợi khỏi số ghi trên lương.",
+    "detail": "Kết quả bước này có 4 dòng."
+  }
+]} animation="3-20-reconcile" />
+
+Trong bốn mã, NV013 có 19 ngày mong đợi và 20 ngày trên lương, còn NV032 có 18 ngày mong đợi và 19 ngày trên lương. Cả hai chênh lệch đều là +1 ngày. Đối chiếu lại dữ liệu gốc và công thức tính trước khi kết luận.
+
+<Result columns={["MaNV","CongMongDoi","NgayCongThucTe","ChenhLech"]} rows={[["NV001",19,19,0],["NV013",19,20,1],["NV032",18,19,1],["NV043",20,20,0]]} total={4} />
+
+Chị Hạnh dùng các dòng trên để đối chiếu yêu cầu trước khi áp dụng cho tập hồ sơ khác.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. Kết các dòng chấm công trực tiếp với toàn bộ ngày phép của cùng người sẽ lặp dòng. Đếm hai nguồn riêng trước khi kết kết quả.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- Chạy một kỳ đã có danh sách ngày làm việc và xác nhận quy tắc tính phép trước khi gửi danh sách lệch.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[["Khóa chi tiết","MaNV và Ngay"],["Khóa đối soát","MaNV trong một kỳ"],["Chênh lệch","Ngày công trên lương trừ công mong đợi"]]} />
+
+<details>
+<summary>Một mã có chấm công nhưng thiếu lương thì có xuất hiện không?</summary>
+
+Có. UNION giữ mã từ Cong. LEFT JOIN chưa tìm được lương nên số thực tế và chênh lệch đều NULL.
+
+</details>
+
+## Bài tập
+
+<Exercises />

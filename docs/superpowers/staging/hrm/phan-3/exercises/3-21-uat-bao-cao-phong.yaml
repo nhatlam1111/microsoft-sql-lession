@@ -1,0 +1,56 @@
+lesson: 3-21-uat-bao-cao-phong
+exercises:
+  - id: hrm-3-21-1
+    title: Sửa nguồn phòng của bản báo cáo
+    summary: Sửa nguồn phòng của bản báo cáo.
+    prompt: |-
+      Dùng lịch sử giả lập dưới đây. Tại cuối 31/08/2026, giữ người đã vào làm và chưa nghỉ, lấy MaNV và phòng khớp ngày chốt theo hai đầu bao gồm, cuối NULL là mở. Xếp mã tăng dần. Tự kiểm thêm ngày 01/09 và 02/09 rồi ghi phiếu bàn giao theo mẫu bài.
+
+      WITH QuaTrinh AS (
+          SELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay
+          UNION ALL
+          SELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+      ),
+      MucLuong AS (
+          SELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay
+          UNION ALL
+          SELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+      )
+    columns:
+      - MaNV
+      - MaPB
+    ordered: true
+    kind: query
+    answer: |-
+      WITH QuaTrinh AS (
+          SELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay
+          UNION ALL
+          SELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+      ),
+      MucLuong AS (
+          SELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay
+          UNION ALL
+          SELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+          UNION ALL
+          SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+      )
+      SELECT q.MaNV,q.MaPB
+      FROM QuaTrinh AS q INNER JOIN NhanVien AS n ON n.MaNV=q.MaNV
+      WHERE n.NgayVaoLam <= '20260831' AND (n.NgayNghiViec IS NULL OR n.NgayNghiViec > '20260831')
+        AND q.TuNgay <= '20260831'
+            AND (q.DenNgay IS NULL OR (q.DenNgay >= '20260831' AND q.DenNgay >= q.TuNgay))
+      ORDER BY q.MaNV;
