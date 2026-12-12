@@ -1,0 +1,266 @@
+---
+num: "2.11"
+title: "Mốc thời gian trong HR: hợp đồng, sinh nhật và thâm niên"
+shortTitle: Mốc thời gian trong HR
+level: 2
+area: A3
+kind: full
+minutes: 20
+prerequisites:
+  - "2.5"
+  - "2.10"
+goal: bạn lọc hợp đồng theo mốc ngày, tính số ngày còn lại, kiểm mốc đủ năm và tìm hồ sơ theo tháng sinh
+excel: DATE, TODAY, EOMONTH, MONTH
+summary: Dùng DATEADD và DATEDIFF để rà hợp đồng theo mốc cố định. Kiểm ngày đủ năm, chọn tháng sinh và tìm ngày cuối tháng.
+---
+
+## Tình huống
+
+Ngày 21/10/2026, chị Hạnh chuẩn bị rà hợp đồng:
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="09:15" initial="H">
+Em lấy giúp chị các dòng hợp đồng có ngày kết thúc từ hôm nay đến mốc sau 30 ngày, lấy cả hai đầu nhé. Chị cần mã hợp đồng, mã nhân viên, ngày bắt đầu, ngày kết thúc và số ngày còn lại. Xếp ngày kết thúc gần nhất trước, cùng ngày thì xếp mã hợp đồng tăng dần để chị đối chiếu.
+</Chat>
+
+Mỗi dòng trong `HopDong` là một hợp đồng. **Ngày chốt** là mốc tính báo cáo, cố định ở `2026-10-21` để lần sau có thể rà lại cùng khoảng ngày.
+
+<Key>Tìm các dòng hợp đồng kết thúc từ `2026-10-21` đến hết `2026-11-20`, kèm số ngày còn lại.</Key>
+
+## Tính mốc thời gian rồi lọc ngày kết thúc
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn lấy ngày kết thúc trừ ngày chốt khi ô chứa giá trị ngày. Hình lấy ba hợp đồng từ bộ mẫu. Tại ô `C2`, bạn dùng `DATE(2026,10,21)` để tạo ngày chốt rồi trừ mốc này khỏi `B2`, ngày kết thúc của `HD2025-014`.
+
+<Excel sheets="Minh họa rà hợp đồng" cell="C2" formula="=B2-DATE(2026,10,21)" mark={['C2']} numeric={['B2', 'B3', 'B4']} rows={[
+  ['MaHD', 'NgayKetThuc', 'SoNgayConLai'],
+  ['HD2025-014', '2026-10-31', 10],
+  ['HD2026-004', '2026-11-13', 23],
+  ['HD2024-008', '2026-11-14', 24],
+]} />
+
+**Tạo mốc trên từ ngày chốt.** Dùng `CAST('20261021' AS date)` rồi cộng `30` ngày bằng `DATEADD` như bài 2.10. Mốc trên là `2026-11-20`.
+
+**Chọn ngày ở biên.** `NgayKetThuc >=` ngày chốt giữ ngày bằng hoặc sau mốc đó. `NgayKetThuc <=` mốc trên giữ ngày bằng hoặc trước mốc trên. Nối hai điều kiện bằng `AND` như bài 2.3. Hai mốc cách nhau `30` ngày. Khi tính cả ngày đầu và ngày cuối, bạn có `31` ngày lịch.
+
+| Ngày kết thúc giả lập | Kết quả lọc |
+| --- | --- |
+| `2026-10-21` | Giữ, đúng ngày chốt |
+| `2026-11-20` | Giữ, đúng mốc trên |
+| `2026-11-21` | Loại, sau mốc trên |
+
+`NgayKetThuc` là `NULL` với hợp đồng không xác định thời hạn trong bộ mẫu. So sánh với `NULL` cho `UNKNOWN` như bài 2.5, nên `WHERE` loại dòng đó.
+
+**Tính số ngày còn lại.** Đặt ngày chốt trước và ngày kết thúc sau trong `DATEDIFF`. Điều kiện lọc giữ ngày kết thúc từ ngày chốt trở đi, nên phép tính với đơn vị `day` cho `0` tại ngày chốt và số dương ở những ngày sau.
+
+Đặt hàm trong `SELECT` để tính số ngày cho từng hợp đồng, rồi dùng `AS` như bài 2.1 để đặt tên cột kết quả `SoNgayConLai`.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc,
+\tDATEDIFF(day, CAST('20261021' AS date), NgayKetThuc) AS [SoNgayConLai]
+FROM HopDong
+WHERE NgayKetThuc >= CAST('20261021' AS date)
+\tAND NgayKetThuc <= DATEADD(day, 30, CAST('20261021' AS date))
+ORDER BY NgayKetThuc ASC, MaHD ASC;`} />
+
+Minh họa mô tả **thứ tự xử lý logic** của truy vấn. SQL Server tự chọn cách thực thi. Mở từng bước để xem hợp đồng nào qua lọc và cách tính số ngày còn lại.
+
+<AnimatedFlow query={`SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc,
+\tDATEDIFF(day, CAST('20261021' AS date), NgayKetThuc) AS [SoNgayConLai]
+FROM HopDong
+WHERE NgayKetThuc >= CAST('20261021' AS date)
+\tAND NgayKetThuc <= DATEADD(day, 30, CAST('20261021' AS date))
+ORDER BY NgayKetThuc ASC, MaHD ASC;`} steps={[
+  {
+    clause: "FROM",
+    title: "Chọn nguồn là các dòng hợp đồng.",
+    focus: "FROM HopDong",
+    input: "Bảng `HopDong` trong database.",
+    meaning: "`FROM` chọn bảng này làm nguồn, chưa lọc dòng, chưa chọn cột.",
+    detail: "`55` hợp đồng, `6` cột. Hình trích năm dòng và bốn cột cần đối chiếu.",
+    sql: `SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc
+FROM HopDong;`,
+    columns: ["MaHD","MaNV","NgayBatDau","NgayKetThuc"],
+    rows: [
+      ["HD2015-001","NV004","2015-01-05",null],
+      ["HD2023-003","NV017","2023-06-01","2026-12-31"],
+      ["HD2024-008","NV036","2024-11-15","2026-11-14"],
+      ["HD2025-014","NV025","2025-11-01","2026-10-31"],
+      ["HD2026-002","NV045","2026-07-01","2026-08-31"],
+    ],
+    total: 55,
+    preview: ["MaHD","NgayKetThuc"],
+  },
+  {
+    clause: "WHERE",
+    title: "Giữ ngày kết thúc trong hai mốc đã chốt.",
+    focus: "WHERE NgayKetThuc >= CAST('20261021' AS date)\n\tAND NgayKetThuc <= DATEADD(day, 30, CAST('20261021' AS date))",
+    meaning: "`WHERE` xét từng hợp đồng, `AND` yêu cầu cả hai điều kiện cùng đúng: từ ngày chốt đến mốc sau `30` ngày. Ô `NULL` cho `UNKNOWN` nên dòng đó không được giữ.",
+    checks: { conditions: ["NgayKetThuc >= ngày chốt","NgayKetThuc <= mốc 30 ngày"], rows: [["HD2015-001",null,null],["HD2023-003",true,false],["HD2024-008",true,true],["HD2025-014",true,true],["HD2026-002",false,true]], totals: [20,13,3] },
+    detail: "Còn `3` hợp đồng. Hình trích bốn cột; thứ tự dòng có thể khác khi chạy.",
+    sql: `SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc
+FROM HopDong
+WHERE NgayKetThuc >= CAST('20261021' AS date)
+\tAND NgayKetThuc <= DATEADD(day, 30, CAST('20261021' AS date));`,
+    columns: ["MaHD","MaNV","NgayBatDau","NgayKetThuc"],
+    rows: [
+      ["HD2024-008","NV036","2024-11-15","2026-11-14"],
+      ["HD2025-014","NV025","2025-11-01","2026-10-31"],
+      ["HD2026-004","NV046","2026-09-14","2026-11-13"],
+    ],
+    total: 3,
+    preview: ["MaHD","NgayKetThuc"],
+  },
+  {
+    clause: "SELECT",
+    title: "Lấy các cột cần gửi và tính số ngày còn lại.",
+    focus: "SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc,\n\tDATEDIFF(day, CAST('20261021' AS date), NgayKetThuc) AS [SoNgayConLai]",
+    inputColumns: ["MaHD","MaNV","NgayBatDau","NgayKetThuc"],
+    meaning: "`SELECT` giữ bốn cột, `DATEDIFF` tính thêm số ngày từ ngày chốt tới `NgayKetThuc` cho từng dòng.",
+    detail: "`3` dòng, `5` cột. Thứ tự dòng có thể khác khi chạy.",
+    examples: [{
+      title: "Tính số ngày còn lại của HD2025-014",
+      note: "Dòng hợp đồng có ngày kết thúc `2026-10-31`.",
+      calculations: [{
+        expression: "DATEDIFF(day, CAST('20261021' AS date), NgayKetThuc)",
+        explanation: "Từ ngày chốt `2026-10-21` đến `2026-10-31` qua `10` ranh giới ngày.",
+        column: "SoNgayConLai",
+        value: 10,
+      }],
+    }],
+    sql: `SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc,
+\tDATEDIFF(day, CAST('20261021' AS date), NgayKetThuc) AS [SoNgayConLai]
+FROM HopDong
+WHERE NgayKetThuc >= CAST('20261021' AS date)
+\tAND NgayKetThuc <= DATEADD(day, 30, CAST('20261021' AS date));`,
+    columns: ["MaHD","MaNV","NgayBatDau","NgayKetThuc","SoNgayConLai"],
+    rows: [
+      ["HD2024-008","NV036","2024-11-15","2026-11-14",24],
+      ["HD2025-014","NV025","2025-11-01","2026-10-31",10],
+      ["HD2026-004","NV046","2026-09-14","2026-11-13",23],
+    ],
+    total: 3,
+    preview: ["MaHD","NgayKetThuc","SoNgayConLai"],
+  },
+  {
+    clause: "ORDER BY",
+    title: "Xếp ngày gần nhất trước, cùng ngày thì xếp mã.",
+    focus: "ORDER BY NgayKetThuc ASC, MaHD ASC",
+    meaning: "`ORDER BY` xếp ngày kết thúc gần nhất trước; cùng ngày thì xét `MaHD`.",
+    detail: "`3` dòng, `5` cột. `HD2025-014` lên đầu vì kết thúc sớm nhất trong ba hợp đồng.",
+    sql: `SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc,
+\tDATEDIFF(day, CAST('20261021' AS date), NgayKetThuc) AS [SoNgayConLai]
+FROM HopDong
+WHERE NgayKetThuc >= CAST('20261021' AS date)
+\tAND NgayKetThuc <= DATEADD(day, 30, CAST('20261021' AS date))
+ORDER BY NgayKetThuc ASC, MaHD ASC;`,
+    columns: ["MaHD","MaNV","NgayBatDau","NgayKetThuc","SoNgayConLai"],
+    rows: [
+      ["HD2025-014","NV025","2025-11-01","2026-10-31",10],
+      ["HD2026-004","NV046","2026-09-14","2026-11-13",23],
+      ["HD2024-008","NV036","2024-11-15","2026-11-14",24],
+    ],
+    total: 3,
+    preview: ["MaHD","NgayKetThuc","SoNgayConLai"],
+  },
+]} animation="2-8-dates" />
+
+Trong `55` hợp đồng, có `3` dòng qua cả hai điều kiện. `HD2025-014` kết thúc ngày `2026-10-31`, nằm giữa hai mốc, nên qua lọc và có `SoNgayConLai` bằng `10` như ô `C2` trong Excel. `ORDER BY` đưa hợp đồng này lên đầu và dùng `MaHD` để quyết định thứ tự nếu hai dòng cùng ngày kết thúc.
+
+<Result columns={["MaHD","MaNV","NgayBatDau","NgayKetThuc","SoNgayConLai"]} rows={[
+  ["HD2025-014","NV025","2025-11-01","2026-10-31",10],
+  ["HD2026-004","NV046","2026-09-14","2026-11-13",23],
+  ["HD2024-008","NV036","2024-11-15","2026-11-14",24],
+]} mark={[1]} />
+
+Trong ba hợp đồng cần rà, chị Hạnh xem dòng đánh dấu trước vì hợp đồng này còn `10` ngày. Chị đối chiếu hồ sơ từng người trước khi quyết định gia hạn.
+
+### Vận dụng trên cùng tình huống
+
+**Rà từ sau ngày chốt đến hết tháng.** Đổi mốc trên thành `EOMONTH(CAST('20261021' AS date))` để lấy tới `2026-10-31`. Với `NgayKetThuc` kiểu `date`, dùng `>` ở biên dưới để bỏ ngày chốt và `<=` ở biên trên để lấy hết ngày cuối tháng.
+
+**Lọc hết ngày cuối trên cột có giờ.** `NgayKetThuc` trong bộ mẫu là `date`. Nếu cột lưu cả ngày và giờ, so với `<=` ngày `2026-11-20` sẽ dừng ở `00:00` đầu ngày đó. Giữ mốc dưới và dùng `< DATEADD(day, 1, CAST('20261120' AS date))` làm điều kiện trên cột có giờ. Dấu `<` lấy mọi thời điểm trước `00:00` ngày `2026-11-21`, gồm cả buổi chiều ngày `2026-11-20`.
+
+**Tìm sinh nhật tháng kế tiếp.** Trong `NhanVien`, so `MONTH(NgaySinh)` với tháng của ngày chốt cộng một tháng. `DATEADD(month, 1, CAST('20261021' AS date))` trả `2026-11-21`, rồi `MONTH` lấy `11`. Chỉ so hai số tháng bằng `=` trong `WHERE` để giữ người sinh vào tháng 11 ở bất kỳ năm nào.
+
+Khi cộng tháng bằng `DATEADD`, mốc tự chuyển sang năm sau nếu qua tháng `12`. Nếu tháng đích thiếu ngày tương ứng, hàm lấy ngày cuối tháng đó. Chẳng hạn, `HD2025-014` kết thúc ngày `2026-10-31`. Cộng một tháng vào ngày này, bạn được `2026-11-30`.
+
+**Kiểm đã đủ năm làm việc.** Trong `NhanVien`, `DATEADD(year, 1, NgayVaoLam)` là ngày kỷ niệm một năm. Dùng mốc đủ năm `<=` ngày chốt để xét đã đủ, hoặc mốc đủ năm `>` ngày chốt để xét chưa đủ. Nếu chỉ xét hồ sơ đã vào làm tại ngày chốt, thêm điều kiện `NgayVaoLam <=` ngày chốt.
+
+| Ngày vào làm giả lập | Mốc đủ một năm | Đủ một năm tại `2026-10-21` |
+| --- | --- | --- |
+| `2025-10-22` | `2026-10-22` | Chưa |
+| `2025-10-21` | `2026-10-21` | Đủ |
+| `2025-10-20` | `2026-10-20` | Đủ |
+
+**Nhận biết ngày giờ hiện tại.** Excel có `TODAY()` để lấy ngày hiện tại. `GETDATE()` trong SQL Server trả cả ngày và giờ của hệ thống database. Azure SQL Database của khóa học dùng UTC, mốc giờ quốc tế chậm hơn giờ Việt Nam `7` giờ. Vì vậy, trước `07:00` ở Việt Nam, ngày theo UTC vẫn là ngày hôm trước.
+
+Ở bài này chỉ cần chọn mốc và kiểm ngày ở hai biên. Bài 2.12 dùng `CASE` để phân nhóm hồ sơ theo mốc đủ năm. Tra thêm cách tạo ngày và xử lý múi giờ ở [PL.5](../../phu-luc/pl-5-ham-ngay-gio/).
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Chỉ viết điều kiện mốc trên.** Hợp đồng đã kết thúc từ trước ngày chốt, như `HD2026-002`, cũng lọt vào danh sách sắp hết hạn.
+2. **Dùng ngày giờ hiện tại khi cần kết quả đối chiếu lại được.** Chạy vào ngày khác làm danh sách thay đổi dù dữ liệu nguồn vẫn vậy.
+3. **Cộng `1` tháng khi yêu cầu cộng `30` ngày.** Từ ngày `2026-10-21`, cộng một tháng ra `2026-11-21`, làm khoảng lọc dư một ngày.
+4. **Đảo thứ tự hai ngày trong `DATEDIFF`.** Với `HD2025-014`, đặt ngày kết thúc trước ngày chốt trong lời gọi hàm sẽ cho `-10` thay vì `10`.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Chuẩn bị rà hợp đồng.** Dùng `DATEADD` hoặc `EOMONTH` để lập danh sách hồ sơ cần xem trong số ngày tới hoặc đến hết tháng.
+- **Kiểm mốc thâm niên.** Tạo mốc đủ năm từ ngày vào làm để xét ai đã đủ thời gian theo chính sách tại ngày báo cáo.
+- **Lập lịch sinh nhật.** Dùng `MONTH` để chọn hồ sơ có tháng sinh trùng tháng cần gửi thiệp.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Đọc ngày chốt đã nhập dưới dạng chuỗi', "CAST('20261021' AS date) đổi chuỗi thành ngày"],
+  ['Tạo ngày cách mốc 30 ngày', 'DATEADD(day, 30, ngày chốt) trả mốc trên'],
+  ['Trừ ngày hoặc kiểm ngày đủ năm', 'DATEDIFF đếm ranh giới. Dùng DATEADD để tạo mốc đủ năm'],
+  ['Lấy số tháng hoặc ngày cuối tháng', 'MONTH trả số tháng. EOMONTH trả ngày cuối tháng'],
+  ['Chọn lấy hoặc bỏ ngày ở biên', 'Cột date dùng >=, <= để lấy hai đầu. Cột có giờ dùng < đầu ngày kế tiếp để lấy trọn ngày cuối'],
+]} />
+
+**Tự kiểm tra trước khi viết truy vấn:**
+
+<details>
+<summary>Từ <code>2026-10-21</code> đến mốc sau <code>30</code> ngày, lấy cả hai đầu thì có bao nhiêu ngày lịch?</summary>
+
+Mốc trên là `2026-11-20`, cách mốc đầu `30` ngày. Đếm cả ngày đầu và ngày cuối được `31` ngày lịch. Với cột `date`, dùng `>=` và `<=` để giữ cả hai đầu.
+
+</details>
+
+<details>
+<summary><code>HD2024-008</code> kết thúc trước hay sau mốc đủ hai năm? Bạn dùng hàm nào để kiểm?</summary>
+
+`DATEADD(year, 2, NgayBatDau)` cho mốc `2026-11-15`. Ngày kết thúc `2026-11-14` đến trước mốc nên thời hạn chưa đủ hai năm.
+
+</details>
+
+<details>
+<summary>Từ ngày chốt <code>2026-10-21</code>, số tháng kế tiếp và ngày cuối tháng chứa ngày chốt lần lượt là gì?</summary>
+
+`DATEADD` cộng một tháng, rồi `MONTH` lấy số `11`. `EOMONTH` áp dụng trên ngày chốt trả `2026-10-31`.
+
+</details>
+
+<details>
+<summary>Với cột có giờ, dùng mốc trên nào để giữ cả thời điểm <code>2026-11-20 15:00</code>?</summary>
+
+Dùng `<` với đầu ngày `2026-11-21`. Thời điểm `15:00` của ngày trước đó vẫn nằm trong khoảng.
+
+</details>
+
+## Bài tập
+
+Ba bài dùng ngày chốt cố định `2026-10-21`. Xem [phần vận dụng](#vận-dụng-trên-cùng-tình-huống) để ôn cách tìm tháng kế tiếp, kiểm mốc đủ năm và lấy ngày cuối tháng. Bộ chấm đối chiếu giá trị theo đúng vị trí cột và thứ tự dòng trong đề.
+
+<Exercises />

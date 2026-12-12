@@ -1,0 +1,54 @@
+lesson: 2-9-tinh-toan-ty-le
+exercises:
+  - id: hrm-2-9-1
+    title: Chênh lệch ngày công tháng 9
+    summary: Tính công thực tế trừ chuẩn, giữ cả hồ sơ đạt đúng chuẩn.
+    prompt: >-
+      Trong BangLuong kỳ 2026-09, lấy các mã NV002, NV003 và NV004.
+      Tính chênh lệch bằng ngày công thực tế trừ 20 ngày công chuẩn.
+      Giữ đủ các dòng của ba mã trong kỳ, kể cả khi chênh lệch bằng 0.
+      Trả về đúng ba cột theo thứ tự MaNV, NgayCongThucTe, ChenhLech.
+      Sắp MaNV tăng dần. Thứ tự dòng được chấm.
+    columns: [MaNV, NgayCongThucTe, ChenhLech]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaNV, NgayCongThucTe, NgayCongThucTe - 20 AS [ChenhLech]
+      FROM BangLuong
+      WHERE KyLuong = '2026-09'
+          AND MaNV IN ('NV002', 'NV003', 'NV004')
+      ORDER BY MaNV ASC;
+  - id: hrm-2-9-2
+    title: Tỷ lệ công của cả kỳ
+    summary: Tính phần trăm ngày công thực tế cho từng mã tháng 9.
+    prompt: >-
+      Trong BangLuong, lấy mọi dòng kỳ 2026-09.
+      Tính phần trăm ngày công thực tế so với 20 ngày chuẩn trên từng dòng.
+      Trả tỷ lệ trên thang 100 dưới dạng số, làm tròn hai chữ số thập phân.
+      Trả đúng ba cột theo thứ tự MaNV, NgayCongThucTe, TyLePhanTram.
+      Sắp MaNV tăng dần. Thứ tự dòng được chấm.
+    columns: [MaNV, NgayCongThucTe, TyLePhanTram]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaNV, NgayCongThucTe,
+          ROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2) AS [TyLePhanTram]
+      FROM BangLuong
+      WHERE KyLuong = '2026-09'
+      ORDER BY MaNV ASC;
+  - id: hrm-2-9-3
+    title: Hai ca thử tỷ lệ
+    summary: Tính một tỷ lệ cần phần lẻ và một tỷ lệ chưa có mẫu số.
+    prompt: >-
+      Dùng một SELECT với số giả lập, không cần FROM.
+      Tính hai tỷ lệ trên thang 100 rồi làm tròn đến hai chữ số thập phân.
+      Cột TyLeCoChuan tính từ 2 ngày công trên 3 ngày chuẩn.
+      Cột TyLeThieuChuan tính từ 19 ngày công trên 0 ngày chuẩn.
+      Trong mỗi phép tính, xử lý mẫu số bằng 0 để trả NULL.
+      Trả đúng một dòng, cột TyLeCoChuan trước và TyLeThieuChuan sau.
+    columns: [TyLeCoChuan, TyLeThieuChuan]
+    ordered: false
+    kind: query
+    answer: |
+      SELECT ROUND(100.0 * 2 / NULLIF(3, 0), 2) AS [TyLeCoChuan],
+          ROUND(100.0 * 19 / NULLIF(0, 0), 2) AS [TyLeThieuChuan];

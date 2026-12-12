@@ -1,0 +1,288 @@
+---
+num: "2.5"
+title: "NULL: ô trống không phải số 0"
+shortTitle: "NULL"
+level: 2
+area: A2
+kind: full
+minutes: 15
+prerequisites:
+  - "2.4"
+goal: bạn lọc được hồ sơ chưa có hoặc đã có giá trị, giải thích được vì sao so sánh bằng dấu = không tìm ra NULL, và ghi được nhãn ở chỗ còn thiếu
+excel: Lọc Blanks, cột phụ dùng IF
+summary: Từ danh sách liên hệ phòng Vận hành, dùng IS NULL để lọc hồ sơ chưa có ngày nghỉ việc và COALESCE để ghi nhãn ở email còn thiếu; hiểu vì sao so sánh bằng dấu = không tìm ra NULL.
+---
+
+## Tình huống
+
+Tháng 10/2026, chị Hạnh rà thông tin liên hệ của một phòng:
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="14:10" initial="H">
+Em lấy giúp chị danh sách liên hệ phòng Vận hành, mã VH, chỉ những hồ sơ chưa có ngày nghỉ việc nhé. Chị cần mã nhân viên, họ tên và email, tiêu đề tiếng Việt, xếp mã tăng dần. Ai chưa có email thì hiện “(chưa có)” để chị nhắc bổ sung.
+</Chat>
+
+Lấy các hồ sơ phòng `VH` chưa có ngày nghỉ việc trong `NhanVien`. Theo quy ước của bộ mẫu, đó là người chưa nghỉ. Chị Hạnh nhìn nhãn để biết hồ sơ nào còn thiếu email.
+
+<Key>Giữ hồ sơ phòng `VH` chưa có ngày nghỉ việc, rồi ghi nhãn ở chỗ email còn thiếu.</Key>
+
+## Lọc và ghi nhãn ở những ô chưa có giá trị
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn lọc `MaPB` lấy `VH` và chọn **(Blanks)** ở cột `NgayNghiViec`. Sau đó, bạn dùng `IF` trong cột phụ để ghi `(chưa có)` ở chỗ email trống. Bản xuất hiển thị `NULL` dưới dạng ô trống. Trong ba hồ sơ đã lọc ở hình, hãy xem hai ô trống `B45`, `C45` ở cột email và ngày nghỉ việc của `NV044`.
+
+<Excel sheets="Minh họa danh sách liên hệ" cell="D45" formula={'=IF(B45="","(chưa có)",B45)'} selected="D45" rowNumbers={[1, 9, 32, 45]} mark={['B45', 'C45']} rows={[
+  ['MaNV', 'Email', 'NgayNghiViec', 'Email gửi'],
+  ['NV008', 'loi.pv@hrmdemo.vn', '', 'loi.pv@hrmdemo.vn'],
+  ['NV031', 'tu.ov@hrmdemo.vn', '', 'tu.ov@hrmdemo.vn'],
+  ['NV044', '', '', '(chưa có)'],
+]} />
+
+**`NULL`** biểu thị chỗ chưa có giá trị trong SQL. Số `0`, chuỗi rỗng `''` (không có ký tự), chuỗi `' '` (một dấu cách) và chữ `'NULL'` đều là giá trị đã có. Ở `NV044`, `Email` là `NULL` vì hồ sơ còn thiếu email, còn `NgayNghiViec` là `NULL` mang nghĩa chưa nghỉ theo quy ước của bộ mẫu.
+
+Để lọc theo giá trị thiếu, đặt **`IS NULL`** sau tên cột trong `WHERE`. `NgayNghiViec IS NULL` đúng khi hồ sơ chưa có ngày nghỉ việc. Muốn giữ hồ sơ đã có ngày nghỉ, dùng **`IS NOT NULL`** ở cùng vị trí, như `NgayNghiViec IS NOT NULL`.
+
+Khi so sánh bằng `=` hoặc `<>` mà một bên là `NULL`, kết quả là **`UNKNOWN`**, nghĩa là chưa kết luận được đúng hay sai. Ví dụ, `NgayNghiViec = NULL` cho `UNKNOWN` ngay cả khi ngày nghỉ đang thiếu. `WHERE` chỉ giữ dòng có điều kiện đúng nên bỏ cả những dòng này.
+
+Để ghi nhãn ở cột kết quả, đặt **`COALESCE`** trong `SELECT`. Viết tên cột trước, thêm dấu phẩy rồi đến giá trị dự phòng. `COALESCE(Email, N'(chưa có)')` lấy giá trị đầu tiên khác `NULL` từ trái sang phải. Vì vậy `NV008` giữ email có sẵn, còn `NV044` nhận nhãn.
+
+Khi có nhiều giá trị dự phòng, viết tiếp sau dấu phẩy theo thứ tự muốn ưu tiên. Hàm trả `NULL` nếu tất cả giá trị đều là `NULL`.
+
+Tiền tố `N` tạo chuỗi Unicode để giữ dấu tiếng Việt. Với `Email` kiểu `varchar(100)` và nhãn kiểu `nvarchar`, SQL Server tự chuyển giá trị của cột kết quả sang `nvarchar`. Đây là **chuyển kiểu ngầm** như ở bài 1.3.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tCOALESCE(Email, N'(chưa có)') AS [Email]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND NgayNghiViec IS NULL
+ORDER BY MaNV ASC;`} />
+
+Xem minh họa **thứ tự xử lý logic** của câu truy vấn, rồi mở **Xem từng bước** để đối chiếu dữ liệu. SQL Server tự chọn cách đọc dữ liệu khi thực thi.
+
+<AnimatedFlow query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tCOALESCE(Email, N'(chưa có)') AS [Email]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND NgayNghiViec IS NULL
+ORDER BY MaNV ASC;`} steps={[
+{
+  clause: "FROM",
+  title: "Lấy bảng nhân viên làm nguồn.",
+  focus: "FROM NhanVien",
+  input: "Bảng `NhanVien` trong database.",
+  meaning: "`FROM` chọn bảng này làm nguồn, chưa lọc dòng, chưa chọn cột.",
+  detail: "`48` hồ sơ, `12` cột. Bảng trích bốn hồ sơ để đối chiếu ở bước sau, thứ tự dòng có thể khác khi chạy.",
+  sql: `SELECT * FROM NhanVien;`,
+  columns: ["MaNV","HoTen","GioiTinh","NgaySinh","SoCCCD","Email","NgayVaoLam","NgayNghiViec","MaPB","MaCD","MaQuanLy","TrangThai"],
+  rows: [
+  ["NV008","Phan Văn Lợi","Nam","1980-12-15","000080186809","loi.pv@hrmdemo.vn","2015-09-01",null,"VH","TP","NV004","Đang làm"],
+  ["NV033","Khúc Văn Hải","Nam","1990-01-01","000090384784","hai.kv@hrmdemo.vn","2019-06-03","2026-06-30","VH","NV","NV008","Đã nghỉ"],
+  ["NV044","Lã Thị Oanh","Nữ","1998-04-14","000198471893",null,"2025-08-04",null,"VH","NV","NV008","Đang làm"],
+  ["NV045","Ung Văn Lực","Nam","2001-01-09","000201479812",null,"2026-07-01",null,"KD","NV","NV006","Đang làm"],
+],
+  total: 48,
+  preview: ["MaNV","Email","NgayNghiViec"],
+},
+{
+  clause: "WHERE",
+  title: "Giữ hồ sơ phòng VH chưa có ngày nghỉ việc.",
+  focus: "WHERE MaPB = 'VH'\n\tAND NgayNghiViec IS NULL",
+  inputColumns: ["MaNV", "MaPB", "NgayNghiViec"],
+  meaning: "`WHERE` xét từng hồ sơ, `AND` yêu cầu cả hai điều kiện cùng đúng.",
+  detail: "Còn `8` hồ sơ, vẫn đủ `12` cột. Email của `NV044` vẫn là `NULL`. Hình trích ba hồ sơ, thứ tự dòng chưa được bảo đảm.",
+  checks: { conditions: ["MaPB = 'VH'", "NgayNghiViec IS NULL"], rows: [["NV008", true, true], ["NV033", true, false], ["NV044", true, true], ["NV045", false, true]], totals: [10, 45, 8] },
+  sql: `SELECT *
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND NgayNghiViec IS NULL;`,
+  columns: ["MaNV","HoTen","GioiTinh","NgaySinh","SoCCCD","Email","NgayVaoLam","NgayNghiViec","MaPB","MaCD","MaQuanLy","TrangThai"],
+  rows: [
+  ["NV008","Phan Văn Lợi","Nam","1980-12-15","000080186809","loi.pv@hrmdemo.vn","2015-09-01",null,"VH","TP","NV004","Đang làm"],
+  ["NV037","Giang Văn Bình","Nam","1988-06-24","000088416460","binh.gv@hrmdemo.vn","2017-05-02",null,"VH","NV","NV008","Đang làm"],
+  ["NV044","Lã Thị Oanh","Nữ","1998-04-14","000198471893",null,"2025-08-04",null,"VH","NV","NV008","Đang làm"],
+],
+  total: 8,
+  preview: ["MaNV","Email","NgayNghiViec"],
+},
+{
+  clause: "SELECT",
+  title: "Chọn ba cột và ghi nhãn ở email còn thiếu.",
+  focus: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tCOALESCE(Email, N'(chưa có)') AS [Email]",
+  inputColumns: ["MaNV", "HoTen", "Email"],
+  meaning: "`SELECT` chọn ba cột và đặt tiêu đề. `COALESCE` thay `NULL` của `Email` bằng nhãn, email có sẵn giữ nguyên.",
+  detail: "Vẫn `8` hồ sơ, còn `3` cột. `NV044` hiện `(chưa có)`, còn email trong bảng nguồn vẫn là `NULL`. Bảng trích ba hồ sơ theo một thứ tự minh họa trước khi sắp xếp.",
+  sql: `SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tCOALESCE(Email, N'(chưa có)') AS [Email]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND NgayNghiViec IS NULL;`,
+  columns: ["Mã nhân viên","Họ tên","Email"],
+  rows: [
+  ["NV044","Lã Thị Oanh","(chưa có)"],
+  ["NV008","Phan Văn Lợi","loi.pv@hrmdemo.vn"],
+  ["NV037","Giang Văn Bình","binh.gv@hrmdemo.vn"],
+],
+  total: 8,
+  preview: ["Mã nhân viên","Email"],
+},
+{
+  clause: "ORDER BY",
+  title: "Xếp kết quả theo mã tăng dần.",
+  focus: "ORDER BY MaNV ASC",
+  meaning: "`ORDER BY` xếp theo `MaNV` tăng dần. Trong bảng trích đầu vào, `NV044` đứng trên `NV008`. Sau khi xếp, `NV008` đứng trước `NV044`.",
+  detail: "Vẫn `8` hồ sơ và `3` cột, `NV008` đứng đầu, `NV044` đứng cuối; đây là danh sách chị Hạnh cần.",
+  sql: `SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tCOALESCE(Email, N'(chưa có)') AS [Email]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND NgayNghiViec IS NULL
+ORDER BY MaNV ASC;`,
+  columns: ["Mã nhân viên","Họ tên","Email"],
+  rows: [
+  ["NV008","Phan Văn Lợi","loi.pv@hrmdemo.vn"],
+  ["NV015","Dương Văn Nam","nam.dv@hrmdemo.vn"],
+  ["NV019","Châu Văn Phúc","phuc.cv@hrmdemo.vn"],
+  ["NV024","Võ Thị Thanh","thanh.vt@hrmdemo.vn"],
+  ["NV027","Đinh Công Hậu","hau.dc@hrmdemo.vn"],
+  ["NV031","Ông Văn Tú","tu.ov@hrmdemo.vn"],
+  ["NV037","Giang Văn Bình","binh.gv@hrmdemo.vn"],
+  ["NV044","Lã Thị Oanh","(chưa có)"],
+],
+  total: 8,
+  preview: ["Mã nhân viên","Email"],
+},
+]} animation="2-5-null" />
+
+Trong `48` hồ sơ, `8` dòng vừa thuộc `VH` vừa có `NgayNghiViec` là `NULL`. `NV044` đáp ứng cả hai điều kiện nên qua được `WHERE` dù email còn thiếu. Tới `SELECT`, `COALESCE` điền nhãn vào cột kết quả, còn `Email` trong bảng nguồn vẫn là `NULL`. `ORDER BY MaNV ASC` xếp `NV044` ở cuối danh sách dưới đây.
+
+<Result columns={["Mã nhân viên","Họ tên","Email"]} rows={[
+  ["NV008","Phan Văn Lợi","loi.pv@hrmdemo.vn"],
+  ["NV015","Dương Văn Nam","nam.dv@hrmdemo.vn"],
+  ["NV019","Châu Văn Phúc","phuc.cv@hrmdemo.vn"],
+  ["NV024","Võ Thị Thanh","thanh.vt@hrmdemo.vn"],
+  ["NV027","Đinh Công Hậu","hau.dc@hrmdemo.vn"],
+  ["NV031","Ông Văn Tú","tu.ov@hrmdemo.vn"],
+  ["NV037","Giang Văn Bình","binh.gv@hrmdemo.vn"],
+  ["NV044","Lã Thị Oanh","(chưa có)"],
+]} mark={[8]} />
+
+Gửi chị Hạnh `8` hồ sơ phòng `VH` chưa có ngày nghỉ việc. Danh sách đánh dấu `NV044` vì đây là hồ sơ duy nhất còn thiếu email. Chị Hạnh chuyển mã này cho người phụ trách xác minh và bổ sung địa chỉ.
+
+### Vận dụng trên cùng tình huống
+
+- **Tìm hồ sơ đã có ngày nghỉ việc.** Đổi điều kiện ngày thành `NgayNghiViec IS NOT NULL`. Trong `VH` sẽ thấy `NV033` và `NV041`. Khi cần tìm ở mọi phòng, chỉ giữ điều kiện ngày trong `WHERE`.
+- **Lấy hồ sơ của một phòng đã có giá trị email.** Giữ điều kiện mã phòng rồi dùng `AND` với `Email IS NOT NULL`. Kết quả cho biết trường email có giá trị. Việc kiểm định dạng hoặc khả năng liên hệ cần kiểm tra riêng.
+- **Ghi nhãn thiếu email cho toàn bộ hồ sơ của một phòng.** Dùng `WHERE` để lọc theo mã phòng và giữ `COALESCE` ở `SELECT`. Như vậy cả hồ sơ có và thiếu email đều vào danh sách.
+
+Khi rà bản xuất, một ô nhìn trống có thể là `NULL` hoặc chuỗi rỗng. Thử ba giá trị giả lập với `IS NULL` và giá trị dự phòng cùng kiểu. Với email, dùng nhãn dạng chuỗi. Với số, dùng một số để thấy phép kiểm có giữ nguyên `0` hay không.
+
+| Giá trị thử | `IS NULL` | `COALESCE` với giá trị dự phòng |
+| --- | --- | --- |
+| Email `NULL` | Đúng | `COALESCE(NULL, N'(chưa có)')` trả `(chưa có)` |
+| Email `''` | Sai | `COALESCE('', N'(chưa có)')` trả chuỗi rỗng |
+| Số `0` | Sai | `COALESCE(0, 20)` trả `0` |
+
+**Loại một ngày nghỉ và vẫn giữ người chưa nghỉ.** Khi rà cả phòng Vận hành, chị Hạnh muốn loại hồ sơ đã nghỉ đúng ngày `30/06/2026`. `NgayNghiViec <> '20260630'` cho `UNKNOWN` ở `NV044` vì ngày nghỉ đang thiếu. Thêm `OR NgayNghiViec IS NULL` để giữ hồ sơ này. Đặt ngoặc quanh hai vế để điều kiện phòng `VH` áp dụng cho cả hai nhóm.
+
+<Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);`} />
+
+<AnimatedFlow query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);`} steps={[
+  {
+    clause: "FROM",
+    title: "Đọc bảng hồ sơ",
+    focus: "FROM NhanVien",
+    meaning: "Mỗi dòng trong bảng là một hồ sơ nhân viên.",
+    detail: "Phần trích theo dõi bốn hồ sơ trong 48 dòng.",
+    sql: "SELECT * FROM NhanVien;",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV033", "Khúc Văn Hải", "Nam", "1990-01-01", "000090384784", "hai.kv@hrmdemo.vn", "2019-06-03", "2026-06-30", "VH", "NV", "NV008", "Đã nghỉ"], ["NV041", "Hà Văn Quý", "Nam", "1991-07-21", "000091448136", "quy.hv@hrmdemo.vn", "2020-01-06", "2026-08-15", "VH", "NV", "NV008", "Đã nghỉ"], ["NV044", "Lã Thị Oanh", "Nữ", "1998-04-14", "000198471893", null, "2025-08-04", null, "VH", "NV", "NV008", "Đang làm"], ["NV045", "Ung Văn Lực", "Nam", "2001-01-09", "000201479812", null, "2026-07-01", null, "KD", "NV", "NV006", "Đang làm"]],
+    total: 48,
+    preview: ["MaNV", "MaPB", "NgayNghiViec"]
+  },
+  {
+    clause: "WHERE",
+    title: "Bỏ hồ sơ nghỉ đúng ngày cần loại",
+    focus: "WHERE MaPB = 'VH'\n\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL)",
+    meaning: "Điều kiện trong ngoặc giữ người nghỉ ngày khác hoặc chưa có ngày nghỉ.",
+    detail: "NV033 nghỉ đúng ngày nên bị loại. NV041 nghỉ ngày khác. NV044 qua lọc nhờ IS NULL. Toàn bộ có 9 hồ sơ.",
+    sql: "SELECT *\nFROM NhanVien\nWHERE MaPB = 'VH'\n\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV041", "Hà Văn Quý", "Nam", "1991-07-21", "000091448136", "quy.hv@hrmdemo.vn", "2020-01-06", "2026-08-15", "VH", "NV", "NV008", "Đã nghỉ"], ["NV044", "Lã Thị Oanh", "Nữ", "1998-04-14", "000198471893", null, "2025-08-04", null, "VH", "NV", "NV008", "Đang làm"]],
+    total: 9,
+    checks: {"conditions": ["MaPB = 'VH'", "(NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL)"], "rows": [["NV033", true, false], ["NV041", true, true], ["NV044", true, true], ["NV045", false, true]], "totals": [10, 47, 9]},
+    inputColumns: ["MaNV", "MaPB", "NgayNghiViec"],
+    preview: ["MaNV", "MaPB", "NgayNghiViec"]
+  },
+  {
+    clause: "SELECT",
+    title: "Chọn các cột gửi đi",
+    focus: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]",
+    meaning: "Giữ các cột được yêu cầu và đặt tiêu đề tiếng Việt.",
+    detail: "Kết quả có 9 hồ sơ.",
+    sql: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]\nFROM NhanVien\nWHERE MaPB = 'VH'\n\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);",
+    columns: ["Mã nhân viên", "Họ tên", "Ngày nghỉ việc"],
+    rows: [["NV041", "Hà Văn Quý", "2026-08-15"], ["NV044", "Lã Thị Oanh", null]],
+    total: 9
+  }
+]} animation="2-5-exclusion-null" />
+
+Kết quả có `9` dòng. Chỉ dùng `<>` ở cột ngày nghỉ thì còn `NV041`, người nghỉ ngày `2026-08-15`. Thứ tự dòng có thể khác hình vì câu chưa có `ORDER BY`.
+
+<Result columns={["Mã nhân viên", "Họ tên", "Ngày nghỉ việc"]} rows={[
+  ["NV008", "Phan Văn Lợi", null],
+  ["NV015", "Dương Văn Nam", null],
+  ["NV019", "Châu Văn Phúc", null],
+  ["NV024", "Võ Thị Thanh", null],
+  ["NV027", "Đinh Công Hậu", null],
+  ["NV031", "Ông Văn Tú", null],
+  ["NV037", "Giang Văn Bình", null],
+  ["NV041", "Hà Văn Quý", "2026-08-15"],
+  ["NV044", "Lã Thị Oanh", null],
+]} />
+
+Khi dùng danh sách loại trừ, tránh đưa `NULL` vào danh sách. Với `MaPB NOT IN ('KD', NULL)`, dòng `KD` bị loại và mọi mã khác cho `UNKNOWN`, nên `WHERE` không giữ dòng nào.
+
+Cách đếm và tính tổng khi có `NULL` học ở bài 3.1. Cách kiểm chuỗi rỗng và chất lượng dữ liệu học ở bài 3.19.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **So sánh bằng dấu `=`.** Đổi điều kiện thành `AND NgayNghiViec = NULL`, câu vẫn chạy không báo lỗi nhưng trả `0` dòng thay vì `8`. Không ra dòng nào chưa có nghĩa là không có hồ sơ phù hợp.
+2. **Đổi `COALESCE` thành `ISNULL`.** Hàm `ISNULL(Email, N'(chưa có)')` dùng nhãn khi email thiếu và giữ kiểu `varchar` của `Email`. Trên bộ mẫu, kết quả là `(chua có)`, mất dấu ở chữ `ư`.
+3. **Dựa vào nhãn để kết luận địa chỉ dùng được.** Email lưu dưới dạng `''` hay `' '` vẫn đi qua `COALESCE` nguyên giá trị. Ô kết quả có thể nhìn trống dù chưa được gắn nhãn.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Lập danh sách cần bổ sung:** lọc hồ sơ còn thiếu email bằng `IS NULL` để chuyển mã nhân viên cho người phụ trách xác minh.
+- **Đọc dữ liệu theo quy ước:** hỏi ý nghĩa của `NULL` ở từng cột trước khi đánh dấu thiếu dữ liệu. Ngày nghỉ chưa có giá trị có thể là đúng với hồ sơ đang làm.
+- **Gắn nhãn trong file bàn giao:** dùng nhãn để người nhận nhìn ra những hồ sơ còn thiếu giá trị.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Ô trống chưa nói vì sao trống', 'NULL là chưa có giá trị, khác 0 và chuỗi rỗng'],
+  ['Lọc (Blanks) ở một cột', 'WHERE NgayNghiViec IS NULL; đã có giá trị thì IS NOT NULL'],
+  ['Công thức so được ô trống với ""', 'So sánh với NULL cho UNKNOWN nên WHERE bỏ dòng'],
+  ['Cột dùng IF ghi nhãn, ô gốc giữ nguyên', "COALESCE(Email, N'(chưa có)') chỉ đổi giá trị trả về"],
+]} />
+
+## Bài tập
+
+Bốn bài chấm vị trí cột. Đề có yêu cầu sắp xếp sẽ chấm cả **thứ tự dòng**. Bạn có thể đặt tiêu đề cột dễ đọc. Xem lại [Vận dụng trên cùng tình huống](#vận-dụng-trên-cùng-tình-huống) để chọn điều kiện lọc và cách ghi nhãn theo từng đề.
+
+<Exercises />

@@ -1,0 +1,285 @@
+---
+num: "2.12"
+title: "CASE WHEN: phân nhóm theo điều kiện"
+shortTitle: CASE WHEN
+level: 2
+area: A3
+kind: full
+minutes: 22
+prerequisites:
+  - "2.11"
+goal: bạn tạo được nhãn bằng CASE, sắp đúng thứ tự điều kiện và áp dụng vào thâm niên hoặc thời hạn hợp đồng
+excel: IF lồng nhau, IFS
+summary: Phân nhóm thâm niên bằng CASE và mốc kỷ niệm DATEADD; hiểu thứ tự WHEN, ELSE và trường hợp trả về NULL.
+---
+
+## Tình huống
+
+Chị Hạnh chuẩn bị danh sách nhân sự tháng 10/2026:
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="15:20" initial="H">
+Em lấy giúp chị các hồ sơ đang làm, thêm nhóm thâm niên tính đến ngày 21/10/2026: dưới 1 năm, từ 1 đến dưới 3 năm, từ 3 năm trở lên. Chị cần mã nhân viên, họ tên, ngày vào làm và nhóm; xếp mã tăng dần nhé.
+</Chat>
+
+Giả sử bạn đang đọc **bản chốt**, tức bản dữ liệu lưu tại ngày `2026-10-21` để có thể đối chiếu về sau. Chọn hồ sơ có `TrangThai` bằng `Đang làm` và `NgayVaoLam` không sau ngày đó. Bảng chỉ giữ trạng thái hiện tại, nên bạn không thể dựng lại danh sách đang làm trong quá khứ bằng cách đổi mốc ngày trong câu lệnh.
+
+<Key>Mỗi hồ sơ trong phạm vi cần một nhãn dựa trên số năm làm việc đã tròn.</Key>
+
+## Tạo cột nhóm từ điều kiện và mốc ngày
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn có thể đặt một hàm `IF` bên trong hàm `IF` khác. Công thức ở ô `C2` của `NV003` dùng `EDATE(B2,36)` để lấy ngày sau `36` tháng, rồi so với ngày chốt. Nếu chưa đủ ba năm, hàm `IF` bên trong mới kiểm mốc một năm. Hình minh họa ba hồ sơ từ bộ mẫu, đánh dấu nhãn tính được ở ô `C2`.
+
+<Excel sheets="Minh họa cột nhóm thâm niên" cell="C2" mark={['C2']} formula={'=IF(EDATE(B2,36)<=DATE(2026,10,21),"Từ 3 năm trở lên",IF(EDATE(B2,12)<=DATE(2026,10,21),"Từ 1 đến dưới 3 năm","Dưới 1 năm"))'} numeric={['B2', 'B3', 'B4']} rows={[
+  ['MaNV', 'NgayVaoLam', 'NhomThamNien'],
+  ['NV003', '2023-06-01', 'Từ 3 năm trở lên'],
+  ['NV025', '2023-11-01', 'Từ 1 đến dưới 3 năm'],
+  ['NV045', '2026-07-01', 'Dưới 1 năm'],
+]} />
+
+Trong `SELECT`, **`CASE`** là biểu thức chọn giá trị cho một cột kết quả. Biểu thức trả một giá trị cho mỗi dòng qua lọc. Đoạn trích dưới đây tạo nhãn thâm niên trong câu lệnh đầy đủ.
+
+<Sql copy={false} title="Đoạn trích tạo nhãn thâm niên" code={`SELECT ...,
+\tCASE
+\t\tWHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Từ 3 năm trở lên'
+\t\tWHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Từ 1 đến dưới 3 năm'
+\t\tELSE N'Dưới 1 năm'
+\tEND AS [Nhóm thâm niên]`} />
+
+Mỗi nhánh có `WHEN` để viết điều kiện và `THEN` để ghi giá trị trả về khi điều kiện đúng. `ELSE` cho giá trị khi không `WHEN` nào đúng. `END` đóng biểu thức, rồi `AS [Nhóm thâm niên]` đặt tiêu đề cho cột vừa tính. Các nhãn tiếng Việt có tiền tố `N` như ở bài 2.2.
+
+**Mốc kỷ niệm** là ngày vào làm cộng số năm cần xét bằng `DATEADD` như bài 2.11. Mốc đủ ba năm của `NV025` là `2026-11-01`, sau ngày chốt. `DATEDIFF(year, NgayVaoLam, '20261021')` cho `3` vì đếm ba lần qua đầu năm. Điều kiện mốc kỷ niệm dùng `<=` để tính cả hồ sơ vừa đủ năm đúng ngày chốt.
+
+**Thứ tự nhánh quyết định nhãn.** Với các điều kiện so sánh trong bài, `CASE` chọn `THEN` của `WHEN` đúng đầu tiên từ trên xuống. `NV003` đã qua cả mốc `2024-06-01` (đủ một năm) lẫn mốc `2026-06-01` (đủ ba năm). Bạn đặt mốc ba năm lên trước để `NV003` nhận nhãn `Từ 3 năm trở lên`, giống kết quả ở ô `C2` trong Excel.
+
+`NgayVaoLam` có ràng buộc `NOT NULL` như bài 1.4. Trong số hồ sơ đã vào làm tại ngày chốt, khi cả hai điều kiện đều sai thì hồ sơ nhận nhãn `Dưới 1 năm`. Nhãn chỉ có trong kết quả truy vấn.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tNgayVaoLam AS [Ngày vào làm],
+\tCASE
+\t\tWHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Từ 3 năm trở lên'
+\t\tWHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Từ 1 đến dưới 3 năm'
+\t\tELSE N'Dưới 1 năm'
+\tEND AS [Nhóm thâm niên]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'
+ORDER BY MaNV ASC;`} />
+
+Sơ đồ diễn giải **thứ tự xử lý logic** của câu truy vấn. Xem minh họa rồi mở từng bước để xem hồ sơ qua điều kiện lọc và nhận nhãn ở nhánh nào.
+
+<AnimatedFlow query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tNgayVaoLam AS [Ngày vào làm],
+\tCASE
+\t\tWHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Từ 3 năm trở lên'
+\t\tWHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Từ 1 đến dưới 3 năm'
+\t\tELSE N'Dưới 1 năm'
+\tEND AS [Nhóm thâm niên]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'
+ORDER BY MaNV ASC;`} steps={[
+  {
+    clause: "FROM",
+    title: "Lấy nguồn 48 hồ sơ.",
+    focus: "FROM NhanVien",
+    input: "Bảng `NhanVien` trong database.",
+    meaning: "`FROM` chọn bảng này làm nguồn, chưa lọc dòng, chưa chọn cột.",
+    detail: "`48` hồ sơ, `12` cột, gồm `3` hồ sơ đã nghỉ. Hình trích `10` dòng.",
+    sql: `SELECT * FROM NhanVien;`,
+    columns: ["MaNV","HoTen","GioiTinh","NgaySinh","SoCCCD","Email","NgayVaoLam","NgayNghiViec","MaPB","MaCD","MaQuanLy","TrangThai"],
+    rows: [
+      ["NV001","Trần Thị Mai","Nữ","1992-04-12","000192131376","mai.tt@hrmdemo.vn","2024-03-01",null,"KT","CV","NV005","Đang làm"],
+      ["NV003","Nguyễn Thu Hà","Nữ","1995-01-25","000195147214","ha.nt@hrmdemo.vn","2023-06-01",null,"KD","CV","NV006","Đang làm"],
+      ["NV020","Kiều Thị Hạnh","Nữ","1990-05-19","000190281837","hanh.kt@hrmdemo.vn","2019-04-01","2025-12-31","KD","CV","NV006","Đã nghỉ"],
+      ["NV025","Huỳnh Văn Tài","Nam","1993-06-06","000093321432","tai.hv@hrmdemo.vn","2023-11-01",null,"KD","CV","NV006","Đang làm"],
+      ["NV033","Khúc Văn Hải","Nam","1990-01-01","000090384784","hai.kv@hrmdemo.vn","2019-06-03","2026-06-30","VH","NV","NV008","Đã nghỉ"],
+      ["NV041","Hà Văn Quý","Nam","1991-07-21","000091448136","quy.hv@hrmdemo.vn","2020-01-06","2026-08-15","VH","NV","NV008","Đã nghỉ"],
+      ["NV044","Lã Thị Oanh","Nữ","1998-04-14","000198471893",null,"2025-08-04",null,"VH","NV","NV008","Đang làm"],
+      ["NV045","Ung Văn Lực","Nam","2001-01-09","000201479812",null,"2026-07-01",null,"KD","NV","NV006","Đang làm"],
+      ["NV047","Phạm Ngọc Ánh","Nữ","1999-02-17","000199495650","anh.pn@hrmdemo.vn","2026-10-01",null,"NS","CV","NV010","Đang làm"],
+      ["NV048","Đỗ Minh Quân","Nam","2000-08-25","000200503569","quan.dm@hrmdemo.vn","2026-10-05",null,"IT","NV","NV007","Đang làm"],
+    ],
+    total: 48,
+    preview: ["MaNV","NgayVaoLam","TrangThai"],
+  },
+  {
+    clause: "WHERE",
+    title: "Giữ 45 hồ sơ trong phạm vi.",
+    focus: "WHERE TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'",
+    meaning: "`WHERE` xét từng hồ sơ, `AND` yêu cầu cả hai điều kiện cùng đúng: đang làm và vào làm không sau ngày chốt.",
+    checks: { conditions: ["TrangThai = N'Đang làm'","NgayVaoLam <= ngày chốt"], rows: [["NV001",true,true],["NV003",true,true],["NV020",false,true],["NV025",true,true]], totals: [45,48,45] },
+    detail: "Còn `45` hồ sơ và `12` cột. Cả `48` hồ sơ đều thỏa điều kiện ngày, nên chỉ ba hồ sơ đã nghỉ bị loại. Bảng trích bảy dòng, thứ tự có thể khác khi chạy.",
+    sql: `SELECT *
+FROM NhanVien
+WHERE TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021';`,
+    columns: ["MaNV","HoTen","GioiTinh","NgaySinh","SoCCCD","Email","NgayVaoLam","NgayNghiViec","MaPB","MaCD","MaQuanLy","TrangThai"],
+    rows: [
+      ["NV001","Trần Thị Mai","Nữ","1992-04-12","000192131376","mai.tt@hrmdemo.vn","2024-03-01",null,"KT","CV","NV005","Đang làm"],
+      ["NV003","Nguyễn Thu Hà","Nữ","1995-01-25","000195147214","ha.nt@hrmdemo.vn","2023-06-01",null,"KD","CV","NV006","Đang làm"],
+      ["NV025","Huỳnh Văn Tài","Nam","1993-06-06","000093321432","tai.hv@hrmdemo.vn","2023-11-01",null,"KD","CV","NV006","Đang làm"],
+      ["NV044","Lã Thị Oanh","Nữ","1998-04-14","000198471893",null,"2025-08-04",null,"VH","NV","NV008","Đang làm"],
+      ["NV045","Ung Văn Lực","Nam","2001-01-09","000201479812",null,"2026-07-01",null,"KD","NV","NV006","Đang làm"],
+      ["NV047","Phạm Ngọc Ánh","Nữ","1999-02-17","000199495650","anh.pn@hrmdemo.vn","2026-10-01",null,"NS","CV","NV010","Đang làm"],
+      ["NV048","Đỗ Minh Quân","Nam","2000-08-25","000200503569","quan.dm@hrmdemo.vn","2026-10-05",null,"IT","NV","NV007","Đang làm"],
+    ],
+    total: 45,
+    preview: ["MaNV","NgayVaoLam","TrangThai"],
+  },
+  {
+    clause: "SELECT",
+    title: "Tính một nhãn cho mỗi hồ sơ.",
+    focus: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tNgayVaoLam AS [Ngày vào làm],\n\tCASE\n\t\tWHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Từ 3 năm trở lên'\n\t\tWHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Từ 1 đến dưới 3 năm'\n\t\tELSE N'Dưới 1 năm'\n\tEND AS [Nhóm thâm niên]",
+    inputColumns: ["MaNV","HoTen","NgayVaoLam"],
+    meaning: "`SELECT` chọn mã, họ tên, ngày vào làm và tính nhãn. Bảng soi cho thấy `NV003` dừng ở nhánh ba năm, `NV025` dừng ở nhánh một năm, còn `NV045` đi tới `ELSE`.",
+    checks: { conditions: ["Mốc 3 năm <= ngày chốt","Mốc 1 năm <= ngày chốt"], rows: [["NV003",true,null],["NV025",false,true],["NV045",false,false]], labels: ["Từ 3 năm trở lên","Từ 1 đến dưới 3 năm","Dưới 1 năm"], totals: [33,8,4] },
+    detail: "Vẫn `45` hồ sơ, còn `4` cột. Thứ tự dòng chưa được bảo đảm.",
+    sql: `SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tNgayVaoLam AS [Ngày vào làm],
+\tCASE
+\t\tWHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Từ 3 năm trở lên'
+\t\tWHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Từ 1 đến dưới 3 năm'
+\t\tELSE N'Dưới 1 năm'
+\tEND AS [Nhóm thâm niên]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021';`,
+    columns: ["Mã nhân viên","Họ tên","Ngày vào làm","Nhóm thâm niên"],
+    rows: [
+      ["NV001","Trần Thị Mai","2024-03-01","Từ 1 đến dưới 3 năm"],
+      ["NV003","Nguyễn Thu Hà","2023-06-01","Từ 3 năm trở lên"],
+      ["NV025","Huỳnh Văn Tài","2023-11-01","Từ 1 đến dưới 3 năm"],
+      ["NV044","Lã Thị Oanh","2025-08-04","Từ 1 đến dưới 3 năm"],
+      ["NV045","Ung Văn Lực","2026-07-01","Dưới 1 năm"],
+      ["NV047","Phạm Ngọc Ánh","2026-10-01","Dưới 1 năm"],
+      ["NV048","Đỗ Minh Quân","2026-10-05","Dưới 1 năm"],
+    ],
+    total: 45,
+    preview: ["Mã nhân viên","Nhóm thâm niên"],
+  },
+  {
+    clause: "ORDER BY",
+    title: "Xếp mã tăng dần.",
+    focus: "ORDER BY MaNV ASC",
+    meaning: "`ORDER BY` xếp `45` dòng theo `MaNV` tăng dần. Đầu vào có thể đã đúng thứ tự, nhưng chỉ bước này mới bảo đảm điều đó.",
+    detail: "Vẫn `45` hồ sơ và `4` cột; hình trích `10` dòng đầu. Đây là danh sách chị Hạnh cần.",
+    sql: `SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tNgayVaoLam AS [Ngày vào làm],
+\tCASE
+\t\tWHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Từ 3 năm trở lên'
+\t\tWHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Từ 1 đến dưới 3 năm'
+\t\tELSE N'Dưới 1 năm'
+\tEND AS [Nhóm thâm niên]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'
+ORDER BY MaNV ASC;`,
+    columns: ["Mã nhân viên","Họ tên","Ngày vào làm","Nhóm thâm niên"],
+    rows: [
+      ["NV001","Trần Thị Mai","2024-03-01","Từ 1 đến dưới 3 năm"],
+      ["NV002","Lê Văn Hùng","2024-04-01","Từ 1 đến dưới 3 năm"],
+      ["NV003","Nguyễn Thu Hà","2023-06-01","Từ 3 năm trở lên"],
+      ["NV004","Hoàng Minh Tuấn","2015-01-05","Từ 3 năm trở lên"],
+      ["NV005","Vũ Thị Lan","2016-03-14","Từ 3 năm trở lên"],
+      ["NV006","Đặng Quốc Bảo","2016-08-01","Từ 3 năm trở lên"],
+      ["NV007","Bùi Thanh Sơn","2017-02-13","Từ 3 năm trở lên"],
+      ["NV008","Phan Văn Lợi","2015-09-01","Từ 3 năm trở lên"],
+      ["NV009","Ngô Thị Thu Trang","2019-05-06","Từ 3 năm trở lên"],
+      ["NV010","Đỗ Thị Hồng","2016-06-01","Từ 3 năm trở lên"],
+    ],
+    total: 45,
+    preview: ["Mã nhân viên","Nhóm thâm niên"],
+  },
+]} animation="2-9-case" />
+
+`WHERE` giữ `45` hồ sơ vì cả `48` đều đã vào làm tới ngày chốt và chỉ ba hồ sơ đã nghỉ. Trong các dòng được giữ, `NV025` đã qua mốc đủ một năm `2024-11-01` nhưng chưa tới mốc đủ ba năm, nên `CASE` trả `Từ 1 đến dưới 3 năm`. Bảng dưới trích `10` dòng đầu theo mã tăng dần và đánh dấu `NV003` để đối chiếu với ô `C2`.
+
+<Result columns={["Mã nhân viên","Họ tên","Ngày vào làm","Nhóm thâm niên"]} rows={[
+  ["NV001","Trần Thị Mai","2024-03-01","Từ 1 đến dưới 3 năm"],
+  ["NV002","Lê Văn Hùng","2024-04-01","Từ 1 đến dưới 3 năm"],
+  ["NV003","Nguyễn Thu Hà","2023-06-01","Từ 3 năm trở lên"],
+  ["NV004","Hoàng Minh Tuấn","2015-01-05","Từ 3 năm trở lên"],
+  ["NV005","Vũ Thị Lan","2016-03-14","Từ 3 năm trở lên"],
+  ["NV006","Đặng Quốc Bảo","2016-08-01","Từ 3 năm trở lên"],
+  ["NV007","Bùi Thanh Sơn","2017-02-13","Từ 3 năm trở lên"],
+  ["NV008","Phan Văn Lợi","2015-09-01","Từ 3 năm trở lên"],
+  ["NV009","Ngô Thị Thu Trang","2019-05-06","Từ 3 năm trở lên"],
+  ["NV010","Đỗ Thị Hồng","2016-06-01","Từ 3 năm trở lên"],
+]} total={45} mark={[3]} />
+
+Gửi chị Hạnh bốn cột cho `45` hồ sơ, xếp mã tăng dần. Theo nhãn thâm niên, có `4` hồ sơ dưới `1` năm, `8` hồ sơ từ `1` đến dưới `3` năm và `33` hồ sơ từ `3` năm trở lên.
+
+### Vận dụng trên cùng tình huống
+
+**Chỉ ghi nhãn cho hồ sơ đạt mốc.** Để chỉ đánh dấu hồ sơ đủ ba năm, giữ một `WHEN` kiểm mốc ba năm rồi viết `END` ngay sau nhãn ở `THEN`. Khi bỏ `ELSE` và không nhánh nào đúng, ô nhãn nhận `NULL` của SQL. `NV025` vẫn có mặt vì hồ sơ đã qua `WHERE`.
+
+**Ghi riêng hồ sơ thiếu ngày.** Nếu một báo cáo cho phép `NgayVaoLam` là `NULL` và giữ cả hồ sơ thiếu ngày, đặt nhánh `WHEN NgayVaoLam IS NULL THEN N'Thiếu ngày vào làm'` trước các nhánh so mốc. Phép so sánh với dữ liệu thiếu cho `UNKNOWN` như bài 2.5, nên chỉ các nhánh so mốc sẽ để dòng đó rơi tới `ELSE`. Trong câu chính, `WHERE` chỉ giữ dòng có ngày vào làm tới ngày chốt.
+
+**Gắn nhãn hợp đồng theo ngày chốt.** Đề cuối dùng `HopDong` như bài 2.11. Lọc theo `NgayBatDau` để giữ hợp đồng đã bắt đầu, rồi gắn nhãn trong `SELECT` để vẫn nhìn thấy mọi dòng qua lọc. Hợp đồng còn hiệu lực trong chính ngày kết thúc, nên chỉ ngày kết thúc trước ngày chốt mới rơi vào nhóm đã hết hạn. Khoảng sắp hết hạn lấy cả `2026-10-21` và `2026-11-20`.
+
+Khi kiểm một ngày theo nhiều luật, hãy thử một dòng thỏa hai điều kiện. Hợp đồng `HD2025-003` của `NV029` bắt đầu `2025-03-01` nhưng ghi kết thúc `2025-02-28`. Ngày này vừa đứng trước ngày bắt đầu vừa đứng trước ngày chốt. Nếu đặt nhánh hết hạn lên trước, bạn sẽ giấu lỗi thứ tự ngày trong nhãn hết hạn. Giữ hồ sơ trong kết quả để chị Hạnh đối chiếu ngày trên bản gốc.
+
+Ở bài này chỉ cần tạo giá trị bằng các điều kiện của từng dòng. Bài 3.1–3.2 dùng các giá trị đó khi tổng hợp, còn bài 3.19 đi sâu vào kiểm dữ liệu bất thường.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Dùng `DATEDIFF(year, NgayVaoLam, '20261021')` làm số năm tròn.** Kết quả `3` khiến `NV025` bị xếp vào `Từ 3 năm trở lên` trước ngày kỷ niệm.
+2. **Đặt nhánh đủ `1` năm trước nhánh đủ `3` năm.** Mọi hồ sơ đủ ba năm đều thỏa điều kiện đủ một năm, nên cả nhóm bị gán nhãn `Từ 1 đến dưới 3 năm`.
+3. **Dùng `ELSE` cho mọi dòng còn lại mà không chặn phạm vi.** Bỏ điều kiện `NgayVaoLam <= '20261021'` thì hồ sơ có ngày sau mốc chốt cũng rơi vào `ELSE` và nhận `Dưới 1 năm`, che mất dữ liệu cần kiểm.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Phân nhóm theo mốc nghiệp vụ:** tạo danh sách thâm niên để người phụ trách chọn nhóm cho chương trình đào tạo, với ngày chốt và ranh giới đã thống nhất.
+- **Đánh dấu thông tin cần bổ sung:** dùng `WHEN Email IS NULL` tạo cột nhắc kiểm hồ sơ mà vẫn giữ email gốc để đối chiếu.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['IF hoặc IFS chọn một giá trị', 'CASE là biểu thức trả một giá trị cho mỗi dòng'],
+  ['IF lồng nhau: điều kiện đầu đúng thì dừng', 'WHEN đúng đầu tiên quyết định nhãn'],
+  ['EDATE(ngày, 36) tạo mốc sau 36 tháng', 'DATEADD cộng năm để so mốc; DATEDIFF(year) không phải số năm tròn'],
+  ['Giá trị cuối khi không điều kiện nào đúng', 'ELSE trả giá trị mặc định; bỏ ELSE thì nhận NULL'],
+]} />
+
+**Tự kiểm tra trước khi viết truy vấn**
+
+<details>
+<summary>Nếu xét mốc một năm trước mốc ba năm, <code>NV003</code> nhận nhãn nào?</summary>
+
+`Từ 1 đến dưới 3 năm`, vì điều kiện đủ một năm đứng đầu và đã đúng. Nhãn này xếp sai hồ sơ đã đủ ba năm.
+
+</details>
+
+<details>
+<summary>Giả sử một hồ sơ vào làm đúng <code>2023-10-21</code> và qua lọc. Ngày <code>2026-10-21</code>, hồ sơ nhận nhãn nào?</summary>
+
+`Từ 3 năm trở lên`. Mốc đủ ba năm bằng ngày chốt, nên điều kiện `<=` đúng.
+
+</details>
+
+<details>
+<summary>Nếu chỉ giữ nhánh kiểm đủ ba năm và bỏ <code>ELSE</code>, dòng <code>NV025</code> có còn trong kết quả không? Ô nhãn nhận gì?</summary>
+
+`NV025` vẫn qua `WHERE` và có mặt trong kết quả. Hồ sơ chưa đủ ba năm nên ô nhãn nhận `NULL`.
+
+</details>
+
+<details>
+<summary>Một truy vấn gắn nhãn “Đã hết hạn” cho hợp đồng <code>HD2025-003</code> của <code>NV029</code> vì nhánh hết hạn đứng đầu. Bạn sửa thứ tự thế nào?</summary>
+
+Đặt nhánh `NgayKetThuc < NgayBatDau` trước nhánh hết hạn. Khi chạy lại, hợp đồng dừng ở nhánh đầu và nhận nhãn `Sai thứ tự ngày`.
+
+</details>
+
+## Bài tập
+
+Mỗi đề chốt rõ mốc ngày, phạm vi và cách trả nhãn. Trả đúng vị trí cột, đúng chữ trong nhãn và xếp mã tăng dần; bộ chấm so **thứ tự dòng**, không so tên cột.
+
+<Exercises />

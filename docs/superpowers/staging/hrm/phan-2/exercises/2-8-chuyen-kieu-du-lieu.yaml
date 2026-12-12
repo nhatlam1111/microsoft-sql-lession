@@ -1,0 +1,54 @@
+lesson: 2-8-chuyen-kieu-du-lieu
+exercises:
+  - id: hrm-2-8-1
+    title: Đọc mốc ISO và giữ mã dòng
+    summary: Chuyển chuỗi năm-tháng-ngày thành ngày, giữ nguyên mã có số 0 đầu.
+    prompt: >-
+      Viết một SELECT từ hai giá trị giả lập, không cần FROM.
+      Dùng chuỗi '007' làm mã dòng, giữ cả ba ký tự.
+      Dùng CAST đổi chuỗi '20260415' thành giá trị kiểu date.
+      Trả về đúng một dòng và hai cột theo thứ tự MaDong, NgayDaDoc.
+    columns: [MaDong, NgayDaDoc]
+    ordered: false
+    kind: query
+    answer: |
+      SELECT '007' AS [MaDong], CAST('20260415' AS date) AS [NgayDaDoc];
+  - id: hrm-2-8-2
+    title: Thử đọc một ngày sai
+    summary: Giữ đủ hai dòng khi một chuỗi ngày không hợp lệ.
+    prompt: |
+      Dùng nguồn giả lập ở dưới. Giữ MaDong và NgayGoc, thêm cột NgayDaDoc
+      kiểu date. Đọc chuỗi theo thứ tự ngày/tháng/năm, mã định dạng 103.
+      Chuỗi ngày sai cho NULL, dòng đó vẫn có trong kết quả.
+      Trả đúng ba cột theo thứ tự MaDong, NgayGoc, NgayDaDoc.
+      Sắp MaDong tăng dần. Thứ tự dòng được chấm.
+
+      FROM (VALUES ('011', '05/06/2026'), ('012', '31/04/2026')) AS TepHR(MaDong, NgayGoc)
+    columns: [MaDong, NgayGoc, NgayDaDoc]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaDong, NgayGoc, TRY_CONVERT(date, NgayGoc, 103) AS [NgayDaDoc]
+      FROM (VALUES ('011', '05/06/2026'), ('012', '31/04/2026')) AS TepHR(MaDong, NgayGoc)
+      ORDER BY MaDong ASC;
+  - id: hrm-2-8-3
+    title: Chuẩn hóa ô trống trước khi đọc ngày
+    summary: Giữ ngày gốc cạnh chuỗi đã cắt và ngày đã đọc.
+    prompt: |
+      Dùng nguồn giả lập ở dưới. Giữ cả ba dòng và hai cột nguồn.
+      Cắt khoảng trắng hai đầu NgayGoc và đổi chuỗi rỗng thành NULL
+      để tạo NgaySach. Chuyển chính giá trị đã xử lý sang kiểu date
+      theo thứ tự ngày/tháng/năm, mã định dạng 103. Trả NULL khi không đọc được.
+      Trả đúng bốn cột theo thứ tự MaDong, NgayGoc, NgaySach, NgayDaDoc.
+      Sắp MaDong tăng dần. Thứ tự dòng được chấm.
+
+      FROM (VALUES ('021', ' 07/08/2026 '), ('022', ''), ('023', '   ')) AS TepHR(MaDong, NgayGoc)
+    columns: [MaDong, NgayGoc, NgaySach, NgayDaDoc]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaDong, NgayGoc,
+          NULLIF(LTRIM(RTRIM(NgayGoc)), '') AS [NgaySach],
+          TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103) AS [NgayDaDoc]
+      FROM (VALUES ('021', ' 07/08/2026 '), ('022', ''), ('023', '   ')) AS TepHR(MaDong, NgayGoc)
+      ORDER BY MaDong ASC;

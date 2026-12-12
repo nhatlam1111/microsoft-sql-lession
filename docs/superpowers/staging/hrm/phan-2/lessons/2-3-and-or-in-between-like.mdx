@@ -1,0 +1,279 @@
+---
+num: "2.3"
+title: AND, OR, IN, BETWEEN, LIKE
+shortTitle: AND, OR, IN, LIKE
+level: 2
+area: A2
+kind: full
+minutes: 20
+prerequisites:
+  - "2.2"
+goal: bạn kết hợp được nhiều điều kiện, đặt ngoặc đúng nhóm, lọc khoảng có hai đầu mút và tìm theo mẫu chữ
+excel: AutoFilter nhiều cột, Date Filters, Text Filters
+summary: Từ danh sách hai phòng trong một khoảng ngày, kết hợp AND/OR, viết gọn bằng IN và BETWEEN, rồi tìm một phần họ tên bằng LIKE hoặc loại những mã phòng đã biết.
+---
+
+## Tình huống
+
+Tháng 10/2026, chị Hạnh cần đối chiếu một nhóm hồ sơ:
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="14:10" initial="H">
+Em lấy giúp chị các hồ sơ hiện mang mã phòng KD hoặc IT, vào làm trong sáu tháng đầu năm 2023 nhé. Chị cần mã nhân viên, họ tên, mã phòng và ngày vào làm, tiêu đề tiếng Việt như lần trước. Kể cả người đã nghỉ nếu có.
+</Chat>
+
+Xét các hồ sơ đang lưu trong `NhanVien` có ngày vào làm từ `01/01/2023` đến hết `30/06/2023`. `MaPB` ghi mã phòng hiện tại của hồ sơ.
+
+<Key>Giữ hồ sơ thuộc một trong hai phòng, đồng thời nằm trong khoảng ngày yêu cầu.</Key>
+
+## Kết hợp điều kiện để lấy đúng nhóm hồ sơ
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn chọn cả `KD` và `IT` trong bộ lọc của cột `MaPB`, rồi đặt hai mốc tại **Date Filters → Between** ở cột `NgayVaoLam`. Excel giữ dòng có mã phòng đã chọn và ngày vào làm trong khoảng. Đối chiếu hai hồ sơ còn lại ở cột `C` và `D`, nơi hình đánh dấu mã phòng và ngày vào làm.
+
+<Excel sheets="NhanVien" rowNumbers={[1, 4, 44]} mark={['C4', 'D4', 'C44', 'D44']} numeric={['D4', 'D44']} rows={[
+  ['MaNV', 'HoTen', 'MaPB', 'NgayVaoLam'],
+  ['NV003', 'Nguyễn Thu Hà', 'KD', '01/06/2023'],
+  ['NV043', 'Đàm Văn Khánh', 'IT', '06/02/2023'],
+]} />
+
+**Chọn một trong hai mã bằng `OR`.** Viết `(MaPB = 'KD' OR MaPB = 'IT')` để giữ dòng có ít nhất một vế đúng. Mỗi vế là một phép so sánh đầy đủ. Nếu nối hai vế bằng `AND`, bạn sẽ đòi một ô `MaPB` bằng cả hai mã cùng lúc.
+
+**Rút gọn bằng `IN`.** Khi các vế đều so sánh bằng trên cùng cột `MaPB`, viết tên cột một lần rồi dùng `IN ('KD', 'IT')`. Đặt danh sách trong ngoặc, tách từng mã bằng dấu phẩy và giữ một cặp nháy đơn cho mỗi mã. Chỉ cần `MaPB` bằng một mã trong danh sách là đạt điều kiện phòng.
+
+**Lọc khoảng bằng `BETWEEN`.** Viết `NgayVaoLam BETWEEN '20230101' AND '20230630'` để giữ ngày từ `01/01/2023` đến `30/06/2023`, gồm cả hai đầu mút. Đặt mốc sớm trước, mốc muộn sau, theo dạng `yyyymmdd` của bài 2.2. Chữ `AND` giữa hai mốc là một phần của cú pháp `BETWEEN`.
+
+**Áp dụng điều kiện chung bằng `AND`.** Hai điều kiện hai bên `AND` phải cùng đúng. Để khoảng ngày áp dụng cho cả hai phòng, đóng ngoặc nhóm `OR` trước khi nối với điều kiện ngày. Đoạn `WHERE` dưới đây chỉ để đọc.
+
+<Sql copy={false} title="Điều kiện phòng và ngày viết bằng OR" code={`WHERE (MaPB = 'KD' OR MaPB = 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630'`} />
+
+Bỏ ngoặc làm SQL Server ghép `AND` trước `OR`. SQL Server sẽ nhận mọi dòng mang mã `KD` và chỉ kiểm khoảng ngày với các dòng `IT`. Hãy dùng dấu ngoặc để nhóm điều kiện. Xuống dòng trong câu SQL không đổi cách nhóm.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE MaPB IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`} />
+
+Xem minh họa **thứ tự xử lý logic** `FROM` → `WHERE` → `SELECT`, rồi mở **Xem từng bước** để đối chiếu dữ liệu. SQL Server tự chọn cách đọc dữ liệu khi thực thi.
+
+<AnimatedFlow query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE MaPB IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`} steps={[
+  {
+    clause: 'FROM',
+    title: 'Xác định bảng NhanVien làm nguồn.',
+    focus: 'FROM NhanVien',
+    input: "Bảng `NhanVien` trong database.",
+    meaning: "`FROM` chọn bảng này làm nguồn, chưa lọc dòng, chưa chọn cột.",
+    detail: "`48` hồ sơ, `12` cột. Hình trích bốn hồ sơ để đối chiếu ở bước sau.",
+    sql: `SELECT * FROM NhanVien;`,
+    columns: ['MaNV', 'HoTen', 'GioiTinh', 'NgaySinh', 'SoCCCD', 'Email', 'NgayVaoLam', 'NgayNghiViec', 'MaPB', 'MaCD', 'MaQuanLy', 'TrangThai'],
+    rows: [
+      ['NV002', 'Lê Văn Hùng', 'Nam', '1988-09-03', '000088139295', 'hung.lv@hrmdemo.vn', '2024-04-01', null, 'KD', 'CVC', 'NV006', 'Đang làm'],
+      ['NV003', 'Nguyễn Thu Hà', 'Nữ', '1995-01-25', '000195147214', 'ha.nt@hrmdemo.vn', '2023-06-01', null, 'KD', 'CV', 'NV006', 'Đang làm'],
+      ['NV030', 'Nghiêm Thị Hoa', 'Nữ', '1999-07-15', '000199361027', 'hoa.nt@hrmdemo.vn', '2023-04-03', null, 'NS', 'CV', 'NV010', 'Đang làm'],
+      ['NV043', 'Đàm Văn Khánh', 'Nam', '1997-11-02', '000097463974', 'khanh.dv@hrmdemo.vn', '2023-02-06', null, 'IT', 'CV', 'NV007', 'Đang làm'],
+    ],
+    total: 48,
+    preview: ['MaNV', 'MaPB', 'NgayVaoLam'],
+  },
+  {
+    clause: 'WHERE',
+    title: 'Giữ hồ sơ qua cả nhóm phòng và khoảng ngày.',
+    focus: "WHERE MaPB IN ('KD', 'IT')\n\tAND NgayVaoLam BETWEEN '20230101' AND '20230630'",
+    meaning: "`WHERE` xét từng hồ sơ, `AND` yêu cầu cả hai điều kiện cùng đúng.",
+    detail: "Còn `2` hồ sơ `NV003`, `NV043`, vẫn đủ `12` cột.",
+    checks: { conditions: ["MaPB IN (…)", "NgayVaoLam BETWEEN …"], rows: [["NV002", true, false], ["NV003", true, true], ["NV030", false, true], ["NV043", true, true]], totals: [24, 3, 2] },
+    sql: `SELECT * FROM NhanVien
+WHERE MaPB IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`,
+    columns: ['MaNV', 'HoTen', 'GioiTinh', 'NgaySinh', 'SoCCCD', 'Email', 'NgayVaoLam', 'NgayNghiViec', 'MaPB', 'MaCD', 'MaQuanLy', 'TrangThai'],
+    rows: [
+      ['NV003', 'Nguyễn Thu Hà', 'Nữ', '1995-01-25', '000195147214', 'ha.nt@hrmdemo.vn', '2023-06-01', null, 'KD', 'CV', 'NV006', 'Đang làm'],
+      ['NV043', 'Đàm Văn Khánh', 'Nam', '1997-11-02', '000097463974', 'khanh.dv@hrmdemo.vn', '2023-02-06', null, 'IT', 'CV', 'NV007', 'Đang làm'],
+    ],
+    total: 2,
+    preview: ['MaNV', 'MaPB', 'NgayVaoLam'],
+  },
+  {
+    clause: 'SELECT',
+    title: 'Lấy bốn cột và đặt tiêu đề tiếng Việt.',
+    focus: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]",
+    inputColumns: ["MaNV", "HoTen", "MaPB", "NgayVaoLam"],
+    meaning: "`SELECT` chọn bốn cột, bỏ các cột còn lại. `AS` đặt tiêu đề tiếng Việt.",
+    detail: "Vẫn `2` hồ sơ, còn `4` cột: đây là danh sách chị Hạnh cần.",
+    sql: `SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE MaPB IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`,
+    columns: ['Mã nhân viên', 'Họ tên', 'Mã phòng', 'Ngày vào làm'],
+    rows: [
+      ['NV003', 'Nguyễn Thu Hà', 'KD', '2023-06-01'],
+      ['NV043', 'Đàm Văn Khánh', 'IT', '2023-02-06'],
+    ],
+    total: 2,
+  },
+]} animation="2-3-conditions" />
+
+`NV003` có mã `KD` và vào làm ngày `2023-06-01`, nên qua cả hai điều kiện. `NV002` cũng có mã `KD` nhưng bị loại vì vào làm ngày `2024-04-01`. Từ các hồ sơ qua lọc, `SELECT` lấy mã, họ tên, phòng và ngày vào làm, rồi đặt tiêu đề theo yêu cầu.
+
+Bảng đánh dấu cả hai dòng kết quả. Thứ tự dòng có thể khác hình vì câu chưa có `ORDER BY`.
+
+<Result columns={['Mã nhân viên', 'Họ tên', 'Mã phòng', 'Ngày vào làm']} rows={[
+  ['NV003', 'Nguyễn Thu Hà', 'KD', '2023-06-01'],
+  ['NV043', 'Đàm Văn Khánh', 'IT', '2023-02-06'],
+]} mark={[1, 2]} />
+
+Kết quả gửi chị Hạnh gồm `2` hồ sơ thuộc hai phòng trong kỳ đối chiếu, `NV003` và `NV043`. Truy vấn xét mọi trạng thái. Cả hai hồ sơ tìm được đều `Đang làm`.
+
+### Vận dụng trên cùng tình huống
+
+**Đổi tiêu chí ngày thành trạng thái.** Nếu chị Hạnh cần hồ sơ đã nghỉ ở hai phòng, thay điều kiện ngày bằng `TrangThai = N'Đã nghỉ'`. Giữ `AND` để trạng thái áp dụng cho cả nhóm phòng. Tiền tố `N` giữ dấu tiếng Việt trong chuỗi như bài 2.2. Cột lọc do phạm vi quyết định, còn cột sau `SELECT` do yêu cầu đầu ra quyết định.
+
+Nếu cần **người đang làm ở Kế toán hoặc Kinh doanh**, thử điều kiện trên ba hồ sơ giả lập dưới đây. Vế `OR MaPB = 'KD'` đứng ngoài nhóm nên có thể giữ cả người đã nghỉ.
+
+<Sql copy={false} title="Điều kiện thiếu ngoặc, chỉ để đọc" code={`WHERE TrangThai = N'Đang làm' AND MaPB = 'KT'
+\tOR MaPB = 'KD'`} />
+
+| Mã phòng | Trạng thái | Thiếu ngoặc | Đặt ngoặc quanh hai vế phòng |
+| --- | --- | --- | --- |
+| `KT` | `Đang làm` | Giữ | Giữ |
+| `KD` | `Đang làm` | Giữ | Giữ |
+| `KD` | `Đã nghỉ` | Giữ | Loại |
+
+Viết `TrangThai = N'Đang làm' AND (MaPB = 'KT' OR MaPB = 'KD')` để kiểm trạng thái với cả hai phòng. Bạn cũng có thể dùng `AND MaPB IN ('KT', 'KD')` sau điều kiện trạng thái.
+
+**Tìm hồ sơ theo phần họ tên còn nhớ.** Viết `HoTen LIKE` rồi đặt **mẫu chữ** trong nháy đơn, thêm `N` trước nháy mở cho chữ tiếng Việt. Trong mẫu, `%` khớp từ `0` ký tự trở lên, còn `_` khớp đúng một ký tự. Dấu `=` so với một giá trị chữ và coi `%`, `_` là ký tự thường.
+
+- `HoTen LIKE N'Nguy_n%'` khớp `Nguyễn Thu Hà` của `NV003`. `_` khớp chữ `ễ`, `%` khớp phần ` Thu Hà`.
+- `HoTen LIKE N'%Thu%'` cũng khớp hồ sơ đó. Hai dấu `%` cho phép trước và sau `Thu` có chữ hoặc để trống, như **Text Filters → Contains** trong Excel. Mẫu dò chuỗi ký tự ở bất kỳ vị trí nào, kể cả bên trong một từ.
+- `HoTen LIKE N'%án_'` khớp `Đàm Văn Khánh` của `NV043`. `%` khớp phần `Đàm Văn Kh`, còn `_` ở cuối khớp chữ `h`. Mẫu yêu cầu sau `án` còn đúng một ký tự rồi hết chuỗi.
+
+Nếu tra cứu theo họ tên trong toàn bảng, dùng điều kiện `LIKE` sau `WHERE` và chỉ nối thêm các điều kiện khác khi yêu cầu có nêu. Bộ mẫu so chữ không phân biệt hoa thường và có phân biệt dấu. Quy tắc so chữ này gọi là **collation**.
+
+**Đổi từ chọn phòng sang loại phòng.** Nếu chị Hạnh muốn giữ các hồ sơ ngoài Kinh doanh, dùng `MaPB <> 'KD'`. Dấu `<>` nghĩa là khác. Nếu cần loại cả Kinh doanh và IT, viết `MaPB NOT IN ('KD', 'IT')`. Giữ điều kiện ngày để vẫn chỉ lấy hồ sơ vào làm trong sáu tháng đầu năm 2023.
+
+<Sql code={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE MaPB NOT IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`} />
+
+<AnimatedFlow query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE MaPB NOT IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`} steps={[
+  {
+    clause: "FROM",
+    title: "Đọc bảng hồ sơ",
+    focus: "FROM NhanVien",
+    meaning: "Mỗi dòng trong bảng là một hồ sơ nhân viên.",
+    detail: "Phần trích theo dõi bốn hồ sơ trong 48 dòng.",
+    sql: "SELECT * FROM NhanVien;",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV001", "Trần Thị Mai", "Nữ", "1992-04-12", "000192131376", "mai.tt@hrmdemo.vn", "2024-03-01", null, "KT", "CV", "NV005", "Đang làm"], ["NV003", "Nguyễn Thu Hà", "Nữ", "1995-01-25", "000195147214", "ha.nt@hrmdemo.vn", "2023-06-01", null, "KD", "CV", "NV006", "Đang làm"], ["NV030", "Nghiêm Thị Hoa", "Nữ", "1999-07-15", "000199361027", "hoa.nt@hrmdemo.vn", "2023-04-03", null, "NS", "CV", "NV010", "Đang làm"], ["NV043", "Đàm Văn Khánh", "Nam", "1997-11-02", "000097463974", "khanh.dv@hrmdemo.vn", "2023-02-06", null, "IT", "CV", "NV007", "Đang làm"]],
+    total: 48,
+    preview: ["MaNV", "MaPB", "NgayVaoLam"]
+  },
+  {
+    clause: "WHERE",
+    title: "Bỏ KD và IT, vẫn xét khoảng ngày",
+    focus: "WHERE MaPB NOT IN ('KD', 'IT')\n\tAND NgayVaoLam BETWEEN '20230101' AND '20230630'",
+    meaning: "Hai điều kiện phải cùng đúng. Xét mã phòng và ngày vào làm trên từng dòng.",
+    detail: "Chỉ NV030 qua cả hai điều kiện. NV001 ngoài khoảng ngày; NV003 và NV043 thuộc hai phòng bị loại.",
+    sql: "SELECT *\nFROM NhanVien\nWHERE MaPB NOT IN ('KD', 'IT')\n\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';",
+    columns: ["MaNV", "HoTen", "GioiTinh", "NgaySinh", "SoCCCD", "Email", "NgayVaoLam", "NgayNghiViec", "MaPB", "MaCD", "MaQuanLy", "TrangThai"],
+    rows: [["NV030", "Nghiêm Thị Hoa", "Nữ", "1999-07-15", "000199361027", "hoa.nt@hrmdemo.vn", "2023-04-03", null, "NS", "CV", "NV010", "Đang làm"]],
+    total: 1,
+    checks: {"conditions": ["MaPB NOT IN ('KD', 'IT')", "NgayVaoLam BETWEEN '20230101' AND '20230630'"], "rows": [["NV001", true, false], ["NV003", false, true], ["NV030", true, true], ["NV043", false, true]], "totals": [24, 3, 1]},
+    inputColumns: ["MaNV", "MaPB", "NgayVaoLam"],
+    preview: ["MaNV", "MaPB", "NgayVaoLam"]
+  },
+  {
+    clause: "SELECT",
+    title: "Chọn các cột gửi đi",
+    focus: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]",
+    meaning: "Giữ các cột được yêu cầu và đặt tiêu đề tiếng Việt.",
+    detail: "Kết quả có 1 hồ sơ.",
+    sql: "SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],\n\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]\nFROM NhanVien\nWHERE MaPB NOT IN ('KD', 'IT')\n\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';",
+    columns: ["Mã nhân viên", "Họ tên", "Mã phòng", "Ngày vào làm"],
+    rows: [["NV030", "Nghiêm Thị Hoa", "NS", "2023-04-03"]],
+    total: 1
+  }
+]} animation="2-3-exclusion" />
+
+`NV030` thuộc `NS` và vào làm ngày `2023-04-03`, nên qua cả hai điều kiện. Đây là hồ sơ duy nhất. `MaPB` luôn có giá trị trong bộ mẫu.
+
+<Result columns={["Mã nhân viên", "Họ tên", "Mã phòng", "Ngày vào làm"]} rows={[
+  ["NV030", "Nghiêm Thị Hoa", "NS", "2023-04-03"],
+]} />
+
+Điều kiện có `NULL` học ở bài 2.5, collation ở bài 2.7 và lọc ngày trên cột có cả giờ ở bài 2.10.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Thiếu ngoặc khi đổi `IN` thành `OR`.** `MaPB = 'KD' OR MaPB = 'IT' AND NgayVaoLam BETWEEN '20230101' AND '20230630'` giữ mọi hồ sơ `KD`, còn chỉ `IT` bị ràng buộc ngày. Trong bộ mẫu, `NV002` vào làm `2024-04-01` vẫn lọt vào, khiến kết quả thành `15` hồ sơ thay vì `2`.
+2. **Đảo hai mốc của `BETWEEN`.** `BETWEEN '20230630' AND '20230101'` không lấy được hồ sơ nào của cột ngày này; SQL Server không tự đổi chỗ mốc lớn và nhỏ.
+3. **Gộp hai mã vào một chuỗi.** `IN ('KD, IT')` chỉ tìm đúng chuỗi `KD, IT`, nên không khớp mã `KD` hay `IT` và trả `0` hồ sơ trong tình huống này.
+4. **Viết `OR 'IT'` mà thiếu phép so sánh.** `MaPB = 'KD' OR 'IT'` không tạo được điều kiện hợp lệ; mỗi vế cần đủ cột và phép so sánh như nhóm `OR` đã giảng.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Khoanh nhóm đối chiếu:** kết hợp phòng và khoảng ngày để lấy đúng đợt hồ sơ cần kiểm.
+- **Chọn nhiều mã:** dùng `IN` cho danh sách phòng hoặc chức danh được yêu cầu, dễ đọc và sửa danh sách hơn nhiều vế so sánh lặp lại.
+- **Tra cứu khi thiếu thông tin:** dùng `LIKE` để tìm hồ sơ theo phần tên còn nhớ, rồi đối chiếu mã trước khi xác nhận đúng người.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Một dòng phải qua bộ lọc ở cả hai cột', 'AND: các điều kiện cùng đúng'],
+  ['Chọn KD hoặc IT trong cột MaPB', "OR hoặc IN ('KD', 'IT'); nhóm OR bằng ngoặc khi kết hợp AND"],
+  ['Bỏ một hoặc nhiều mã', "Dùng <> để bỏ một mã; NOT IN để bỏ nhiều mã"],
+  ['Date Filters → Between', 'BETWEEN lấy cả hai mốc; mốc nhỏ viết trước'],
+  ['Text Filters: bắt đầu, kết thúc, chứa', 'LIKE: % khớp từ 0 ký tự trở lên, _ khớp đúng một ký tự'],
+]} />
+
+**Tự kiểm tra trước khi viết truy vấn:**
+
+<details>
+<summary>Vì sao chọn hai phòng cần <code>OR</code> hoặc <code>IN</code>, không dùng <code>{"MaPB = 'KD' AND MaPB = 'IT'"}</code>?</summary>
+
+Một ô mã phòng không thể đồng thời bằng hai mã khác nhau. Dùng `IN ('KD', 'IT')`, rồi kết hợp điều kiện ngày bằng `AND`; nếu dùng `OR` thì đặt ngoặc cho nhóm hai phòng.
+
+</details>
+
+<details>
+<summary>Ngày đúng <code>30/06/2023</code> có qua khoảng <code>{"BETWEEN '20230101' AND '20230630'"}</code> không?</summary>
+
+`30/06/2023` qua điều kiện vì `BETWEEN` lấy cả hai đầu trên cột `date` trong bài. Nếu bạn viết mốc lớn trước, SQL Server vẫn xét các mốc theo thứ tự đã viết.
+
+</details>
+
+<details>
+<summary>Trong mẫu <code>{"LIKE N'Nguy_n%'"}</code>, hai ký tự đại diện khác nhau thế nào?</summary>
+
+`_` thay đúng một ký tự, ở `Nguyễn Thu Hà` là chữ `ễ`; `%` thay phần còn lại, có thể không có ký tự nào. Mẫu so chuỗi ký tự, không xác nhận họ hoặc tên gọi.
+
+</details>
+
+## Bài tập
+
+Năm bài luyện nhóm điều kiện, chọn hoặc loại mã, lọc khoảng ngày và tìm mẫu chữ. Xem phần [Vận dụng](#vận-dụng-trên-cùng-tình-huống) để ôn phép loại trừ và cách đặt `%`, `_`. Kết quả cần đúng thứ tự cột theo đề. Bộ chấm nhận các cách viết trả đúng dữ liệu mẫu, kể cả khi thứ tự dòng khác nhau.
+
+<Exercises />

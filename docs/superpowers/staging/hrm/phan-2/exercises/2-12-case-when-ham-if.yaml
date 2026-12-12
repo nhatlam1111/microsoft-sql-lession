@@ -1,0 +1,106 @@
+lesson: 2-12-case-when-ham-if
+exercises:
+  - id: 2-9-1
+    title: Mốc một năm của phòng IT
+    summary: Tạo hai nhãn từ mốc kỷ niệm một năm trên hồ sơ đang làm ở IT.
+    prompt: >-
+      Coi dữ liệu hiện tại là bản chốt ngày 2026-10-21. Trong NhanVien, lấy tất cả
+      hồ sơ có MaPB bằng IT, TrangThai bằng “Đang làm” và NgayVaoLam không sau
+      ngày chốt. Trả về đúng ba cột theo thứ tự: MaNV, NgayVaoLam, MocMotNam.
+      Ghi “Đã đủ 1 năm” vào MocMotNam nếu người đó đã đến ngày kỷ niệm một năm
+      vào làm tính đến ngày chốt, kể cả kỷ niệm đúng ngày chốt. Các hồ sơ còn lại
+      ghi “Chưa đủ 1 năm”. Sắp MaNV tăng dần. Thứ tự dòng được chấm, tên cột không được chấm.
+    columns: [MaNV, NgayVaoLam, MocMotNam]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaNV, NgayVaoLam,
+      CASE
+      WHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Đã đủ 1 năm'
+      ELSE N'Chưa đủ 1 năm'
+      END AS MocMotNam
+      FROM NhanVien
+      WHERE MaPB = 'IT' AND TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'
+      ORDER BY MaNV ASC;
+  - id: 2-9-2
+    title: Ba nhóm của toàn bộ hồ sơ Kinh doanh
+    summary: Phân nhóm cả hồ sơ đang làm lẫn đã nghỉ theo cùng một ngày chốt.
+    prompt: >-
+      Trong NhanVien, lấy toàn bộ hồ sơ hiện có MaPB bằng KD và NgayVaoLam không
+      sau ngày chốt 2026-08-14, kể cả hồ sơ đã nghỉ; không lọc trạng thái hay ngày nghỉ việc.
+      Phân nhóm thời gian từ NgayVaoLam đến ngày chốt, không dừng ở NgayNghiViec:
+      dưới 1 năm tròn trả chuỗi Unicode “Dưới 1 năm”; từ đủ 1 đến chưa đủ 3 năm trả
+      “Từ 1 đến dưới 3 năm”; từ đủ 3 năm trở lên trả “Từ 3 năm trở lên”. Dùng mốc
+      kỷ niệm DATEADD: đúng ngày kỷ niệm được tính là đã đủ số năm đó.
+      Trả về đúng bốn cột theo thứ tự: MaNV, TrangThai, NgayVaoLam, NhomThamNien.
+      Sắp MaNV tăng dần. Thứ tự dòng được chấm, tên cột không được chấm.
+    columns: [MaNV, TrangThai, NgayVaoLam, NhomThamNien]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaNV, TrangThai, NgayVaoLam,
+      CASE
+      WHEN DATEADD(year, 3, NgayVaoLam) <= '20260814' THEN N'Từ 3 năm trở lên'
+      WHEN DATEADD(year, 1, NgayVaoLam) <= '20260814' THEN N'Từ 1 đến dưới 3 năm'
+      ELSE N'Dưới 1 năm'
+      END AS NhomThamNien
+      FROM NhanVien
+      WHERE MaPB = 'KD' AND NgayVaoLam <= '20260814'
+      ORDER BY MaNV ASC;
+  - id: 2-9-3
+    title: Chỉ ghi nhãn mốc ba năm của Nhân sự
+    summary: Giữ cả hồ sơ chưa đạt mốc, nhưng cố ý để giá trị kết quả là NULL.
+    prompt: >-
+      Coi dữ liệu hiện tại là bản chốt ngày 2026-10-21. Trong NhanVien, lấy tất cả
+      hồ sơ có MaPB bằng NS, TrangThai bằng “Đang làm” và NgayVaoLam không sau
+      ngày chốt. Trả về đúng ba cột theo thứ tự: MaNV, NgayVaoLam, MocBaNam.
+      Ghi “Đủ 3 năm” vào MocBaNam cho người đã đến ngày kỷ niệm ba năm vào làm
+      tính đến ngày chốt, kể cả kỷ niệm đúng ngày chốt. Hồ sơ chưa đủ ba năm
+      vẫn có trong kết quả, với MocBaNam là giá trị NULL của SQL.
+      Sắp MaNV tăng dần. Thứ tự dòng được chấm, tên cột không được chấm.
+    columns: [MaNV, NgayVaoLam, MocBaNam]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaNV, NgayVaoLam,
+      CASE
+      WHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Đủ 3 năm'
+      END AS MocBaNam
+      FROM NhanVien
+      WHERE MaPB = 'NS' AND TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'
+      ORDER BY MaNV ASC;
+  - id: hrm-2-12-4
+    title: Danh sách rà hợp đồng tại ngày chốt
+    summary: Gắn nhãn để chị Hạnh biết hợp đồng nào cần đối chiếu ngày hoặc lên lịch rà.
+    prompt: |
+      Ngày chốt là 21/10/2026. Chị Hạnh cần mọi hợp đồng trong HopDong
+      đã bắt đầu tại ngày chốt, gồm cả hợp đồng bắt đầu đúng ngày 21/10.
+      Giữ mọi hợp đồng đủ điều kiện, kể cả hợp đồng có ngày kết thúc sai hoặc thiếu.
+      Ngày kết thúc là ngày hiệu lực cuối. Mỗi hợp đồng nhận đúng một nhãn.
+      Nếu hợp đồng khớp nhiều luật dưới đây, dùng luật đứng trước:
+
+      1. “Sai thứ tự ngày” nếu ngày kết thúc đứng trước ngày bắt đầu.
+      2. “Chưa có ngày kết thúc” nếu ngày kết thúc thiếu.
+      3. “Đã hết hạn” nếu ngày kết thúc trước ngày chốt.
+      4. “Sắp hết hạn” nếu ngày kết thúc từ ngày chốt đến 30 ngày sau, gồm cả hai mốc.
+      5. “Còn hạn” cho các hợp đồng còn lại.
+
+      Trả đúng bốn cột theo thứ tự MaHD, MaNV, NgayKetThuc, NhanRaSoat.
+      Sắp MaNV tăng dần, cùng mã nhân viên thì MaHD tăng dần.
+      Thứ tự dòng được chấm, tên cột không được chấm.
+    columns: [MaHD, MaNV, NgayKetThuc, NhanRaSoat]
+    ordered: true
+    kind: query
+    answer: |
+      SELECT MaHD, MaNV, NgayKetThuc,
+          CASE
+              WHEN NgayKetThuc < NgayBatDau THEN N'Sai thứ tự ngày'
+              WHEN NgayKetThuc IS NULL THEN N'Chưa có ngày kết thúc'
+              WHEN NgayKetThuc < CAST('20261021' AS date) THEN N'Đã hết hạn'
+              WHEN NgayKetThuc BETWEEN CAST('20261021' AS date)
+                  AND DATEADD(day, 30, CAST('20261021' AS date)) THEN N'Sắp hết hạn'
+              ELSE N'Còn hạn'
+          END AS [NhanRaSoat]
+      FROM HopDong
+      WHERE NgayBatDau <= CAST('20261021' AS date)
+      ORDER BY MaNV ASC, MaHD ASC;
