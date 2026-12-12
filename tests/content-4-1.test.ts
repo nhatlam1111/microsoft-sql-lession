@@ -7,8 +7,8 @@ import { lessonBlocks } from './helpers/lesson-blocks';
 import { checkFlow, splitFocus } from '../src/lib/run-flow';
 import { guardExercise } from '../src/lib/sql-guard';
 
-const slug = '3-12-cte-tung-buoc';
-it('3.12 keeps the exact-threshold type after aggregation, and returns only the requested two columns', () => {
+const slug = '3-11-cte-tung-buoc';
+it('3.11 keeps the exact-threshold type after aggregation, and returns only the requested two columns', () => {
   const { body, query, results, steps } = lessonBlocks(slug);
   const [main, inspection] = [...body.matchAll(/<Sql code=\{(`[^`]*`)\} (?:copy=\{false\} )?\/>/g)];
   const statement = runInNewContext(main[1]) as string;
@@ -51,7 +51,7 @@ it('3.12 keeps the exact-threshold type after aggregation, and returns only the 
   expect(totals.examples?.[0].table?.rows).toEqual(sickLeave.map(([id, , days]) => [id, days]));
 });
 
-it('3.12 exercises distinguish a sum of days, active profile counts, and repeated contracts', () => {
+it('3.11 exercises distinguish a sum of days, active profile counts, and repeated contracts', () => {
   const { exercises } = parse(readFileSync(`src/content/exercises/${slug}.yaml`, 'utf8'));
   expect(exercises.map((exercise: { id: string }) => exercise.id)).toEqual(['4-1-1', '4-1-2', '4-1-3']);
   const rows = exercises.map((exercise: { answer: string, columns: string[] }) => {

@@ -92,7 +92,7 @@ it('saves a demo or an import as a visit now, so the next page does not open the
   expect(JSON.parse(st.getItem(STORAGE_KEY)!).lastActiveAt).toBe(10_000);
 });
 
-it('exports v6 after opening v5 and keeps new lesson progress from another tab', () => {
+it('exports v7 after opening v5 and keeps new lesson progress from another tab', () => {
   const done = { status: 'done', flagged: true, seenAt: 1, doneAt: 2 };
   st.setItem('sqlserver-course:progress:v5', JSON.stringify({
     version: 5, lessons: { '2.9': done }, lastLessonNum: '2.9', lastActiveAt: 2,
@@ -100,7 +100,7 @@ it('exports v6 after opening v5 and keeps new lesson progress from another tab',
   S.initProgressStore(ALL_NUMS, st, 5000);
   expect(S.getSnapshot().previousLastLessonNum).toBe('2.12');
   expect(JSON.parse(S.actions.exportText())).toEqual({
-    version: 6, lessons: { '2.12': done }, lastLessonNum: '2.12', lastActiveAt: 5000,
+    version: 7, lessons: { '2.12': done }, lastLessonNum: '2.12', lastActiveAt: 5000,
   });
 
   const newer = markSeen(S.getSnapshot().state, '2.9', 6000);

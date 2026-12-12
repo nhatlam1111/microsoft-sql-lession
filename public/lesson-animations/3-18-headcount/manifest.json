@@ -1,0 +1,48 @@
+{
+  "fingerprint": "89e0ad2de07558d1b329244f50f212bb9b4587107fa3bb4d33c914128da26762",
+  "sources": [
+    "scripts/animations/level-three/3-18-headcount.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/group-scenes.mts",
+    "scripts/animations/level-three/branch-story.mts",
+    "scripts/animations/level-three/in-place-table.mjs",
+    "scripts/animations/level-three/hrm-stages.mts",
+    "scripts/animations/level-three/story-types.mts",
+    "scripts/animations/level-three/lesson.mts",
+    "scripts/animations/level-three/hrm-stages.html",
+    "scripts/animations/render-level-three.mts",
+    "scripts/animations/select.css",
+    "scripts/animations/animation-palette.css",
+    ".agents/skills/sql-course-gif/scripts/render-preview.mjs",
+    ".agents/skills/sql-course-gif/scripts/lesson-units.mts",
+    ".agents/skills/sql-course-gif/scripts/encode-frames.py",
+    "src/lib/run-flow.ts",
+    "src/lib/sql-guard.ts",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff",
+    "node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-vietnamese-400-normal.woff"
+  ],
+  "width": 1080,
+  "height": 620,
+  "files": {
+    "animation.gif": "2ec33d5753d6f8c05204028700ec76997c0149dd4d7933311d166a502a56879f",
+    "poster.png": "49b3836878a2855f2ab3969e0cf5a31d04ebbcdd1717b4fa0d2fd9ed65dd0c2c",
+    "step-1.png": "49b3836878a2855f2ab3969e0cf5a31d04ebbcdd1717b4fa0d2fd9ed65dd0c2c",
+    "step-2.png": "a16468b0f37b2b6aca4444af1ab797e4975a2f78e73461da9617335e90e0bb5d"
+  },
+  "alt": "Chốt số người theo bốn mốc đếm rồi tính tỷ lệ nghỉ.",
+  "caption": "Chốt số người theo bốn mốc đếm rồi tính tỷ lệ nghỉ.",
+  "scenes": [
+    {
+      "step": 0,
+      "file": "step-1.png",
+      "alt": "CTE. Tháng 9 có 42 đầu kỳ, một vào làm, không có người nghỉ, 43 cuối kỳ."
+    },
+    {
+      "step": 1,
+      "file": "step-2.png",
+      "alt": "SELECT. Lấy 0 lượt nghỉ chia bình quân 42 và 43, tỷ lệ bằng 0%."
+    }
+  ]
+}

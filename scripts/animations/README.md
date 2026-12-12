@@ -69,7 +69,7 @@ Chạy `node scripts/animations/check-table-flow-scene.mts` để kiểm ba cả
 
 Ở 2.7, 2.11 và 2.12, `expression-table-story.mts` dùng chung chuyển động một bảng. `WHERE` thu dòng trượt, giá trị tính hiện trên từng hàng, sau đó thu cột ngoài SELECT và đổi tiêu đề bằng AS. `ORDER BY` dịch nguyên dòng.
 
-`render-hrm.mts` tra thuộc tính `animation` trong MDX để tìm bài sở hữu mã. Khi có bản bài trong `docs/superpowers/staging/hrm/phan-2/lessons`, lệnh dùng bản đó và xuất mặc định vào thư mục `animations/<mã>` cùng nhánh staging. Với bài ở `src/content/lessons`, lệnh xuất vào `public/lesson-animations/<mã>`. Bộ dựng dùng một bản sao MDX tạm để chuyển đúng số bài mà lệnh dựng cũ cần cho hai mã ngày tháng và CASE.
+`render-hrm.mts` tra thuộc tính `animation` trong MDX để tìm bài sở hữu mã. Khi có bản bài trong `docs/superpowers/staging/hrm/phan-3/lessons`, lệnh dùng bản đó và xuất mặc định vào thư mục `animations/<mã>` cùng nhánh staging. Với bài ở `src/content/lessons`, lệnh xuất vào `public/lesson-animations/<mã>`. Bộ dựng dùng một bản sao MDX tạm để chuyển đúng số bài mà lệnh dựng cũ cần cho hai mã ngày tháng và CASE.
 
 | Mã | Theo dõi trong bảng |
 |---|---|
@@ -112,20 +112,19 @@ Chạy `node scripts/animations/render-level-three.mts <mã>` từ gốc repo. L
 | 3.8 | `3-8-union-all` | Giữ 85 lần xuất hiện của cùng hai nhánh rồi sắp cả bảng |
 | 3.9 | `3-9-subquery-in` | Câu con cấp tập mã, `NV005` đạt và `NV001` trượt |
 | 3.10 | `3-10-scalar-subquery` | Theo `NV021 → 3` và `NV047 → 0` tới đúng ô rồi mới thu cột |
-| 3.11 | `3-11-derived-table` | Tổng hợp thành nguồn `t` có đúng hai cột. Giữ `NV021 = 3` và loại `NV004 = 1` |
-| 3.12 | `3-12-cte` | Theo 9 đơn qua hai CTE đến 3 loại nghỉ. `Nghỉ ốm = 5` đạt đúng ngưỡng |
-| 3.13 | `3-13-row-number` | Số thứ tự bắt đầu lại ở mỗi MaNV. Câu ngoài mới giữ `SoThuTu = 1` |
-| 3.13 | `3-13-nv021-rank` | Ba hợp đồng NV021 giữ số `1`, `2`, `3` sau khi lọc mã |
-| 3.13 | `3-13-ranking-ties` | Hai cặp cùng ngày giữ đồng hạng. `NTILE(3)` chia cặp thứ hai vào hai nhóm |
-| 3.14 | `3-14-window-offsets` | Ghim MaNV/KyLuong, đọc trước/sau và hai biên. NV041 nhận hai offset `NULL` |
-| 3.14 | `3-14-filter-after-lead` | Tính đủ hai kỳ trước, thu tháng 9 sau. NV001 tháng 8 vẫn có `CongKySau = 19` |
-| 3.15 | `3-15-window-aggregate` | Ghi tổng và số dòng của từng phòng cạnh đủ 16 khoản thực lĩnh |
-| 3.16 | `3-16-monthly-input` | Gom 20 đơn theo tháng bắt đầu thành ba tổng `14`, `20`, `11` |
-| 3.16 | `3-16-running-total` | Mở khung `ROWS`, lấy giá trị `LAG` rồi trừ ở câu ngoài |
-| 3.17 | `3-17-window-statistics` | Giữ hai dòng đồng hạng và lần các giá trị nguồn đến hai ngưỡng P75 |
-| 3.18 | `3-18-pivot-input` | Tạo nguồn có đúng `Thang`, `LoaiNghi`, `SoNgay` cho 20 đơn |
-| 3.18 | `3-18-pivot-case` | Cộng theo tháng và điều kiện từng loại. Giữ `NULL` khi không có dòng khớp |
-| 3.18 | `3-18-pivot-sum` | Xoay ở `FROM`, đưa tổng từng tháng và loại nghỉ vào đúng ô |
+| 3.10 | `3-11-derived-table` | Tổng hợp thành nguồn `t` có đúng hai cột. Giữ `NV021 = 3` và loại `NV004 = 1` |
+| 3.11 | `3-12-cte` | Theo 9 đơn qua hai CTE đến 3 loại nghỉ. `Nghỉ ốm = 5` đạt đúng ngưỡng |
+| 3.12 | `3-13-row-number` | Số thứ tự bắt đầu lại ở mỗi MaNV. Câu ngoài mới giữ `SoThuTu = 1` |
+| 3.12 | `3-13-nv021-rank` | Ba hợp đồng NV021 giữ số `1`, `2`, `3` sau khi lọc mã |
+| 3.12 | `3-13-ranking-ties` | Hai cặp cùng ngày giữ đồng hạng. `NTILE(3)` chia cặp thứ hai vào hai nhóm |
+| 3.13 | `3-14-window-offsets` | Ghim MaNV/KyLuong, đọc trước/sau và hai biên. NV041 nhận hai offset `NULL` |
+| 3.13 | `3-14-filter-after-lead` | Tính đủ hai kỳ trước, thu tháng 9 sau. NV001 tháng 8 vẫn có `CongKySau = 19` |
+| 3.14 | `3-15-window-aggregate` | Ghi tổng và số dòng của từng phòng cạnh đủ 16 khoản thực lĩnh |
+| 3.16 | `3-16-effective` | Đếm giai đoạn hiệu lực cho từng nguồn rồi lấy giá trị khi đủ điều kiện |
+| 3.17 | `3-17-overlap` | Ghép cặp theo mã và phân loại hai khoảng |
+| 3.15 | `3-18-pivot-input` | Tạo nguồn có đúng `Thang`, `LoaiNghi`, `SoNgay` cho 20 đơn |
+| 3.15 | `3-18-pivot-case` | Cộng theo tháng và điều kiện từng loại. Giữ `NULL` khi không có dòng khớp |
+| 3.15 | `3-18-pivot-sum` | Xoay ở `FROM`, đưa tổng từng tháng và loại nghỉ vào đúng ô |
 | 3.19 | `3-19-duplicate-ids` | Đếm một nhóm CCCD tương ứng hai hồ sơ cần đối chiếu |
 | 3.19 | `3-19-missing-email` | Giữ NV044 và NV045 vì `Email` đang là `NULL` |
 | 3.19 | `3-19-date-order` | So cặp ngày của HD2025-003, đếm một hợp đồng cần rà |
@@ -148,8 +147,6 @@ Bài 3.13–3.14 dùng năm lần gọi lệnh, mỗi lần cho một mã. [Phi�
 
 Bài 3.15–3.16 lần từ phân vùng phòng và nhóm tháng tới các phép tính vẫn giữ dòng chi tiết. [Phiếu cảnh 3.15–3.16](level-three/window-aggregate-scenes.md).
 
-[Phiếu cảnh 3.17](level-three/3-17-window-statistics.md) ghi bốn dòng lương, các ô được đánh dấu và mốc nội suy P75.
-
 Bài 3.18 dùng ba unit từ ba câu SQL hoàn chỉnh. [Phiếu cảnh 3.18](level-three/3-18-pivot-scenes.md) ghi cách đưa từng nhóm nguồn vào một ô trong bảng xoay.
 
 Bài 3.19 đi qua ba phép kiểm riêng. [Phiếu cảnh 3.19](level-three/3-19-quality-scenes.md) ghi khóa, phạm vi và đơn vị đếm của từng phép.
@@ -164,3 +161,12 @@ Bài 3.19 đi qua ba phép kiểm riêng. [Phiếu cảnh 3.19](level-three/3-19
 api/node_modules/.bin/esbuild scripts/animations/verify-select-sql.mts --bundle --platform=node --format=esm --packages=external --outfile=api/dist/verify-select-animation.mjs
 node api/dist/verify-select-animation.mjs
 ~~~
+
+Dùng `node scripts/animations/render-hrm.mts <mã>` cho các GIF đã chuyển bài. Mã tài nguyên giữ nguyên khi số bài đổi. Ví dụ `3-11-derived-table` thuộc 3.10, `3-14-window-offsets` thuộc 3.13 và `3-18-pivot-sum` thuộc 3.15.
+
+| Bài | GIF mới |
+| --- | --- |
+| 3.16 | `3-16-effective` |
+| 3.17 | `3-17-overlap` |
+| 3.18 | `3-18-headcount` |
+| 3.20 | `3-20-reconcile` |

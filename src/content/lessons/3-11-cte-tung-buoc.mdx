@@ -1,0 +1,328 @@
+---
+num: "3.11"
+title: "CTE: giải bài toán từng bước"
+shortTitle: CTE
+level: 3
+area: A5
+kind: full
+minutes: 30
+prerequisites:
+  - "3.10"
+  - "3.2"
+goal: bạn viết được một hoặc hai CTE, đọc các cột của từng bước và kiểm kết quả trung gian bằng SELECT cuối
+excel: Các vùng kết quả trung gian
+summary: WITH đặt tên kết quả truy vấn để phần truy vấn phía sau tham chiếu trong cùng một câu lệnh.
+---
+
+## Tình huống
+
+Tháng 10/2026, chị Hạnh cần đối chiếu báo cáo nghỉ phép tháng trước.
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="09:10" initial="H">
+Chị muốn biết loại nghỉ nào có tổng từ năm ngày trên các đơn đã duyệt, bắt đầu trong tháng 9. Em để chị kiểm được danh sách đơn trước khi xem tổng theo loại nhé.
+</Chat>
+
+Lấy các dòng `DonNghiPhep` có `TrangThai = N'Đã duyệt'` và `TuNgay` từ `01/09/2026` đến hết `30/09/2026`. Tính toàn bộ `SoNgay` của mỗi đơn vào **tháng bắt đầu**, kể cả đơn kéo sang tháng sau.
+
+<Key>Chọn đúng đơn, cộng ngày theo loại nghỉ rồi giữ loại có tổng từ năm ngày.</Key>
+
+## Đọc một báo cáo qua các kết quả có tên
+
+### Cấu trúc mới trong bài
+
+Trong Excel, bạn lọc đơn theo trạng thái và tháng bắt đầu, rồi dùng một vùng khác để cộng ngày theo loại. Hình minh họa trích vùng đã lọc, chỉ hiện ba đơn `Nghỉ ốm`. Xem các ô đánh dấu để biết mỗi đơn góp bao nhiêu ngày vào tổng của loại `Nghỉ ốm`.
+
+<Excel sheets="Đơn đã duyệt bắt đầu trong tháng 9" mark={['C2', 'C3', 'C4']} rows={[
+  ['MaDon', 'LoaiNghi', 'SoNgay'],
+  ['DP002', 'Nghỉ ốm', 1],
+  ['DP011', 'Nghỉ ốm', 2],
+  ['DP017', 'Nghỉ ốm', 2],
+]} />
+
+Ở bài 3.11, câu con trong `FROM` tạo một nguồn trung gian. **CTE** (Common Table Expression, biểu thức bảng chung) cũng cho bạn một kết quả trung gian có tên để dùng như nguồn bảng. Với `WITH`, bạn đặt các định nghĩa lên đầu câu để thấy ngay báo cáo lấy dữ liệu từ bước nào.
+
+Khai báo một CTE bằng **`WITH TenCTE AS (...)`**. `TenCTE` là tên bạn đặt; bên trong ngoặc là truy vấn tạo ra các cột để phần phía sau dùng. Sau dấu đóng ngoặc phải có câu dùng CTE, chẳng hạn lấy dữ liệu từ tên đó trong `FROM`; phần khai báo đứng một mình chưa phải câu lệnh hoàn chỉnh.
+
+Bạn dùng hai CTE cho báo cáo này. Khuôn dưới dùng `...` thay phần truy vấn để bạn dễ theo dõi cách hai định nghĩa nối với nhau.
+
+<Sql copy={false} title="Khuôn hai CTE — chưa phải câu hoàn chỉnh" code={`WITH DonDaDuyetThang9 AS (
+\t...
+), TongTheoLoai AS (
+\t...
+)
+SELECT ...
+FROM TongTheoLoai;`} />
+
+Chỉ viết **một `WITH`**, đặt dấu phẩy giữa hai định nghĩa. `DonDaDuyetThang9` xuất các cột `MaDon`, `LoaiNghi`, `SoNgay`. `TongTheoLoai` đọc nguồn đó để xuất `LoaiNghi` và `TongNgay`, nên phải khai báo sau CTE đầu. Câu ngoài chỉ đọc được các cột mà CTE dùng làm nguồn xuất ra; nó không tự nhận mọi cột của bảng gốc.
+
+Tên CTE có phạm vi trong **một câu lệnh**: phần `WITH` và câu dùng tên CTE đi cùng nhau. Câu lệnh tiếp theo muốn dùng lại tên phải khai báo lại. CTE giúp tổ chức báo cáo thành các phần có tên để đọc và kiểm; SQL Server tự chọn cách thực thi, không bảo đảm lưu sẵn kết quả hay chạy nhanh hơn.
+
+### Đọc câu SQL qua các bước
+
+Trong câu đầy đủ, đặt truy vấn lọc đơn vào CTE thứ nhất và truy vấn tổng hợp theo loại vào CTE thứ hai.
+
+<Sql code={`WITH DonDaDuyetThang9 AS (
+\tSELECT MaDon, LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TrangThai = N'Đã duyệt'
+\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'
+), TongTheoLoai AS (
+\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]
+\tFROM DonDaDuyetThang9
+\tGROUP BY LoaiNghi
+)
+SELECT tl.LoaiNghi, tl.TongNgay
+FROM TongTheoLoai AS tl
+WHERE tl.TongNgay >= 5
+ORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;`} />
+
+Minh họa cho thấy mỗi bước lấy dữ liệu từ đâu trong **luồng logic**. SQL Server tự chọn cách thực thi. Mở **Xem từng bước** để đối chiếu đầu vào và kết quả của từng CTE.
+
+<AnimatedFlow query={`WITH DonDaDuyetThang9 AS (
+\tSELECT MaDon, LoaiNghi, SoNgay
+\tFROM DonNghiPhep
+\tWHERE TrangThai = N'Đã duyệt'
+\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'
+), TongTheoLoai AS (
+\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]
+\tFROM DonDaDuyetThang9
+\tGROUP BY LoaiNghi
+)
+SELECT tl.LoaiNghi, tl.TongNgay
+FROM TongTheoLoai AS tl
+WHERE tl.TongNgay >= 5
+ORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;`} steps={[
+  {
+    "clause": "CTE",
+    "title": "DonDaDuyetThang9 · Lọc đơn",
+    "focus": "WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'",
+    "input": "Bảng `DonNghiPhep`, mỗi dòng là một đơn.",
+    "meaning": "`FROM` lấy nguồn `DonNghiPhep`. `WHERE` giữ đơn đã duyệt bắt đầu trong tháng 9. `SELECT` lấy mã đơn, loại nghỉ và số ngày.",
+    "detail": "`9` dòng, `3` cột, mỗi dòng là một đơn đủ điều kiện. Bảng xếp theo mã đơn để đối chiếu.",
+    "sql": "WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n)\nSELECT MaDon, LoaiNghi, SoNgay\nFROM DonDaDuyetThang9\nORDER BY MaDon ASC;",
+    "columns": ["MaDon", "LoaiNghi", "SoNgay"],
+    "rows": [
+      ["DP001", "Phép năm", 2],
+      ["DP002", "Nghỉ ốm", 1],
+      ["DP003", "Phép năm", 3],
+      ["DP004", "Việc riêng", 1],
+      ["DP011", "Nghỉ ốm", 2],
+      ["DP013", "Phép năm", 3],
+      ["DP016", "Phép năm", 1],
+      ["DP017", "Nghỉ ốm", 2],
+      ["DP019", "Việc riêng", 1]
+    ],
+    "total": 9
+  },
+  {
+    "clause": "CTE",
+    "title": "TongTheoLoai · Cộng ngày",
+    "focus": "TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)",
+    "input": "`9` đơn từ `DonDaDuyetThang9`. Bảng đầu vào chỉ trích một phần.",
+    "meaning": "`FROM` đọc các đơn đã lọc. `GROUP BY LoaiNghi` gom các đơn cùng loại. `SELECT` cộng `SoNgay` trên mỗi nhóm và đặt tên kết quả là `TongNgay`.",
+    "examples": [{
+      "title": "Tính tổng cho loại Nghỉ ốm",
+      "note": "Bảng này có đủ cả ba đơn của nhóm `Nghỉ ốm`.",
+      "table": {
+        "columns": ["MaDon", "SoNgay"],
+        "rows": [["DP002", 1], ["DP011", 2], ["DP017", 2]]
+      },
+      "calculations": [{
+        "expression": "SUM(SoNgay)",
+        "explanation": "Cộng số ngày của ba đơn: `1 + 2 + 2`.",
+        "column": "TongNgay",
+        "value": 5
+      }]
+    }],
+    "detail": "`3` dòng, `2` cột. Mỗi loại có một dòng với tổng ngày trước khi xét ngưỡng. Bảng xếp tổng giảm dần để đối chiếu.",
+    "sql": "WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;",
+    "columns": ["LoaiNghi", "TongNgay"],
+    "rows": [["Phép năm", 9], ["Nghỉ ốm", 5], ["Việc riêng", 2]],
+    "mark": [2],
+    "total": 3
+  },
+  {
+    "clause": "FROM",
+    "title": "Câu ngoài đọc TongTheoLoai",
+    "focus": "FROM TongTheoLoai AS tl",
+    "meaning": "`FROM` dùng kết quả của `TongTheoLoai` làm nguồn `tl` cho câu ngoài.",
+    "detail": "`3` dòng, `2` cột. Cả ba tổng đến được bước lọc tiếp theo.",
+    "sql": "WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;",
+    "columns": [
+      "LoaiNghi",
+      "TongNgay"
+    ],
+    "rows": [
+      [
+        "Phép năm",
+        9
+      ],
+      [
+        "Nghỉ ốm",
+        5
+      ],
+      [
+        "Việc riêng",
+        2
+      ]
+    ],
+    "total": 3
+  },
+  {
+    "clause": "WHERE",
+    "title": "Giữ tổng từ năm ngày",
+    "focus": "WHERE tl.TongNgay >= 5",
+    "meaning": "`WHERE` so tổng của từng loại với mốc `5` ngày.",
+    "checks": { "conditions": ["TongNgay >= 5"], "rows": [["Phép năm", true], ["Nghỉ ốm", true], ["Việc riêng", false]], "totals": [2, 2] },
+    "detail": "`2` dòng, `2` cột, còn `Phép năm` và `Nghỉ ốm`.",
+    "sql": "WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nWHERE tl.TongNgay >= 5\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;",
+    "columns": [
+      "LoaiNghi",
+      "TongNgay"
+    ],
+    "rows": [
+      [
+        "Phép năm",
+        9
+      ],
+      [
+        "Nghỉ ốm",
+        5
+      ]
+    ],
+    "total": 2
+  },
+  {
+    "clause": "SELECT",
+    "title": "Lấy loại nghỉ và tổng ngày",
+    "focus": "SELECT tl.LoaiNghi, tl.TongNgay",
+    "meaning": "`SELECT` lấy tên loại và tổng ngày theo thứ tự cột được yêu cầu.",
+    "detail": "`2` dòng, `2` cột: `LoaiNghi` và `TongNgay`.",
+    "sql": "WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nWHERE tl.TongNgay >= 5\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;",
+    "columns": [
+      "LoaiNghi",
+      "TongNgay"
+    ],
+    "rows": [
+      [
+        "Phép năm",
+        9
+      ],
+      [
+        "Nghỉ ốm",
+        5
+      ]
+    ],
+    "total": 2
+  },
+  {
+    "clause": "ORDER BY",
+    "title": "Sắp tổng giảm dần",
+    "focus": "ORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC",
+    "meaning": "`ORDER BY` xếp tổng giảm dần. Nếu hai tổng bằng nhau, xếp theo tên loại tăng dần.",
+    "detail": "`2` dòng, `2` cột. `Phép năm` đứng trước `Nghỉ ốm`.",
+    "sql": "WITH DonDaDuyetThang9 AS (\n\tSELECT MaDon, LoaiNghi, SoNgay\n\tFROM DonNghiPhep\n\tWHERE TrangThai = N'Đã duyệt'\n\t\tAND TuNgay >= '20260901' AND TuNgay < '20261001'\n), TongTheoLoai AS (\n\tSELECT LoaiNghi, SUM(SoNgay) AS [TongNgay]\n\tFROM DonDaDuyetThang9\n\tGROUP BY LoaiNghi\n)\nSELECT tl.LoaiNghi, tl.TongNgay\nFROM TongTheoLoai AS tl\nWHERE tl.TongNgay >= 5\nORDER BY tl.TongNgay DESC, tl.LoaiNghi ASC;",
+    "columns": [
+      "LoaiNghi",
+      "TongNgay"
+    ],
+    "rows": [
+      [
+        "Phép năm",
+        9
+      ],
+      [
+        "Nghỉ ốm",
+        5
+      ]
+    ],
+    "total": 2
+  }
+]} animation="3-12-cte" />
+
+`DonDaDuyetThang9` lọc còn `9` đơn. `TongTheoLoai` cộng số ngày theo loại nghỉ và trả `3` dòng tổng. Câu ngoài áp dụng ngưỡng lên các dòng tổng, giữ `2` loại có tổng từ năm ngày.
+
+Ba đơn `Nghỉ ốm` qua bộ lọc có lần lượt `1`, `2` và `2` ngày. `GROUP BY LoaiNghi` gom chúng vào cùng nhóm và `SUM(SoNgay)` tính `1 + 2 + 2 = 5`. `WHERE` ngoài giữ dòng tổng này vì `TongNgay` đã là cột của nguồn `TongTheoLoai`. Tên vừa đặt bằng `AS [TongNgay]` chưa dùng được trong `WHERE` ở cùng cấp với phép cộng.
+
+<Result columns={["LoaiNghi","TongNgay"]} rows={[["Phép năm",9],["Nghỉ ốm",5]]} total={2} />
+
+Báo cáo gửi chị Hạnh có hai loại đạt ngưỡng. `Phép năm` có `9` ngày và `Nghỉ ốm` có `5` ngày trên các đơn đã duyệt bắt đầu trong tháng 9.
+
+### Vận dụng trên cùng tình huống
+
+Khi cần đếm dòng trong mỗi nhóm thay vì cộng ngày, dùng `COUNT(*)` như ở bài 3.1–3.2. CTE tổng hợp đặt tên cho cột đếm để bước sau dùng làm điều kiện, giống cách câu này đặt tên cho `TongNgay`.
+
+Để kiểm danh sách đơn, giữ phần từ `WITH` tới dấu đóng ngoặc của `DonDaDuyetThang9`. Bỏ dấu phẩy và định nghĩa `TongTheoLoai`, rồi dùng đoạn dưới làm phần cuối của câu.
+
+<Sql code={`SELECT MaDon, LoaiNghi, SoNgay
+FROM DonDaDuyetThang9
+ORDER BY MaDon ASC;`} copy={false} />
+
+Đối chiếu `9` đơn theo mã với bảng **Kết quả** của bước 1 (`DonDaDuyetThang9`) trong **Xem từng bước**. Để xem cả `3` tổng trước khi lọc, giữ hai định nghĩa và bỏ điều kiện `WHERE tl.TongNgay >= 5` ở câu ngoài. Khi kiểm riêng vài mã, đặt `WHERE` với `IN` trong `SELECT` cuối như bài 2.3, dùng cột mã mà CTE xuất ra.
+
+Nếu cần một CTE chuyên lọc ngưỡng, cho CTE đầu thực hiện cả việc chọn đơn và tổng hợp để xuất `LoaiNghi` cùng `TongNgay`. CTE thứ hai đọc hai cột đó từ CTE đầu và lọc theo `TongNgay`. Câu cuối đọc CTE thứ hai để chọn cột và sắp xếp.
+
+Ở bài này chỉ cần đặt tên cho từng bước và kiểm đúng đầu ra. Cách xem SQL Server thực thi học ở bài 4.7 và cách lưu định nghĩa truy vấn để dùng lại học ở bài 4.8.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. **Chạy riêng câu ngoài.** Khi thiếu phần `WITH`, câu ngoài mất định nghĩa của `TongTheoLoai`.
+2. **Đặt `TongTheoLoai` lên trước `DonDaDuyetThang9`.** Tại chỗ đọc `DonDaDuyetThang9`, tên này chưa được khai báo.
+3. **Đổi ngưỡng thành `SoNgay >= 5` trong CTE đầu.** Từng đơn `Nghỉ ốm` đều dưới `5` ngày nên cả nhóm biến mất trước khi được cộng.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- **Tìm bước gây lệch báo cáo** bằng cách so danh sách đầu vào trước khi đối chiếu các nhóm đã cộng.
+- **Bàn giao truy vấn cho người kiểm** bằng tên CTE gợi rõ phạm vi hoặc chỉ tiêu, như danh sách đơn đã duyệt theo tháng.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[
+  ['Đặt tên vùng kết quả để đọc tiếp','WITH Ten AS (...) SELECT ... FROM Ten'],
+  ['Đặt nguồn trước bước dùng nguồn','WITH Buoc1 AS (...), Buoc2 AS (... FROM Buoc1) SELECT ... FROM Buoc2'],
+  ['Xem vùng kết quả cần kiểm','Giữ WITH cần thiết, thay SELECT cuối'],
+]} />
+
+**Tự kiểm tra**
+
+<details>
+<summary>CTE nào phải khai báo trước và hai định nghĩa ngăn bằng dấu gì?</summary>
+
+`DonDaDuyetThang9` đứng trước vì `TongTheoLoai` đọc các đơn từ đó. Dùng một `WITH` và đặt dấu phẩy giữa hai định nghĩa.
+
+</details>
+
+<details>
+<summary>Có thể dùng lại <code>TongTheoLoai</code> trong câu lệnh tiếp theo bằng cách nào?</summary>
+
+Khai báo lại `TongTheoLoai` cùng `DonDaDuyetThang9` trong phần `WITH` của câu tiếp theo. Bạn chỉ dùng được tên CTE trong cùng câu lệnh chứa định nghĩa.
+
+</details>
+
+<details>
+<summary>Muốn xem chín đơn trước khi cộng theo loại thì sửa phần nào?</summary>
+
+Giữ `WITH` định nghĩa `DonDaDuyetThang9`, bỏ dấu phẩy và định nghĩa `TongTheoLoai`. Đổi câu cuối sang đọc `MaDon`, `LoaiNghi` và `SoNgay` từ `DonDaDuyetThang9`.
+
+</details>
+
+<details>
+<summary>Đặt ngưỡng năm ngày ở đâu để vẫn giữ loại <code>Nghỉ ốm</code>?</summary>
+
+Đặt `WHERE tl.TongNgay >= 5` ở câu ngoài. Ba đơn `Nghỉ ốm` cộng được đúng `5` ngày, nên dòng tổng đạt ngưỡng.
+
+</details>
+
+## Bài tập
+
+Bạn sẽ viết một CTE, nối hai CTE rồi tự kiểm kết quả trung gian. Dùng đúng số CTE mà đề yêu cầu để luyện cách tổ chức truy vấn. Bộ chấm đối chiếu giá trị theo vị trí cột và thứ tự dòng của bảng cuối.
+
+<Exercises />

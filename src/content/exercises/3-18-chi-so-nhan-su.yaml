@@ -1,0 +1,66 @@
+lesson: 3-18-chi-so-nhan-su
+exercises:
+  - id: hrm-3-18-1
+    title: Chốt số người tháng 8
+    summary: Chốt số người tháng 8.
+    prompt: Tính bốn số đầu kỳ, vào, nghỉ, cuối kỳ cho tháng 8/2026. Ngày nghỉ là ngày đầu không còn làm, đầu kỳ lấy hết 31/07.
+    columns:
+      - DauKy
+      - Vao
+      - Nghi
+      - CuoiKy
+    ordered: false
+    kind: query
+    answer: |-
+      WITH Dem AS (
+          SELECT COUNT(CASE WHEN NgayVaoLam < '20260801' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20260801') THEN 1 END) AS DauKy,
+                 COUNT(CASE WHEN NgayVaoLam >= '20260801' AND NgayVaoLam < '20260901' THEN 1 END) AS Vao,
+                 COUNT(CASE WHEN NgayNghiViec >= '20260801' AND NgayNghiViec < '20260901' THEN 1 END) AS Nghi,
+                 COUNT(CASE WHEN NgayVaoLam < '20260901' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20260901') THEN 1 END) AS CuoiKy
+          FROM NhanVien
+      )
+      SELECT DauKy,Vao,Nghi,CuoiKy FROM Dem;
+  - id: hrm-3-18-2
+    title: Tỷ lệ nghỉ tháng 10
+    summary: Tỷ lệ nghỉ tháng 10.
+    prompt: Tính bốn số và tỷ lệ nghỉ tháng 10/2026 theo công thức trong bài. Trả tỷ lệ làm tròn hai chữ số, mẫu số 0 trả NULL.
+    columns:
+      - DauKy
+      - Vao
+      - Nghi
+      - CuoiKy
+      - TyLeNghi
+    ordered: false
+    kind: query
+    answer: |-
+      WITH Dem AS (
+          SELECT COUNT(CASE WHEN NgayVaoLam < '20261001' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20261001') THEN 1 END) AS DauKy,
+                 COUNT(CASE WHEN NgayVaoLam >= '20261001' AND NgayVaoLam < '20261101' THEN 1 END) AS Vao,
+                 COUNT(CASE WHEN NgayNghiViec >= '20261001' AND NgayNghiViec < '20261101' THEN 1 END) AS Nghi,
+                 COUNT(CASE WHEN NgayVaoLam < '20261101' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20261101') THEN 1 END) AS CuoiKy
+          FROM NhanVien
+      )
+      SELECT DauKy,Vao,Nghi,CuoiKy,
+          ROUND(100.0 * Nghi / NULLIF((DauKy + CuoiKy) / 2.0,0),2) AS TyLeNghi
+      FROM Dem;
+  - id: hrm-3-18-3
+    title: Kiểm cân đối tháng 9
+    summary: Kiểm cân đối tháng 9.
+    prompt: Tính đầu kỳ, vào, nghỉ và cuối kỳ tháng 9, thêm ChenhLech bằng đầu kỳ cộng vào trừ nghỉ rồi trừ cuối kỳ.
+    columns:
+      - DauKy
+      - Vao
+      - Nghi
+      - CuoiKy
+      - ChenhLech
+    ordered: false
+    kind: query
+    answer: |-
+      WITH Dem AS (
+          SELECT COUNT(CASE WHEN NgayVaoLam < '20260901' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20260901') THEN 1 END) AS DauKy,
+                 COUNT(CASE WHEN NgayVaoLam >= '20260901' AND NgayVaoLam < '20261001' THEN 1 END) AS Vao,
+                 COUNT(CASE WHEN NgayNghiViec >= '20260901' AND NgayNghiViec < '20261001' THEN 1 END) AS Nghi,
+                 COUNT(CASE WHEN NgayVaoLam < '20261001' AND (NgayNghiViec IS NULL OR NgayNghiViec >= '20261001') THEN 1 END) AS CuoiKy
+          FROM NhanVien
+      )
+      SELECT DauKy,Vao,Nghi,CuoiKy,DauKy+Vao-Nghi-CuoiKy AS ChenhLech FROM Dem;

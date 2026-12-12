@@ -222,11 +222,13 @@ Khi đổi phần cần kiểm trong `CASE`, bạn có thể thay so sánh ngư�
 
 Ở bài này chỉ cần tổng hợp cả phạm vi đã chọn. Bài 3.2 tính riêng từng nhóm, còn bài 3.3 lọc nhóm theo số liệu vừa tính.
 
+Khi kiểm danh sách hợp đồng, `COUNT(*)` đếm số hợp đồng còn `COUNT(DISTINCT MaNV)` đếm mỗi mã nhân viên một lần và bỏ qua `NULL`. Nếu một người có ba hợp đồng, người đó đóng góp 3 vào số dòng và 1 vào số người.
+
 ## Hay nhầm ở đâu
 
 <Mistakes>
 
-1. **Đếm đơn rồi gọi là số người.** Một người có thể có nhiều đơn, nên số đơn có thể lớn hơn số người. Đếm người khác nhau nằm ngoài bài này.
+1. **Đếm đơn rồi gọi là số người.** Một người có thể có nhiều đơn, nên số đơn có thể lớn hơn số người. Dùng `COUNT(DISTINCT MaNV)` khi yêu cầu là số người có mã trong tập đã lọc.
 2. **Đưa điều kiện bàn giao vào `WHERE`.** Các đơn một ngày biến mất khỏi cả chỉ tiêu chung, làm tổng chung giảm từ `16.0` còn `12.0` ngày.
 3. **Đổi `SoNgay` sang số nguyên trước khi tính bình quân.** Các đơn đang là ngày tròn nên tưởng vô hại, nhưng `AVG` trên số nguyên trả số nguyên và cắt phần lẻ của chính bình quân. Đổi kết quả sang hai chữ số thập phân sau đó không lấy lại được.
 

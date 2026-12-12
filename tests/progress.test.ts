@@ -36,7 +36,7 @@ it('rejects text that is not JSON', () => {
   expect(P.parseProgress('abc', ALL_NUMS)).toEqual({ ok: false, error: 'File không phải JSON hợp lệ.' });
 });
 it('rejects JSON of the wrong shape', () => {
-  for (const t of ['{}', '[]', '{"version":7,"lessons":{}}', '{"version":1,"lessons":{"1.1":{"status":"great","flagged":false,"seenAt":1}}}']) {
+  for (const t of ['{}', '[]', '{"version":8,"lessons":{}}', '{"version":1,"lessons":{"1.1":{"status":"great","flagged":false,"seenAt":1}}}']) {
     expect(P.parseProgress(t, ALL_NUMS)).toEqual({ ok: false, error: 'File không đúng định dạng tiến độ của khóa học.' });
   }
 });
@@ -66,7 +66,7 @@ it('remembers solved exercises and still imports files without them', () => {
   expect(P.parseProgress(JSON.stringify({ ...P.emptyState(), exercises: 5 }), ALL_NUMS)).toEqual({ ok: false, error: P.IMPORT_ERRORS.badShape });
 });
 
-it('preserves v5 lesson identity, flags and solved exercises when part 2 reuses lesson numbers', () => {
+it('preserves v5 lesson identity, flags and solved exercises across the two migrations', () => {
   const date = { status: 'seen', flagged: true, seenAt: 1 };
   const done = { status: 'done', flagged: false, seenAt: 1, doneAt: 2 };
   const intermediate = { ...done, flagged: true };
@@ -80,14 +80,14 @@ it('preserves v5 lesson identity, flags and solved exercises when part 2 reuses 
   const result = P.parseProgress(JSON.stringify(raw), ALL_NUMS);
   expect(result).toEqual({
     ok: true,
-    ignored: 0,
-    state: { ...raw, version: 6, lessons: { '2.11': date, '2.12': done, '3.17': intermediate } },
+    ignored: 1,
+    state: { ...raw, version: 7, lastLessonNum: null, lessons: { '2.11': date, '2.12': done } },
   });
   if (!result.ok) throw Error(result.error);
   expect(P.statusOf(result.state, '2.10')).toBe('todo');
   expect(P.isExerciseDone(result.state, 'hrm-2-8-1')).toBe(false);
   expect(P.isExerciseDone(result.state, 'hrm-2-9-2')).toBe(false);
-  expect(P.parseProgress(P.serializeProgress(result.state), ALL_NUMS)).toEqual(result);
+  expect(P.parseProgress(P.serializeProgress(result.state), ALL_NUMS)).toEqual({ ...result, ignored: 0 });
 
   const withNewLessons = P.markSeen(P.toggleDone(result.state, '2.8', 3), '2.9', 4);
   expect(P.parseProgress(P.serializeProgress(withNewLessons), ALL_NUMS)).toEqual({
@@ -101,6 +101,21 @@ it.each([1, 2, 3, 4, 5])('migrates both basic lessons and lastLessonNum from v%s
   expect(P.parseProgress(JSON.stringify(raw), ALL_NUMS)).toEqual({
     ok: true,
     ignored: 0,
-    state: { version: 6, lessons: { '2.11': lesson, '2.12': lesson }, lastLessonNum: '2.12', lastActiveAt: null },
+    state: { version: 7, lessons: { '2.11': lesson, '2.12': lesson }, lastLessonNum: '2.12', lastActiveAt: null },
   });
+});
+
+it('combines both subquery lessons and rejects credit from retired lessons', () => {
+  const earlier = { status: 'done', flagged: false, seenAt: 1, doneAt: 2 };
+  const later = { status: 'done', flagged: true, seenAt: 3, doneAt: 5 };
+  const raw = { version: 6, lessons: { '2.9': earlier, '3.10': earlier, '3.11': later, '3.17': later }, lastLessonNum: '3.17' };
+  const result = P.parseProgress(JSON.stringify(raw), ALL_NUMS);
+  expect(result).toEqual({ok:true,ignored:1,state:{version:7,
+    lessons:{'2.9':earlier,'3.10':{status:'done',flagged:true,seenAt:1,doneAt:5}},
+    lastLessonNum:null,lastActiveAt:null}});
+  const partial = P.parseProgress(JSON.stringify({ ...raw, lessons: {'3.11':later}, lastLessonNum:'3.11' }), ALL_NUMS);
+  if (!partial.ok) throw Error(partial.error);
+  expect(partial.state.lessons['3.10']).toEqual({status:'seen',flagged:true,seenAt:3});
+  expect(partial.state.lastLessonNum).toBe('3.10');
+  expect(P.parseProgress(P.serializeProgress(partial.state), ALL_NUMS)).toEqual(partial);
 });

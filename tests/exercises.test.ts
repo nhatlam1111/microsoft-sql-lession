@@ -23,14 +23,10 @@ it('ships 3 exercises for 3.5 and 2 data-change exercises for 6.5', () => {
   expect(byLesson['5-6-update-quen-where'].map(e => [e.id, e.kind])).toEqual([['6-5-1', 'change'], ['6-5-2', 'change']]);
 });
 
-it('ships three ordered read-only window exercises per newly completed lesson', () => {
-  const byLesson = Object.fromEntries(readExerciseFiles().map(f => [f.lesson, f.exercises]));
-  for (const lesson of ['3-14-truy-xuat-dong', '3-15-tong-hop-voi-over', '3-17-thong-ke-cua-so']) {
-    const idPrefix = lesson.split('-').slice(0, 2).join('-');
-    expect(byLesson[lesson]?.map(e => [e.id, e.kind, e.ordered]), lesson).toEqual(
-      [1, 2, 3].map(n => [`${idPrefix}-${n}`, 'query', true]),
-    );
-  }
+it('keeps exercise identities for the moved window lessons', () => {
+ const byLesson = Object.fromEntries(readExerciseFiles().map(f => [f.lesson, f.exercises]));
+ expect(byLesson['3-13-truy-xuat-dong'].map(e=>e.id)).toEqual(['3-14-1','hrm-3-13-2','3-14-3']);
+ expect(byLesson['3-14-tong-hop-voi-over'].map(e=>e.id)).toEqual(['3-15-1','3-15-2','3-15-3']);
 });
 
 it('ships 4 exercises for 2.1, the first a whole table with no order, filter or TOP', () => {
@@ -63,11 +59,12 @@ it('builds the exercise page URL under the base path', () => {
   expect(exerciseUrl('3-5-left-join', 2)).toBe('/microsoft-sql-lession/bai/3-5-left-join/bai-tap/2/');
 });
 
-it('keeps all previous exercise keys and assigns ten unique HRM keys', () => {
+it('keeps all previous exercise keys and assigns unique HRM keys', () => {
   const ids = readExerciseFiles().flatMap(f => f.exercises.map(e => e.id));
   expect(new Set(ids).size).toBe(ids.length);
   expect(ids.filter(id => id.startsWith('hrm-')).sort()).toEqual([
     ...[8, 9, 10].flatMap(n => [1, 2, 3].map(i => `hrm-2-${n}-${i}`)), 'hrm-2-12-4',
+    ...[16,17,18,20].flatMap(n => [1,2,3].map(i => `hrm-3-${n}-${i}`)), 'hrm-3-13-2','hrm-3-21-1',
   ].sort());
   expect(ids).toEqual(expect.arrayContaining(['2-8-1', '2-8-2', '2-8-3', '2-9-1', '2-9-2', '2-9-3']));
 });

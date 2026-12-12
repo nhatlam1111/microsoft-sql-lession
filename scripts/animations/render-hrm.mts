@@ -6,7 +6,6 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { tableEntry, tableStories } from './hrm/render-table.mts';
 import { hrmUnits } from './hrm-units.mts';
 
-const staging = 'docs/superpowers/staging/hrm/phan-2';
 const moved = new Map([
   ['2-8-dates', { num: '2.8', entry: 'scripts/animations/render-dates.mts' }],
   ['2-9-case', { num: '2.9', entry: 'scripts/animations/render-case.mts' }],
@@ -14,15 +13,14 @@ const moved = new Map([
 
 function render(id: string, destination?: string) {
   const legacy = moved.get(id);
-  assert(tableStories.has(id) || legacy, `Cần mã GIF: ${[...tableStories.keys(), ...moved.keys()].join(', ')}.`);
-  const stagedLessons = join(staging, 'lessons');
-  const staged = existsSync(stagedLessons) ? hrmUnits(stagedLessons).get(id) : undefined;
-  const lessons = staged ? stagedLessons : 'src/content/lessons';
-  const unit = staged ?? hrmUnits(lessons).get(id);
+  const intermediate = /^3-\d+-[a-z][a-z0-9-]*$/.test(id) && existsSync(`scripts/animations/level-three/${id}.mts`);
+  assert(tableStories.has(id) || legacy || intermediate, `Không tìm được renderer cho ${id}.`);
+  const lessons = 'src/content/lessons';
+  const unit = hrmUnits(lessons).get(id);
   assert(unit?.kind === 'sql', `Không tìm thấy bài sở hữu luồng SQL ${id}.`);
-  const output = resolve(destination ?? join(staged ? join(staging, 'animations') : 'public/lesson-animations', id));
+  const output = resolve(destination ?? join('public/lesson-animations', id));
   const owner = readFileSync(join(lessons, `${unit.slug}.mdx`), 'utf8');
-  const num = legacy?.num ?? unit.num;
+  const num = legacy?.num ?? (intermediate ? id.split('-').slice(0, 2).join('.') : unit.num);
   const prefix = num.replace('.', '-');
   const scratch = mkdtempSync(join(resolve(tmpdir()), 'hrm-animation-'));
   try {
@@ -37,7 +35,8 @@ function render(id: string, destination?: string) {
       frontmatter => frontmatter.replace(/^num:.*$/m, `num: "${num}"`),
     );
     writeFileSync(join(scratch, 'src/content/lessons', `${prefix}-${id}.mdx`), mdx);
-    const args = legacy ? [legacy.entry, output] : [tableEntry, output, num, id];
+    const args = intermediate ? ['scripts/animations/render-level-three.mts', id, output]
+      : legacy ? [legacy.entry, output] : [tableEntry, output, num, id];
     execFileSync(process.execPath, args, { cwd: scratch, stdio: 'inherit' });
   } finally {
     if (dirname(resolve(scratch)) === resolve(tmpdir()) && basename(scratch).startsWith('hrm-animation-')) {

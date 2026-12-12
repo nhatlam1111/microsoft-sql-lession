@@ -1,0 +1,303 @@
+---
+num: "3.16"
+title: Hồ sơ có hiệu lực tại ngày chốt
+shortTitle: Hiệu lực tại ngày chốt
+level: 3
+area: A5
+kind: full
+minutes: 25
+prerequisites:
+  - "2.11"
+  - "3.5"
+  - "3.11"
+  - "3.12"
+goal: kiểm số giai đoạn khớp một ngày chốt rồi lấy phòng và mức lương
+excel: Đối chiếu các dòng theo mã và mốc đã chốt
+summary: kiểm số giai đoạn khớp một ngày chốt rồi lấy phòng và mức lương.
+---
+
+## Tình huống
+
+<Chat who="Chị Hạnh · Phòng Nhân sự" time="10:15" initial="H">
+Em đối chiếu phòng và mức lương cơ bản của ba mã trong bản dữ liệu thử tại ngày 15/09. Báo riêng mã nào thiếu hoặc có nhiều lịch sử cùng khớp.
+</Chat>
+
+Dùng hai nguồn giả lập cho ba nhân viên. Các giai đoạn liên tục từ tháng 8 đến tháng 10/2026. NV001 chuyển từ KD sang KT ngày 01/09. NV002 ở KD và đổi lương vào 15/09. NV003 giữ nguyên phòng và lương. Lương giả lập chỉ phục vụ bài tập. Ba mã đã được chốt vào phạm vi thử. Nếu nhận yêu cầu lọc cả danh sách nhân viên, giữ người có ngày vào không sau ngày chốt và chưa đến ngày nghỉ việc. Theo quy ước của bài 3.18, `NgayNghiViec` là ngày đầu không còn làm. So `NgayNghiViec IS NULL OR NgayNghiViec > ngày chốt` trước khi kiểm phòng và mức lương.
+
+<Key>Đếm các giai đoạn khớp trước khi lấy giá trị.</Key>
+
+## Xác định bản ghi được áp dụng
+
+### Cấu trúc mới trong bài
+
+Chị Hạnh cần biết giá trị tại một ngày cụ thể. Bản ghi mới nhất có thể bắt đầu sau ngày cần xem. So ngày bắt đầu với ngày chốt và giữ cả ngày cuối của khoảng. Nếu ngày kết thúc là NULL, khoảng còn mở. Nếu ngày kết thúc đứng trước ngày bắt đầu, báo riêng để sửa dữ liệu trước khi xét hiệu lực.
+
+Lấy ba mã cần rà từ `NhanVien`. Nếu đọc danh sách mã từ chính lịch sử công tác, người thiếu cả lịch sử sẽ biến mất trước khi kết trái. Lọc từng nguồn rồi dùng `GROUP BY` theo mã. Dùng COUNT để kiểm số dòng khớp. Hai CTE `Phong` và `Luong` đếm độc lập. Trước khi kết, đọc riêng `MaNV` với `SoPhong` từ `Phong` và `MaNV` với `SoMuc` từ `Luong` để kiểm số đếm.
+
+Khi chưa khớp dòng nào, LEFT JOIN vẫn giữ mã từ danh sách thử, COALESCE hiện số 0. Khi khớp đúng một dòng, MAX lấy chính giá trị của dòng đó. Khi khớp nhiều dòng, CASE để trống giá trị và giữ số bản ghi khớp. Bạn có thể mở danh sách giai đoạn đã qua lọc để đối chiếu từng mã.
+
+Phần WITH tạo dữ liệu mẫu và các bảng đã đếm. Ở đây mỗi nguồn đã được thu về một dòng mỗi người trước khi kết. Bạn có thể sao chép các CTE làm sẵn và đổi ngày chốt trong hai nguồn.
+
+### Đọc câu SQL qua các bước
+
+<Sql code={`WITH QuaTrinh AS (
+\tSELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+),
+\tMucLuong AS (
+\tSELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+),
+\tNhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003')),
+\tPhong AS (
+\tSELECT MaNV, COUNT(*) AS SoPhong, MAX(MaPB) AS MaPB
+\tFROM QuaTrinh WHERE TuNgay <= '20260915'
+\t\tAND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV
+),
+\tLuong AS (
+\tSELECT MaNV, COUNT(*) AS SoMuc, MAX(LuongCoBan) AS LuongCoBan
+\tFROM MucLuong WHERE TuNgay <= '20260915'
+\t\tAND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV
+)
+SELECT n.MaNV, COALESCE(p.SoPhong,0) AS SoPhong, COALESCE(l.SoMuc,0) AS SoMuc,
+\tCASE WHEN p.SoPhong=1 THEN p.MaPB END AS MaPB,
+\tCASE WHEN l.SoMuc=1 THEN l.LuongCoBan END AS LuongCoBan
+FROM NhanSu AS n LEFT JOIN Phong AS p ON p.MaNV=n.MaNV LEFT JOIN Luong AS l ON l.MaNV=n.MaNV
+ORDER BY n.MaNV;`} />
+
+<AnimatedFlow query={`WITH QuaTrinh AS (
+\tSELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+),
+\tMucLuong AS (
+\tSELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+\tUNION ALL
+\tSELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay
+),
+\tNhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003')),
+\tPhong AS (
+\tSELECT MaNV, COUNT(*) AS SoPhong, MAX(MaPB) AS MaPB
+\tFROM QuaTrinh WHERE TuNgay <= '20260915'
+\t\tAND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV
+),
+\tLuong AS (
+\tSELECT MaNV, COUNT(*) AS SoMuc, MAX(LuongCoBan) AS LuongCoBan
+\tFROM MucLuong WHERE TuNgay <= '20260915'
+\t\tAND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV
+)
+SELECT n.MaNV, COALESCE(p.SoPhong,0) AS SoPhong, COALESCE(l.SoMuc,0) AS SoMuc,
+\tCASE WHEN p.SoPhong=1 THEN p.MaPB END AS MaPB,
+\tCASE WHEN l.SoMuc=1 THEN l.LuongCoBan END AS LuongCoBan
+FROM NhanSu AS n LEFT JOIN Phong AS p ON p.MaNV=n.MaNV LEFT JOIN Luong AS l ON l.MaNV=n.MaNV
+ORDER BY n.MaNV;`} steps={[
+  {
+    "clause": "CTE",
+    "focus": "WITH QuaTrinh AS",
+    "sql": "WITH QuaTrinh AS (\n    SELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n),\nMucLuong AS (\n    SELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n)\nSELECT MaGD,MaNV,MaPB,TuNgay,DenNgay FROM QuaTrinh ORDER BY MaGD;",
+    "meaning": "Giữ lịch sử từng người và ngày bắt đầu, kết thúc.",
+    "columns": [
+      "MaGD",
+      "MaNV",
+      "MaPB",
+      "TuNgay",
+      "DenNgay"
+    ],
+    "rows": [
+      [
+        "Q01",
+        "NV001",
+        "KD",
+        "2026-08-01",
+        "2026-08-31"
+      ],
+      [
+        "Q02",
+        "NV001",
+        "KT",
+        "2026-09-01",
+        null
+      ],
+      [
+        "Q03",
+        "NV002",
+        "KD",
+        "2026-08-01",
+        null
+      ],
+      [
+        "Q04",
+        "NV003",
+        "KD",
+        "2026-08-01",
+        null
+      ]
+    ],
+    "total": 4,
+    "title": "Giữ lịch sử từng người và ngày bắt đầu, kết thúc.",
+    "detail": "Kết quả bước này có 4 dòng."
+  },
+  {
+    "clause": "FROM",
+    "focus": "FROM NhanSu AS n",
+    "sql": "WITH QuaTrinh AS (\n    SELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n),\nMucLuong AS (\n    SELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n),\nNhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003')),\nPhong AS (\n    SELECT MaNV, COUNT(*) AS SoPhong, MAX(MaPB) AS MaPB\n    FROM QuaTrinh WHERE TuNgay <= '20260915'\n      AND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV\n),\nLuong AS (\n    SELECT MaNV, COUNT(*) AS SoMuc, MAX(LuongCoBan) AS LuongCoBan\n    FROM MucLuong WHERE TuNgay <= '20260915'\n      AND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV\n)\nSELECT n.MaNV, COALESCE(p.SoPhong,0) AS SoPhong, COALESCE(l.SoMuc,0) AS SoMuc\nFROM NhanSu AS n LEFT JOIN Phong AS p ON p.MaNV=n.MaNV LEFT JOIN Luong AS l ON l.MaNV=n.MaNV\nORDER BY n.MaNV;",
+    "meaning": "Kết theo mã sau khi lọc và đếm khớp riêng từng nguồn.",
+    "columns": [
+      "MaNV",
+      "SoPhong",
+      "SoMuc"
+    ],
+    "rows": [
+      [
+        "NV001",
+        1,
+        1
+      ],
+      [
+        "NV002",
+        1,
+        1
+      ],
+      [
+        "NV003",
+        1,
+        1
+      ]
+    ],
+    "total": 3,
+    "title": "Kết theo mã sau khi lọc và đếm khớp riêng từng nguồn.",
+    "detail": "Kết quả bước này có 3 dòng.",
+    "examples": [
+      {
+        "title": "Số giai đoạn phòng của NV001",
+        "note": "Trích một mã từ Phong ở ngày chốt.",
+        "table": {
+          "columns": [
+            "MaNV",
+            "SoPhong",
+            "MaPB"
+          ],
+          "rows": [
+            [
+              "NV001",
+              1,
+              "KT"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Số mức lương của NV001",
+        "note": "Trích một mã từ Luong ở ngày chốt.",
+        "table": {
+          "columns": [
+            "MaNV",
+            "SoMuc",
+            "LuongCoBan"
+          ],
+          "rows": [
+            [
+              "NV001",
+              1,
+              12000000
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "clause": "SELECT",
+    "focus": "CASE WHEN p.SoPhong=1 THEN p.MaPB END",
+    "sql": "WITH QuaTrinh AS (\n    SELECT 'Q01' AS MaGD, 'NV001' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST('20260831' AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q02' AS MaGD, 'NV001' AS MaNV, 'KT' AS MaPB, CAST('20260901' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q03' AS MaGD, 'NV002' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'Q04' AS MaGD, 'NV003' AS MaNV, 'KD' AS MaPB, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n),\nMucLuong AS (\n    SELECT 'L01' AS MaGD, 'NV001' AS MaNV, 12000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L02' AS MaGD, 'NV002' AS MaNV, 10000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST('20260914' AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L03' AS MaGD, 'NV002' AS MaNV, 11000000 AS LuongCoBan, CAST('20260915' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n    UNION ALL\n    SELECT 'L04' AS MaGD, 'NV003' AS MaNV, 13000000 AS LuongCoBan, CAST('20260801' AS date) AS TuNgay, CAST(NULL AS date) AS DenNgay\n),\nNhanSu AS (SELECT MaNV FROM NhanVien WHERE MaNV IN ('NV001','NV002','NV003')),\nPhong AS (\n    SELECT MaNV, COUNT(*) AS SoPhong, MAX(MaPB) AS MaPB\n    FROM QuaTrinh WHERE TuNgay <= '20260915'\n      AND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV\n),\nLuong AS (\n    SELECT MaNV, COUNT(*) AS SoMuc, MAX(LuongCoBan) AS LuongCoBan\n    FROM MucLuong WHERE TuNgay <= '20260915'\n      AND (DenNgay IS NULL OR (DenNgay >= '20260915' AND DenNgay >= TuNgay)) GROUP BY MaNV\n)\nSELECT n.MaNV, COALESCE(p.SoPhong,0) AS SoPhong, COALESCE(l.SoMuc,0) AS SoMuc,\n    CASE WHEN p.SoPhong=1 THEN p.MaPB END AS MaPB,\n    CASE WHEN l.SoMuc=1 THEN l.LuongCoBan END AS LuongCoBan\nFROM NhanSu AS n LEFT JOIN Phong AS p ON p.MaNV=n.MaNV LEFT JOIN Luong AS l ON l.MaNV=n.MaNV\nORDER BY n.MaNV;",
+    "meaning": "Chỉ điền phòng và mức lương khi nguồn tương ứng khớp duy nhất.",
+    "columns": [
+      "MaNV",
+      "SoPhong",
+      "SoMuc",
+      "MaPB",
+      "LuongCoBan"
+    ],
+    "rows": [
+      [
+        "NV001",
+        1,
+        1,
+        "KT",
+        12000000
+      ],
+      [
+        "NV002",
+        1,
+        1,
+        "KD",
+        11000000
+      ],
+      [
+        "NV003",
+        1,
+        1,
+        "KD",
+        13000000
+      ]
+    ],
+    "total": 3,
+    "title": "Chỉ điền phòng và mức lương khi nguồn tương ứng khớp duy nhất.",
+    "detail": "Kết quả bước này có 3 dòng."
+  }
+]} animation="3-16-effective" />
+
+Tại 15/09, NV001 thuộc KT. NV002 đã qua ngày bắt đầu mức mới nên có 11 triệu. Cả ba mã đều có đúng một giai đoạn phòng và một mức lương khớp.
+
+<Result db="Dữ liệu minh họa" columns={["MaNV","SoPhong","SoMuc","MaPB","LuongCoBan"]} rows={[["NV001",1,1,"KT",12000000],["NV002",1,1,"KD",11000000],["NV003",1,1,"KD",13000000]]} total={3} />
+
+Gửi chị Hạnh số dòng khớp cùng giá trị. Nếu có hai phòng cùng hiệu lực, ghi số 2 và chuyển hai dòng lịch sử để rà.
+
+## Hay nhầm ở đâu
+
+<Mistakes>
+
+1. Kiểm hai nguồn trước khi kết. Hai giai đoạn phòng và hai mức lương cùng khớp sẽ sinh bốn cặp nếu kết khi dữ liệu còn chi tiết.
+
+</Mistakes>
+
+## Ứng dụng
+
+<Apply>
+
+- Kiểm lịch sử chuyển phòng và thời điểm áp dụng khoản lương mới trong hồ sơ UAT.
+
+</Apply>
+
+## Ghi nhớ
+
+<Memo rows={[["Một ngày chốt","TuNgay <= ngày chốt và ngày chốt <= DenNgay hoặc DenNgay mở"],["Đọc kết quả","Số khớp 0 là thiếu, 1 cho phép lấy giá trị, từ 2 cần rà soát"]]} />
+
+<details>
+<summary>NV002 nhận bao nhiêu tại ngày 14/09?</summary>
+
+10 triệu. Dòng lương mới bắt đầu ngày 15/09.
+
+</details>
+
+## Bài tập
+
+<Exercises />
