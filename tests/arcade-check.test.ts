@@ -8,6 +8,7 @@ const outcome = (rows: Rows): RunOutcome => ({
   shape: { columns: [{ name: 'a', type: 'varchar' }], rows }, affected: [rows.length], check: null, error: null, errorKind: null, ms: 1,
 });
 const failed = (error: string): RunOutcome => ({ shape: null, affected: [], check: null, error, errorKind: null, ms: 1 });
+const down: RunOutcome = { shape: null, affected: [], check: null, error: null, errorKind: 'unavailable', ms: 1 };
 
 /** A pretend database: the rows come from the test's own INSERT, in insert order. */
 const STATEMENTS: Record<string, (rows: Rows) => RunOutcome> = {
@@ -16,6 +17,8 @@ const STATEMENTS: Record<string, (rows: Rows) => RunOutcome> = {
   'SELECT a FROM T ORDER BY a': rows => outcome([...rows].sort()),
   'SELECT TOP 0 a FROM T': () => outcome([]),
   'SELECT bad FROM T': () => failed("Invalid column name 'bad'."),
+  'SELECT down FROM T': () => down,
+  'SELECT flaky FROM T': rows => (rows.length > 1 ? down : outcome(rows)),
 };
 const run: ArcadeRun = async (text, _check, setup = '') => {
   const rows = [...setup.matchAll(/\('([^']*)'\)/g)].map(m => [m[1]]);
@@ -102,4 +105,35 @@ it('stops filling when the answer fails', async () => {
 it('gives a test its expected result in the shape the grader compares', () => {
   const c = challenge();
   expect(expectedShape(c, c.tests[0])).toEqual({ columns: [{ name: 'a', type: 'varchar' }], rows: [['mot']] });
+});
+
+it('accepts a statement to fix that fails a unit test', async () => {
+  expect(await checkOne(challenge({ faultySql: 'SELECT TOP 0 a FROM T' }), run)).toEqual([]);
+  expect(await checkOne(challenge({ faultySql: 'SELECT bad FROM T' }), run)).toEqual([]);
+});
+
+it('reports a statement to fix that passes every unit test', async () => {
+  expect(mentions(await checkOne(challenge({ faultySql: 'SELECT TOP 1 a FROM T' }), run), 'câu cần sửa', 'đạt mọi unit test')).toBe(true);
+});
+
+it('reports a statement to fix that the guard refuses', async () => {
+  expect(mentions(await checkOne(challenge({ faultySql: 'DELETE FROM T' }), run), 'câu cần sửa', 'bộ chặn')).toBe(true);
+});
+
+it('does not count a runner fault as the statement to fix failing', async () => {
+  expect(mentions(await checkOne(challenge({ faultySql: 'SELECT down FROM T' }), run), 'câu cần sửa', 'unavailable')).toBe(true);
+});
+
+it('does not report a runner fault on a unit test as a failing wrong statement', async () => {
+  const c = challenge();
+  c.tests[2].catches = 'SELECT down FROM T';
+  const problems = await checkOne(c, run);
+  expect(mentions(problems, 'catches của test 3', 'unavailable', 'unit test 1')).toBe(true);
+  expect(mentions(problems, 'catches của test 3 trượt unit test')).toBe(false);
+});
+
+it('does not count a runner fault on a hidden test as caught', async () => {
+  const c = challenge();
+  c.tests[2].catches = 'SELECT flaky FROM T';
+  expect(mentions(await checkOne(c, run), 'catches của test 3', 'unavailable')).toBe(true);
 });

@@ -1,0 +1,58 @@
+id: ngoai-ba-khoan-phuc-loi
+chapter: '2-3'
+order: 3
+title: Phúc lợi ngoài ba loại cố định
+difficulty: vua
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like ]
+prompt: >-
+  Kế toán cần xin duyệt bổ sung cho các khoản phúc lợi chi trong quý 3/2026, tức ngày chi từ 01/07/2026 đến 30/09/2026, nhưng không thuộc ba loại cố định “Ăn trưa”, “Đi lại”, “Điện thoại”. Từ bảng PhucLoi, lấy bốn cột theo thứ tự: mã khoản, mã nhân viên, loại phúc lợi, số tiền.
+columns: [ Mã khoản, Mã nhân viên, Loại phúc lợi, Số tiền ]
+ordered: false
+tables:
+  PhucLoi:
+    MaKhoan: varchar(10) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    Loai: nvarchar(40) NOT NULL
+    NgayChi: date NOT NULL
+    SoTien: decimal(12,0) NOT NULL
+answer: "SELECT MaKhoan, MaNV, Loai, SoTien FROM PhucLoi WHERE Loai NOT IN (N'Ăn trưa', N'Đi lại', N'Điện thoại') AND NgayChi BETWEEN '20260701' AND '20260930'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      PhucLoi:
+        - [ "PL01", "NV101", "Ăn trưa", "2026-07-15", 730000 ]
+        - [ "PL02", "NV101", "Khám sức khỏe", "2026-08-02", 1200000 ]
+        - [ "PL03", "NV104", "Đi lại", "2026-09-10", 500000 ]
+    expected: [ [ "PL02", "NV101", "Khám sức khỏe", "1200000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      PhucLoi:
+        - [ "PL05", "NV107", "Hiếu hỷ", "2026-07-20", 1000000 ]
+        - [ "PL06", "NV109", "Ăn trưa", "2026-08-20", 730000 ]
+        - [ "PL07", "NV110", "Học phí ngoại ngữ", "2026-09-05", 3000000 ]
+    expected: [ [ "PL05", "NV107", "Hiếu hỷ", "1000000" ], [ "PL07", "NV110", "Học phí ngoại ngữ", "3000000" ] ]
+  - id: 3
+    catches: "SELECT MaKhoan, MaNV, Loai, SoTien FROM PhucLoi WHERE Loai NOT IN (N'Ăn trưa', N'Đi lại') AND NgayChi BETWEEN '20260701' AND '20260930'"
+    rows:
+      PhucLoi:
+        - [ "PL11", "NV101", "Điện thoại", "2026-08-01", 300000 ]
+        - [ "PL12", "NV112", "Thể thao", "2026-07-03", 400000 ]
+    expected: [ [ "PL12", "NV112", "Thể thao", "400000" ] ]
+  - id: 4
+    catches: "SELECT MaKhoan, MaNV, Loai, SoTien FROM PhucLoi WHERE Loai NOT IN (N'Ăn trưa', N'Đi lại', N'Điện thoại') AND NgayChi >= '20260701'"
+    rows:
+      PhucLoi:
+        - [ "PL21", "NV104", "Hiếu hỷ", "2026-11-15", 1000000 ]
+        - [ "PL22", "NV107", "Khám sức khỏe", "2026-09-30", 1200000 ]
+    expected: [ [ "PL22", "NV107", "Khám sức khỏe", "1200000" ] ]
+  - id: 5
+    catches: "SELECT MaKhoan, MaNV, Loai, SoTien FROM PhucLoi WHERE Loai NOT IN (N'Ăn trưa', N'Đi lại', N'Điện thoại') AND NgayChi BETWEEN '20260630' AND '20261001'"
+    rows:
+      PhucLoi:
+        - [ "PL31", "NV109", "Thể thao", "2026-06-30", 400000 ]
+        - [ "PL32", "NV110", "Hiếu hỷ", "2026-10-01", 500000 ]
+        - [ "PL33", "NV112", "Học phí ngoại ngữ", "2026-07-01", 2500000 ]
+    expected: [ [ "PL33", "NV112", "Học phí ngoại ngữ", "2500000" ] ]
+resultTypes: [ "varchar", "varchar", "nvarchar", "decimal" ]

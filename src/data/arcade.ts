@@ -24,14 +24,17 @@ export const ARCADE_RULES = {
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { de: 'Dễ', vua: 'Vừa', kho: 'Khó' };
 
 export const ARCADE_CHAPTERS: ArcadeChapter[] = [
-  { id: '2-1', level: 'co-ban', title: 'Chọn cột', lesson: '2-1-chon-cot-dat-ten-cot', size: 5 },
-  { id: '2-2', level: 'co-ban', title: 'Lọc dòng', lesson: '2-2-where-loc-nhu-autofilter', size: 6 },
-  { id: '2-3', level: 'co-ban', title: 'Nhiều điều kiện', lesson: '2-3-and-or-in-between-like', size: 7 },
-  { id: '2-4', level: 'co-ban', title: 'Sắp xếp và lấy đầu danh sách', lesson: '2-4-sap-xep-va-top', size: 5 },
-  { id: '2-5', level: 'co-ban', title: 'Ô trống', lesson: '2-5-null-o-trong', size: 5 },
-  { id: '2-6', level: 'co-ban', title: 'Bỏ dòng trùng', lesson: '2-6-distinct-bo-dong-trung', size: 4 },
-  { id: '2-7', level: 'co-ban', title: 'Xử lý chuỗi', lesson: '2-7-ham-chuoi-tieng-viet', size: 6 },
-  { id: '2-8', level: 'co-ban', title: 'Xử lý ngày', lesson: '2-11-moc-thoi-gian-hr', size: 6 },
-  { id: '2-9', level: 'co-ban', title: 'Chia nhóm theo điều kiện', lesson: '2-12-case-when-ham-if', size: 6 },
+  { id: '2-1', level: 'co-ban', title: 'Chọn cột', lesson: '2-1-chon-cot-dat-ten-cot', size: 3 },
+  { id: '2-2', level: 'co-ban', title: 'Lọc dòng', lesson: '2-2-where-loc-nhu-autofilter', size: 3 },
+  { id: '2-3', level: 'co-ban', title: 'Nhiều điều kiện', lesson: '2-3-and-or-in-between-like', size: 5 },
+  { id: '2-4', level: 'co-ban', title: 'Sắp xếp và lấy đầu danh sách', lesson: '2-4-sap-xep-va-top', size: 4 },
+  { id: '2-5', level: 'co-ban', title: 'Ô trống', lesson: '2-5-null-o-trong', size: 4 },
+  { id: '2-6', level: 'co-ban', title: 'Bỏ dòng trùng', lesson: '2-6-distinct-bo-dong-trung', size: 3 },
+  { id: '2-7', level: 'co-ban', title: 'Xử lý chuỗi', lesson: '2-7-ham-chuoi-tieng-viet', size: 4 },
+  { id: '2-8', level: 'co-ban', title: 'Chuyển kiểu dữ liệu', lesson: '2-8-chuyen-kieu-du-lieu', size: 3 },
+  { id: '2-9', level: 'co-ban', title: 'Tính toán và tỷ lệ', lesson: '2-9-tinh-toan-ty-le', size: 3 },
+  { id: '2-10', level: 'co-ban', title: 'Hàm ngày tháng', lesson: '2-10-ham-ngay', size: 4 },
+  { id: '2-11', level: 'co-ban', title: 'Mốc thời gian HR', lesson: '2-11-moc-thoi-gian-hr', size: 3 },
+  { id: '2-12', level: 'co-ban', title: 'Chia nhóm theo điều kiện', lesson: '2-12-case-when-ham-if', size: 4 },
   { id: '3-1', level: 'trung-cap', title: 'Hàm tổng hợp', lesson: '3-1-count-sum-avg', size: 6 },
 ];

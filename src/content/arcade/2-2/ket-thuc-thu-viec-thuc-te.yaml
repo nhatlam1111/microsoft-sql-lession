@@ -1,0 +1,56 @@
+id: ket-thuc-thu-viec-thuc-te
+chapter: '2-2'
+order: 2
+title: Hết thử việc từ giữa tháng 10
+difficulty: vua
+lessons: [ 2-2-where-loc-nhu-autofilter ]
+prompt: >-
+  Nhân sự chuẩn bị phiếu đánh giá cho những người kết thúc thử việc từ 15/10/2026 trở đi. Thử việc có thể kết thúc sớm hơn ngày dự kiến ghi trong hợp đồng, khi hai bên ký hợp đồng chính thức sớm hoặc dừng thử việc, nên tính theo ngày kết thúc thực tế. Từ bảng ThuViec, lấy ba cột theo thứ tự: họ tên, ngày kết thúc thực tế, kết quả đánh giá.
+columns: [ Họ tên, Ngày kết thúc, Kết quả ]
+ordered: false
+tables:
+  ThuViec:
+    MaNV: varchar(10) NOT NULL
+    HoTen: nvarchar(100) NOT NULL
+    NgayBatDau: date NOT NULL
+    NgayKetThucDuKien: date NOT NULL
+    NgayKetThucThucTe: date NOT NULL
+    KetQua: nvarchar(30) NULL
+answer: "SELECT HoTen, NgayKetThucThucTe, KetQua FROM ThuViec WHERE NgayKetThucThucTe >= '20261015'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      ThuViec:
+        - [ "NV301", "Lê Ngọc Ánh", "2026-08-20", "2026-10-20", "2026-10-20", null ]
+        - [ "NV302", "Trịnh Văn Dũng", "2026-07-01", "2026-09-30", "2026-09-30", "Đạt" ]
+    expected: [ [ "Lê Ngọc Ánh", "2026-10-20", null ] ]
+  - id: 2
+    visible: true
+    rows:
+      ThuViec:
+        - [ "NV305", "Phan Thùy Dương", "2026-09-01", "2026-11-01", "2026-11-01", null ]
+        - [ "NV306", "Hà Quang Minh", "2026-06-15", "2026-08-15", "2026-08-15", "Không đạt" ]
+    expected: [ [ "Phan Thùy Dương", "2026-11-01", null ] ]
+  - id: 3
+    catches: "SELECT HoTen, NgayKetThucThucTe, KetQua FROM ThuViec WHERE NgayKetThucThucTe >= '20261016'"
+    rows:
+      ThuViec:
+        - [ "NV311", "Tăng Mỹ Linh", "2026-08-15", "2026-10-15", "2026-10-15", null ]
+        - [ "NV312", "Cù Đình Phong", "2026-06-01", "2026-08-01", "2026-08-01", "Đạt" ]
+    expected: [ [ "Tăng Mỹ Linh", "2026-10-15", null ] ]
+  - id: 4
+    catches: "SELECT HoTen, NgayKetThucDuKien, KetQua FROM ThuViec WHERE NgayKetThucThucTe >= '20261015'"
+    rows:
+      ThuViec:
+        - [ "NV321", "Giáp Thị Vân", "2026-08-25", "2026-10-24", "2026-10-16", null ]
+        - [ "NV322", "Âu Dương Khải", "2026-09-05", "2026-11-05", "2026-11-05", null ]
+    expected: [ [ "Giáp Thị Vân", "2026-10-16", null ], [ "Âu Dương Khải", "2026-11-05", null ] ]
+  - id: 5
+    catches: "SELECT HoTen, NgayKetThucThucTe, KetQua FROM ThuViec WHERE NgayKetThucDuKien >= '20261015'"
+    rows:
+      ThuViec:
+        - [ "NV331", "Sầm Thu Hiền", "2026-09-20", "2026-11-20", "2026-10-05", "Đạt" ]
+        - [ "NV332", "Từ Anh Khoa", "2026-08-25", "2026-10-25", "2026-10-25", null ]
+    expected: [ [ "Từ Anh Khoa", "2026-10-25", null ] ]
+resultTypes: [ "nvarchar", "date", "nvarchar" ]

@@ -1,0 +1,73 @@
+id: sua-danh-sach-vao-lam-2025
+chapter: '2-3'
+order: 4
+title: Sửa danh sách vào làm năm 2025
+difficulty: vua
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like ]
+prompt: >-
+  Nhân sự cần mã và họ tên của những người đang làm thuộc phòng KD hoặc phòng IT, có ngày vào làm trong năm 2025, tức từ 01/01/2025 đến 31/12/2025. Câu lệnh dưới đây của một đồng nghiệp trả về cả người đã nghỉ của phòng KD. Sửa câu lệnh để trả đúng danh sách nhân sự cần.
+faultySql: "SELECT MaNV, HoTen
+
+  FROM NhanSu
+
+  WHERE MaPB = 'KD' OR MaPB = 'IT'
+
+  \tAND TrangThai = N'Đang làm'
+
+  \tAND NgayVaoLam BETWEEN '20250101' AND '20251130';"
+columns: [ MaNV, HoTen ]
+ordered: false
+tables:
+  NhanSu:
+    MaNV: varchar(10) NOT NULL
+    HoTen: nvarchar(100) NOT NULL
+    MaPB: varchar(10) NOT NULL
+    NgayVaoLam: date NOT NULL
+    TrangThai: nvarchar(20) NOT NULL
+answer: "SELECT MaNV, HoTen FROM NhanSu WHERE (MaPB = 'KD' OR MaPB = 'IT') AND TrangThai = N'Đang làm' AND NgayVaoLam BETWEEN '20250101' AND '20251231'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV301", "Lê Ngọc Ánh", "KD", "2025-03-10", "Đang làm" ]
+        - [ "NV302", "Trịnh Văn Dũng", "KD", "2024-08-01", "Đã nghỉ" ]
+        - [ "NV303", "Phí Thị Hằng", "KT", "2025-05-05", "Đang làm" ]
+    expected: [ [ "NV301", "Lê Ngọc Ánh" ] ]
+  - id: 2
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV305", "Phan Thùy Dương", "IT", "2025-07-01", "Đang làm" ]
+        - [ "NV306", "Hà Quang Minh", "KT", "2025-02-14", "Đã nghỉ" ]
+        - [ "NV307", "Bế Văn Toàn", "NS", "2025-09-09", "Đang làm" ]
+    expected: [ [ "NV305", "Phan Thùy Dương" ] ]
+  - id: 3
+    catches: "SELECT MaNV, HoTen FROM NhanSu WHERE (MaPB = 'KD' OR MaPB = 'IT') AND TrangThai = N'Đang làm' AND NgayVaoLam BETWEEN '20250101' AND '20251130'"
+    rows:
+      NhanSu:
+        - [ "NV311", "Tăng Mỹ Linh", "KD", "2025-12-15", "Đang làm" ]
+        - [ "NV312", "Cù Đình Phong", "IT", "2025-04-01", "Đang làm" ]
+    expected: [ [ "NV311", "Tăng Mỹ Linh" ], [ "NV312", "Cù Đình Phong" ] ]
+  - id: 4
+    catches: "SELECT MaNV, HoTen FROM NhanSu WHERE MaPB = 'IT' OR MaPB = 'KD' AND TrangThai = N'Đang làm' AND NgayVaoLam BETWEEN '20250101' AND '20251231'"
+    rows:
+      NhanSu:
+        - [ "NV321", "Giáp Thị Vân", "IT", "2025-03-01", "Đã nghỉ" ]
+        - [ "NV322", "Âu Dương Khải", "KD", "2025-06-06", "Đang làm" ]
+    expected: [ [ "NV322", "Âu Dương Khải" ] ]
+  - id: 5
+    catches: "SELECT MaNV, HoTen FROM NhanSu WHERE MaPB IN ('KD', 'IT') AND TrangThai = N'Đang làm'"
+    rows:
+      NhanSu:
+        - [ "NV331", "Sầm Thu Hiền", "KD", "2026-01-05", "Đang làm" ]
+        - [ "NV332", "Từ Anh Khoa", "IT", "2025-12-31", "Đang làm" ]
+    expected: [ [ "NV332", "Từ Anh Khoa" ] ]
+  - id: 6
+    catches: "SELECT MaNV, HoTen FROM NhanSu WHERE MaPB IN ('KD', 'IT') AND NgayVaoLam BETWEEN '20250101' AND '20251231'"
+    rows:
+      NhanSu:
+        - [ "NV341", "Ninh Văn Hậu", "KD", "2025-10-10", "Đã nghỉ" ]
+        - [ "NV342", "Mã Thị Liên", "KD", "2025-01-01", "Đang làm" ]
+    expected: [ [ "NV342", "Mã Thị Liên" ] ]
+resultTypes: [ "varchar", "nvarchar" ]

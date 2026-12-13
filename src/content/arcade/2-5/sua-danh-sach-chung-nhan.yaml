@@ -1,0 +1,64 @@
+id: sua-danh-sach-chung-nhan
+chapter: '2-5'
+order: 2
+title: Sửa danh sách cấp chứng nhận
+difficulty: vua
+lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong ]
+prompt: >-
+  Phòng đào tạo cấp chứng nhận tham dự cho học viên lớp “AT-2026-07”, trừ những người có kết quả “Không đạt”; người chưa được chấm (ô KetQua chưa có giá trị) vẫn được cấp. Lấy mã học viên và họ tên. Câu lệnh dưới đây của một đồng nghiệp bỏ sót những người chưa được chấm. Sửa câu lệnh để trả đúng danh sách cần cấp.
+faultySql: "SELECT MaHV, HoTen
+
+  FROM KetQuaHoc
+
+  WHERE MaLop LIKE 'AT-2026%'
+
+  \tAND KetQua <> N'Không đạt';"
+columns: [ MaHV, HoTen ]
+ordered: false
+tables:
+  KetQuaHoc:
+    MaHV: varchar(10) NOT NULL
+    HoTen: nvarchar(100) NOT NULL
+    MaLop: varchar(12) NOT NULL
+    KetQua: nvarchar(20) NULL
+answer: "SELECT MaHV, HoTen FROM KetQuaHoc WHERE MaLop = 'AT-2026-07' AND (KetQua <> N'Không đạt' OR KetQua IS NULL)"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      KetQuaHoc:
+        - [ "HV01", "Lương Văn An", "AT-2026-07", "Đạt" ]
+        - [ "HV02", "Đoàn Thị Bích", "AT-2026-07", "Không đạt" ]
+        - [ "HV03", "Kha Minh Cường", "AT-2026-07", null ]
+    expected: [ [ "HV01", "Lương Văn An" ], [ "HV03", "Kha Minh Cường" ] ]
+  - id: 2
+    visible: true
+    rows:
+      KetQuaHoc:
+        - [ "HV05", "Lý Thu Dung", "AT-2026-07", "Đạt" ]
+        - [ "HV06", "Văn Đức Em", "KN-2026-07", "Đạt" ]
+        - [ "HV07", "Thái Ngọc Giang", "AT-2026-07", null ]
+    expected: [ [ "HV05", "Lý Thu Dung" ], [ "HV07", "Thái Ngọc Giang" ] ]
+  - id: 3
+    catches: "SELECT MaHV, HoTen FROM KetQuaHoc WHERE MaLop = 'AT-2026-07' AND KetQua <> N'Không đạt' OR KetQua IS NULL"
+    rows:
+      KetQuaHoc:
+        - [ "HV11", "Ông Văn Hải", "KN-2026-07", null ]
+        - [ "HV12", "Chu Thị Hoa", "AT-2026-07", "Đạt" ]
+    expected: [ [ "HV12", "Chu Thị Hoa" ] ]
+  - id: 4
+    catches: "SELECT MaHV, HoTen FROM KetQuaHoc WHERE MaLop LIKE 'AT-2026%' AND (KetQua <> N'Không đạt' OR KetQua IS NULL)"
+    rows:
+      KetQuaHoc:
+        - [ "HV21", "Trương Minh Khoa", "AT-2026-08", "Đạt" ]
+        - [ "HV22", "Doãn Thị Lan", "AT-2026-07", null ]
+    expected: [ [ "HV22", "Doãn Thị Lan" ] ]
+  - id: 5
+    catches: "SELECT MaHV, HoTen FROM KetQuaHoc WHERE MaLop = 'AT-2026-07' AND (KetQua = N'Đạt' OR KetQua IS NULL)"
+    rows:
+      KetQuaHoc:
+        - [ "HV31", "Kiều Văn Minh", "AT-2026-07", "Miễn thi" ]
+        - [ "HV32", "Hầu Thị Nga", "AT-2026-07", "Không đạt" ]
+        - [ "HV33", "Mạc Quang Phát", "AT-2026-07", "Đạt" ]
+    expected: [ [ "HV31", "Kiều Văn Minh" ], [ "HV33", "Mạc Quang Phát" ] ]
+resultTypes: [ "varchar", "nvarchar" ]

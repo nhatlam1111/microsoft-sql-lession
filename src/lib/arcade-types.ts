@@ -24,6 +24,8 @@ export interface Challenge {
   difficulty: Difficulty;
   lessons: string[];
   prompt: string;
+  /** A find-the-bug challenge only: the faulty statement shown under the prompt and loaded into the empty editor. */
+  faultySql?: string;
   /** The columns the result must have, in order. */
   columns: string[];
   /** SQL type of each result column, written by check:arcade --write. */

@@ -1,0 +1,61 @@
+id: sua-ty-le-vuot-dinh-muc
+chapter: '2-9'
+order: 3
+title: Sửa phần trăm vượt định mức
+difficulty: kho
+lessons: [ 2-9-tinh-toan-ty-le ]
+prompt: >-
+  Kế toán rà mức chi của mọi chuyến công tác. Phần trăm vượt bằng thực chi trừ định mức, chia cho định mức, ghi trên thang 100 và làm tròn đến một chữ số thập phân; chi dưới định mức thì ra số âm. Chuyến không áp định mức có định mức bằng 0, khi đó phần trăm vượt để NULL. Cần bốn cột theo thứ tự: mã chuyến, định mức, thực chi, phần trăm vượt, cho mọi chuyến trong bảng CongTacPhi. Câu lệnh dưới đây của một đồng nghiệp cho phần trăm vượt lớn bất thường. Sửa câu lệnh để trả đúng bảng kế toán cần.
+faultySql: "SELECT MaCT, DinhMuc, ThucChi,
+
+  \tROUND(ThucChi - DinhMuc * 100.0 / DinhMuc, 1) AS [Phần trăm vượt]
+
+  FROM CongTacPhi
+
+  WHERE ThucChi >= DinhMuc;"
+columns: [ MaCT, DinhMuc, ThucChi, Phần trăm vượt ]
+ordered: false
+tables:
+  CongTacPhi:
+    MaCT: varchar(10) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    DinhMuc: decimal(12,0) NOT NULL
+    ThucChi: decimal(12,0) NOT NULL
+answer: "SELECT MaCT, DinhMuc, ThucChi, ROUND((ThucChi - DinhMuc) * 100.0 / NULLIF(DinhMuc, 0), 1) AS [Phần trăm vượt] FROM CongTacPhi"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      CongTacPhi:
+        - [ "CT101", "NV301", 2000000, 2300000 ]
+        - [ "CT102", "NV302", 1500000, 1500000 ]
+    expected: [ [ "CT101", "2000000", "2300000", "15.00000000000000" ], [ "CT102", "1500000", "1500000", "0.00000000000000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      CongTacPhi:
+        - [ "CT105", "NV305", 4000000, 5000000 ]
+        - [ "CT106", "NV306", 800000, 840000 ]
+    expected: [ [ "CT105", "4000000", "5000000", "25.00000000000000" ], [ "CT106", "800000", "840000", "5.00000000000000" ] ]
+  - id: 3
+    catches: "SELECT MaCT, DinhMuc, ThucChi, ROUND((ThucChi - DinhMuc) * 100.0 / DinhMuc, 1) FROM CongTacPhi"
+    rows:
+      CongTacPhi:
+        - [ "CT111", "NV311", 0, 650000 ]
+        - [ "CT112", "NV312", 1000000, 1100000 ]
+    expected: [ [ "CT111", "0", "650000", null ], [ "CT112", "1000000", "1100000", "10.00000000000000" ] ]
+  - id: 4
+    catches: "SELECT MaCT, DinhMuc, ThucChi, ROUND((ThucChi - DinhMuc) * 100.0 / NULLIF(DinhMuc, 0), 1) FROM CongTacPhi WHERE ThucChi >= DinhMuc"
+    rows:
+      CongTacPhi:
+        - [ "CT121", "NV321", 3000000, 2700000 ]
+        - [ "CT122", "NV322", 2500000, 2750000 ]
+    expected: [ [ "CT121", "3000000", "2700000", "-10.00000000000000" ], [ "CT122", "2500000", "2750000", "10.00000000000000" ] ]
+  - id: 5
+    catches: "SELECT MaCT, DinhMuc, ThucChi, ROUND((ThucChi - DinhMuc) / NULLIF(DinhMuc, 0), 2) * 100 FROM CongTacPhi"
+    rows:
+      CongTacPhi:
+        - [ "CT131", "NV331", 3000000, 3100000 ]
+        - [ "CT132", "NV332", 600000, 660000 ]
+    expected: [ [ "CT131", "3000000", "3100000", "3.30000000000000" ], [ "CT132", "600000", "660000", "10.00000000000000" ] ]
+resultTypes: [ "varchar", "decimal", "decimal", "numeric" ]

@@ -1,0 +1,64 @@
+id: giay-phep-het-han-30-ngay
+chapter: '2-11'
+order: 1
+title: Giấy phép lao động sắp hết hạn
+difficulty: de
+lessons: [ 2-3-and-or-in-between-like, 2-4-sap-xep-va-top, 2-10-ham-ngay, 2-11-moc-thoi-gian-hr ]
+prompt: >-
+  Tại mốc cố định ngày 10 tháng 12 năm 2026, Nhân sự cần các giấy phép lao động hết hạn từ chính mốc đó đến ngày cách mốc đúng 30 ngày, gồm cả hai đầu, để kịp làm hồ sơ gia hạn. Giấy phép chưa ghi ngày hết hạn thì không đưa vào danh sách. Từ bảng GiayPhepLD, lấy mã giấy phép, mã nhân viên và ngày hết hạn, xếp ngày hết hạn tăng dần, cùng ngày thì mã giấy phép tăng dần.
+columns: [ MaGP, MaNV, NgayHetHan ]
+ordered: true
+tables:
+  GiayPhepLD:
+    MaGP: varchar(12) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    NgayCap: date NOT NULL
+    NgayHetHan: date NULL
+answer: "SELECT MaGP, MaNV, NgayHetHan FROM GiayPhepLD WHERE NgayHetHan >= '20261210' AND NgayHetHan <= DATEADD(day, 30, CAST('20261210' AS date)) ORDER BY NgayHetHan ASC, MaGP ASC"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      GiayPhepLD:
+        - [ "GP-101", "NV501", "2025-01-02", "2027-01-02" ]
+        - [ "GP-102", "NV502", "2025-03-15", "2027-03-15" ]
+        - [ "GP-103", "NV503", "2024-06-01", null ]
+    expected: [ [ "GP-101", "NV501", "2027-01-02" ] ]
+  - id: 2
+    visible: true
+    rows:
+      GiayPhepLD:
+        - [ "GP-111", "NV511", "2024-12-20", "2026-12-20" ]
+        - [ "GP-112", "NV512", "2024-12-12", "2026-12-12" ]
+        - [ "GP-113", "NV513", "2024-12-31", "2026-12-31" ]
+    expected: [ [ "GP-112", "NV512", "2026-12-12" ], [ "GP-111", "NV511", "2026-12-20" ], [ "GP-113", "NV513", "2026-12-31" ] ]
+  - id: 3
+    catches: "SELECT MaGP, MaNV, NgayHetHan FROM GiayPhepLD WHERE NgayHetHan <= DATEADD(day, 30, CAST('20261210' AS date)) ORDER BY NgayHetHan ASC, MaGP ASC"
+    rows:
+      GiayPhepLD:
+        - [ "GP-121", "NV521", "2024-11-20", "2026-11-20" ]
+        - [ "GP-122", "NV522", "2025-01-05", "2027-01-05" ]
+    expected: [ [ "GP-122", "NV522", "2027-01-05" ] ]
+  - id: 4
+    catches: "SELECT MaGP, MaNV, NgayHetHan FROM GiayPhepLD WHERE NgayHetHan >= '20261210' AND NgayHetHan <= DATEADD(month, 1, CAST('20261210' AS date)) ORDER BY NgayHetHan ASC, MaGP ASC"
+    rows:
+      GiayPhepLD:
+        - [ "GP-131", "NV531", "2025-01-10", "2027-01-10" ]
+        - [ "GP-132", "NV532", "2024-12-15", "2026-12-15" ]
+    expected: [ [ "GP-132", "NV532", "2026-12-15" ] ]
+  - id: 5
+    catches: "SELECT MaGP, MaNV, NgayHetHan FROM GiayPhepLD WHERE NgayHetHan > '20261210' AND NgayHetHan < DATEADD(day, 30, CAST('20261210' AS date)) ORDER BY NgayHetHan ASC, MaGP ASC"
+    rows:
+      GiayPhepLD:
+        - [ "GP-141", "NV541", "2024-12-10", "2026-12-10" ]
+        - [ "GP-142", "NV542", "2025-01-09", "2027-01-09" ]
+        - [ "GP-143", "NV543", "2024-12-22", "2026-12-22" ]
+    expected: [ [ "GP-141", "NV541", "2026-12-10" ], [ "GP-143", "NV543", "2026-12-22" ], [ "GP-142", "NV542", "2027-01-09" ] ]
+  - id: 6
+    catches: "SELECT MaGP, MaNV, NgayHetHan FROM GiayPhepLD WHERE NgayHetHan >= '20261210' AND NgayHetHan <= DATEADD(day, 30, CAST('20261210' AS date)) ORDER BY NgayHetHan ASC"
+    rows:
+      GiayPhepLD:
+        - [ "GP-152", "NV552", "2024-12-28", "2026-12-28" ]
+        - [ "GP-151", "NV551", "2024-12-28", "2026-12-28" ]
+    expected: [ [ "GP-151", "NV551", "2026-12-28" ], [ "GP-152", "NV552", "2026-12-28" ] ]
+resultTypes: [ "varchar", "varchar", "date" ]

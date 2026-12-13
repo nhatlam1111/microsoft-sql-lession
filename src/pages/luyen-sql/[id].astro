@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArcadeWorkspace from '../../components/islands/ArcadeWorkspace';
+import Sql from '../../components/lesson/Sql.astro';
 import { ARCADE_CHAPTERS, ARCADE_LEVELS, ARCADE_RULES, DIFFICULTY_LABEL } from '../../data/arcade';
 import { challengePlaces, publicChallenge, sortChallenges, type ChallengePlace } from '../../lib/arcade-play';
 import type { PublicChallenge } from '../../lib/arcade-types';
@@ -38,6 +39,7 @@ const lessons = challenge.lessons.map(slug => catalog.find(e => e.slug === slug)
         <h1 id="ex-title">{challenge.title}</h1>
         <p class="ac-tag">{DIFFICULTY_LABEL[challenge.difficulty]}, thưởng {ARCADE_RULES.reward[challenge.difficulty]} coin</p>
         <p class="ex-prompt">{challenge.prompt}</p>
+        {challenge.faultySql && <Sql code={challenge.faultySql} title="Câu lệnh cần sửa" copy={false} />}
         <dl class="ex-meta">
           <dt>Kết quả cần</dt><dd>{challenge.columns.length} cột: {challenge.columns.join(', ')}</dd>
           <dt>Thứ tự dòng</dt><dd>{challenge.ordered ? 'có chấm, theo yêu cầu trong đề' : 'không chấm'}</dd>

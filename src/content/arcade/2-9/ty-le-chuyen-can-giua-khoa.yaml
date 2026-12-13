@@ -1,0 +1,63 @@
+id: ty-le-chuyen-can-giua-khoa
+chapter: '2-9'
+order: 2
+title: Tỷ lệ chuyên cần giữa khóa
+difficulty: vua
+lessons: [ 2-9-tinh-toan-ty-le ]
+prompt: >-
+  Phòng đào tạo rà tỷ lệ chuyên cần của từng học viên khi khóa còn đang diễn ra. Tỷ lệ chuyên cần bằng số buổi có mặt chia số buổi đã diễn ra tới nay, ghi trên thang 100 (95 nghĩa là 95%) và làm tròn đến hai chữ số thập phân. Khóa chưa diễn ra buổi nào thì tỷ lệ để trống. Từ bảng ChuyenCan, lấy ba cột theo thứ tự: mã học viên, số buổi có mặt, tỷ lệ chuyên cần, cho mọi dòng.
+columns: [ MaHV, SoBuoiCoMat, Tỷ lệ ]
+ordered: false
+tables:
+  ChuyenCan:
+    MaHV: varchar(10) NOT NULL
+    MaKhoa: varchar(10) NOT NULL
+    SoBuoiKhoa: decimal(3,0) NOT NULL
+    SoBuoiDaDienRa: decimal(3,0) NOT NULL
+    SoBuoiCoMat: decimal(3,0) NOT NULL
+answer: "SELECT MaHV, SoBuoiCoMat, ROUND(100.0 * SoBuoiCoMat / NULLIF(SoBuoiDaDienRa, 0), 2) AS [Tỷ lệ] FROM ChuyenCan"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      ChuyenCan:
+        - [ "HV101", "KN01", 20, 20, 18 ]
+        - [ "HV102", "KN01", 20, 20, 15 ]
+    expected: [ [ "HV101", "18", "90.000000" ], [ "HV102", "15", "75.000000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      ChuyenCan:
+        - [ "HV105", "AT02", 10, 10, 10 ]
+        - [ "HV106", "AT02", 10, 10, 0 ]
+        - [ "HV107", "EX03", 8, 8, 6 ]
+    expected: [ [ "HV105", "10", "100.000000" ], [ "HV106", "0", "0.000000" ], [ "HV107", "6", "75.000000" ] ]
+  - id: 3
+    catches: "SELECT MaHV, SoBuoiCoMat, ROUND(100.0 * SoBuoiCoMat / SoBuoiDaDienRa, 2) FROM ChuyenCan"
+    rows:
+      ChuyenCan:
+        - [ "HV111", "KN09", 12, 0, 0 ]
+        - [ "HV112", "KN01", 20, 20, 19 ]
+    expected: [ [ "HV111", "0", null ], [ "HV112", "19", "95.000000" ] ]
+  - id: 4
+    catches: "SELECT MaHV, SoBuoiCoMat, ROUND(100.0 * SoBuoiCoMat / NULLIF(SoBuoiKhoa, 0), 2) FROM ChuyenCan"
+    rows:
+      ChuyenCan:
+        - [ "HV121", "EX04", 12, 6, 5 ]
+        - [ "HV122", "EX04", 12, 6, 6 ]
+    expected: [ [ "HV121", "5", "83.330000" ], [ "HV122", "6", "100.000000" ] ]
+  - id: 5
+    catches: "SELECT MaHV, SoBuoiCoMat, ROUND(SoBuoiCoMat / NULLIF(SoBuoiDaDienRa, 0), 2) * 100 FROM ChuyenCan"
+    rows:
+      ChuyenCan:
+        - [ "HV131", "KN05", 6, 6, 5 ]
+        - [ "HV132", "KN05", 6, 6, 6 ]
+    expected: [ [ "HV131", "5", "83.330000" ], [ "HV132", "6", "100.000000" ] ]
+  - id: 6
+    catches: "SELECT MaHV, SoBuoiCoMat, 100.0 * SoBuoiCoMat / NULLIF(SoBuoiDaDienRa, 0) FROM ChuyenCan"
+    rows:
+      ChuyenCan:
+        - [ "HV141", "EX05", 12, 9, 7 ]
+        - [ "HV142", "EX05", 12, 9, 9 ]
+    expected: [ [ "HV141", "7", "77.780000" ], [ "HV142", "9", "100.000000" ] ]
+resultTypes: [ "varchar", "decimal", "numeric" ]

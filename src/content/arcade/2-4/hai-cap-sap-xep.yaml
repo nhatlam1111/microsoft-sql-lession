@@ -1,11 +1,16 @@
 id: hai-cap-sap-xep
 chapter: '2-4'
-order: 3
-title: Xếp theo phòng rồi theo ngày
+order: 2
+title: Sửa thứ tự trong từng phòng
 difficulty: vua
-lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like, 2-4-sap-xep-va-top ]
+lessons: [ 2-4-sap-xep-va-top ]
 prompt: >-
-  Từ bảng NhanSu, lấy mã phòng, ngày vào làm và mã nhân viên của mọi dòng. Xếp mã phòng tăng dần; trong cùng phòng, người vào làm gần đây nhất lên trước; cùng ngày thì mã nhân viên tăng dần.
+  Nhân sự in danh sách nhân viên theo phòng: lấy mã phòng, ngày vào làm và mã nhân viên của mọi dòng trong bảng NhanSu. Xếp mã phòng tăng dần; trong cùng phòng, người vào làm gần đây nhất lên trước; cùng ngày vào làm thì mã nhân viên tăng dần. Đồng nghiệp viết câu lệnh dưới đây, nhưng trong mỗi phòng người vào làm sớm nhất lại đứng đầu. Sửa câu lệnh để danh sách đúng thứ tự yêu cầu.
+faultySql: "SELECT MaPB, NgayVaoLam, MaNV
+
+  FROM NhanSu
+
+  ORDER BY MaPB, NgayVaoLam, MaNV DESC;"
 columns: [ MaPB, NgayVaoLam, MaNV ]
 ordered: true
 tables:
@@ -31,11 +36,11 @@ tests:
         - [ "NV106", "KD", "2024-07-15" ]
     expected: [ [ "KD", "2024-07-15", "NV106" ], [ "KT", "2023-02-01", "NV105" ] ]
   - id: 3
-    catches: "SELECT MaPB, NgayVaoLam, MaNV FROM NhanSu ORDER BY MaPB ASC, NgayVaoLam DESC"
+    catches: "SELECT MaPB, NgayVaoLam, MaNV FROM NhanSu ORDER BY MaPB ASC, NgayVaoLam DESC, MaNV DESC"
     rows:
       NhanSu:
-        - [ "NV112", "IT", "2025-03-01" ]
         - [ "NV111", "IT", "2025-03-01" ]
+        - [ "NV112", "IT", "2025-03-01" ]
         - [ "NV113", "KD", "2024-01-01" ]
     expected: [ [ "IT", "2025-03-01", "NV111" ], [ "IT", "2025-03-01", "NV112" ], [ "KD", "2024-01-01", "NV113" ] ]
   - id: 4
@@ -47,6 +52,14 @@ tests:
         - [ "NV123", "KD", "2025-02-02" ]
     expected: [ [ "IT", "2024-05-01", "NV122" ], [ "KD", "2026-01-05", "NV121" ], [ "KD", "2025-02-02", "NV123" ] ]
   - id: 5
+    catches: "SELECT MaPB, NgayVaoLam, MaNV FROM NhanSu ORDER BY MaPB ASC, NgayVaoLam DESC"
+    rows:
+      NhanSu:
+        - [ "NV142", "NS", "2025-08-18" ]
+        - [ "NV141", "NS", "2025-08-18" ]
+        - [ "NV143", "NS", "2023-11-01" ]
+    expected: [ [ "NS", "2025-08-18", "NV141" ], [ "NS", "2025-08-18", "NV142" ], [ "NS", "2023-11-01", "NV143" ] ]
+  - id: 6
     catches: "SELECT MaPB, NgayVaoLam, MaNV FROM NhanSu ORDER BY MaPB ASC, MaNV ASC"
     rows:
       NhanSu:

@@ -1,0 +1,63 @@
+id: tra-lai-ngay-sai
+chapter: '2-8'
+order: 3
+title: Hợp đồng phải tra lại ngày ký
+difficulty: kho
+lessons: [ 2-4-sap-xep-va-top, 2-5-null-o-trong, 2-7-ham-chuoi-tieng-viet, 2-8-chuyen-kieu-du-lieu ]
+prompt: >-
+  Trước khi nhập file hợp đồng, Pháp chế cần danh sách các dòng phải tra lại bản giấy: ô NgayKy trong bảng HopDongNhap đã có chữ nhưng không đọc được thành ngày theo thứ tự ngày/tháng/năm. Ô chưa có giá trị (NULL), ô rỗng hoặc chỉ có dấu cách là ô thiếu, được bổ sung theo quy trình khác, không đưa vào danh sách này. Lấy mã hợp đồng và nguyên văn ô NgayKy như trong file. Mã hợp đồng không trùng; xếp mã hợp đồng tăng dần.
+columns: [ MaHD, NgayKy ]
+ordered: true
+tables:
+  HopDongNhap:
+    MaHD: varchar(12) NOT NULL
+    NgayKy: varchar(20) NULL
+answer: "SELECT MaHD, NgayKy FROM HopDongNhap WHERE NULLIF(LTRIM(RTRIM(NgayKy)), '') IS NOT NULL AND TRY_CONVERT(date, NgayKy, 103) IS NULL ORDER BY MaHD ASC"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      HopDongNhap:
+        - [ "HD-001", "15/09/2026" ]
+        - [ "HD-002", "31/04/2026" ]
+        - [ "HD-003", "07/10/2026" ]
+    expected: [ [ "HD-002", "31/04/2026" ] ]
+  - id: 2
+    visible: true
+    rows:
+      HopDongNhap:
+        - [ "HD-012", "29/02/2026" ]
+        - [ "HD-011", "2026-09-30" ]
+        - [ "HD-013", "28/09/2026" ]
+    expected: [ [ "HD-011", "2026-09-30" ], [ "HD-012", "29/02/2026" ] ]
+  - id: 3
+    catches: "SELECT MaHD, NgayKy FROM HopDongNhap WHERE TRY_CONVERT(date, NgayKy, 103) IS NULL ORDER BY MaHD ASC"
+    rows:
+      HopDongNhap:
+        - [ "HD-021", null ]
+        - [ "HD-022", "32/10/2026" ]
+    expected: [ [ "HD-022", "32/10/2026" ] ]
+  - id: 4
+    catches: "SELECT MaHD, NgayKy FROM HopDongNhap WHERE TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayKy)), ''), 103) IS NULL ORDER BY MaHD ASC"
+    rows:
+      HopDongNhap:
+        - [ "HD-031", "   " ]
+        - [ "HD-032", "" ]
+        - [ "HD-033", "10/13/2026" ]
+    expected: [ [ "HD-033", "10/13/2026" ] ]
+  - id: 5
+    catches: "SELECT MaHD, NgayKy FROM HopDongNhap WHERE NgayKy IS NOT NULL AND TRY_CONVERT(date, NgayKy, 103) IS NULL ORDER BY NgayKy ASC"
+    rows:
+      HopDongNhap:
+        - [ "HD-041", "31/06/2026" ]
+        - [ "HD-042", "30/06/2026" ]
+        - [ "HD-043", "1/1/2O26" ]
+    expected: [ [ "HD-041", "31/06/2026" ], [ "HD-043", "1/1/2O26" ] ]
+  - id: 6
+    catches: "SELECT MaHD, LTRIM(RTRIM(NgayKy)) FROM HopDongNhap WHERE NgayKy IS NOT NULL AND TRY_CONVERT(date, NgayKy, 103) IS NULL ORDER BY MaHD ASC"
+    rows:
+      HopDongNhap:
+        - [ "HD-051", "  31/09/2026" ]
+        - [ "HD-052", "01/09/2026" ]
+    expected: [ [ "HD-051", "  31/09/2026" ] ]
+resultTypes: [ "varchar", "varchar" ]

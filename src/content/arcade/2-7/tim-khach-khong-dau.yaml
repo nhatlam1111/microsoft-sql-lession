@@ -1,0 +1,53 @@
+id: tim-khach-khong-dau
+chapter: '2-7'
+order: 4
+title: Tìm khách mời khi gõ không dấu
+difficulty: kho
+lessons: [ 2-3-and-or-in-between-like, 2-4-sap-xep-va-top, 2-7-ham-chuoi-tieng-viet ]
+prompt: >-
+  Lễ tân chỉ gõ được chữ không dấu. Danh sách khách mời nhập tay nên một số họ tên dính dấu cách ở đầu. Từ bảng KhachMoi, lấy mã khách và họ tên đã bỏ dấu cách ở đầu, của những khách có họ tên bắt đầu bằng “ngo”, không phân biệt dấu và hoa thường: Ngô, NGÔ hay Ngo đều được tính. Mã khách không trùng; xếp mã tăng dần.
+columns: [ MaKM, Họ tên ]
+ordered: true
+tables:
+  KhachMoi:
+    MaKM: varchar(10) NOT NULL
+    HoTen: nvarchar(100) NOT NULL
+answer: "SELECT MaKM, LTRIM(HoTen) AS [Họ tên] FROM KhachMoi WHERE LTRIM(HoTen) COLLATE Latin1_General_CI_AI LIKE N'ngo%' ORDER BY MaKM ASC"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      KhachMoi:
+        - [ "K01", "Ngô Đức Thịnh" ]
+        - [ "K02", "Trần Việt Hùng" ]
+    expected: [ [ "K01", "Ngô Đức Thịnh" ] ]
+  - id: 2
+    visible: true
+    rows:
+      KhachMoi:
+        - [ "K05", "NGÔ THANH HÀ" ]
+        - [ "K06", "Ninh Thu Hà" ]
+        - [ "K07", "Ngo Minh Tuan" ]
+    expected: [ [ "K05", "NGÔ THANH HÀ" ], [ "K07", "Ngo Minh Tuan" ] ]
+  - id: 3
+    catches: "SELECT MaKM, LTRIM(HoTen) FROM KhachMoi WHERE LTRIM(HoTen) COLLATE Latin1_General_CI_AI LIKE N'%ngo%' ORDER BY MaKM ASC"
+    rows:
+      KhachMoi:
+        - [ "K11", "Lê Ngọc Châu" ]
+        - [ "K12", "Ngô Bảo Anh" ]
+    expected: [ [ "K12", "Ngô Bảo Anh" ] ]
+  - id: 4
+    catches: "SELECT MaKM, LTRIM(HoTen) FROM KhachMoi WHERE HoTen COLLATE Latin1_General_CI_AI LIKE N'ngo%' ORDER BY MaKM ASC"
+    rows:
+      KhachMoi:
+        - [ "K21", " Ngô Hải Yến" ]
+        - [ "K22", "Đặng Thu Trang" ]
+    expected: [ [ "K21", "Ngô Hải Yến" ] ]
+  - id: 5
+    catches: "SELECT MaKM, HoTen FROM KhachMoi WHERE LTRIM(HoTen) COLLATE Latin1_General_CI_AI LIKE N'ngo%' ORDER BY MaKM ASC"
+    rows:
+      KhachMoi:
+        - [ "K31", "  Ngô Quang Vinh" ]
+        - [ "K32", "Ngô Thị Hoa" ]
+    expected: [ [ "K31", "Ngô Quang Vinh" ], [ "K32", "Ngô Thị Hoa" ] ]
+resultTypes: [ "varchar", "nvarchar" ]
