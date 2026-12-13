@@ -100,6 +100,15 @@ Câu này trả gì ở dòng NV011?               │
 - Cột phải: bảng trích đầu vào. Giả định (prop `assumption`) hiện ngay dưới bảng thay vì nằm trong "SQL từng bước".
 - Câu hỏi luôn bắt người học **đọc câu SQL**: dòng nào còn, cột nào hiện, ô nào ra giá trị gì, thứ tự ra sao. Không hỏi theo kiểu "bạn chọn cột nào để…".
 
+Quy tắc cho bảng trích và câu hỏi (quyết định của người viết thiết kế sau lượt kiểm độc lập):
+
+- Bảng trích là đúng các dòng đầu vào ở cảnh đầu của GIF, không phải tập đáp án đã lọc sẵn. Ví dụ 2.4 TOP dùng bảy hồ sơ của GIF (gồm NV020 đã nghỉ và NV040), để đề kiểm cả `WHERE` lẫn `ORDER BY`. Nếu GIF và câu SQL hay đáp án lệch nhau thì GIF và prop `query` (câu của bài nguồn) là chuẩn; lệch thật thì dừng lại báo, không sửa GIF.
+- Câu hỏi chỉ hỏi về các dòng trong bảng trích. Khi kết luận cần biết ngoài bảng không còn dòng nào khác (như "ai đứng thứ năm"), caption hoặc một dòng tiền đề nói rõ điều đó. Số tổng toàn bảng (48, 14, 19…) chỉ xuất hiện trong lời giải, ghi rõ là kết quả trên toàn bộ dữ liệu.
+- Hai khối tĩnh (2.3 LIKE, 2.12 đổi thứ tự WHEN) cũng theo dạng đọc SQL: hiện điều kiện `WHERE HoTen LIKE N'Nguy_n%'` và biểu thức `CASE` đã đổi thứ tự dưới dạng khối code trước câu hỏi. Như vậy cả 17 tình huống đều có SQL trên màn hình khi đặt câu hỏi, test không cần ngoại lệ.
+- Giả định ảnh hưởng kết luận nằm ngay trong trạng thái đề. 2.4 WITH TIES nêu giả định "NV040 vào làm 04/08/2025 như NV044" và ghi ngày thật 05/05/2025; lời giải nói 6 dòng theo giả định, 5 dòng trên HRM_Demo. 2.12 nêu giả định đọc bản chốt 21/10/2026 cũng ở trạng thái đề.
+- Lựa chọn tình huống (`names`), thứ tự tình huống và các alias (`loai-phong`, `dong-hang`, `tim-ten`, `giu-null`, `kiem-tra`) giữ nguyên; liên kết `?slide=` và `#alias` vẫn mở đúng tình huống ở trạng thái đề.
+- Với 2.10, slide cấu trúc đã cho hai mốc qua ví dụ EOMONTH, nên đề không hỏi lại hai mốc mà hỏi hợp đồng nào còn và theo thứ tự nào. Các bài mệnh đề (2.1–2.4, 2.6) giữ ví dụ hiện có trên slide cấu trúc, vì slide đó không nói dòng nào qua lọc; chỉ cần đề không hỏi điều slide cấu trúc đã nói.
+
 Trạng thái lời giải: cột trái giữ câu SQL, thêm dòng đáp án (khối `.result`) và tối đa một câu "cách đọc" (slot hiện tại). Cột phải thay bảng trích bằng GIF kèm phóng to, dừng/phát, "SQL từng bước". Nếu có giả định thì giả định vẫn hiện cùng GIF.
 
 Câu hỏi cho từng tình huống (đề xuất, đáp án lấy từ GIF hiện có):
@@ -110,19 +119,19 @@ Câu hỏi cho từng tình huống (đề xuất, đáp án lấy từ GIF hi�
 | 2.2 lọc phòng | Dòng nào trong bảng trích còn trong kết quả? NV020 đã nghỉ có còn không? | NV002, NV020…; toàn bộ 14 |
 | 2.3 IN | Dòng nào còn? Mỗi dòng bị loại vì điều kiện nào? | NV003, NV043; NV002 sai ngày, NV030 sai phòng |
 | 2.3 NOT IN | Đổi IN thành NOT IN thì còn dòng nào? | NV030 |
-| 2.3 LIKE | Giữ dạng khối tĩnh hiện có, hỏi theo hướng đọc mẫu | Như hiện tại |
+| 2.3 LIKE | Khối tĩnh, thêm điều kiện `LIKE` dạng code; `_` và `%` khớp phần nào của “Nguyễn Thu Hà”? | Như hiện tại |
 | 2.4 TOP | Ai đứng thứ nhất, ai đứng thứ năm? | NV048, NV044 |
-| 2.4 WITH TIES | Với giả định đang hiện, câu này trả mấy dòng? | 6 (thực tế 5) |
+| 2.4 WITH TIES | Với giả định NV040 cùng ngày NV044 (nêu ngay trên đề), câu này trả mấy dòng? | 6 theo giả định; 5 trên HRM_Demo |
 | 2.5 COALESCE | Dòng nào còn, cột Email in gì ở mỗi dòng? | NV008 giữ email, NV044 "(chưa có)"; NV033, NV045 bị loại |
 | 2.5 OR IS NULL | Dòng nào còn và nhờ vế nào? | NV041 nhờ vế `<>`, NV044 nhờ `IS NULL` |
 | 2.6 DISTINCT | Ba hồ sơ cho ra mấy dòng? | 2 cặp |
 | 2.7 nhãn | Dòng NV011 in gì ở hai cột tính? | 011 - LÝ MINH KHOA, 12 |
 | 2.8 đọc ngày | Cột NgayDaDoc của từng dòng ra gì, dòng nào NULL vì sao? | 001 → 2026-04-03; 002 sai ngày; 003, 004 thiếu |
 | 2.9 tỷ lệ | ChenhLech và TyLePhanTram của NV004, NV005? | 0 và 100; −2 và 90 |
-| 2.10 tháng | Hai mốc lọc là ngày nào, hợp đồng nào còn, theo thứ tự nào? | 01/11 và 01/12; HD2026-004 rồi HD2024-008 |
+| 2.10 tháng | Hợp đồng nào còn, theo thứ tự nào? | HD2026-004 rồi HD2024-008; HD2025-014 bị loại |
 | 2.11 hết hạn | Hợp đồng nào còn, SoNgayConLai mỗi dòng? (hoặc chỉ hai dòng không có trên slide cấu trúc) | 10, 23, 24 |
 | 2.12 CASE | NV003 và NV045 nhận nhãn nào, qua nhánh nào? | Từ 3 năm trở lên (WHEN 1); Dưới 1 năm (ELSE) |
-| 2.12 đổi WHEN | Giữ khối tĩnh hiện có | Như hiện tại |
+| 2.12 đổi WHEN | Khối tĩnh, hiện `CASE` đã đổi thứ tự dạng code; NV007 nhận nhãn nào? | Như hiện tại |
 
 ### Ghi chú người giảng
 
@@ -141,4 +150,5 @@ Slide cấu trúc: ý cần nói về tham số và giá trị trả về; hiể
 - Thêm prop/chế độ mới vào `SqlFlow` hay tách component riêng cho thẻ cấu trúc hàm (nếu tách, cập nhật test ghép cặp tương ứng).
 - Kích thước cột, cỡ chữ code ở trạng thái đề, miễn qua được kiểm 1280×720.
 - Giá trị cụ thể cho ví dụ mới ở 2.5, 2.8, 2.11, miễn lấy từ bài nguồn và không trùng đề.
+- Cột nào của bảng trích được hiện (theo cảnh đầu của GIF), miễn đủ cho câu hỏi và vừa khung.
 - Câu chữ cuối cùng của từng câu hỏi và ghi chú.
