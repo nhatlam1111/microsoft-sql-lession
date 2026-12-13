@@ -3,6 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import SqlCode from '../src/components/presentations/SqlCode.astro';
 import SqlFlow from '../src/components/presentations/SqlFlow.astro';
 import QueryFigure from '../src/components/presentations/QueryFigure.astro';
+import FunctionDiagram from '../src/components/presentations/FunctionDiagram.astro';
 
 let container: AstroContainer;
 beforeAll(async () => { container = await AstroContainer.create(); });
@@ -53,5 +54,18 @@ describe('practice questions for reading SQL', () => {
     expect(html.indexOf('Giả sử dữ liệu chốt')).toBeLessThan(steps);
     expect(html.slice(steps)).not.toContain('<pre');
     expect(html.slice(steps)).toContain('<ol');
+  });
+});
+
+describe('function diagrams on structure slides', () => {
+  it.each([
+    ['missing', ['(chưa có)', 'tu.ov@hrmdemo.vn'], ['NV044', 'NV008']],
+    ['convert', ['103', '20260403'], ['31/02/2026', 'Ba dấu cách']],
+    ['month', ['31/10/2026', '01/11/2026', '01/12/2026'], ['HD20']],
+    ['days', ['20/11/2026', '= 30'], ['HD2025-014', '31/10', '10 ngày']],
+  ] as const)('FunctionDiagram %s teaches without the practice answer', async (example, must, never) => {
+    const html = await container.renderToString(FunctionDiagram, { props: { id: 'f', heading: 'h', example } });
+    for (const text of must) expect(html).toContain(text);
+    for (const text of never) expect(html).not.toContain(text);
   });
 });
