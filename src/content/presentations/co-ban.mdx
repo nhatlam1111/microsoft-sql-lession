@@ -2,7 +2,7 @@
 title: Phần 2 · SQL cơ bản
 summary: Dùng SQL để lọc hồ sơ, tính tỷ lệ ngày công, rà hợp đồng và phân nhóm thâm niên.
 sourceLessons: ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7", "2.8", "2.9", "2.10", "2.11", "2.12"]
-keywords: [slide, bài giảng, SQL cơ bản, SELECT, WHERE, TOP, "NULL", COALESCE, DISTINCT, RIGHT, UPPER, CONCAT, TRY_CONVERT, ROUND, NULLIF, EOMONTH, DATEADD, DATEDIFF, CASE, nhân sự]
+keywords: [slide, bài giảng, SQL cơ bản, SELECT, WHERE, LIKE, TOP, "NULL", COALESCE, DISTINCT, RIGHT, UPPER, CONCAT, LEN, LTRIM, RTRIM, CAST, TRY_CONVERT, ROUND, NULLIF, EOMONTH, DATEADD, DATEDIFF, CASE, nhân sự]
 minutes: 48
 ---
 
@@ -118,7 +118,7 @@ Dùng `WHERE` như bộ lọc trong Excel. Bạn chỉ giữ những dòng thỏ
 
 <SqlFlow id="logic-3"
   sql={"SELECT MaNV, MaPB\nFROM NhanVien\nWHERE MaPB IN ('KD', 'IT')\n  AND NgayVaoLam BETWEEN\n      '20230101' AND '20230630'"}
-  explanation="IN cho phép chọn một trong hai phòng. Dùng AND để xét thêm ngày vào làm. BETWEEN tính cả hai mốc."
+  explanation="IN cho phép chọn một trong hai phòng. Dùng AND để xét thêm ngày vào làm. BETWEEN tính cả hai mốc. Với LIKE, dấu _ thay đúng một ký tự, dấu % thay từ 0 ký tự trở lên."
   steps={[["FROM","Nhân viên"],["WHERE","Đúng phòng","và đúng kỳ"],["SELECT","Mã nhân viên","và mã phòng"]]} focus={1}
   note="Đổi IN thành NOT IN để loại hai phòng. Điều kiện ngày vẫn giữ nguyên." />
 
@@ -271,19 +271,21 @@ Chỉ xếp theo ngày mới nhất trước. Giữ cả người trùng ngày �
 
 <Slide id="cau-truc-5" title="2.5 · IS NULL và COALESCE · Xử lý ô thiếu" source="2.5" minutes={2}>
 
-<SqlFlow id="logic-5"
-  sql={"SELECT MaNV,\n  COALESCE(Email, N'(chưa có)')\n    AS [Email]\nFROM NhanVien\nWHERE MaPB = 'VH'\n  AND NgayNghiViec IS NULL"}
-  explanation="NULL nghĩa là chưa có giá trị. Trong bộ mẫu, ngày nghỉ là NULL khi nhân viên chưa nghỉ. Dùng IS NULL để giữ những hồ sơ đó."
-  example="missing" heading="Lọc ngày nghỉ, rồi hiển thị email"
-  note="COALESCE lấy giá trị đầu tiên khác NULL. Nhãn “(chưa có)” chỉ hiện trên báo cáo." />
+<SqlFlow id="logic-5" syntaxTitle="Cấu trúc điều kiện và hàm"
+  syntax={[
+    { code: "cột IS NULL", meaning: "Đúng khi ô chưa có giá trị. IS NOT NULL đúng khi ô đã có giá trị." },
+    { code: "COALESCE(cột, giá_trị_dự_phòng, …)", meaning: "Trả giá trị đầu tiên khác NULL, xét từ trái sang phải." },
+  ]}
+  example="missing" heading="Ba giá trị mẫu của cột Email"
+  note="NULL nghĩa là chưa có giá trị. Trong bộ mẫu, ngày nghỉ là NULL khi nhân viên chưa nghỉ." />
 
 <PresenterNotes source="2.5" minutes={2}>
 
-**Ý cần nói:** Loại NV033 vì đã có ngày nghỉ. So sánh email của NV008 với ô thiếu của NV044.
+**Ý cần nói:** Đọc từng dòng của sơ đồ. Chỉ ô NULL làm IS NULL đúng và nhận nhãn “(chưa có)”.
 
-**Hay hiểu nhầm:** Nhãn mới được lưu vào Email.
+**Hay hiểu nhầm:** Viết `Email = NULL` cũng tìm được ô thiếu.
 
-**Giải thích:** COALESCE chỉ tạo giá trị để hiển thị ở đây.
+**Giải thích:** So sánh bằng `=` với NULL cho UNKNOWN, nên WHERE bỏ cả dòng đó. Chuỗi rỗng là giá trị đã có nên COALESCE giữ nguyên.
 
 </PresenterNotes>
 </Slide>
@@ -390,18 +392,23 @@ Với `DISTINCT`, bạn so cả hai cột. Cùng phòng nhưng khác chức danh
 <Slide id="cau-truc-7" title="2.7 · RIGHT, UPPER và CONCAT · Ghép nhãn" source="2.7" minutes={2}>
 
 <SqlFlow id="logic-7"
-  sql={"SELECT CONCAT(\n  RIGHT(MaNV, 3), N' - ',\n  UPPER(HoTen)\n) AS [Nhãn]\nFROM NhanVien\nWHERE MaPB = 'IT'"}
-  explanation="Đọc từ trong ra ngoài. RIGHT lấy ba ký tự cuối của mã. UPPER đổi tên thành chữ hoa. CONCAT ghép các phần."
-  example="label" heading="Từ mã và họ tên đến nhãn"
-  note="RIGHT giữ hai số 0 ở đầu “007”. Khi ghép, thêm dấu gạch và hai dấu cách bằng chuỗi N' - '." />
+  syntax={[
+    { code: "RIGHT(chuỗi, số_ký_tự)", meaning: "Lấy số_ký_tự ký tự tính từ bên phải." },
+    { code: "UPPER(chuỗi)", meaning: "Đổi sang chữ in hoa, giữ dấu tiếng Việt." },
+    { code: "CONCAT(phần_1, phần_2, …)", meaning: "Ghép các phần theo thứ tự trong ngoặc." },
+    { code: "LEN(chuỗi)", meaning: "Đếm số ký tự, không tính dấu cách ở cuối." },
+  ]}
+  nested={"CONCAT(RIGHT(MaNV, 3), N' - ', UPPER(HoTen))"}
+  example="label" heading="NV007 · Bùi Thanh Sơn"
+  note="RIGHT giữ hai số 0 ở đầu “007”. Dấu gạch và hai dấu cách có mặt vì chuỗi N' - ' được ghép vào giữa." />
 
 <PresenterNotes source="2.7" minutes={2}>
 
-**Ý cần nói:** Theo dõi NV007 và Bùi Thanh Sơn ở hai nhánh, rồi ghép hai kết quả.
+**Ý cần nói:** Chỉ vào từng tham số. RIGHT cần chuỗi và số ký tự, CONCAT nhận bao nhiêu phần cũng được.
 
-**Hay hiểu nhầm:** CONCAT tự thêm dấu gạch.
+**Hay hiểu nhầm:** CONCAT tự thêm dấu gạch hoặc dấu cách giữa các phần.
 
-**Giải thích:** Chuỗi phân cách cung cấp dấu gạch và hai khoảng trắng. Tiền tố N giúp giữ chữ Unicode trong chuỗi tiếng Việt.
+**Giải thích:** CONCAT chỉ nối liền các phần. Dấu gạch và hai dấu cách đến từ chuỗi N' - '. Tiền tố N giữ chữ Unicode.
 
 </PresenterNotes>
 </Slide>
@@ -442,19 +449,23 @@ Lấy ba ký tự cuối bằng `RIGHT`. Viết hoa tên bằng `UPPER` rồi gh
 
 <Slide id="cau-truc-8" title="2.8 · TRY_CONVERT · Đọc ngày từ văn bản" source="2.8" minutes={2}>
 
-<SqlFlow id="logic-8" fragment
-  sql={"SELECT MaDong, NgayGoc,\n  TRY_CONVERT(date,\n    NULLIF(LTRIM(RTRIM(\n      NgayGoc)), ''), 103\n  ) AS [NgayDaDoc]\nFROM TepHR"}
-  explanation="Với tệp mẫu TepHR, dùng RTRIM để bỏ dấu cách cuối và LTRIM để bỏ dấu cách đầu. NULLIF đổi chuỗi rỗng thành NULL."
-  example="convert" heading="Vì sao hai ô cùng trả NULL?"
-  note="Mã 103 đọc ngày/tháng/năm. Xem cột gốc để phân biệt ngày sai với ô thiếu." />
+<SqlFlow id="logic-8"
+  syntax={[
+    { code: "LTRIM(chuỗi), RTRIM(chuỗi)", meaning: "Bỏ dấu cách ở đầu (LTRIM) hoặc ở cuối (RTRIM)." },
+    { code: "NULLIF(a, b)", meaning: "Trả NULL khi a bằng b, còn lại giữ a." },
+    { code: "TRY_CONVERT(kiểu_đích, giá_trị_nguồn, mã_định_dạng)", meaning: "Đổi kiểu theo mã định dạng. Không đổi được thì trả NULL." },
+  ]}
+  nested={"TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103)"}
+  example="convert" heading="Mỗi hàm trả gì"
+  note="Kết quả NULL có thể do ô thiếu hoặc do chuỗi không thành ngày. Xem cột gốc để phân biệt." />
 
 <PresenterNotes source="2.8" minutes={2}>
 
-**Ý cần nói:** Đọc ba dòng mẫu. So sánh ngày sai và ô chỉ chứa dấu cách.
+**Ý cần nói:** Đọc biểu thức lồng từ trong ra ngoài: cắt dấu cách, đổi chuỗi rỗng thành NULL, rồi mới đọc ngày.
 
-**Hay hiểu nhầm:** Thấy NULL ở kết quả thì kết luận người nhập đã bỏ trống.
+**Hay hiểu nhầm:** Bỏ mã 103 thì SQL Server vẫn hiểu đúng ngày/tháng/năm.
 
-**Giải thích:** Ngày 31/02 không tồn tại. TRY_CONVERT cũng cho NULL ở dòng này. CAST và CONVERT có thể báo lỗi khi gặp ngày sai.
+**Giải thích:** Mã định dạng quyết định cách đọc. Phiên làm việc đọc tháng trước ngày sẽ hiểu 03/04/2026 là ngày 4 tháng 3. CONVERT báo lỗi khi gặp chuỗi không thành ngày, TRY_CONVERT trả NULL.
 
 </PresenterNotes>
 </Slide>
@@ -500,18 +511,22 @@ Bỏ khoảng trắng ở hai đầu. Dùng `NULLIF` để đổi chuỗi rỗng
 <Slide id="cau-truc-9" title="2.9 · ROUND và NULLIF · Tính tỷ lệ ngày công" source="2.9" minutes={2}>
 
 <SqlFlow id="logic-9"
-  sql={"SELECT MaNV,\n  ROUND(100.0 * NgayCongThucTe\n    / NULLIF(20, 0), 2)\n    AS [TyLePhanTram]\nFROM BangLuong\nWHERE KyLuong = '2026-09'"}
-  explanation="Nhân với 100.0 trước khi chia để giữ phần lẻ. Dùng ROUND với đối số 2 để làm tròn đến hai chữ số thập phân."
+  syntax={[
+    { code: "100.0 * tử_số / mẫu_số", meaning: "Nhân với 100.0 trước khi chia để giữ phần lẻ." },
+    { code: "NULLIF(a, b)", meaning: "Trả NULL khi a bằng b. Ở mẫu số, chuẩn 0 thành NULL thay vì lỗi chia cho 0." },
+    { code: "ROUND(số, số_chữ_số)", meaning: "Làm tròn đến số_chữ_số chữ số sau dấu thập phân." },
+  ]}
+  nested={"ROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2)"}
   example="ratio" heading="Tỷ lệ công của NV001"
   note="Nếu công chuẩn là 0, NULLIF(0, 0) trả NULL. Lúc đó tỷ lệ cũng là NULL." />
 
 <PresenterNotes source="2.9" minutes={2}>
 
-**Ý cần nói:** Đối chiếu 19 ngày thực tế với 20 ngày chuẩn, rồi thử làm tròn tỷ lệ một phần ba.
+**Ý cần nói:** Đọc biểu thức từ trong ra ngoài: NULLIF ở mẫu số, phép chia, rồi ROUND ở ngoài cùng.
 
-**Hay hiểu nhầm:** Thiếu một ngày trên bảng lương nghĩa là nhân viên nghỉ không phép.
+**Hay hiểu nhầm:** Viết `19 / 20` là ra tỷ lệ 0,95.
 
-**Giải thích:** Cần đối chiếu lịch làm việc và phép đã duyệt. Trong công thức, dùng 100.0 để giữ phần lẻ và NULLIF để tránh chia cho 0.
+**Giải thích:** Hai toán hạng đều là số nguyên nên `19 / 20` cho 0, vì SQL Server bỏ phần lẻ. Nhân với `100.0` trước khi chia để giữ phần thập phân.
 
 </PresenterNotes>
 </Slide>
@@ -555,18 +570,21 @@ Lấy thực tế trừ chuẩn. Tính tỷ lệ bằng 100 × thực tế ÷ ch
 <Slide id="cau-truc-10" title="2.10 · EOMONTH và DATEADD · Lọc theo tháng" source="2.10" minutes={2}>
 
 <SqlFlow id="logic-10"
-  sql={"SELECT MaHD, NgayKetThuc\nFROM HopDong\nWHERE NgayKetThuc >= '20261101'\n  AND NgayKetThuc <\n    DATEADD(day, 1,\n      EOMONTH('20261121'))\nORDER BY NgayKetThuc, MaHD"}
-  explanation="EOMONTH cho ngày cuối tháng. Cộng một ngày bằng DATEADD để tìm ngày đầu tháng sau."
-  example="month" heading="Tìm ngày đầu tháng sau"
-  note="Lọc từ 01/11 đến trước 01/12/2026 để lấy cả ngày 30/11, kể cả khi dữ liệu có giờ." />
+  syntax={[
+    { code: "EOMONTH(ngày_gốc, số_tháng)", meaning: "Trả ngày cuối tháng. số_tháng là -1 cho tháng trước, 1 cho tháng sau, bỏ trống cho chính tháng đó." },
+    { code: "DATEADD(đơn_vị, số_lượng, ngày_gốc)", meaning: "Cộng số_lượng đơn vị (day, month, year) vào ngày_gốc." },
+  ]}
+  nested={"DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))"}
+  example="month" heading="Hai mốc của tháng 11/2026"
+  note="Lọc từ mốc dưới (>=) đến trước mốc trên (<) để lấy đủ tháng 11, kể cả khi dữ liệu có giờ." />
 
 <PresenterNotes source="2.10" minutes={2}>
 
-**Ý cần nói:** Chọn ngày 21/11, tìm ngày cuối tháng bằng EOMONTH rồi cộng một ngày.
+**Ý cần nói:** Đọc biểu thức lồng từ trong ra ngoài: CAST tạo ngày, EOMONTH lùi về cuối tháng trước, DATEADD cộng một ngày.
 
-**Hay hiểu nhầm:** Lọc số tháng bằng 11 thì chỉ có hợp đồng năm 2026.
+**Hay hiểu nhầm:** Tham số -1 của EOMONTH lùi một ngày.
 
-**Giải thích:** Dùng ngày sau cuối tháng 10 làm mốc dưới và ngày sau cuối tháng 11 làm mốc trên. Loại mốc trên để tránh lẫn tháng 12.
+**Giải thích:** Tham số thứ hai của EOMONTH tính theo tháng. EOMONTH(21/11/2026, -1) trả cuối tháng 10 là 31/10/2026, chưa phải mốc dưới.
 
 </PresenterNotes>
 </Slide>
@@ -608,18 +626,21 @@ Tìm ngày cuối tháng bằng `EOMONTH` rồi cộng 1 ngày bằng `DATEADD`.
 <Slide id="cau-truc-11" title="2.11 · DATEADD và DATEDIFF · Tính số ngày" source="2.11" minutes={2}>
 
 <SqlFlow id="logic-11"
-  sql={"SELECT MaHD,\n  DATEDIFF(day, '20261021',\n    NgayKetThuc) AS [SoNgay]\nFROM HopDong\nWHERE NgayKetThuc BETWEEN\n  '20261021' AND\n  DATEADD(day, 30, '20261021')"}
-  explanation="DATEADD cộng 30 ngày vào ngày chốt. DATEDIFF theo ngày đếm số lần qua nửa đêm."
-  example="days" heading="Hai cách dùng ngày chốt 21/10/2026"
-  note="Hợp đồng HD2025-014 còn 10 ngày. Nếu hợp đồng hết hạn ngay ngày chốt, DATEDIFF trả 0." />
+  syntax={[
+    { code: "DATEADD(đơn_vị, số_lượng, ngày_gốc)", meaning: "Như bài 2.10: cộng thời gian vào ngày_gốc để tạo mốc." },
+    { code: "DATEDIFF(đơn_vị, ngày_đầu, ngày_cuối)", meaning: "Đếm số lần qua ranh giới đơn vị từ ngày_đầu đến ngày_cuối. Cùng ngày cho 0, ngày_cuối đứng trước cho số âm." },
+  ]}
+  nested={"DATEADD(day, 30, CAST('20261021' AS date))"}
+  example="days" heading="Mốc trên và số ngày từ ngày chốt"
+  note="Đặt ngày chốt ở ngày_đầu và ngày kết thúc ở ngày_cuối để được số ngày còn lại." />
 
 <PresenterNotes source="2.11" minutes={2}>
 
-**Ý cần nói:** Chỉ ra hạn của HD2025-014 trên trục thời gian rồi so với mốc 30 ngày.
+**Ý cần nói:** Đọc thứ tự tham số của DATEDIFF: ngày đầu trước, ngày cuối sau.
 
-**Hay hiểu nhầm:** Hợp đồng hết hạn ngay ngày chốt bị loại.
+**Hay hiểu nhầm:** Đảo hai ngày trong DATEDIFF vẫn ra cùng số ngày.
 
-**Giải thích:** Dấu lớn hơn hoặc bằng giữ cả ngày chốt. Khi ấy số ngày còn lại bằng 0.
+**Giải thích:** Khi ngày_cuối đứng trước ngày_đầu, DATEDIFF trả số âm. Đặt ngày chốt trước để số ngày còn lại là số dương.
 
 </PresenterNotes>
 </Slide>
@@ -660,19 +681,21 @@ Cộng 30 ngày bằng `DATEADD` để tìm mốc 20/11/2026. Tính số ngày c
 
 <Slide id="cau-truc-12" title="2.12 · CASE WHEN · Phân nhóm thâm niên" source="2.12" minutes={2}>
 
-<SqlFlow id="logic-12" fragment
-  sql={"CASE\n  WHEN DATEADD(year, 3, NgayVaoLam)\n    <= '20261021'\n    THEN N'Từ 3 năm trở lên'\n  WHEN DATEADD(year, 1, NgayVaoLam)\n    <= '20261021'\n    THEN N'Từ 1 đến dưới 3 năm'\n  ELSE N'Dưới 1 năm'\nEND AS [Nhóm]"}
-  explanation="Trong SELECT, xét từng WHEN từ trên xuống. Lấy nhãn THEN của nhánh đúng đầu tiên."
+<SqlFlow id="logic-12" syntaxTitle="Cấu trúc CASE"
+  syntax={[
+    { code: "CASE\n  WHEN điều_kiện_1 THEN kết_quả_1\n  WHEN điều_kiện_2 THEN kết_quả_2\n  ELSE kết_quả_khác\nEND", meaning: "Xét các WHEN từ trên xuống, lấy THEN của nhánh đúng đầu tiên. Không nhánh nào đúng thì lấy ELSE." },
+    { code: "DATEADD(year, số_năm, NgayVaoLam) <= ngày_chốt", meaning: "Đủ số_năm khi ngày kỷ niệm không muộn hơn ngày chốt." },
+  ]}
   example="case" heading="NV025 vào làm ngày 01/11/2023"
   note="Bản chốt 21/10/2026. Nếu cả hai nhánh đều sai, ELSE cho nhãn “Dưới 1 năm”." />
 
 <PresenterNotes source="2.12" minutes={2}>
 
-**Ý cần nói:** Dùng DATEADD tính ngày đủ 3 năm và 1 năm, rồi so mỗi ngày với mốc chốt 21/10/2026.
+**Ý cần nói:** Dùng DATEADD tính ngày đủ 3 năm và 1 năm của NV025, rồi so từng ngày với ngày chốt 21/10/2026.
 
-**Hay hiểu nhầm:** Đảo hai mốc vẫn ra cùng nhóm.
+**Hay hiểu nhầm:** CASE xét hết mọi WHEN rồi chọn nhánh phù hợp nhất.
 
-**Giải thích:** Người đủ ba năm cũng đủ một năm nên sẽ nhận nhãn sai nếu xét mốc một năm trước.
+**Giải thích:** CASE dừng ở nhánh đúng đầu tiên. Vì vậy thứ tự WHEN quyết định nhãn khi một người thỏa nhiều điều kiện.
 
 </PresenterNotes>
 </Slide>

@@ -78,6 +78,8 @@ describe('Phần 2 · SQL cơ bản', () => {
   const entries = readPresentations();
   const basic = entries.find(entry => entry.slug === 'co-ban')!;
   const lessons = Array.from({ length: 12 }, (_, index) => `2.${index + 1}`);
+  const source = readFileSync('src/content/presentations/co-ban.mdx', 'utf8');
+  const blocks = source.split('<Slide ').slice(1);
 
   it('links one summary after lesson 2.12 without counting it as a lesson', () => {
     expect(basic.sourceLessons).toEqual(lessons);
@@ -96,17 +98,37 @@ describe('Phần 2 · SQL cơ bản', () => {
   });
 
   it('pairs each explanation with practice in the course order', () => {
-    const source = readFileSync('src/content/presentations/co-ban.mdx', 'utf8');
     const slides = presentationOutline(source, basic.sourceLessons);
     expect(slides.map(slide => slide.source)).toEqual(lessons.flatMap(num => [num, num]));
     expect(slides.reduce((total, slide) => total + slide.minutes, 0)).toBe(basic.minutes);
-    const blocks = source.split('<Slide ').slice(1);
     for (let i = 0; i < blocks.length; i += 2) {
       expect(blocks[i]).toContain('<SqlFlow ');
       expect(blocks[i + 1]).toContain('<Practice ');
       expect(blocks[i + 1]).toContain('<QueryFigure ');
     }
     expect(blocks[8]).toContain('example="missing"');
+  });
+
+  it('teaches function syntax on function lessons and keeps the query rail elsewhere', () => {
+    const functionLessons = ['2.5', '2.7', '2.8', '2.9', '2.10', '2.11', '2.12'];
+    lessons.forEach((num, i) => {
+      const structure = blocks[i * 2];
+      if (functionLessons.includes(num)) {
+        expect(structure, num).toContain('syntax={');
+        expect(structure, num).not.toContain(' sql={');
+      } else expect(structure, num).toContain(' sql={');
+    });
+  });
+
+  it('keeps structure slides from giving away the next answer', () => {
+    const forbidden: Record<string, string[]> = {
+      '2.5': ['NV044', 'NV008'], '2.7': ['NV011'], '2.8': ['31/02/2026', 'Ba dấu cách'],
+      '2.9': ['NV004', 'NV005'], '2.10': ['HD20'], '2.11': ['HD2025-014', '10 ngày'], '2.12': ['NV003', 'NV045'],
+    };
+    for (const [num, tokens] of Object.entries(forbidden)) {
+      const structure = blocks[lessons.indexOf(num) * 2];
+      for (const token of tokens) expect(structure, `${num} ${token}`).not.toContain(token);
+    }
   });
 });
 
