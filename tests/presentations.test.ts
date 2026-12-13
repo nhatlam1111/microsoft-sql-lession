@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -129,6 +129,42 @@ describe('Phần 2 · SQL cơ bản', () => {
       const structure = blocks[lessons.indexOf(num) * 2];
       for (const token of tokens) expect(structure, `${num} ${token}`).not.toContain(token);
     }
+  });
+
+  it('shows SQL in all 17 practice variants and keeps ids and aliases', () => {
+    const practice = blocks.filter((_, i) => i % 2 === 1);
+    const figures = practice.flatMap(block => block.split('<QueryFigure ').slice(1));
+    const statics = practice.flatMap(block => block.split('<div data-slide-alias').slice(1));
+    expect(figures).toHaveLength(15);
+    expect(statics).toHaveLength(2);
+    for (const part of statics) expect(part.split('projection-question')[0]).toContain('<SqlCode ');
+    expect([...source.matchAll(/<Slide id="([^"]+)"/g)].map(m => m[1])).toEqual([
+      'cau-truc-1', 'chon-cot', 'cau-truc-2', 'loc-phong', 'cau-truc-3', 'ghep-dieu-kien', 'cau-truc-4', 'moi-nhat',
+      'cau-truc-5', 'gia-tri-thieu', 'cau-truc-6', 'cap-ma', 'cau-truc-7', 'nhan', 'cau-truc-8', 'doc-ngay',
+      'cau-truc-9', 'ty-le', 'cau-truc-10', 'loc-thang', 'cau-truc-11', 'het-han', 'cau-truc-12', 'tham-nien']);
+    expect([...source.matchAll(/(?:alias="|<span id="|data-slide-alias id=")([a-z-]+)"/g)].map(m => m[1]).sort())
+      .toEqual(['co-ban', 'dong-hang', 'giu-null', 'kiem-tra', 'loai-phong', 'tim-ten']);
+  });
+
+  it('does not copy presenter notes between the two slides of a lesson', () => {
+    const note = (block: string, label: string) => block.match(new RegExp(`\\*\\*${label}:\\*\\* (.+)`))?.[1];
+    for (let i = 0; i < blocks.length; i += 2)
+      for (const label of ['Hay hiểu nhầm', 'Giải thích'])
+        expect(note(blocks[i], label), `${lessons[i / 2]} ${label}`).not.toBe(note(blocks[i + 1], label));
+  });
+
+  it('shows each lesson query on the practice slide, only re-wrapped', () => {
+    const flat = (text: string) => text.replace(/\\[tn]/g, ' ').replace(/\s+/g, ' ').trim();
+    const lessonText = flat(readdirSync('src/content/lessons').filter(file => /^2-\d+-/.test(file))
+      .map(file => readFileSync(`src/content/lessons/${file}`, 'utf8')).join('\n'));
+    const queries = [...source.matchAll(/query=\{`([\s\S]*?)`\}/g)].map(match => flat(match[1]));
+    expect(queries).toHaveLength(15);
+    for (const query of queries) expect(lessonText.includes(query), query).toBe(true);
+  });
+
+  it('states the WITH TIES assumption on the question', () => {
+    const ties = source.split('alias="dong-hang"')[1].split('</QueryFigure>')[0];
+    expect(ties).toMatch(/assumption="[^"]*04\/08\/2025[^"]*05\/05\/2025/);
   });
 });
 
