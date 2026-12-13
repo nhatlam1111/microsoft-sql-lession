@@ -1,0 +1,12 @@
+---
+interface Props { sql: string }
+const { sql } = Astro.props;
+// Odd parts are keywords, strings or bracketed names.
+const parts = sql.split(/(N?'[^']*'|\[[^\]]+\]|\b[A-Z_]{2,}\b)/g);
+---
+<pre class="sql-code">{parts.map((part, i) => i % 2 ? <b class:list={{ literal: part.includes("'") || part.startsWith('[') }}>{part}</b> : part)}</pre>
+<style>
+  .sql-code {white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;margin:0;padding:14px 16px;background:var(--surface-subtle);font:21px/1.45 var(--font-code);border-left:4px solid var(--accent)}
+  b {color:var(--accent);font-weight:600}
+  b.literal {color:var(--lv1)}
+</style>
