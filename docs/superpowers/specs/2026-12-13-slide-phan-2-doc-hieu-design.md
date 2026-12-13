@@ -152,3 +152,7 @@ Slide cấu trúc: ý cần nói về tham số và giá trị trả về; hiể
 - Giá trị cụ thể cho ví dụ mới ở 2.5, 2.8, 2.11, miễn lấy từ bài nguồn và không trùng đề.
 - Cột nào của bảng trích được hiện (theo cảnh đầu của GIF), miễn đủ cho câu hỏi và vừa khung.
 - Câu chữ cuối cùng của từng câu hỏi và ghi chú.
+
+## Trạng thái
+
+13/12/2026: đã làm theo thiết kế trên nhánh `claude/slide-phan-2`. Quyết định khác thiết kế (bỏ CAST khỏi thẻ 2.8, ngắt dòng câu SQL, bỏ đoạn giải thích ở đề, ẩn câu hỏi khi mở lời giải, bảng trích WITH TIES 6/8 dòng) và bằng chứng ghi ở [hồ sơ lượt](../../verification/2026-12-13-slide-p2-doc-hieu.md). Review nội dung còn finding chưa sửa theo quyết định của người làm khóa học.

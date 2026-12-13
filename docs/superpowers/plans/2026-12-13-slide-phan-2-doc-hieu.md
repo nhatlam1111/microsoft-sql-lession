@@ -264,3 +264,11 @@ it('states the WITH TIES assumption on the question', () => {
 - [ ] **Step 5: Xử lý mọi finding, kể cả finding nhỏ** — sửa theo test trước khi có thể; ghi Làm theo / Làm một phần / Không làm theo kèm căn cứ trong hồ sơ; chạy lại kiểm bị ảnh hưởng.
 - [ ] **Step 6: Đồng bộ tài liệu** — mục "Trạng thái" trong spec, "Sai khác so với plan" trong plan, memory trạng thái khóa học. Commit "Ghi hồ sơ và review slide Phần 2 đọc hiểu".
 - [ ] **Step 7: Báo người làm khóa học** kết quả, link xem thử và hỏi trước khi push hay mở PR.
+
+## Sai khác so với plan
+
+- Khung đầu của GIF chương 2 là `from.png`, không phải `step-1.png`.
+- Task 4: thẻ 2.8 bỏ dòng `CAST`; code trong thẻ 19px; `TRY_CONVERT` dùng tên tham số `giá_trị_nguồn`; `keywords` thêm `CAST`.
+- Task 5: câu SQL trên đề được ngắt dòng lại (có test giữ nội dung); slot giải thích để trống; câu hỏi ẩn khi mở lời giải; bảng trích WITH TIES 6/8 dòng; code đề 18px, ô bảng đệm 5px.
+- Task 6: script viết sớm trong Task 5 để đo, commit ở Task 6.
+- Task 7: người làm khóa học bỏ phần review và xử lý finding; review tích hợp dừng, chưa có report. Chi tiết ở [hồ sơ lượt](../../verification/2026-12-13-slide-p2-doc-hieu.md).
