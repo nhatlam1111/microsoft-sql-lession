@@ -1,0 +1,54 @@
+id: trang-thai-tai-ngay-chot
+chapter: '2-12'
+order: 2
+title: Trạng thái nhân sự tại ngày chốt
+difficulty: vua
+lessons: [ 2-5-null-o-trong, 2-12-case-when-ham-if ]
+prompt: >-
+  Sổ đối chiếu bảo hiểm cần trạng thái của từng nhân sự tại ngày chốt 31/10/2026. Người nghỉ việc từ ngày chốt trở về trước ghi “Đã nghỉ”. Người chưa có ngày nghỉ việc, hoặc đã báo nghỉ nhưng ngày nghỉ việc sau ngày chốt, ghi “Đang làm”. Từ bảng NhanSu, lấy mã nhân viên và trạng thái cho mọi dòng.
+columns: [ MaNV, Trạng thái ]
+ordered: false
+tables:
+  NhanSu:
+    MaNV: varchar(10) NOT NULL
+    NgayVaoLam: date NOT NULL
+    NgayNghiViec: date NULL
+answer: "SELECT MaNV, CASE WHEN NgayNghiViec <= '20261031' THEN N'Đã nghỉ' ELSE N'Đang làm' END AS [Trạng thái] FROM NhanSu"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV301", "2023-04-01", null ]
+        - [ "NV302", "2021-08-16", "2026-05-15" ]
+    expected: [ [ "NV301", "Đang làm" ], [ "NV302", "Đã nghỉ" ] ]
+  - id: 2
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV305", "2024-02-01", "2026-10-20" ]
+        - [ "NV306", "2025-06-09", null ]
+        - [ "NV307", "2020-03-02", "2025-12-31" ]
+    expected: [ [ "NV305", "Đã nghỉ" ], [ "NV306", "Đang làm" ], [ "NV307", "Đã nghỉ" ] ]
+  - id: 3
+    catches: "SELECT MaNV, CASE WHEN NgayNghiViec IS NULL THEN N'Đang làm' ELSE N'Đã nghỉ' END FROM NhanSu"
+    rows:
+      NhanSu:
+        - [ "NV311", "2022-01-10", "2026-11-15" ]
+        - [ "NV312", "2024-09-02", null ]
+    expected: [ [ "NV311", "Đang làm" ], [ "NV312", "Đang làm" ] ]
+  - id: 4
+    catches: "SELECT MaNV, CASE WHEN NgayNghiViec < '20261031' THEN N'Đã nghỉ' ELSE N'Đang làm' END FROM NhanSu"
+    rows:
+      NhanSu:
+        - [ "NV321", "2023-07-03", "2026-10-31" ]
+        - [ "NV322", "2025-01-06", null ]
+    expected: [ [ "NV321", "Đã nghỉ" ], [ "NV322", "Đang làm" ] ]
+  - id: 5
+    catches: "SELECT MaNV, CASE WHEN NgayNghiViec IS NULL THEN N'Đang làm' WHEN NgayNghiViec <= '20261031' THEN N'Đã nghỉ' END FROM NhanSu"
+    rows:
+      NhanSu:
+        - [ "NV331", "2021-05-17", "2027-01-15" ]
+        - [ "NV332", "2022-11-01", "2026-06-30" ]
+    expected: [ [ "NV331", "Đang làm" ], [ "NV332", "Đã nghỉ" ] ]
+resultTypes: [ "varchar", "nvarchar" ]

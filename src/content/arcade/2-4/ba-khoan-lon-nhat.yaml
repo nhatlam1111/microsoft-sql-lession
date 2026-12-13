@@ -1,11 +1,11 @@
 id: ba-khoan-lon-nhat
 chapter: '2-4'
-order: 4
+order: 1
 title: Ba khoản chi lớn nhất
-difficulty: vua
+difficulty: de
 lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like, 2-4-sap-xep-va-top ]
 prompt: >-
-  Kế toán cần tối đa ba khoản có số tiền lớn nhất trong bảng KhoanChi. Lấy mã khoản và số tiền, xếp số tiền giảm dần; cùng số tiền thì mã khoản tăng dần. Bảng có ít hơn ba dòng thì lấy hết.
+  Kế toán cần rà chứng từ của tối đa ba khoản chi có số tiền lớn nhất trong bảng KhoanChi. Lấy mã khoản và số tiền, khoản lớn nhất đứng đầu; hai khoản cùng số tiền thì khoản có mã nhỏ hơn đứng trước. Bảng có ít hơn ba dòng thì lấy hết.
 columns: [ MaKC, SoTien ]
 ordered: true
 tables:
@@ -34,28 +34,29 @@ tests:
     catches: "SELECT TOP (3) MaKC, SoTien FROM KhoanChi ORDER BY SoTien DESC, MaKC DESC"
     rows:
       KhoanChi:
-        - [ "C24", "Tiền A", 900000 ]
-        - [ "C23", "Tiền B", 900000 ]
-        - [ "C22", "Tiền C", 900000 ]
-        - [ "C21", "Tiền D", 900000 ]
-        - [ "C25", "Tiền E", 100000 ]
+        - [ "C24", "Sửa máy lạnh", 900000 ]
+        - [ "C23", "Thay mực in", 900000 ]
+        - [ "C22", "Sửa cửa kho", 900000 ]
+        - [ "C21", "Mua ghế họp", 900000 ]
+        - [ "C25", "Mua nước uống", 100000 ]
     expected: [ [ "C21", "900000" ], [ "C22", "900000" ], [ "C23", "900000" ] ]
   - id: 4
-    catches: "SELECT TOP (4) MaKC, SoTien FROM KhoanChi ORDER BY SoTien DESC, MaKC ASC"
+    catches: "SELECT TOP (3) MaKC, SoTien FROM KhoanChi ORDER BY SoTien DESC"
     rows:
       KhoanChi:
-        - [ "C31", "Đào tạo", 4000000 ]
-        - [ "C32", "Thưởng", 6000000 ]
-        - [ "C33", "Hội nghị", 5000000 ]
-        - [ "C34", "Sửa xe", 3000000 ]
-    expected: [ [ "C32", "6000000" ], [ "C33", "5000000" ], [ "C31", "4000000" ] ]
+        - [ "C35", "Hội nghị", 5000000 ]
+        - [ "C33", "Thưởng", 6000000 ]
+        - [ "C31", "Sửa xe", 4000000 ]
+        - [ "C32", "Đào tạo", 4000000 ]
+    expected: [ [ "C33", "6000000" ], [ "C35", "5000000" ], [ "C31", "4000000" ] ]
   - id: 5
-    catches: "SELECT TOP (3) MaKC, SoTien FROM KhoanChi WHERE SoTien >= 1000000 ORDER BY SoTien DESC, MaKC ASC"
+    catches: "SELECT TOP (3) WITH TIES MaKC, SoTien FROM KhoanChi ORDER BY SoTien DESC"
     rows:
       KhoanChi:
-        - [ "C41", "Nhỏ", 100000 ]
-        - [ "C42", "Vừa", 500000 ]
-        - [ "C43", "Lớn", 900000 ]
-        - [ "C44", "Rất lớn", 9000000 ]
-    expected: [ [ "C44", "9000000" ], [ "C43", "900000" ], [ "C42", "500000" ] ]
+        - [ "C41", "Tiếp khách", 2500000 ]
+        - [ "C42", "In ấn", 2500000 ]
+        - [ "C43", "Thuê xe", 9000000 ]
+        - [ "C44", "Văn phòng phẩm", 2500000 ]
+        - [ "C45", "Điện nước", 800000 ]
+    expected: [ [ "C43", "9000000" ], [ "C41", "2500000" ], [ "C42", "2500000" ] ]
 resultTypes: [ "varchar", "decimal" ]

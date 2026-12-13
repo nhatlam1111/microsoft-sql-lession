@@ -3,9 +3,9 @@ chapter: '2-5'
 order: 1
 title: Hồ sơ chưa có email
 difficulty: de
-lessons: [ 2-3-and-or-in-between-like, 2-4-sap-xep-va-top, 2-5-null-o-trong ]
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-5-null-o-trong ]
 prompt: >-
-  Bộ phận tuyển dụng cần các hồ sơ chưa có giá trị ở ô email. Từ bảng UngVien, lấy mã và họ tên của các dòng có Email là NULL. Ô chứa chuỗi rỗng hoặc chữ NULL không tính là ô trống.
+  Bộ phận tuyển dụng cần danh sách ứng viên chưa nhập email để gọi điện xin bổ sung. Từ bảng UngVien, lấy mã và họ tên của các hồ sơ có ô Email chưa có giá trị. Ô đã ghi chuỗi rỗng, chỉ có dấu cách hoặc ghi chữ “NULL” là nhập sai và được rà ở đợt khác, không đưa vào danh sách này.
 columns: [ MaUV, HoTen ]
 ordered: false
 tables:
@@ -45,10 +45,10 @@ tests:
         - [ "UV22", "Bùi Gia Hân", null ]
     expected: [ [ "UV22", "Bùi Gia Hân" ] ]
   - id: 5
-    catches: "SELECT MaUV, HoTen FROM UngVien WHERE Email IS NULL OR Email LIKE '%@mail.khac'"
+    catches: "SELECT MaUV, HoTen FROM UngVien WHERE ISNULL(Email, '') = ''"
     rows:
       UngVien:
-        - [ "UV31", "Mai Phương Thảo", "thao@mail.khac" ]
-        - [ "UV32", "Ngô Đức Thịnh", "thinh@mail.test" ]
-    expected: []
+        - [ "UV31", "Mai Phương Thảo", " " ]
+        - [ "UV32", "Ngô Đức Thịnh", null ]
+    expected: [ [ "UV32", "Ngô Đức Thịnh" ] ]
 resultTypes: [ "varchar", "nvarchar" ]

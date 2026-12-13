@@ -1,0 +1,53 @@
+id: doc-ngay-nghi-phep
+chapter: '2-8'
+order: 1
+title: Đọc ngày nghỉ từ file nhập
+difficulty: de
+lessons: [ 2-5-null-o-trong, 2-8-chuyen-kieu-du-lieu ]
+prompt: >-
+  Nhân sự nhập đơn nghỉ phép từ file Excel vào bảng DonNghiNhap. Cột NgayNghi là chữ ghi theo ngày/tháng/năm, có ô ghi đủ hai chữ số như 03/04/2026, có ô ghi gọn như 5/6/2026; một số đơn chưa nhập ngày nên ô còn trống (NULL). Mọi ô đã nhập đều là ngày có thật. Lấy mã đơn và ngày nghỉ đã đọc thành kiểu ngày cho mọi đơn; đơn chưa nhập ngày vẫn có trong kết quả, ô ngày để NULL.
+columns: [ Mã đơn, Ngày nghỉ ]
+ordered: false
+tables:
+  DonNghiNhap:
+    MaDon: varchar(10) NOT NULL
+    NgayNghi: varchar(20) NULL
+answer: "SELECT MaDon, CONVERT(date, NgayNghi, 103) AS [Ngày nghỉ] FROM DonNghiNhap"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      DonNghiNhap:
+        - [ "DN001", "25/03/2026" ]
+        - [ "DN002", "03/04/2026" ]
+    expected: [ [ "DN001", "2026-03-25" ], [ "DN002", "2026-04-03" ] ]
+  - id: 2
+    visible: true
+    rows:
+      DonNghiNhap:
+        - [ "DN005", "14/09/2026" ]
+        - [ "DN006", "01/10/2026" ]
+        - [ "DN007", "30/10/2026" ]
+    expected: [ [ "DN005", "2026-09-14" ], [ "DN006", "2026-10-01" ], [ "DN007", "2026-10-30" ] ]
+  - id: 3
+    catches: "SELECT MaDon, CONVERT(date, NgayNghi, 103) FROM DonNghiNhap WHERE NgayNghi IS NOT NULL"
+    rows:
+      DonNghiNhap:
+        - [ "DN011", null ]
+        - [ "DN012", "19/10/2026" ]
+    expected: [ [ "DN011", null ], [ "DN012", "2026-10-19" ] ]
+  - id: 4
+    catches: "SELECT MaDon, CAST(CONCAT(RIGHT(NgayNghi, 4), SUBSTRING(NgayNghi, 4, 2), LEFT(NgayNghi, 2)) AS date) FROM DonNghiNhap"
+    rows:
+      DonNghiNhap:
+        - [ "DN021", "5/6/2026" ]
+        - [ "DN022", "22/06/2026" ]
+    expected: [ [ "DN021", "2026-06-05" ], [ "DN022", "2026-06-22" ] ]
+  - id: 5
+    catches: "SELECT MaDon, CONVERT(date, NgayNghi, 103) FROM DonNghiNhap WHERE NgayNghi LIKE '__/__/____'"
+    rows:
+      DonNghiNhap:
+        - [ "DN031", "8/11/2026" ]
+        - [ "DN032", "20/11/2026" ]
+    expected: [ [ "DN031", "2026-11-08" ], [ "DN032", "2026-11-20" ] ]
+resultTypes: [ "varchar", "date" ]

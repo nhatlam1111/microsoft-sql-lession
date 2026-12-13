@@ -1,8 +1,8 @@
 id: tai-san-tang-5
 chapter: '2-2'
-order: 5
+order: 1
 title: Tài sản đang ở tầng 5
-difficulty: vua
+difficulty: de
 lessons: [ 2-2-where-loc-nhu-autofilter ]
 prompt: >-
   Sau đợt chuyển chỗ, phòng hành chính cần biết tài sản nào hiện đang đặt ở “Tầng 5”. Từ bảng TaiSan, lấy mã và tên tài sản.
@@ -12,7 +12,7 @@ tables:
   TaiSan:
     MaTS: varchar(10) NOT NULL
     TenTS: nvarchar(100) NOT NULL
-    NoiDatTruoc: nvarchar(30) NULL
+    NoiDatCu: nvarchar(30) NULL
     NoiDatHienTai: nvarchar(30) NOT NULL
 answer: "SELECT MaTS, TenTS FROM TaiSan WHERE NoiDatHienTai = N'Tầng 5'"
 tests:
@@ -32,7 +32,7 @@ tests:
         - [ "TS07", "Máy hủy giấy", "Tầng 4", "Tầng 4" ]
     expected: [ [ "TS06", "Bàn họp" ] ]
   - id: 3
-    catches: "SELECT MaTS, TenTS FROM TaiSan WHERE NoiDatTruoc = N'Tầng 5'"
+    catches: "SELECT MaTS, TenTS FROM TaiSan WHERE NoiDatCu = N'Tầng 5'"
     rows:
       TaiSan:
         - [ "TS11", "Ghế họp", "Tầng 5", "Tầng 2" ]
@@ -46,7 +46,7 @@ tests:
         - [ "TS22", "Tủ lạnh", "Tầng 3", "Tầng 5A" ]
     expected: [ [ "TS21", "Máy lạnh" ] ]
   - id: 5
-    catches: "SELECT MaTS, TenTS FROM TaiSan WHERE NoiDatTruoc = N'Tầng 5' OR NoiDatHienTai = N'Tầng 5'"
+    catches: "SELECT MaTS, TenTS FROM TaiSan WHERE NoiDatCu = N'Tầng 5' OR NoiDatHienTai = N'Tầng 5'"
     rows:
       TaiSan:
         - [ "TS31", "Máy chấm công", "Tầng 5", "Sảnh" ]

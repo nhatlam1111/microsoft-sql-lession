@@ -1,0 +1,61 @@
+id: sua-danh-sach-goi
+chapter: '2-1'
+order: 3
+title: Sửa danh sách gọi phỏng vấn
+difficulty: vua
+lessons: [ 2-1-chon-cot-dat-ten-cot ]
+prompt: >-
+  Bộ phận tuyển dụng cần danh sách để gọi điện hẹn phỏng vấn, gồm ba cột theo thứ tự: mã ứng viên, họ tên, số di động hiện tại; lấy mọi dòng của bảng UngVien. Một đồng nghiệp gửi câu lệnh dưới đây, nhưng file nhận được chỉ có hai cột. Sửa câu lệnh để trả đúng danh sách cần gọi.
+faultySql: "SELECT MaUV HoTen, DiDongBanDau
+
+  FROM UngVien;"
+columns: [ Mã ứng viên, Họ tên, Di động ]
+ordered: false
+tables:
+  UngVien:
+    MaUV: varchar(10) NOT NULL
+    HoTen: nvarchar(100) NOT NULL
+    ViTri: nvarchar(50) NOT NULL
+    DiDongBanDau: varchar(15) NULL
+    DiDongHienTai: varchar(15) NOT NULL
+answer: SELECT MaUV, HoTen, DiDongHienTai FROM UngVien
+tests:
+  - id: 1
+    visible: true
+    rows:
+      UngVien:
+        - [ "UV0101", "Lê Minh Châu", "Kế toán", "0912345601", "0912345601" ]
+        - [ "UV0102", "Trịnh Gia Bảo", "Nhân sự", "0987001122", "0987001122" ]
+    expected: [ [ "UV0101", "Lê Minh Châu", "0912345601" ], [ "UV0102", "Trịnh Gia Bảo", "0987001122" ] ]
+  - id: 2
+    visible: true
+    rows:
+      UngVien:
+        - [ "UV0105", "Mai Thanh Hương", "Kế toán", "0903555777", "0903555777" ]
+        - [ "UV0106", "Vũ Đức Anh", "IT", "0938222444", "0938222444" ]
+        - [ "UV0107", "Đặng Thu Trang", "IT", "0977123123", "0977123123" ]
+    expected: [ [ "UV0105", "Mai Thanh Hương", "0903555777" ], [ "UV0106", "Vũ Đức Anh", "0938222444" ], [ "UV0107", "Đặng Thu Trang", "0977123123" ] ]
+  - id: 3
+    catches: SELECT MaUV, HoTen, DiDongBanDau FROM UngVien
+    rows:
+      UngVien:
+        - [ "UV0111", "Phùng Văn Lâm", "Kinh doanh", "0911000222", "0966888222" ]
+        - [ "UV0112", "Hồ Ngọc Mai", "Nhân sự", "0905111333", "0905111333" ]
+    expected: [ [ "UV0111", "Phùng Văn Lâm", "0966888222" ], [ "UV0112", "Hồ Ngọc Mai", "0905111333" ] ]
+  - id: 4
+    catches: SELECT MaUV, HoTen, DiDongHienTai FROM UngVien WHERE DiDongBanDau IS NOT NULL
+    rows:
+      UngVien:
+        - [ "UV0121", "Tạ Quốc Huy", "IT", null, "0944777111" ]
+        - [ "UV0122", "La Thị Yến", "Kế toán", "0915666888", "0915666888" ]
+    expected: [ [ "UV0121", "Tạ Quốc Huy", "0944777111" ], [ "UV0122", "La Thị Yến", "0915666888" ] ]
+  - id: 5
+    catches: SELECT TOP (3) MaUV, HoTen, DiDongHienTai FROM UngVien
+    rows:
+      UngVien:
+        - [ "UV0131", "Kim Văn Tài", "Kinh doanh", "0913222111", "0913222111" ]
+        - [ "UV0132", "Lục Thu Hà", "Kinh doanh", "0986444555", "0986444555" ]
+        - [ "UV0133", "Nông Đức Duy", "IT", "0907333999", "0907333999" ]
+        - [ "UV0134", "Quách Mỹ Linh", "Nhân sự", "0932111777", "0932111777" ]
+    expected: [ [ "UV0131", "Kim Văn Tài", "0913222111" ], [ "UV0132", "Lục Thu Hà", "0986444555" ], [ "UV0133", "Nông Đức Duy", "0907333999" ], [ "UV0134", "Quách Mỹ Linh", "0932111777" ] ]
+resultTypes: [ "varchar", "nvarchar", "varchar" ]

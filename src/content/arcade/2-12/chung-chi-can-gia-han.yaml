@@ -1,0 +1,71 @@
+id: chung-chi-can-gia-han
+chapter: '2-12'
+order: 4
+title: Báo cáo chứng chỉ bắt buộc
+difficulty: kho
+lessons: [ 2-3-and-or-in-between-like, 2-4-sap-xep-va-top, 2-5-null-o-trong, 2-11-moc-thoi-gian-hr, 2-12-case-when-ham-if ]
+prompt: >-
+  Tại mốc cố định 15/12/2026, phòng An toàn lập báo cáo chứng chỉ bắt buộc, chỉ gồm hai loại “An toàn lao động” và “Sơ cứu”. Mỗi chứng chỉ nhận đúng một ghi chú: chưa có ngày hết hạn ghi “Vĩnh viễn”; ngày hết hạn trước mốc ghi “Hết hạn”; ngày hết hạn từ mốc đến ngày sau mốc đúng 60 ngày, gồm cả hai đầu, ghi “Gia hạn ngay”; còn lại ghi “Còn hiệu lực”. Chứng chỉ vẫn dùng được trong chính ngày hết hạn. Từ bảng ChungChi, lấy mã chứng chỉ, mã nhân viên và ghi chú, xếp mã nhân viên tăng dần, cùng mã nhân viên thì mã chứng chỉ tăng dần.
+columns: [ MaCC, MaNV, Ghi chú ]
+ordered: true
+tables:
+  ChungChi:
+    MaCC: varchar(12) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    LoaiCC: nvarchar(40) NOT NULL
+    NgayCap: date NOT NULL
+    NgayHetHan: date NULL
+answer: "SELECT MaCC, MaNV, CASE WHEN NgayHetHan IS NULL THEN N'Vĩnh viễn' WHEN NgayHetHan < '20261215' THEN N'Hết hạn' WHEN NgayHetHan <= DATEADD(day, 60, CAST('20261215' AS date)) THEN N'Gia hạn ngay' ELSE N'Còn hiệu lực' END AS [Ghi chú] FROM ChungChi WHERE LoaiCC IN (N'An toàn lao động', N'Sơ cứu') ORDER BY MaNV ASC, MaCC ASC"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      ChungChi:
+        - [ "CC-101", "NV601", "An toàn lao động", "2024-12-01", "2026-11-30" ]
+        - [ "CC-102", "NV602", "Sơ cứu", "2025-12-20", "2027-01-20" ]
+        - [ "CC-103", "NV603", "An toàn lao động", "2026-06-01", "2028-06-01" ]
+    expected: [ [ "CC-101", "NV601", "Hết hạn" ], [ "CC-102", "NV602", "Gia hạn ngay" ], [ "CC-103", "NV603", "Còn hiệu lực" ] ]
+  - id: 2
+    visible: true
+    rows:
+      ChungChi:
+        - [ "CC-112", "NV612", "An toàn lao động", "2025-12-01", "2026-12-31" ]
+        - [ "CC-111", "NV611", "Sơ cứu", "2024-03-01", "2026-03-01" ]
+    expected: [ [ "CC-111", "NV611", "Hết hạn" ], [ "CC-112", "NV612", "Gia hạn ngay" ] ]
+  - id: 3
+    catches: "SELECT MaCC, MaNV, CASE WHEN NgayHetHan < '20261215' THEN N'Hết hạn' WHEN NgayHetHan <= DATEADD(day, 60, CAST('20261215' AS date)) THEN N'Gia hạn ngay' ELSE N'Còn hiệu lực' END FROM ChungChi WHERE LoaiCC IN (N'An toàn lao động', N'Sơ cứu') ORDER BY MaNV ASC, MaCC ASC"
+    rows:
+      ChungChi:
+        - [ "CC-121", "NV621", "Sơ cứu", "2020-01-01", null ]
+        - [ "CC-122", "NV622", "An toàn lao động", "2026-01-01", "2027-12-31" ]
+    expected: [ [ "CC-121", "NV621", "Vĩnh viễn" ], [ "CC-122", "NV622", "Còn hiệu lực" ] ]
+  - id: 4
+    catches: "SELECT MaCC, MaNV, CASE WHEN NgayHetHan IS NULL THEN N'Vĩnh viễn' WHEN NgayHetHan <= '20261215' THEN N'Hết hạn' WHEN NgayHetHan <= DATEADD(day, 60, CAST('20261215' AS date)) THEN N'Gia hạn ngay' ELSE N'Còn hiệu lực' END FROM ChungChi WHERE LoaiCC IN (N'An toàn lao động', N'Sơ cứu') ORDER BY MaNV ASC, MaCC ASC"
+    rows:
+      ChungChi:
+        - [ "CC-131", "NV631", "An toàn lao động", "2024-12-15", "2026-12-15" ]
+        - [ "CC-132", "NV632", "Sơ cứu", "2024-12-01", "2026-12-01" ]
+        - [ "CC-133", "NV633", "Sơ cứu", "2024-12-14", "2026-12-14" ]
+    expected: [ [ "CC-131", "NV631", "Gia hạn ngay" ], [ "CC-132", "NV632", "Hết hạn" ], [ "CC-133", "NV633", "Hết hạn" ] ]
+  - id: 5
+    catches: "SELECT MaCC, MaNV, CASE WHEN NgayHetHan IS NULL THEN N'Vĩnh viễn' WHEN NgayHetHan < '20261215' THEN N'Hết hạn' WHEN NgayHetHan <= DATEADD(month, 2, CAST('20261215' AS date)) THEN N'Gia hạn ngay' ELSE N'Còn hiệu lực' END FROM ChungChi WHERE LoaiCC IN (N'An toàn lao động', N'Sơ cứu') ORDER BY MaNV ASC, MaCC ASC"
+    rows:
+      ChungChi:
+        - [ "CC-141", "NV641", "Sơ cứu", "2025-02-14", "2027-02-14" ]
+        - [ "CC-142", "NV642", "An toàn lao động", "2025-02-13", "2027-02-13" ]
+    expected: [ [ "CC-141", "NV641", "Còn hiệu lực" ], [ "CC-142", "NV642", "Gia hạn ngay" ] ]
+  - id: 6
+    catches: "SELECT MaCC, MaNV, CASE WHEN NgayHetHan IS NULL THEN N'Vĩnh viễn' WHEN NgayHetHan < '20261215' THEN N'Hết hạn' WHEN NgayHetHan <= DATEADD(day, 60, CAST('20261215' AS date)) THEN N'Gia hạn ngay' ELSE N'Còn hiệu lực' END FROM ChungChi ORDER BY MaNV ASC, MaCC ASC"
+    rows:
+      ChungChi:
+        - [ "CC-151", "NV651", "Lái xe nâng", "2025-01-01", "2026-12-20" ]
+        - [ "CC-152", "NV652", "Sơ cứu", "2025-06-01", "2027-06-01" ]
+    expected: [ [ "CC-152", "NV652", "Còn hiệu lực" ] ]
+  - id: 7
+    catches: "SELECT MaCC, MaNV, CASE WHEN NgayHetHan IS NULL THEN N'Vĩnh viễn' WHEN NgayHetHan < '20261215' THEN N'Hết hạn' WHEN NgayHetHan <= DATEADD(day, 60, CAST('20261215' AS date)) THEN N'Gia hạn ngay' ELSE N'Còn hiệu lực' END FROM ChungChi WHERE LoaiCC IN (N'An toàn lao động', N'Sơ cứu') ORDER BY MaNV ASC"
+    rows:
+      ChungChi:
+        - [ "CC-162", "NV661", "Sơ cứu", "2025-03-01", "2027-03-01" ]
+        - [ "CC-161", "NV661", "An toàn lao động", "2025-01-10", "2026-12-25" ]
+    expected: [ [ "CC-161", "NV661", "Gia hạn ngay" ], [ "CC-162", "NV661", "Còn hiệu lực" ] ]
+resultTypes: [ "varchar", "varchar", "nvarchar" ]

@@ -21,6 +21,7 @@ export const challengeSchema = z.object({
   difficulty: z.enum(['de', 'vua', 'kho']),
   lessons: z.array(z.string().min(1)).min(1),
   prompt: z.string().min(1),
+  faultySql: z.string().min(1).optional(),
   columns: z.array(z.string().min(1)).min(1),
   resultTypes: z.array(z.string().min(1)),
   ordered: z.boolean(),
@@ -28,6 +29,12 @@ export const challengeSchema = z.object({
   answer: z.string().min(1),
   tests: z.array(testSchema),
 });
+
+/** Two statements that differ only in case, spacing or a closing semicolon are the same statement. */
+const sameStatement = (a: string, b: string) => {
+  const plain = (s: string) => s.replace(/;\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return plain(a) === plain(b);
+};
 
 const TODAY = /\b(getdate|sysdatetime|getutcdate|sysutcdatetime|current_timestamp)\b/i;
 
@@ -58,7 +65,9 @@ export function checkChallenge(c: Challenge, ctx: { lessons: string[]; folder: s
   }
   problems.push(...c.tests.flatMap(t => checkTest(c, t)));
   if (TODAY.test(c.answer)) problems.push('đáp án không được dùng ngày hiện tại');
-  for (const sql of [c.answer, ...c.tests.map(t => t.catches ?? '')]) {
+  if (c.faultySql !== undefined && TODAY.test(c.faultySql)) problems.push('câu cần sửa không được dùng ngày hiện tại');
+  if (c.faultySql !== undefined && sameStatement(c.faultySql, c.answer)) problems.push('câu cần sửa trùng đáp án');
+  for (const sql of [c.answer, c.faultySql ?? '', ...c.tests.map(t => t.catches ?? '')]) {
     const bad = findUnprefixedUnicodeStrings(sql);
     if (bad.length) problems.push(`chuỗi tiếng Việt thiếu N: ${bad.join(', ')}`);
   }

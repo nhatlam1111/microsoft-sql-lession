@@ -122,17 +122,19 @@ Mọi quy ước khi viết bài, review bài và làm việc với database c�
 - Chuẩn nội dung là SQL Server 2025 và Azure SQL hiện hành; không cần tương thích ngược. Tính năng khác trạng thái phát hành/preview giữa nền tảng phải ghi rõ, không tự đổi thiết lập database để kiểm. Nguồn kỹ thuật là tài liệu Microsoft hiện hành; phân biệt giới hạn theo tài liệu, SQL đã chạy và phần môi trường chưa hỗ trợ. Một bảng chuyển kiểu rút gọn phải nói rõ phạm vi và dẫn nguồn đầy đủ, không tự nhận bao phủ mọi cặp.
 - Bảng tra dùng vùng cuộn riêng và liên kết phần rõ nghĩa. Tên kiểu/hàm quan trọng được đưa vào từ khóa tìm kiếm. Liên kết giữa phụ lục giúp tránh lặp danh mục, nhưng không thay lời giải cần có tại chỗ. Mỗi bài có review độc lập theo §4.5; sau cả chương có review tích hợp và ma trận xử lý theo §4.6.
 
-### 2.8 Bài luyện Arcade (duyệt 03/11/2026, thêm cấp Trung cấp 03/12/2026)
+### 2.8 Bài luyện Arcade (duyệt 03/11/2026, thêm cấp Trung cấp 03/12/2026, sắp lại cấp Cơ bản theo 12 bài phần 2 ngày 12/12/2026)
 
-- Mỗi bài là một file `src/content/arcade/<chương>/<id>.yaml`; chương thuộc cấp Cơ bản hoặc Trung cấp, khai trong `src/data/arcade.ts`. Bài luyện tách khỏi bài học, không tính vào tiến độ bài học và không kể tiếp câu chuyện ở `docs/ho-so-cong-ty.md`.
+- Mỗi bài là một file `src/content/arcade/<chương>/<id>.yaml`; chương thuộc cấp Cơ bản hoặc Trung cấp, khai trong `src/data/arcade.ts`. Cấp Cơ bản có một chương cho mỗi bài học phần 2, cùng số và thứ tự. Khi bài học đổi số, chuyển thư mục và trường `chapter`, giữ nguyên `id` để tiến độ học viên còn nguyên. Tiến độ gắn với `id`, nên sửa câu chữ, dữ liệu, bảng hay hidden test mà đáp án cũ vẫn đúng thì giữ `id`; đáp án cũ không còn đúng thì đặt `id` mới, để học viên đã xong bản cũ không được tính là đã xong bài mới. Bài luyện tách khỏi bài học, không tính vào tiến độ bài học và không kể tiếp câu chuyện ở `docs/ho-so-cong-ty.md`.
 - Bối cảnh là nhân sự và các mảng gần như tuyển dụng, đào tạo, tài sản, công tác phí, phúc lợi. Mỗi bài tự khai bảng riêng, chỉ gồm vài cột cần thiết. Dữ liệu đều giả; đề tự soạn, không chép đề hoặc dữ liệu của nền tảng khác.
 - Chỉ dùng từ khóa đã dạy tới hết chương đó, xem bảng dưới. Một bài được trộn kiến thức các chương trước. Bài có phép tính số, `<>`, `>`, `<`, `NOT IN`, `NOT LIKE`, `PERCENT`, `WITH TIES`, `YEAR()`, `REPLACE`, `CHARINDEX`, `FORMAT` chỉ được dùng khi đọc lại bài học thấy đã dạy.
 - Đề nói rõ cột, thứ tự cột, thứ tự dòng và phạm vi dòng. Bộ chấm không so tiêu đề cột, nên không ra bài mà mục tiêu duy nhất là đặt tiêu đề. `ordered: true` thì sắp xếp phải có tiêu chí phụ để không hòa, hoặc đề nói rõ giá trị dùng để xếp không trùng. Đề không phụ thuộc ngày hiện tại: dùng mốc cố định, không dùng `GETDATE()` trong đáp án. Không gợi ý trong đề.
+- **Đề có bẫy, không một chiều.** Đề nêu nhu cầu nghiệp vụ, không đọc thẳng điều kiện SQL: viết “hồ sơ chưa nhập email”, không viết “dòng có Email là NULL”. Bẫy nằm ở dữ liệu và cách hiểu yêu cầu, như cột gần tên, giá trị ở biên, ô `NULL`, đồng hạng, mốc ngày; người học giải được chỉ từ đề và bảng đã khai.
+- **Đề tìm lỗi** có trường `faultySql`: câu lệnh của một đồng nghiệp, hiện dưới đề và nạp sẵn vào khung soạn khi học viên chưa có nháp hay bài đã nộp. Đề nêu yêu cầu và triệu chứng người nhận thấy, không chỉ chỗ sai. Câu lỗi có ít nhất một lỗi lộ ra ở unit test, `check:arcade` kiểm điều này; lỗi còn lại chỉ lộ khi đối chiếu từng phần với yêu cầu và do hidden test bắt. Câu lỗi chỉ dùng từ khóa đã dạy tới chương đó, không dựa vào thiết lập máy như ngôn ngữ phiên hay collation.
 - Số trong đề viết liền như sẽ gõ trong câu lệnh, không có dấu chấm ngăn cách hàng nghìn. Nhãn học viên phải ghi đúng từng chữ thì đặt trong dấu nháy “…”.
 - Chuỗi tiếng Việt trong SQL có `N`. Ngày trong YAML phải có dấu nháy. Kiểu cột ở cấp Cơ bản và Trung cấp chỉ dùng `varchar`, `nvarchar`, `date`, `decimal`, là bốn kiểu bài 1.3 đã dạy.
 - `columns` có thể là tiêu đề nghiệp vụ tiếng Việt để người học tự tìm cột trong bảng. Tên cột trong bảng không chứa khoảng trắng: bài 2.1 chỉ dạy ngoặc vuông cho tiêu đề sau `AS`.
 - Mỗi bài có ít nhất 2 unit test và 3 hidden test. Mỗi hidden test bắt một lỗi cụ thể, ghi thành `catches`: một câu sai qua hết unit test nhưng trượt test đó. Ưu tiên lỗi người học chương đó có thể mắc, như nhầm hai cột gần tên: unit test để hai cột trùng giá trị, hidden test mới khác nhau. Hidden test không đòi kiến thức ngoài đề; đề đã nói phạm vi thì dữ liệu ẩn chỉ kiểm phạm vi đó.
-- Phân bố cấp Cơ bản: 20 bài Dễ, 20 bài Vừa, 10 bài Khó. Cấp Trung cấp: mỗi chương 6 bài, 1 Dễ, 2 Vừa, 3 Khó.
+- Số bài cấp Cơ bản theo độ khó của bài học: bài chỉ thêm một cấu trúc thẳng có 2–3 bài, bài cần suy luận có 3–5 bài. Mỗi chương mở bằng đúng một bài Dễ và có một bài tìm lỗi. Cấp Trung cấp: mỗi chương 6 bài, 1 Dễ, 2 Vừa, 3 Khó.
 - **Cấp Trung cấp** ra đề khó, thách đố, nhưng công bằng:
     - Câu đầu đề nói ai cần gì, để làm gì (đối chiếu sổ, chốt danh sách, báo cáo kỳ); mã, tên, ngày, số tiền trông như dữ liệu thật. Không trùng 18 bài tập của bài 3.1–3.5.
     - Mỗi đề kết tối đa hai bảng; danh mục luôn khai `PRIMARY KEY`. Không dùng `COUNT(DISTINCT …)`, `RIGHT JOIN`, `FULL JOIN`, `EXISTS`, `ROUND`, `OVER`, subquery; `npm test` chặn các từ khóa này.
@@ -142,15 +144,18 @@ Mọi quy ước khi viết bài, review bài và làm việc với database c�
 
 | Chương | Bài (Dễ/Vừa/Khó) | Từ khóa thêm ở chương | Bẫy chính của hidden test |
 |---|---|---|---|
-| 2-1 | 5 (4/1/0) | `SELECT`, `*`, `AS`, `FROM` | Nhầm cột gần tên, thêm dòng, ô `NULL` trong cột được chọn, dòng trùng phải giữ |
-| 2-2 | 6 (3/3/0) | `WHERE`, `=`, `>=`, `N'…'`, ngày dạng `yyyymmdd` | Giá trị ở biên, mã gần giống, không có dòng nào đạt |
-| 2-3 | 7 (3/3/1) | `AND`, `OR`, ngoặc, `IN`, `BETWEEN`, `LIKE`, `%`, `_` | Thiếu ngoặc, hai đầu `BETWEEN`, nhầm `_` với `%`, tiền tố gần giống |
-| 2-4 | 5 (2/2/1) | `ORDER BY`, `ASC`, `DESC`, `TOP` | Thiếu tiêu chí phụ, ít hơn n dòng, đảo thứ tự chèn |
-| 2-5 | 5 (2/2/1) | `IS NULL`, `IS NOT NULL`, `COALESCE`, `ISNULL` | Chuỗi rỗng, chữ `NULL`, `<>` bỏ mất dòng `NULL` |
-| 2-6 | 4 (2/1/1) | `DISTINCT` | Trùng trên nhiều cột, nhiều `NULL` gộp một dòng, sai phạm vi cột |
-| 2-7 | 6 (2/2/2) | `UPPER`, `LOWER`, `LEN`, `LEFT`, `RIGHT`, `SUBSTRING`, `TRIM`, `CONCAT`, `COLLATE` | Khoảng trắng đầu cuối, chuỗi ngắn hơn độ dài cắt, ô `NULL`, có dấu và không dấu |
-| 2-8 | 6 (1/3/2) | `CAST`, `DATEADD`, `DATEDIFF`, `EOMONTH`, `MONTH`, `<=` | Biên tháng, năm nhuận, `DATEDIFF` đếm ranh giới |
-| 2-9 | 6 (1/3/2) | `CASE`, `WHEN`, `ELSE` | Thứ tự nhánh, thiếu `ELSE` ra `NULL`, ô `NULL`, giá trị ở biên |
+| 2-1 | 3 (1/2/0) | `SELECT`, `*`, `AS`, `FROM` | Nhầm cột gần tên, thiếu dấu phẩy biến cột thành bí danh, ô `NULL` trong cột được chọn, dòng trùng phải giữ |
+| 2-2 | 3 (1/2/0) | `WHERE`, `=`, `>=`, `N'…'`, ngày dạng `yyyymmdd` | Giá trị ở biên, cột gần tên, lọc bằng tiêu đề `AS`, mốc gõ sai |
+| 2-3 | 5 (1/3/1) | `AND`, `OR`, ngoặc, `IN`, `BETWEEN`, `LIKE`, `%`, `_`, `<>`, `NOT IN` | Thiếu ngoặc, hai đầu `BETWEEN`, nhầm `_` với `%`, danh sách loại trừ thiếu mã, nới mốc vì sợ mất biên |
+| 2-4 | 4 (1/2/1) | `ORDER BY`, `ASC`, `DESC`, `TOP`, `WITH TIES` | `DESC` chỉ áp một cột, thiếu tiêu chí phụ, ít hơn n dòng, đồng hạng ở ngưỡng, tiêu chí phụ làm mất đồng hạng |
+| 2-5 | 4 (1/2/1) | `IS NULL`, `IS NOT NULL`, `COALESCE`, `ISNULL` | Chuỗi rỗng, chữ `NULL`, `<>` bỏ mất dòng `NULL`, thêm `OR … IS NULL` mà thiếu ngoặc |
+| 2-6 | 3 (1/1/1) | `DISTINCT` | Trùng trên nhiều cột, nhiều `NULL` gộp một dòng, `ORDER BY` cột ngoài danh sách chọn |
+| 2-7 | 4 (1/1/2) | `UPPER`, `LOWER`, `LEN`, `LEFT`, `RIGHT`, `SUBSTRING`, `TRIM`, `LTRIM`, `RTRIM`, `CONCAT`, `COLLATE` | Khoảng trắng đầu cuối, vị trí cắt lệch một, mẫu gắn cứng một năm, có dấu và không dấu |
+| 2-8 | 3 (1/1/1) | `CAST`, `CONVERT` với mã `103`, `TRY_CONVERT`, `NULLIF` | Chuỗi rỗng đọc thành `1900-01-01`, ngày sai làm dừng câu, mất số 0 đầu mã, ô thiếu khác ô sai |
+| 2-9 | 3 (1/1/1) | `+`, `-`, `*`, `/`, ngoặc, `100.0`, `NULLIF` ở mẫu số, `ROUND` | Thứ tự phép tính, làm tròn trước khi nhân, mẫu số bằng 0, cột gần tên, `COALESCE` biến ô thiếu thành 0 |
+| 2-10 | 4 (1/2/1) | `DATEADD`, `DATEDIFF`, `EOMONTH` có tham số tháng, `MONTH`, `<` mốc sau | Ngày cuối tháng, `MONTH` bỏ qua năm, `<=` đầu tháng sau, cộng ngày thay tháng |
+| 2-11 | 3 (1/1/1) | `>`, `<=`, mốc đủ năm bằng `DATEADD`, ngày chốt cố định | Hai đầu khoảng, ngày hết hạn `NULL`, `DATEDIFF` đếm ranh giới, 30 ngày khác một tháng, năm nhuận |
+| 2-12 | 4 (1/2/1) | `CASE`, `WHEN`, `ELSE` | Thứ tự nhánh, `>` với `>=`, thiếu nhánh `NULL`, giá trị ở biên |
 | 3-1 | 6 (1/2/3) | `COUNT(*)`, `COUNT(cột)`, `SUM`, `AVG`, `MIN`, `MAX`, `CAST(… AS decimal(10,2))`, hàm tổng hợp bọc `CASE`, `<` cho mốc cuối | `COUNT(*)` khác `COUNT(cột)` khi có `NULL`, `AVG` bỏ `NULL` khỏi mẫu số, `ELSE 0` trong `COUNT(CASE …)`, không dòng đạt thì `SUM`/`AVG` ra `NULL`, biên kỳ |
 | 3-2 | 6 (1/2/3) | `GROUP BY` một hoặc hai cột, `ORDER BY` theo bí danh hoặc chỉ tiêu | Quên `WHERE`, nhóm thêm cột mã, `NULL` ở khóa nhóm gộp một nhóm, nhóm vắng khi không có dòng đạt, hòa khi sắp |
 | 3-3 | 6 (1/2/3) | `HAVING`, `>`, `>=`, `<=`, `AND` trong `HAVING` | Nhầm chỗ điều kiện dòng và điều kiện nhóm, biên `>` với `>=`, so ngưỡng với nhầm chỉ tiêu, hai cận |

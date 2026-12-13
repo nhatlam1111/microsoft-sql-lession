@@ -1,0 +1,56 @@
+id: khoa-can-giang-vien-thay
+chapter: '2-5'
+order: 3
+title: Khóa quý 4 cần giảng viên thay
+difficulty: vua
+lessons: [ 2-3-and-or-in-between-like, 2-5-null-o-trong ]
+prompt: >-
+  Giảng viên Lê Bảo Châu nghỉ phép dài ngày từ tháng 10/2026. Phòng đào tạo cần tìm người đứng lớp cho các khóa mở trong quý 4/2026, tức từ 01/10 đến hết 31/12/2026, đang giao cho chị Châu hoặc chưa phân công giảng viên. Từ bảng KhoaHoc, lấy mã khóa, ngày mở và giảng viên; khóa chưa phân công thì cột giảng viên hiện đúng chữ “(chưa phân công)”, gồm cả hai dấu ngoặc.
+columns: [ MaKH, Ngày mở, Giảng viên ]
+ordered: false
+tables:
+  KhoaHoc:
+    MaKH: varchar(10) NOT NULL
+    TenKH: nvarchar(100) NOT NULL
+    NgayMo: date NOT NULL
+    GiangVien: nvarchar(100) NULL
+answer: "SELECT MaKH, NgayMo, COALESCE(GiangVien, N'(chưa phân công)') AS [Giảng viên] FROM KhoaHoc WHERE (GiangVien IS NULL OR GiangVien = N'Lê Bảo Châu') AND NgayMo BETWEEN '20261001' AND '20261231'"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      KhoaHoc:
+        - [ "K01", "Viết email", "2026-10-06", "Lê Bảo Châu" ]
+        - [ "K02", "Excel", "2026-10-13", null ]
+        - [ "K03", "Giao tiếp", "2026-10-20", "Vũ Hoàng Nam" ]
+    expected: [ [ "K01", "2026-10-06", "Lê Bảo Châu" ], [ "K02", "2026-10-13", "(chưa phân công)" ] ]
+  - id: 2
+    visible: true
+    rows:
+      KhoaHoc:
+        - [ "K05", "An toàn", "2026-09-28", "Lê Bảo Châu" ]
+        - [ "K06", "Pháp luật", "2026-11-10", null ]
+        - [ "K07", "Thuyết trình", "2026-12-01", "Đặng Thu Trang" ]
+    expected: [ [ "K06", "2026-11-10", "(chưa phân công)" ] ]
+  - id: 3
+    catches: "SELECT MaKH, NgayMo, COALESCE(GiangVien, N'(chưa phân công)') FROM KhoaHoc WHERE GiangVien IS NULL OR GiangVien = N'Lê Bảo Châu' AND NgayMo BETWEEN '20261001' AND '20261231'"
+    rows:
+      KhoaHoc:
+        - [ "K11", "Sơ cấp cứu", "2026-09-15", null ]
+        - [ "K12", "Quản lý thời gian", "2026-11-03", "Lê Bảo Châu" ]
+    expected: [ [ "K12", "2026-11-03", "Lê Bảo Châu" ] ]
+  - id: 4
+    catches: "SELECT MaKH, NgayMo, COALESCE(GiangVien, N'(chưa phân công)') FROM KhoaHoc WHERE (GiangVien IS NULL OR GiangVien LIKE N'%Châu%') AND NgayMo BETWEEN '20261001' AND '20261231'"
+    rows:
+      KhoaHoc:
+        - [ "K21", "Nội quy", "2026-10-27", "Trần Minh Châu" ]
+        - [ "K22", "Hội nhập", "2026-11-17", "Lê Bảo Châu" ]
+    expected: [ [ "K22", "2026-11-17", "Lê Bảo Châu" ] ]
+  - id: 5
+    catches: "SELECT MaKH, NgayMo, COALESCE(GiangVien, N'(chưa phân công)') FROM KhoaHoc WHERE (GiangVien IS NULL OR GiangVien = N'Lê Bảo Châu') AND NgayMo >= '20261001'"
+    rows:
+      KhoaHoc:
+        - [ "K31", "Tuyển dụng", "2027-01-08", null ]
+        - [ "K32", "Đánh giá", "2026-12-31", "Lê Bảo Châu" ]
+    expected: [ [ "K32", "2026-12-31", "Lê Bảo Châu" ] ]
+resultTypes: [ "varchar", "date", "nvarchar" ]

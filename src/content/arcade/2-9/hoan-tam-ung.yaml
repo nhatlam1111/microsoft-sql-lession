@@ -1,0 +1,55 @@
+id: hoan-tam-ung
+chapter: '2-9'
+order: 1
+title: Số tiền phải hoàn tạm ứng
+difficulty: de
+lessons: [ 2-5-null-o-trong, 2-9-tinh-toan-ty-le ]
+prompt: >-
+  Kế toán quyết toán tạm ứng công tác: số tiền phải hoàn bằng số tiền đã tạm ứng trừ số tiền thực chi; số âm nghĩa là công ty phải trả thêm cho nhân viên. Chuyến chưa quyết toán có ô thực chi chưa có giá trị (NULL), khi đó số phải hoàn cũng để NULL. Từ bảng QuyetToan, lấy ba cột theo thứ tự: mã tạm ứng, mã nhân viên, số tiền phải hoàn, cho mọi dòng.
+columns: [ Mã tạm ứng, Mã nhân viên, Phải hoàn ]
+ordered: false
+tables:
+  QuyetToan:
+    MaTU: varchar(10) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    SoTienDeNghi: decimal(12,0) NOT NULL
+    SoTienTamUng: decimal(12,0) NOT NULL
+    SoTienThucChi: decimal(12,0) NULL
+answer: "SELECT MaTU, MaNV, SoTienTamUng - SoTienThucChi AS [Phải hoàn] FROM QuyetToan"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      QuyetToan:
+        - [ "TU101", "NV201", 5000000, 5000000, 4350000 ]
+        - [ "TU102", "NV202", 3000000, 3000000, 2100000 ]
+    expected: [ [ "TU101", "NV201", "650000" ], [ "TU102", "NV202", "900000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      QuyetToan:
+        - [ "TU105", "NV205", 8000000, 8000000, 7200000 ]
+        - [ "TU106", "NV206", 2000000, 2000000, 2000000 ]
+    expected: [ [ "TU105", "NV205", "800000" ], [ "TU106", "NV206", "0" ] ]
+  - id: 3
+    catches: "SELECT MaTU, MaNV, SoTienDeNghi - SoTienThucChi FROM QuyetToan"
+    rows:
+      QuyetToan:
+        - [ "TU111", "NV211", 6000000, 4500000, 4100000 ]
+        - [ "TU112", "NV212", 1500000, 1500000, 1250000 ]
+    expected: [ [ "TU111", "NV211", "400000" ], [ "TU112", "NV212", "250000" ] ]
+  - id: 4
+    catches: "SELECT MaTU, MaNV, SoTienTamUng - SoTienThucChi FROM QuyetToan WHERE SoTienTamUng >= SoTienThucChi"
+    rows:
+      QuyetToan:
+        - [ "TU121", "NV221", 4000000, 4000000, 4650000 ]
+        - [ "TU122", "NV222", 2500000, 2500000, 2300000 ]
+    expected: [ [ "TU121", "NV221", "-650000" ], [ "TU122", "NV222", "200000" ] ]
+  - id: 5
+    catches: "SELECT MaTU, MaNV, SoTienTamUng - COALESCE(SoTienThucChi, 0) FROM QuyetToan"
+    rows:
+      QuyetToan:
+        - [ "TU131", "NV231", 7000000, 7000000, null ]
+        - [ "TU132", "NV232", 1200000, 1200000, 900000 ]
+    expected: [ [ "TU131", "NV231", null ], [ "TU132", "NV232", "300000" ] ]
+resultTypes: [ "varchar", "varchar", "decimal" ]

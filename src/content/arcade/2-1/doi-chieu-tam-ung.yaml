@@ -1,6 +1,6 @@
 id: doi-chieu-tam-ung
 chapter: '2-1'
-order: 5
+order: 2
 title: Đối chiếu khoản tạm ứng
 difficulty: vua
 lessons: [ 2-1-chon-cot-dat-ten-cot ]
@@ -52,7 +52,7 @@ tests:
     catches: SELECT MaTU, NgayChi, SoTienDuyet, MaNV FROM TamUng WHERE SoTienDuyet IS NOT NULL
     rows:
       TamUng:
-        - [ "TU31", "NV231", "2026-08-26", null, null, 3500000, null, "Đang chờ duyệt" ]
+        - [ "TU31", "NV231", "2026-08-26", null, null, 3500000, null, "Mua vật tư hội thảo" ]
         - [ "TU32", "NV232", "2026-08-27", "2026-08-28", "2026-08-28", 1200000, 1200000, null ]
     expected: [ [ "TU31", null, null, "NV231" ], [ "TU32", "2026-08-28", "1200000", "NV232" ] ]
 resultTypes: [ "varchar", "date", "decimal", "varchar" ]

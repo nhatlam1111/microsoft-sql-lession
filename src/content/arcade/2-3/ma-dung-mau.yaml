@@ -1,11 +1,11 @@
 id: ma-dung-mau
 chapter: '2-3'
-order: 6
+order: 2
 title: Mã lớp đúng mẫu
 difficulty: vua
 lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like ]
 prompt: >-
-  Mã lớp đào tạo năm 2026 có đúng sáu ký tự: hai ký tự đầu là 26, ký tự thứ ba là mã nhóm bất kỳ, ba ký tự cuối là số thứ tự. Phòng đào tạo cần các lớp có số thứ tự 001. Từ bảng LopHoc, lấy mã lớp và tên lớp có mã đúng mẫu đó.
+  Từ năm 2026, mã lớp đào tạo có đúng sáu ký tự: hai ký tự đầu là 26, ký tự thứ ba là mã nhóm, ba ký tự cuối là số thứ tự. Bảng LopHoc còn lẫn mã cũ không theo mẫu này. Phòng đào tạo cần các lớp theo mẫu mới có số thứ tự 001. Từ bảng LopHoc, lấy mã lớp và tên lớp.
 columns: [ MaLop, TenLop ]
 ordered: false
 tables:

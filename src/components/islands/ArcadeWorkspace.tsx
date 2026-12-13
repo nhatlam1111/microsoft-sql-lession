@@ -26,7 +26,8 @@ const outcomeText = ({ accepted, reward, tests }: SubmitResponse) => {
 export default function ArcadeWorkspace({ challenge, apiBase, nextId }: Props) {
   const { id } = challenge;
   const client = useMemo(() => createArcadeClient(apiBase), [apiBase]);
-  const [sql, setSql] = useState(() => loadArcadeDraft(id) ?? '');
+  // A find-the-bug challenge starts from its faulty statement until the learner has a draft of their own.
+  const [sql, setSql] = useState(() => loadArcadeDraft(id) ?? challenge.faultySql ?? '');
   const hadDraft = useRef(loadArcadeDraft(id) !== null);
   const [code, setCode] = useState<string | null>(() => loadAccessCode());
   const [codeInput, setCodeInput] = useState('');

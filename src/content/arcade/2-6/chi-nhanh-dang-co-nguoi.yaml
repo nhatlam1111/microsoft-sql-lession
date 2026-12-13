@@ -1,0 +1,60 @@
+id: chi-nhanh-dang-co-nguoi
+chapter: '2-6'
+order: 2
+title: Chi nhánh đang có người làm
+difficulty: vua
+lessons: [ 2-5-null-o-trong, 2-6-distinct-bo-dong-trung ]
+prompt: >-
+  Hành chính cần danh mục chi nhánh đang có người làm để đối chiếu với danh mục văn phòng. Người đã nghỉ việc không tính; hồ sơ mới nhập chưa ghi trạng thái vẫn là người đang làm. Từ bảng NhanSu, lấy mỗi chi nhánh một dòng, xếp tên chi nhánh tăng dần. Người chưa được phân chi nhánh cũng phải có mặt trong danh mục.
+columns: [ ChiNhanh ]
+ordered: true
+tables:
+  NhanSu:
+    MaNV: varchar(10) NOT NULL
+    ChiNhanh: nvarchar(30) NULL
+    TrangThai: nvarchar(20) NULL
+answer: "SELECT DISTINCT ChiNhanh FROM NhanSu WHERE TrangThai <> N'Đã nghỉ' OR TrangThai IS NULL ORDER BY ChiNhanh ASC"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV301", "Cần Thơ", "Đang làm" ]
+        - [ "NV302", "Hà Nội", "Đang làm" ]
+        - [ "NV303", "Hà Nội", "Đang làm" ]
+        - [ "NV304", null, "Đang làm" ]
+    expected: [ [ null ], [ "Cần Thơ" ], [ "Hà Nội" ] ]
+  - id: 2
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV305", "Đà Nẵng", "Đang làm" ]
+        - [ "NV306", null, "Đang làm" ]
+        - [ "NV307", null, "Đang làm" ]
+        - [ "NV308", "Huế", "Đã nghỉ" ]
+        - [ "NV309", "Đà Nẵng", "Đã nghỉ" ]
+    expected: [ [ null ], [ "Đà Nẵng" ] ]
+  - id: 3
+    catches: "SELECT DISTINCT ChiNhanh FROM NhanSu WHERE TrangThai <> N'Đã nghỉ' ORDER BY ChiNhanh ASC"
+    rows:
+      NhanSu:
+        - [ "NV311", "Vinh", null ]
+        - [ "NV312", "Huế", "Đang làm" ]
+    expected: [ [ "Huế" ], [ "Vinh" ] ]
+  - id: 4
+    catches: "SELECT DISTINCT ChiNhanh FROM NhanSu WHERE TrangThai = N'Đang làm' ORDER BY ChiNhanh ASC"
+    rows:
+      NhanSu:
+        - [ "NV321", null, null ]
+        - [ "NV322", "Bắc Ninh", "Đang làm" ]
+        - [ "NV323", "An Giang", "Đã nghỉ" ]
+    expected: [ [ null ], [ "Bắc Ninh" ] ]
+  - id: 5
+    catches: "SELECT DISTINCT ChiNhanh FROM NhanSu WHERE TrangThai <> N'Đã nghỉ' OR TrangThai = NULL ORDER BY ChiNhanh ASC"
+    rows:
+      NhanSu:
+        - [ "NV331", "Cà Mau", "Đã nghỉ" ]
+        - [ "NV332", "Cà Mau", null ]
+        - [ "NV333", "Đồng Nai", "Đang làm" ]
+    expected: [ [ "Cà Mau" ], [ "Đồng Nai" ] ]
+resultTypes: [ "nvarchar" ]

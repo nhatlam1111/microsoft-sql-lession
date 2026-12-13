@@ -78,3 +78,15 @@ it('refuses a date that YAML read as a Date object', () => {
   raw.tests[0].rows.T = [[new Date('2026-10-21')]];
   expect(challengeSchema.safeParse(raw).success).toBe(false);
 });
+
+it('wants a statement to fix that is not the answer', () => {
+  expect(problems(c => { c.faultySql = 'SELECT a FROM T WHERE 1 = 0'; })).toEqual([]);
+  expect(problems(c => { c.faultySql = 'SELECT a FROM T'; })).toEqual(only('câu cần sửa trùng đáp án'));
+  expect(problems(c => { c.faultySql = 'select a\n  from T;'; })).toEqual(only('câu cần sửa trùng đáp án'));
+  expect(challengeSchema.safeParse({ ...good(), faultySql: '' }).success).toBe(false);
+});
+
+it('holds the statement to fix to the rules of the answer', () => {
+  expect(problems(c => { c.faultySql = 'SELECT a FROM T WHERE a = GETDATE()'; })).toEqual(only('câu cần sửa không được dùng ngày hiện tại'));
+  expect(problems(c => { c.faultySql = "SELECT a FROM T WHERE a = 'Đạt'"; })).toEqual(only('thiếu N'));
+});

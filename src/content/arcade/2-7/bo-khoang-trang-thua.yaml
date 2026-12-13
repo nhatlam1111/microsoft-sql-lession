@@ -1,6 +1,6 @@
 id: bo-khoang-trang-thua
 chapter: '2-7'
-order: 3
+order: 2
 title: Tên nhập có khoảng trắng
 difficulty: vua
 lessons: [ 2-7-ham-chuoi-tieng-viet ]
@@ -19,22 +19,22 @@ tests:
     rows:
       ImportNV:
         - [ "NV201", "Lê Ngọc Ánh" ]
-        - [ "NV202", "Hà Quang Minh  " ]
+        - [ "NV202", "Hà Quang Minh" ]
     expected: [ [ "NV201", "Lê Ngọc Ánh", 11 ], [ "NV202", "Hà Quang Minh", 13 ] ]
   - id: 2
     visible: true
     rows:
       ImportNV:
         - [ "NV205", "Trịnh Dũng" ]
-        - [ "NV206", "Đặng An   " ]
-    expected: [ [ "NV205", "Trịnh Dũng", 10 ], [ "NV206", "Đặng An", 7 ] ]
+        - [ "NV206", "Đặng Thu An" ]
+    expected: [ [ "NV205", "Trịnh Dũng", 10 ], [ "NV206", "Đặng Thu An", 11 ] ]
   - id: 3
-    catches: "SELECT MaNV, TRIM(HoTen), LEN(TRIM(HoTen)) FROM ImportNV WHERE LEN(HoTen) >= 5"
+    catches: "SELECT MaNV, LTRIM(HoTen), LEN(LTRIM(HoTen)) FROM ImportNV"
     rows:
       ImportNV:
-        - [ "NV211", "Yên" ]
-        - [ "NV212", "  Cù Phong" ]
-    expected: [ [ "NV211", "Yên", 3 ], [ "NV212", "Cù Phong", 8 ] ]
+        - [ "NV211", "Võ Thị Yên  " ]
+        - [ "NV212", "Cù Đình Phong" ]
+    expected: [ [ "NV211", "Võ Thị Yên", 10 ], [ "NV212", "Cù Đình Phong", 13 ] ]
   - id: 4
     catches: "SELECT MaNV, TRIM(HoTen), LEN(HoTen) FROM ImportNV"
     rows:

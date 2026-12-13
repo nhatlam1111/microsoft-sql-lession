@@ -20,6 +20,8 @@ const runOn = (c: Challenge, t: ChallengeTest, sql: string, run: ArcadeRun, reve
 const failureOf = (o: RunOutcome) => o.errorKind ?? o.error;
 const compare = (c: Challenge, t: ChallengeTest, o: RunOutcome): Verdict => compareResults(o.shape ?? NOTHING, expectedShape(c, t), c.ordered);
 const passes = (c: Challenge, t: ChallengeTest, o: RunOutcome) => !failureOf(o) && compare(c, t, o).correct;
+/** A fault of the service, not of the statement: whether the statement fails is still unknown. A timeout counts against the statement, as in grading. */
+const serviceFault = (o: RunOutcome) => (o.errorKind && o.errorKind !== 'timeout' ? o.errorKind : null);
 
 async function checkAnswer(c: Challenge, run: ArcadeRun): Promise<string[]> {
   const problems: string[] = [];
@@ -46,10 +48,29 @@ async function checkCatches(c: Challenge, t: ChallengeTest, run: ArcadeRun): Pro
   if (!guard.ok) return [`${at}: bộ chặn từ chối: ${guard.reason}`];
   const problems: string[] = [];
   for (const unit of c.tests.filter(u => u.visible)) {
-    if (!passes(c, unit, await runOn(c, unit, t.catches!, run))) problems.push(`${at} trượt unit test ${unit.id}`);
+    const o = await runOn(c, unit, t.catches!, run);
+    const fault = serviceFault(o);
+    if (fault) problems.push(`${at}: máy chạy lỗi ${fault} ở unit test ${unit.id}, chưa biết có qua không`);
+    else if (!passes(c, unit, o)) problems.push(`${at} trượt unit test ${unit.id}`);
   }
-  if (passes(c, t, await runOn(c, t, t.catches!, run))) problems.push(`${at} không bắt được test ${t.id}`);
+  const caught = await runOn(c, t, t.catches!, run);
+  const fault = serviceFault(caught);
+  if (fault) problems.push(`${at}: máy chạy lỗi ${fault} ở test ${t.id}, chưa biết có bắt được không`);
+  else if (passes(c, t, caught)) problems.push(`${at} không bắt được test ${t.id}`);
   return problems;
+}
+
+/** The statement of a find-the-bug challenge must show its fault: it fails, or errs on, at least one unit test. */
+async function checkFaulty(c: Challenge, sql: string, run: ArcadeRun): Promise<string[]> {
+  const guard = guardArcade(sql);
+  if (!guard.ok) return [`câu cần sửa: bộ chặn từ chối: ${guard.reason}`];
+  for (const unit of c.tests.filter(u => u.visible)) {
+    const o = await runOn(c, unit, sql, run);
+    const fault = serviceFault(o);
+    if (fault) return [`câu cần sửa: máy chạy lỗi ${fault} ở unit test ${unit.id}, chưa biết câu có trượt không`];
+    if (!passes(c, unit, o)) return [];
+  }
+  return ['câu cần sửa đạt mọi unit test, học viên không thấy được lỗi'];
 }
 
 /** Everything wrong with one challenge; empty when it may ship. */
@@ -58,6 +79,7 @@ export async function checkOne(c: Challenge, run: ArcadeRun): Promise<string[]> 
   if (!guard.ok) return [`bộ chặn từ chối đáp án: ${guard.reason}`];
   const problems = await checkAnswer(c, run);
   for (const t of c.tests.filter(h => !h.visible)) problems.push(...await checkCatches(c, t, run));
+  if (c.faultySql !== undefined) problems.push(...await checkFaulty(c, c.faultySql, run));
   return problems;
 }
 

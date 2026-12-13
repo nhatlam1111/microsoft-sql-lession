@@ -1,11 +1,11 @@
 id: bang-ke-cong-tac
 chapter: '2-1'
-order: 4
+order: 1
 title: Bảng kê công tác phí
 difficulty: de
 lessons: [ 2-1-chon-cot-dat-ten-cot ]
 prompt: >-
-  Kế toán cần bảng kê từ bảng CongTacPhi, bốn cột theo thứ tự: ngày đi, mã nhân viên, nơi đến, số tiền thực chi. Lấy mọi dòng đang lưu, kể cả các dòng giống nhau ở bốn cột này.
+  Kế toán cần bảng kê công tác phí để đối chiếu với chứng từ thanh toán. Từ bảng CongTacPhi, lấy bốn cột theo thứ tự: ngày đi, mã nhân viên, nơi đến, số tiền thực chi. Lấy mọi dòng đang lưu, không bỏ dòng nào.
 columns: [ Ngày đi, Mã nhân viên, Nơi đến, Số tiền thực chi ]
 ordered: false
 tables:
@@ -52,7 +52,7 @@ tests:
     catches: SELECT DISTINCT NgayDi, MaNV, NoiDen, SoTienThucChi FROM CongTacPhi
     rows:
       CongTacPhi:
-        - [ "CT31", "NV107", "Hà Nội", "Bình Dương", "2026-09-22", "2026-09-22", 500000, 500000 ]
+        - [ "CT31", "NV107", "TP.HCM", "Bình Dương", "2026-09-22", "2026-09-22", 500000, 500000 ]
         - [ "CT32", "NV107", "TP.HCM", "Bình Dương", "2026-09-22", "2026-09-22", 500000, 500000 ]
         - [ "CT33", "NV109", "TP.HCM", "Long An", "2026-09-25", "2026-09-25", 700000, 700000 ]
     expected: [ [ "2026-09-22", "NV107", "Bình Dương", "500000" ], [ "2026-09-22", "NV107", "Bình Dương", "500000" ], [ "2026-09-25", "NV109", "Long An", "700000" ] ]

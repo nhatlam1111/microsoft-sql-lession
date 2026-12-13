@@ -1,0 +1,55 @@
+id: sua-doc-ngay-cham-cong
+chapter: '2-8'
+order: 2
+title: Sửa câu đọc file chấm công
+difficulty: vua
+lessons: [ 2-5-null-o-trong, 2-7-ham-chuoi-tieng-viet, 2-8-chuyen-kieu-du-lieu ]
+prompt: >-
+  Máy chấm công cũ xuất bảng ChamCongNhap: MaThe là mã thẻ năm ký tự, có thể có số 0 ở đầu; NgayCong là chữ ghi theo ngày/tháng/năm. File có ô ngày ghi sai như 31/02/2026, có ô rỗng hoặc chỉ có dấu cách, có ô chưa có giá trị (NULL). Nhân sự cần mọi dòng của file với hai cột: mã thẻ đúng như trong file, và ngày công đã đọc thành kiểu ngày; ô không đọc được thành ngày thì để NULL. Câu lệnh dưới đây của một đồng nghiệp dừng giữa chừng với lỗi chuyển kiểu. Sửa câu lệnh để trả đúng bảng nhân sự cần.
+faultySql: "SELECT CAST(MaThe AS decimal(5,0)) AS [Mã thẻ], CONVERT(date, NgayCong, 103) AS [Ngày công]
+
+  FROM ChamCongNhap;"
+columns: [ Mã thẻ, Ngày công ]
+ordered: false
+tables:
+  ChamCongNhap:
+    MaThe: varchar(5) NOT NULL
+    NgayCong: varchar(20) NULL
+answer: "SELECT MaThe, TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayCong)), ''), 103) AS [Ngày công] FROM ChamCongNhap"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      ChamCongNhap:
+        - [ "00731", "05/10/2026" ]
+        - [ "10422", "31/02/2026" ]
+    expected: [ [ "00731", "2026-10-05" ], [ "10422", null ] ]
+  - id: 2
+    visible: true
+    rows:
+      ChamCongNhap:
+        - [ "00058", "17/10/2026" ]
+        - [ "20011", "30/10/2026" ]
+    expected: [ [ "00058", "2026-10-17" ], [ "20011", "2026-10-30" ] ]
+  - id: 3
+    catches: "SELECT MaThe, TRY_CONVERT(date, NgayCong, 103) FROM ChamCongNhap"
+    rows:
+      ChamCongNhap:
+        - [ "30005", "" ]
+        - [ "00912", "12/10/2026" ]
+    expected: [ [ "30005", null ], [ "00912", "2026-10-12" ] ]
+  - id: 4
+    catches: "SELECT MaThe, TRY_CONVERT(date, NULLIF(NgayCong, ''), 103) FROM ChamCongNhap WHERE NgayCong IS NOT NULL"
+    rows:
+      ChamCongNhap:
+        - [ "40400", null ]
+        - [ "00077", "02/10/2026" ]
+    expected: [ [ "40400", null ], [ "00077", "2026-10-02" ] ]
+  - id: 5
+    catches: "SELECT MaThe, TRY_CONVERT(date, NgayCong, 103) FROM ChamCongNhap WHERE NgayCong <> ''"
+    rows:
+      ChamCongNhap:
+        - [ "50123", "   " ]
+        - [ "00001", "09/10/2026" ]
+    expected: [ [ "50123", null ], [ "00001", "2026-10-09" ] ]
+resultTypes: [ "varchar", "date" ]

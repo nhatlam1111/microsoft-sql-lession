@@ -1,6 +1,6 @@
 id: top-sau-khi-loc
 chapter: '2-4'
-order: 5
+order: 4
 title: Hai ứng viên điểm cao nhất
 difficulty: kho
 lessons: [ 2-2-where-loc-nhu-autofilter, 2-3-and-or-in-between-like, 2-4-sap-xep-va-top ]
@@ -67,4 +67,12 @@ tests:
         - [ "UV51", "Ninh Hà", "KT", 8, "2026-09-05", "Đạt vòng 1" ]
         - [ "UV52", "Doãn Thảo", "KT", 8, "2026-09-05", "Đạt vòng 1" ]
     expected: [ [ "UV51", "Ninh Hà", "8.0" ], [ "UV52", "Doãn Thảo", "8.0" ] ]
+  - id: 7
+    catches: "SELECT TOP (2) MaUV, HoTen, Diem FROM UngVien WHERE MaViTri = 'KT' OR TrangThai = N'Đạt vòng 1' ORDER BY Diem DESC, NgayNop ASC, MaUV ASC"
+    rows:
+      UngVien:
+        - [ "UV61", "Đặng Hữu Phúc", "IT", 9, "2026-09-08", "Đạt vòng 1" ]
+        - [ "UV62", "Kiều Minh Anh", "KT", 8.5, "2026-09-09", "Loại" ]
+        - [ "UV63", "Lâm Gia Bảo", "KT", 7.5, "2026-09-10", "Đạt vòng 1" ]
+    expected: [ [ "UV63", "Lâm Gia Bảo", "7.5" ] ]
 resultTypes: [ "varchar", "nvarchar", "decimal" ]

@@ -1,0 +1,52 @@
+id: ky-luong-dau-tien
+chapter: '2-10'
+order: 3
+title: Kỳ lương đầu tiên
+difficulty: vua
+lessons: [ 2-10-ham-ngay ]
+prompt: >-
+  Người mới vào làm được tính lương lần đầu gộp đến hết tháng kế tiếp tháng vào làm, ví dụ vào làm 12/03/2026 thì kỳ lương đầu kết thúc 30/04/2026. Kế toán cần mã nhân viên và ngày kết thúc kỳ lương đầu của mọi dòng trong bảng NhanSu.
+columns: [ MaNV, Cuối kỳ lương đầu ]
+ordered: false
+tables:
+  NhanSu:
+    MaNV: varchar(10) NOT NULL
+    NgayVaoLam: date NOT NULL
+answer: "SELECT MaNV, EOMONTH(NgayVaoLam, 1) AS [Cuối kỳ lương đầu] FROM NhanSu"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV101", "2026-03-12" ]
+        - [ "NV102", "2026-05-20" ]
+    expected: [ [ "NV101", "2026-04-30" ], [ "NV102", "2026-06-30" ] ]
+  - id: 2
+    visible: true
+    rows:
+      NhanSu:
+        - [ "NV105", "2026-08-05" ]
+        - [ "NV106", "2026-10-01" ]
+    expected: [ [ "NV105", "2026-09-30" ], [ "NV106", "2026-11-30" ] ]
+  - id: 3
+    catches: "SELECT MaNV, DATEADD(month, 1, EOMONTH(NgayVaoLam)) FROM NhanSu"
+    rows:
+      NhanSu:
+        - [ "NV111", "2026-02-10" ]
+        - [ "NV112", "2026-03-03" ]
+    expected: [ [ "NV111", "2026-03-31" ], [ "NV112", "2026-04-30" ] ]
+  - id: 4
+    catches: "SELECT MaNV, DATEADD(day, 30, EOMONTH(NgayVaoLam)) FROM NhanSu"
+    rows:
+      NhanSu:
+        - [ "NV121", "2026-07-15" ]
+        - [ "NV122", "2026-10-20" ]
+    expected: [ [ "NV121", "2026-08-31" ], [ "NV122", "2026-11-30" ] ]
+  - id: 5
+    catches: "SELECT MaNV, EOMONTH(DATEADD(day, 31, NgayVaoLam)) FROM NhanSu"
+    rows:
+      NhanSu:
+        - [ "NV131", "2026-01-31" ]
+        - [ "NV132", "2026-12-03" ]
+    expected: [ [ "NV131", "2026-02-28" ], [ "NV132", "2027-01-31" ] ]
+resultTypes: [ "varchar", "date" ]

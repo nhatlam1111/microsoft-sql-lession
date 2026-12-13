@@ -1,0 +1,65 @@
+id: thuong-dong-hang
+chapter: '2-4'
+order: 3
+title: Thưởng cho nhóm doanh số đầu
+difficulty: vua
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-4-sap-xep-va-top ]
+prompt: >-
+  Phòng Kinh doanh thưởng quý cho ba người có doanh số cao nhất trong quý “2026-Q3”; ai có doanh số bằng người đứng thứ ba cũng được thưởng. Bảng DoanhSoQuy có một dòng cho mỗi người trong mỗi quý. Chỉ xét các dòng của quý đó, lấy mã nhân viên và doanh số của những người được thưởng. Thứ tự dòng không quan trọng.
+columns: [ MaNV, DoanhSo ]
+ordered: false
+tables:
+  DoanhSoQuy:
+    MaNV: varchar(10) NOT NULL
+    Quy: varchar(7) NOT NULL
+    DoanhSo: decimal(12,0) NOT NULL
+answer: "SELECT TOP (3) WITH TIES MaNV, DoanhSo FROM DoanhSoQuy WHERE Quy = '2026-Q3' ORDER BY DoanhSo DESC"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      DoanhSoQuy:
+        - [ "NV201", "2026-Q3", 850000000 ]
+        - [ "NV202", "2026-Q3", 1200000000 ]
+        - [ "NV203", "2026-Q3", 640000000 ]
+        - [ "NV204", "2026-Q3", 990000000 ]
+    expected: [ [ "NV202", "1200000000" ], [ "NV204", "990000000" ], [ "NV201", "850000000" ] ]
+  - id: 2
+    visible: true
+    rows:
+      DoanhSoQuy:
+        - [ "NV211", "2026-Q3", 700000000 ]
+        - [ "NV212", "2026-Q3", 700000000 ]
+        - [ "NV213", "2026-Q3", 650000000 ]
+        - [ "NV214", "2026-Q3", 500000000 ]
+    expected: [ [ "NV211", "700000000" ], [ "NV212", "700000000" ], [ "NV213", "650000000" ] ]
+  - id: 3
+    catches: "SELECT TOP (3) MaNV, DoanhSo FROM DoanhSoQuy WHERE Quy = '2026-Q3' ORDER BY DoanhSo DESC, MaNV ASC"
+    rows:
+      DoanhSoQuy:
+        - [ "NV221", "2026-Q3", 950000000 ]
+        - [ "NV222", "2026-Q3", 900000000 ]
+        - [ "NV223", "2026-Q3", 820000000 ]
+        - [ "NV224", "2026-Q3", 820000000 ]
+        - [ "NV225", "2026-Q3", 700000000 ]
+    expected: [ [ "NV221", "950000000" ], [ "NV222", "900000000" ], [ "NV223", "820000000" ], [ "NV224", "820000000" ] ]
+  - id: 4
+    catches: "SELECT TOP (3) WITH TIES MaNV, DoanhSo FROM DoanhSoQuy WHERE Quy = '2026-Q3' ORDER BY DoanhSo DESC, MaNV ASC"
+    rows:
+      DoanhSoQuy:
+        - [ "NV231", "2026-Q3", 1200000000 ]
+        - [ "NV232", "2026-Q3", 980000000 ]
+        - [ "NV233", "2026-Q3", 760000000 ]
+        - [ "NV234", "2026-Q3", 760000000 ]
+        - [ "NV235", "2026-Q3", 760000000 ]
+    expected: [ [ "NV231", "1200000000" ], [ "NV232", "980000000" ], [ "NV233", "760000000" ], [ "NV234", "760000000" ], [ "NV235", "760000000" ] ]
+  - id: 5
+    catches: "SELECT TOP (3) WITH TIES MaNV, DoanhSo FROM DoanhSoQuy ORDER BY DoanhSo DESC"
+    rows:
+      DoanhSoQuy:
+        - [ "NV241", "2026-Q2", 1500000000 ]
+        - [ "NV242", "2026-Q3", 900000000 ]
+        - [ "NV243", "2026-Q3", 800000000 ]
+        - [ "NV244", "2026-Q3", 700000000 ]
+    expected: [ [ "NV242", "900000000" ], [ "NV243", "800000000" ], [ "NV244", "700000000" ] ]
+resultTypes: [ "varchar", "decimal" ]

@@ -1,0 +1,58 @@
+id: phong-va-khoa-dang-ky
+chapter: '2-6'
+order: 1
+title: Phòng nào đăng ký khóa nào
+difficulty: de
+lessons: [ 2-6-distinct-bo-dong-trung ]
+prompt: >-
+  Phòng đào tạo xếp lịch học theo từng phòng, nên cần biết phòng nào đã có người đăng ký khóa nào. Từ bảng DangKyKhoa, lấy mã phòng và mã khóa; mỗi cặp phòng và khóa chỉ một dòng, dù nhiều người cùng phòng đăng ký cùng một khóa.
+columns: [ MaPB, MaKH ]
+ordered: false
+tables:
+  DangKyKhoa:
+    MaDK: varchar(10) NOT NULL
+    MaNV: varchar(10) NOT NULL
+    MaPB: varchar(10) NOT NULL
+    MaKH: varchar(10) NOT NULL
+answer: "SELECT DISTINCT MaPB, MaKH FROM DangKyKhoa"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      DangKyKhoa:
+        - [ "DK01", "NV201", "KD", "K01" ]
+        - [ "DK02", "NV202", "KD", "K01" ]
+        - [ "DK03", "NV203", "IT", "K02" ]
+    expected: [ [ "IT", "K02" ], [ "KD", "K01" ] ]
+  - id: 2
+    visible: true
+    rows:
+      DangKyKhoa:
+        - [ "DK05", "NV205", "KT", "K03" ]
+        - [ "DK06", "NV206", "KT", "K03" ]
+        - [ "DK07", "NV207", "KT", "K03" ]
+    expected: [ [ "KT", "K03" ] ]
+  - id: 3
+    catches: "SELECT DISTINCT MaPB, MIN(MaKH) OVER (PARTITION BY MaPB) FROM DangKyKhoa"
+    rows:
+      DangKyKhoa:
+        - [ "DK11", "NV211", "KD", "K01" ]
+        - [ "DK12", "NV212", "KD", "K04" ]
+    expected: [ [ "KD", "K01" ], [ "KD", "K04" ] ]
+  - id: 4
+    catches: "SELECT DISTINCT MIN(MaPB) OVER (PARTITION BY MaKH), MaKH FROM DangKyKhoa"
+    rows:
+      DangKyKhoa:
+        - [ "DK21", "NV221", "KD", "K02" ]
+        - [ "DK22", "NV222", "IT", "K02" ]
+    expected: [ [ "IT", "K02" ], [ "KD", "K02" ] ]
+  - id: 5
+    catches: "SELECT DISTINCT TOP (2) MaPB, MaKH FROM DangKyKhoa"
+    rows:
+      DangKyKhoa:
+        - [ "DK31", "NV231", "KD", "K01" ]
+        - [ "DK32", "NV232", "IT", "K05" ]
+        - [ "DK33", "NV233", "NS", "K03" ]
+        - [ "DK34", "NV231", "KD", "K01" ]
+    expected: [ [ "IT", "K05" ], [ "KD", "K01" ], [ "NS", "K03" ] ]
+resultTypes: [ "varchar", "varchar" ]

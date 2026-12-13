@@ -1,0 +1,62 @@
+id: sua-han-nop-ho-so
+chapter: '2-10'
+order: 4
+title: Hạn nộp hồ sơ của người nhận việc quý 3
+difficulty: kho
+lessons: [ 2-2-where-loc-nhu-autofilter, 2-4-sap-xep-va-top, 2-10-ham-ngay ]
+prompt: >-
+  Nhân sự nhắc người nhận việc trong quý 3/2026, tức từ 01/07/2026 đến hết 30/09/2026, nộp hồ sơ bổ sung. Hạn nộp là cùng ngày đó của tháng sau ngày nhận việc; tháng sau không có ngày đó thì lấy ngày cuối tháng, như nhận việc 31/08/2026 thì hạn nộp 30/09/2026. Cần ba cột theo thứ tự: mã nhân viên, ngày nhận việc, hạn nộp; xếp ngày nhận việc tăng dần, cùng ngày thì mã tăng dần. Câu lệnh dưới đây của một đồng nghiệp cho hạn nộp sớm hơn một ngày ở nhiều người. Sửa câu lệnh để trả đúng danh sách nhân sự cần.
+faultySql: "SELECT MaNV, NgayNhanViec, DATEADD(day, 30, NgayNhanViec) AS [Hạn nộp]
+
+  FROM NhanVienMoi
+
+  WHERE NgayNhanViec >= '20260701' AND NgayNhanViec < '20260930'
+
+  ORDER BY NgayNhanViec ASC, MaNV ASC;"
+columns: [ MaNV, NgayNhanViec, Hạn nộp ]
+ordered: true
+tables:
+  NhanVienMoi:
+    MaNV: varchar(10) NOT NULL
+    HoTen: nvarchar(100) NOT NULL
+    NgayNhanViec: date NOT NULL
+answer: "SELECT MaNV, NgayNhanViec, DATEADD(month, 1, NgayNhanViec) AS [Hạn nộp] FROM NhanVienMoi WHERE NgayNhanViec >= '20260701' AND NgayNhanViec < '20261001' ORDER BY NgayNhanViec ASC, MaNV ASC"
+tests:
+  - id: 1
+    visible: true
+    rows:
+      NhanVienMoi:
+        - [ "NV402", "Trịnh Văn Dũng", "2026-08-03" ]
+        - [ "NV401", "Lê Ngọc Ánh", "2026-07-10" ]
+        - [ "NV403", "Phí Thị Hằng", "2026-06-20" ]
+    expected: [ [ "NV401", "2026-07-10", "2026-08-10" ], [ "NV402", "2026-08-03", "2026-09-03" ] ]
+  - id: 2
+    visible: true
+    rows:
+      NhanVienMoi:
+        - [ "NV405", "Phan Thùy Dương", "2026-07-25" ]
+        - [ "NV406", "Hà Quang Minh", "2026-07-01" ]
+        - [ "NV407", "Bế Văn Toàn", "2026-10-02" ]
+    expected: [ [ "NV406", "2026-07-01", "2026-08-01" ], [ "NV405", "2026-07-25", "2026-08-25" ] ]
+  - id: 3
+    catches: "SELECT MaNV, NgayNhanViec, DATEADD(month, 1, NgayNhanViec) FROM NhanVienMoi WHERE NgayNhanViec >= '20260701' AND NgayNhanViec < '20260930' ORDER BY NgayNhanViec ASC, MaNV ASC"
+    rows:
+      NhanVienMoi:
+        - [ "NV411", "Tăng Mỹ Linh", "2026-09-30" ]
+        - [ "NV412", "Cù Đình Phong", "2026-08-12" ]
+    expected: [ [ "NV412", "2026-08-12", "2026-09-12" ], [ "NV411", "2026-09-30", "2026-10-30" ] ]
+  - id: 4
+    catches: "SELECT MaNV, NgayNhanViec, DATEADD(day, 31, NgayNhanViec) FROM NhanVienMoi WHERE NgayNhanViec >= '20260701' AND NgayNhanViec < '20261001' ORDER BY NgayNhanViec ASC, MaNV ASC"
+    rows:
+      NhanVienMoi:
+        - [ "NV421", "Giáp Thị Vân", "2026-09-15" ]
+        - [ "NV422", "Âu Dương Khải", "2026-08-31" ]
+    expected: [ [ "NV422", "2026-08-31", "2026-09-30" ], [ "NV421", "2026-09-15", "2026-10-15" ] ]
+  - id: 5
+    catches: "SELECT MaNV, NgayNhanViec, DATEADD(month, 1, NgayNhanViec) FROM NhanVienMoi WHERE MONTH(NgayNhanViec) >= 7 AND MONTH(NgayNhanViec) < 10 ORDER BY NgayNhanViec ASC, MaNV ASC"
+    rows:
+      NhanVienMoi:
+        - [ "NV431", "Sầm Thu Hiền", "2025-08-20" ]
+        - [ "NV432", "Từ Anh Khoa", "2026-08-20" ]
+    expected: [ [ "NV432", "2026-08-20", "2026-09-20" ] ]
+resultTypes: [ "varchar", "date", "date" ]
