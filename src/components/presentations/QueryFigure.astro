@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { withBase } from '../../lib/paths';
 import ProjectionTable from './ProjectionTable.astro';
+import SqlCode from './SqlCode.astro';
 interface Props {
   scene: string;
   alias?: string;
@@ -19,13 +20,15 @@ const { alt, scenes } = JSON.parse(readFileSync(`public/lesson-animations/${scen
 };
 ---
 <div class="query-example" id={alias} data-slide-alias={alias ? true : undefined}>
-  <div>
+  <div class="reading">
+    <SqlCode sql={query} />
     <p class="task">{question}</p>
     <div class="theory"><slot /></div>
     <p class="result">{answer}</p>
   </div>
   <div>
     <div class="sample"><ProjectionTable {caption} {columns} {rows} /></div>
+    {assumption && <p class="assumption">{assumption}</p>}
     <div class="media">
       <button class="zoom" type="button" aria-pressed="false" title="Bấm để phóng to hoặc thu nhỏ">
         <picture>
@@ -37,10 +40,8 @@ const { alt, scenes } = JSON.parse(readFileSync(`public/lesson-animations/${scen
       <button type="button" class="play" hidden>Dừng GIF</button>
       <details class="steps">
         <summary>SQL từng bước</summary>
-        <div tabindex="0" role="region" aria-label="Câu SQL và các bước minh họa">
+        <div tabindex="0" role="region" aria-label="Các bước minh họa câu SQL">
           <a hidden download={`${scene}.gif`}>Tải GIF gốc</a>
-          {assumption && <p class="assumption">{assumption}</p>}
-          <pre>{query}</pre>
           <ol>{scenes.map(step => <li>{step.alt}</li>)}</ol>
         </div>
       </details>
@@ -80,10 +81,13 @@ const { alt, scenes } = JSON.parse(readFileSync(`public/lesson-animations/${scen
   }
 </script>
 <style>
-  .query-example {display:grid;grid-template-columns:452px minmax(0,1fr);gap:32px;align-items:center;min-height:418px;font-size:24px;line-height:1.4}
-  .task {font-size:27px;font-weight:600}
-  .query-example .result {margin:0;border-left:4px solid var(--accent);padding-left:16px;font-weight:500}
-  .theory :global(p) {margin:0 0 18px}
+  .query-example {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start;font-size:24px;line-height:1.4}
+  .reading :global(.sql-code) {font-size:19px;line-height:1.4;padding:12px 14px}
+  .task {font-size:25px;font-weight:600;margin:16px 0 0}
+  .query-example .result {margin:12px 0 0;border-left:4px solid var(--accent);padding-left:16px;font-weight:500}
+  .theory {margin-top:12px}
+  .theory :global(p) {margin:0}
+  .assumption {font-size:21px;line-height:1.35;margin:12px 0;padding-left:12px;border-left:4px solid var(--lv1)}
   .sample :global(td), .sample :global(th) {padding:8px 12px;font-size:25px}
   .zoom {width:100%;background:none;border:none;padding:0;color:var(--accent);font:500 18px var(--font-ui);cursor:zoom-in}
   .media {position:relative}
@@ -98,8 +102,6 @@ const { alt, scenes } = JSON.parse(readFileSync(`public/lesson-animations/${scen
   .play {position:absolute;bottom:0;left:0}
   .steps summary {position:absolute;bottom:0;right:0}
   .steps[open] > div {position:absolute;inset:0 0 30px;background:var(--surface);overflow:auto;font-size:22px;padding:8px}
-  .steps .assumption {font-size:21px;margin:12px 0}
-  .steps pre {font:19px/1.45 var(--font-code);white-space:pre-wrap;tab-size:2;background:var(--surface-subtle);padding:12px;margin:0 0 12px}
   .steps[open] summary {font-weight:600}
   .query-example img {display:block;width:100%;height:382px;max-height:none;object-fit:contain;margin:auto}
   button span {display:block;margin-top:6px}
