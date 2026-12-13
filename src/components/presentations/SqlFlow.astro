@@ -1,0 +1,74 @@
+---
+import FunctionDiagram from './FunctionDiagram.astro';
+import type { ComponentProps } from 'astro/types';
+type Props = {
+  id: string;
+  sql: string;
+  explanation: string;
+  note: string;
+  fragment?: boolean;
+} & ({
+  heading: string;
+  example: ComponentProps<typeof FunctionDiagram>['example'];
+  steps?: never;
+  focus?: never;
+} | {
+  heading?: never;
+  example?: never;
+  steps: [string, string, string?][];
+  focus: number;
+});
+const { id, sql, explanation, note, steps, focus, fragment, heading, example } = Astro.props;
+const width = steps?.length === 5 ? 120 : steps?.length === 4 ? 152 : 200;
+const start = (640 - (steps?.length ?? 0) * width) / 2;
+const parts = sql.split(/(N?'[^']*'|\[[^\]]+\]|\b[A-Z_]{2,}\b)/g);
+---
+<div class="sql-pair">
+  <div class="syntax">
+    <h3>{fragment ? 'Trích cấu trúc SQL' : 'Cấu trúc câu SQL'}</h3>
+    <pre>{parts.map((part,i) => i%2 ? <b class:list={{literal:part.includes("'") || part.startsWith('[')}}>{part}</b> : part)}</pre>
+    <p>{explanation}</p>
+  </div>
+  <figure>
+    <h3>{heading ?? 'Thứ tự xử lý logic'}</h3>
+    <div class="rail">
+      {example ? <FunctionDiagram {id} {example} {heading} /> : (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+        <title id={id+'-title'}>Luồng xử lý từ {steps[0][0]} đến {steps.at(-1)![0]}</title>
+        <desc id={id+'-desc'}>{steps.map(step => step.join(' ')).join(', ')}.</desc>
+        <rect width="640" height="240" fill="#f5f5f5"/>
+        {steps.map(([name, line1, line2], i) => {
+          const x = start + width*i;
+          const cx = x + width/2;
+          const ink = i===focus ? '#bf4520' : '#2d3142';
+          return <g text-anchor="middle" font-family="Geist, system-ui, sans-serif">
+            <rect x={x} y="52" width={width} height="40" fill={i===focus ? '#bf4520' : '#2d3142'} fill-opacity={i===focus ? '.08' : i%2 ? '.09' : '.05'}/>
+            {i===focus && <path d={`M${x} 52h${width} M${x} 92h${width}`} stroke={ink}/>}
+            <circle cx={cx} cy="72" r="32" fill="#f5f5f5" stroke={ink} stroke-width="2"/>
+            <text x={cx} y="80" font-size="24" font-weight="600" fill={ink}>{'0'+(i+1)}</text>
+            <text x={cx} y="144" font-size="21" font-weight="700" fill={ink}>{name}</text>
+            <text x={cx} y="180" font-size="20" fill="#4f5d75">{line1}</text>
+            {line2 && <text x={cx} y="208" font-size="20" fill="#4f5d75">{line2}</text>}
+          </g>
+        })}
+      </svg>
+      )}
+    </div>
+    <figcaption>{note}</figcaption>
+  </figure>
+</div>
+<style>
+  .sql-pair {display:grid;grid-template-columns:minmax(0,1fr) 624px;gap:32px;align-items:start}
+  .sql-pair h3 {font-size:26px;margin:0 0 16px}
+  pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 18px;padding:18px 16px;background:var(--surface-subtle);font:21px/1.45 var(--font-code);border-left:4px solid var(--accent)}
+  b {color:var(--accent);font-weight:600}
+  b.literal {color:var(--lv1)}
+  .syntax p {font-size:24px;line-height:1.42;margin:0}
+  figure {background:#f5f5f5;color:#2d3142;padding:24px 0}
+  figure h3,figcaption {margin-inline:28px!important}
+  .rail {overflow-x:auto}
+  svg {display:block;width:100%;min-width:560px}
+  figcaption {font-size:23px;line-height:1.4;border-top:1px solid #bfc0c0;padding-top:16px}
+  @media(max-width:1150px){:global(.presentation-workspace:not(.is-enhanced)) .sql-pair {display:block}}
+  @media print{svg{min-width:0}}
+</style>

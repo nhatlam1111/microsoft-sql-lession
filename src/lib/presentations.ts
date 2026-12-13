@@ -13,8 +13,10 @@ export const presentationSchema = z.object({
 export interface PresentationEntry extends z.infer<typeof presentationSchema> { slug: string }
 export type PresentationNavEntry = Pick<PresentationEntry, 'slug' | 'title' | 'sourceLessons'>;
 
-export function sortPresentations<T extends { slug: string }>(entries: T[]): T[] {
-  return [...entries].sort((a, b) => a.slug.localeCompare(b.slug, 'vi'));
+export function sortPresentations<T extends Pick<PresentationEntry, 'slug' | 'sourceLessons'>>(entries: T[]): T[] {
+  return [...entries].sort((a, b) =>
+    a.sourceLessons[0].localeCompare(b.sourceLessons[0], 'vi', { numeric: true })
+    || a.slug.localeCompare(b.slug, 'vi'));
 }
 
 export function validatePresentations(entries: PresentationEntry[], lessonNums: string[]): string[] {

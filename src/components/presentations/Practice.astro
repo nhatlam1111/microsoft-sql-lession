@@ -1,0 +1,84 @@
+---
+interface Props { names: string[]; group: string; }
+const { names, group } = Astro.props;
+---
+<div class="practice">
+  {names.length>1 && <div class="choices" role="group" aria-label="Chọn tình huống">
+    {names.map((name,i) => <label><input type="radio" name={group} value={i} checked={i===0}/>{name}</label>)}
+  </div>}
+  <details data-answer>
+    <summary><span>Hiện lời giải</span><span>Xem lại đề</span></summary>
+    <span class="sr-only">Lời giải nằm dưới câu hỏi.</span>
+  </details>
+  <div class="variants"><slot /></div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-presentation]')!;
+  const anchor = new URL(location.href).searchParams.get('slide') || location.hash.slice(1);
+  // The presenter generates its run ID when PresentationShell initializes.
+  document.addEventListener('DOMContentLoaded', () => {
+    const run = new URL(location.href).searchParams.get('run');
+    const presenter = root.dataset.mode === 'presenter';
+    const sets = document.querySelectorAll<HTMLElement>('.practice');
+    let channel: BroadcastChannel | undefined;
+    if (run && 'BroadcastChannel' in window) {
+      try { channel = new BroadcastChannel('examples:'+run); } catch {}
+    }
+    function publish() {
+      if (presenter) channel?.postMessage(Array.from(root.querySelectorAll<HTMLInputElement>('.choices input:checked'), r=>r.value));
+    }
+    function request() {
+      if (!presenter) channel?.postMessage('sync');
+    }
+    for (const group of sets) {
+      const choices = group.querySelectorAll<HTMLInputElement>('input');
+      const answer = group.querySelector<HTMLDetailsElement>('details[data-answer]')!;
+      const variants = Array.from(group.querySelector('.variants')!.children);
+      const slide = group.closest('section')!;
+      const index = variants.findIndex(v => v.id === anchor && !!anchor);
+      if (index>=0 && choices[index]) choices[index].checked=true;
+      choices.forEach(input => input.onchange = () => {
+        input.blur();
+        answer.open=false;
+        publish();
+      });
+      answer.addEventListener('toggle', () => {
+        if(!answer.open) slide.querySelectorAll<HTMLDetailsElement>('.steps').forEach(d=>d.open=false);
+      });
+    }
+    if(channel) {
+      channel.onmessage=({data})=>{
+        if(data==='sync') {publish();return}
+        if(presenter || !Array.isArray(data) || !root.querySelector<HTMLButtonElement>('[data-action=follow]')?.disabled) return;
+        root.querySelectorAll('.choices').forEach((g,i)=>{
+          const radio=g.querySelectorAll<HTMLInputElement>('input')[Number(data[i])];
+          if(radio) radio.checked=true;
+        });
+      };
+      root.querySelector('[data-action=follow]')?.addEventListener('click',request);
+      window.addEventListener('pageshow',request);
+      request();
+    }
+  });
+</script>
+<style>
+  .practice {position:relative;padding-top:56px}
+  .practice:has(:global(.zoom[aria-pressed=true])) {position:static}
+  .variants > :global([data-slide-alias]:not(.query-example)) {font-size:28px}
+  .choices {display:flex;gap:12px;position:absolute;top:0}
+  label,.practice details[data-answer] summary {display:inline-block;cursor:pointer;font:500 21px/1.4 var(--font-ui);padding:6px 14px;color:var(--accent);border:1px solid var(--rule-strong);border-radius:6px}
+  label:has(:checked) {background:var(--accent-soft);border-color:var(--accent)}
+  label:focus-within {outline:2px solid var(--accent)}
+  input,.sr-only {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  .practice details[data-answer] {position:absolute;right:0;top:0;margin:0;padding:0;border:0}
+  .practice details[data-answer] summary {padding:6px 16px;background:var(--accent);color:white}
+  details[open] summary span:first-child,details:not([open]) summary span:last-child {display:none}
+  .practice:has(input[value="0"]:checked) .variants > :global(:not(:first-child)),
+  .practice:has(input[value="1"]:checked) .variants > :global(:not(:nth-child(2))),
+  .practice:has(input[value="2"]:checked) .variants > :global(:not(:nth-child(3))),
+  .practice:has(> details[open]) :global(.sample),
+  .practice:not(:has(> details[open])) :global(:is(.result,.media,.theory)) {display:none}
+  @media(max-width:900px) {
+    :global(.presentation-workspace:not(.is-enhanced)) .choices {position:static;flex-wrap:wrap}
+  }
+</style>
