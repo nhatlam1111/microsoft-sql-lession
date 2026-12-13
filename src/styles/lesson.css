@@ -177,6 +177,12 @@
 /* The editor and result blocks sit inside .prose; keep the inline-code look off them. */
 .prose .sql-code code, .prose .res code { background: none; padding: 0; border-radius: 0; font-size: inherit; }
 
+/* On narrow screens a wide reference table scrolls by itself and the page does not. */
+@media (max-width: 959px) {
+  .prose table:not([class]) { display: block; overflow-x: auto; }
+  .rf-drawer { max-width: 100%; }
+}
+
 /* ---------- Run-order diagram (RunFlow) ---------- */
 .rf { font-family: var(--font-ui); }
 .prose .rf-note { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 18px; padding: 12px 14px; background: var(--surface-subtle); border: 1px solid var(--rule); border-radius: var(--radius-m); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
@@ -332,3 +338,14 @@
 
 .lesson-slide-links { margin: 16px 0 24px; }
 .lesson-slide-links a:hover { color: var(--accent-hover); }
+
+/* Phones read the run order as one column in step order. These rules follow the zigzag rules they override;
+   the union layout keeps its two input columns. */
+@media (max-width: 560px) {
+  .prose .rf-grid:not([data-layout='union']) { grid-template-columns: minmax(0, 1fr); }
+  .prose .rf-grid:not([data-layout='union']) .rf-cell { grid-row: auto !important; grid-column: 1 !important; }
+  .prose .rf-grid:not([data-layout='union']) .rf-cell[data-arrow]::after { content: '››'; top: auto; right: auto; bottom: -29px; left: 50%; transform: translateX(-50%) rotate(90deg); }
+  .prose .rf-grid[data-layout='union'] { column-gap: 16px; }
+  .prose .rf-grid[data-layout='union'] .rf-cell { min-width: 0; }
+  .prose .rf-grid[data-layout='union'] .rf-card { min-width: 0; overflow: hidden; padding: 8px; }
+}

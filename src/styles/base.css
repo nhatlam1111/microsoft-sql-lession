@@ -75,6 +75,17 @@ button { font: inherit; color: inherit; }
   .top-progress { min-width: auto; }
 }
 
+/* The single row needs about 943px, so below 960px the navigation takes its own scrollable row. */
+@media (max-width: 959px) {
+  .topbar { flex-wrap: wrap; align-content: center; row-gap: 4px; padding-inline: 12px; }
+  .brand { margin-right: 0; }
+  .top-search { flex: 1; width: auto; min-width: 0; gap: 8px; }
+  .top-search span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top-search kbd { display: none; }
+  /* The padding leaves room for the focus outline, which the scrolling box would otherwise clip. */
+  .top-nav { order: 1; flex: 0 0 100%; min-width: 0; overflow-x: auto; padding: 5px; margin-inline: -5px; scroll-padding-inline: 5px; }
+}
+
 .narrow-notice { display: none; margin: 0; padding: 8px 24px; background: var(--seen-soft); color: var(--seen); font-size: 14px; border-bottom: 1px solid var(--seen-line); }
 @media (max-width: 1023px) { .narrow-notice { display: block; } }
 
@@ -206,6 +217,16 @@ a.appendix-tag:active { color: var(--accent-hover); }
 
 .home-placeholder { padding: 48px; }
 
+/* One column on narrow screens, in source order: course list (in its own scroll box), article, page contents. */
+@media (max-width: 959px) {
+  .lesson-layout { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .lesson-side { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .lesson-side .side { position: static; max-height: 240px; padding-bottom: 16px; }
+  .lesson-main { padding: 24px 16px 64px; }
+  .lesson-rail { border-left: 0; border-top: 1px solid var(--rule); }
+  .rail-inner, .appendix-layout .rail-inner { position: static; max-height: none; padding: 24px 16px; }
+}
+
 /* ---------- Intro and 404 ---------- */
 .intro { padding: 40px 24px 80px; }
 .intro-article { max-width: 816px; margin: 0 auto; padding: 36px 48px 48px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-l); box-shadow: var(--shadow-s); }
@@ -217,3 +238,9 @@ a.appendix-tag:active { color: var(--accent-hover); }
 .intro-levels th, .intro-levels td { text-align: left; padding: 9px 14px; border-top: 1px solid var(--rule); vertical-align: top; }
 .intro-levels thead th { border-top: 0; background: var(--surface-subtle); font-weight: 650; font-size: 13px; }
 .intro-levels td:first-child { white-space: nowrap; font-weight: 600; }
+@media (max-width: 959px) {
+  .intro { padding: 24px 12px 56px; }
+  .intro-article { padding: 24px 16px; }
+  .intro-title { font-size: 28px; }
+  .intro-levels td:first-child { white-space: normal; }
+}
