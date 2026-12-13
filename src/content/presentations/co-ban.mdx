@@ -1,0 +1,735 @@
+---
+title: Phần 2 · SQL cơ bản
+summary: Dùng SQL để lọc hồ sơ, tính tỷ lệ ngày công, rà hợp đồng và phân nhóm thâm niên.
+sourceLessons: ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7", "2.8", "2.9", "2.10", "2.11", "2.12"]
+keywords: [slide, bài giảng, SQL cơ bản, SELECT, WHERE, TOP, "NULL", COALESCE, DISTINCT, RIGHT, UPPER, CONCAT, TRY_CONVERT, ROUND, NULLIF, EOMONTH, DATEADD, DATEDIFF, CASE, nhân sự]
+minutes: 48
+---
+
+import Slide from '../../components/presentations/Slide.astro';
+import PresenterNotes from '../../components/presentations/PresenterNotes.astro';
+import QueryFigure from '../../components/presentations/QueryFigure.astro';
+import SqlFlow from '../../components/presentations/SqlFlow.astro';
+import Practice from '../../components/presentations/Practice.astro';
+
+<Slide id="cau-truc-1" title="2.1 · SELECT, FROM và AS · Chọn cột, đặt tên" source="2.1" minutes={2}>
+
+<span id="co-ban" data-slide-alias aria-hidden="true"></span>
+
+<SqlFlow id="logic-1"
+  sql={"SELECT MaNV AS [Mã nhân viên],\n       HoTen AS [Họ tên],\n       NgayVaoLam AS [Ngày vào làm]\nFROM NhanVien"}
+  explanation="Ghi tên bảng sau FROM. Liệt kê các cột sau SELECT và dùng AS để đặt tên cho từng cột trong kết quả."
+  steps={[["FROM","NhanVien"],["SELECT","Chọn ba cột"],["Kết quả","48 dòng","3 cột"]]} focus={1}
+  note="Đổi tiêu đề bằng AS vẫn giữ nguyên tên cột trong bảng gốc." />
+
+<PresenterNotes source="2.1" minutes={2}>
+
+**Ý cần nói:** Đọc tên ba cột từ trái sang phải.
+
+**Hay hiểu nhầm:** AS đổi tên cột trong bảng gốc.
+
+**Giải thích:** Dành 2 phút cho cấu trúc và 2 phút cho thực hành mỗi bài, tổng cộng 48 phút. Tiêu đề mới chỉ xuất hiện trong kết quả truy vấn.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="chon-cot" title="2.1 · SELECT · Danh sách gửi Kế toán" source="2.1" minutes={2}>
+
+<Practice group="bai-1" names={[]}>
+
+<QueryFigure scene="2-1-select"
+  query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien;`}
+  question="Kế toán cần ba cột “Mã nhân viên”, “Họ tên” và “Ngày vào làm”. Bạn chọn cột nào cho từng tiêu đề?"
+  answer="MaNV → Mã nhân viên, HoTen → Họ tên, NgayVaoLam → Ngày vào làm. Giữ đủ 48 hồ sơ."
+  caption="Trích bảng NhanVien"
+  columns={["MaNV","HoTen","MaPB","NgayVaoLam"]}
+  rows={[["NV001","Trần Thị Mai","KT","01/03/2024"],["NV002","Lê Văn Hùng","KD","01/04/2024"]]}>
+
+Sau `FROM`, ghi tên bảng. Sau `SELECT`, liệt kê từng cột và đặt tiêu đề tiếng Việt bằng `AS`.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.1" minutes={2}>
+
+**Ý cần nói:** Ghép từng tiêu đề với tên cột rồi kiểm tra số dòng.
+
+**Hay hiểu nhầm:** AS đổi tên cột trong bảng gốc.
+
+**Giải thích:** Tiêu đề mới chỉ xuất hiện trong kết quả truy vấn.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-2" title="2.2 · WHERE · Lọc dòng theo điều kiện" source="2.2" minutes={2}>
+
+<SqlFlow id="logic-2"
+  sql={"SELECT MaNV, HoTen\nFROM NhanVien\nWHERE MaPB = 'KD'"}
+  explanation="Viết WHERE sau tên bảng. Mỗi dòng phải thỏa điều kiện thì mới có mặt trong kết quả."
+  steps={[["FROM","48 hồ sơ"],["WHERE","Giữ mã KD"],["SELECT","Mã và tên"]]} focus={1}
+  note="Bạn có thể lọc theo MaPB mà không cần đưa cột này vào danh sách gửi đi." />
+
+<PresenterNotes source="2.2" minutes={2}>
+
+**Ý cần nói:** Chỉ ra cột dùng để lọc và hai cột hiển thị.
+
+**Hay hiểu nhầm:** Lọc theo phòng tự loại người đã nghỉ.
+
+**Giải thích:** NV020 vẫn mang mã KD nên qua bộ lọc.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="loc-phong" title="2.2 · WHERE · Hồ sơ phòng Kinh doanh" source="2.2" minutes={2}>
+
+<Practice group="bai-2" names={[]}>
+
+<QueryFigure scene="2-2-where"
+  query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], TrangThai AS [Trạng thái]
+FROM NhanVien
+WHERE MaPB = 'KD';`}
+  question="Phòng Nhân sự cần mọi hồ sơ mang mã KD, kể cả người đã nghỉ. Trong bảng trích, bạn chọn ai?"
+  answer="Với MaPB = 'KD', bạn giữ NV002 và NV020 trong bảng trích. Toàn bộ danh sách có 14 hồ sơ."
+  caption="Trích bảng NhanVien"
+  columns={["MaNV","MaPB","TrangThai"]}
+  rows={[["NV001","KT","Đang làm"],["NV002","KD","Đang làm"],["NV020","KD","Đã nghỉ"]]}>
+
+Dùng `WHERE` như bộ lọc trong Excel. Bạn chỉ giữ những dòng thỏa điều kiện.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.2" minutes={2}>
+
+**Ý cần nói:** Để lớp giải thích vì sao NV020 vẫn có trong kết quả.
+
+**Hay hiểu nhầm:** Lọc theo phòng tự loại người đã nghỉ.
+
+**Giải thích:** NV020 vẫn mang mã KD nên qua bộ lọc.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-3" title="2.3 · IN, AND và BETWEEN · Kết hợp điều kiện" source="2.3" minutes={2}>
+
+<SqlFlow id="logic-3"
+  sql={"SELECT MaNV, MaPB\nFROM NhanVien\nWHERE MaPB IN ('KD', 'IT')\n  AND NgayVaoLam BETWEEN\n      '20230101' AND '20230630'"}
+  explanation="IN cho phép chọn một trong hai phòng. Dùng AND để xét thêm ngày vào làm. BETWEEN tính cả hai mốc."
+  steps={[["FROM","Nhân viên"],["WHERE","Đúng phòng","và đúng kỳ"],["SELECT","Mã nhân viên","và mã phòng"]]} focus={1}
+  note="Đổi IN thành NOT IN để loại hai phòng. Điều kiện ngày vẫn giữ nguyên." />
+
+<PresenterNotes source="2.3" minutes={2}>
+
+**Ý cần nói:** Đối chiếu từng điều kiện với hai hồ sơ.
+
+**Hay hiểu nhầm:** Ngày 30/06 nằm ngoài khoảng.
+
+**Giải thích:** Cột ngày vào làm có kiểu date nên ngày cuối vẫn được tính.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="ghep-dieu-kien" title="2.3 · IN, NOT IN và LIKE · Lọc hồ sơ" source="2.3" minutes={2}>
+
+<Practice group="bai-3" names={["IN","NOT IN","LIKE"]}>
+
+<QueryFigure scene="2-3-conditions"
+  query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE MaPB IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`}
+  question="Trong bảng trích, ai mang mã KD hoặc IT và vào làm từ 01/01 đến 30/06/2023?"
+  answer="NV003 và NV043 thỏa cả hai điều kiện. NV030 thuộc phòng NS."
+  caption="Trích bảng NhanVien · Mọi trạng thái"
+  columns={["MaNV","MaPB","NgayVaoLam"]}
+  rows={[["NV003","KD","01/06/2023"],["NV030","NS","03/04/2023"],["NV043","IT","06/02/2023"],["NV001","KT","01/03/2024"]]}>
+
+Chọn `KD` hoặc `IT` bằng `IN`. Nối điều kiện ngày bằng `AND`. Với `BETWEEN`, bạn tính cả hai mốc.
+
+</QueryFigure>
+
+<QueryFigure alias="loai-phong" scene="2-3-exclusion"
+  query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE MaPB NOT IN ('KD', 'IT')
+\tAND NgayVaoLam BETWEEN '20230101' AND '20230630';`}
+  question="Trong bảng trích, ai vào làm từ 01/01 đến 30/06/2023 và có mã phòng khác cả KD lẫn IT?"
+  answer="Chỉ NV030 thuộc phòng NS và vào làm trong kỳ. NV001 vào làm năm 2024."
+  caption="Trích bảng NhanVien · Mọi trạng thái"
+  columns={["MaNV","MaPB","NgayVaoLam"]}
+  rows={[["NV003","KD","01/06/2023"],["NV030","NS","03/04/2023"],["NV043","IT","06/02/2023"],["NV001","KT","01/03/2024"]]}>
+
+Dùng `NOT IN` để loại hai mã phòng. Giữ điều kiện ngày sau `AND`.
+
+</QueryFigure>
+
+<div data-slide-alias id="tim-ten">
+
+**LIKE** so khớp văn bản với một mẫu. Dùng tiền tố `N` cho chuỗi tiếng Việt.
+
+<div class="projection-path">
+<div><strong>_</strong><span>Đúng một ký tự</span></div>
+<div><strong>%</strong><span>Từ 0 ký tự trở lên</span></div>
+</div>
+
+<p class="projection-question">Với <code>HoTen LIKE N'Nguy_n%'</code>, hai ký tự đại diện khớp phần nào trong “Nguyễn Thu Hà”?</p>
+
+<div class="result projection-keyline">
+
+Dấu `_` khớp chữ **ễ**. Dấu `%` khớp dấu cách và phần **Thu Hà**.
+
+</div>
+</div>
+
+</Practice>
+
+<PresenterNotes source="2.3" minutes={2}>
+
+**Ý cần nói:** So sánh IN và NOT IN trước khi chuyển sang LIKE.
+
+**Hay hiểu nhầm:** Dấu gạch dưới thay được cả từ.
+
+**Giải thích:** Mỗi dấu gạch dưới chỉ đại diện cho một ký tự.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-4" title="2.4 · ORDER BY và TOP · Xếp trước, lấy sau" source="2.4" minutes={2}>
+
+<SqlFlow id="logic-4"
+  sql={"SELECT TOP (5) MaNV, NgayVaoLam\nFROM NhanVien\nWHERE TrangThai = N'Đang làm'\nORDER BY NgayVaoLam DESC,\n         MaNV ASC"}
+  explanation="DESC xếp ngày mới trước. Khi trùng ngày, ASC xếp mã nhỏ trước. TOP (5) lấy tối đa 5 dòng."
+  steps={[["FROM","48 hồ sơ"],["WHERE","45 người","đang làm"],["SELECT","Chọn","hai cột"],["ORDER BY","Xếp ngày","rồi mã"],["TOP","Lấy 5","dòng đầu"]]} focus={4}
+  note="TOP đứng sau SELECT khi viết. Để biết ai nằm trong 5 dòng đầu, hãy đọc ORDER BY." />
+
+<PresenterNotes source="2.4" minutes={2}>
+
+**Ý cần nói:** Đọc thứ tự các cột dùng để sắp xếp.
+
+**Hay hiểu nhầm:** TOP tự tìm ngày gần nhất.
+
+**Giải thích:** Thứ tự ngày giảm dần đưa ngày mới nhất lên đầu.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="moi-nhat" title="2.4 · TOP và WITH TIES · Người mới vào làm" source="2.4" minutes={2}>
+
+<Practice group="bai-4" names={["TOP","WITH TIES"]}>
+
+<QueryFigure scene="2-4-order-top"
+  query={`SELECT TOP (5) MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm'
+ORDER BY NgayVaoLam DESC, MaNV ASC;`}
+  question="Trong 45 người đang làm, ai đứng đầu danh sách 5 người mới nhất? Nếu trùng ngày, hãy xếp mã tăng dần."
+  answer="NV048 đứng đầu vì vào làm ngày 05/10/2026. NV044 đứng thứ năm."
+  caption="Trích 5 hồ sơ mới nhất trong nhóm đang làm"
+  columns={["MaNV","NgayVaoLam"]}
+  rows={[["NV044","04/08/2025"],["NV045","01/07/2026"],["NV046","14/09/2026"],["NV047","01/10/2026"],["NV048","05/10/2026"]]}>
+
+Sau `ORDER BY`, xếp ngày giảm dần (`DESC`) và mã tăng dần (`ASC`). Lấy tối đa 5 dòng bằng `TOP (5)`.
+
+</QueryFigure>
+
+<QueryFigure alias="dong-hang" scene="2-4-top-with-ties"
+  assumption="Trong GIF, giả sử NV040 vào làm ngày 04/08/2025 như NV044. Trên HRM_Demo, NV040 vào ngày 05/05/2025 nên câu SQL dưới đây trả 5 dòng."
+  query={`SELECT TOP (5) WITH TIES MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tMaPB AS [Mã phòng], NgayVaoLam AS [Ngày vào làm]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm'
+ORDER BY NgayVaoLam DESC;`}
+  question="Trong nhóm đang làm, giả sử NV040 và NV044 cùng vào ngày 04/08/2025, sau đó có 4 người mới. Lấy TOP (5) WITH TIES thì có mấy người?"
+  answer="GIF có 6 người. Dữ liệu gốc có 5 vì NV040 vào ngày 05/05/2025."
+  caption="Giả định NV040 cùng ngày vào làm với NV044"
+  columns={["MaNV","NgayVaoLam"]}
+  rows={[["NV040","04/08/2025"],["NV044","04/08/2025"]]}>
+
+Chỉ xếp theo ngày mới nhất trước. Giữ cả người trùng ngày ở vị trí thứ 5.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.4" minutes={2}>
+
+**Ý cần nói:** Tách dữ liệu gốc khỏi giả định trùng ngày ở ví dụ WITH TIES.
+
+**Hay hiểu nhầm:** Thêm mã nhân viên vào thứ tự vẫn giữ cả hai.
+
+**Giải thích:** Hai mã khác nhau sẽ phân định thứ tự khi trùng ngày.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-5" title="2.5 · IS NULL và COALESCE · Xử lý ô thiếu" source="2.5" minutes={2}>
+
+<SqlFlow id="logic-5"
+  sql={"SELECT MaNV,\n  COALESCE(Email, N'(chưa có)')\n    AS [Email]\nFROM NhanVien\nWHERE MaPB = 'VH'\n  AND NgayNghiViec IS NULL"}
+  explanation="NULL nghĩa là chưa có giá trị. Trong bộ mẫu, ngày nghỉ là NULL khi nhân viên chưa nghỉ. Dùng IS NULL để giữ những hồ sơ đó."
+  example="missing" heading="Lọc ngày nghỉ, rồi hiển thị email"
+  note="COALESCE lấy giá trị đầu tiên khác NULL. Nhãn “(chưa có)” chỉ hiện trên báo cáo." />
+
+<PresenterNotes source="2.5" minutes={2}>
+
+**Ý cần nói:** Loại NV033 vì đã có ngày nghỉ. So sánh email của NV008 với ô thiếu của NV044.
+
+**Hay hiểu nhầm:** Nhãn mới được lưu vào Email.
+
+**Giải thích:** COALESCE chỉ tạo giá trị để hiển thị ở đây.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="gia-tri-thieu" title="2.5 · NULL · Danh sách liên hệ phòng VH" source="2.5" minutes={2}>
+
+<Practice group="bai-5" names={["Email còn thiếu","Loại một ngày nghỉ"]}>
+
+<QueryFigure scene="2-5-null"
+  query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tCOALESCE(Email, N'(chưa có)') AS [Email]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND NgayNghiViec IS NULL
+ORDER BY MaNV ASC;`}
+  question="Trong bảng trích của phòng VH, ai chưa nghỉ việc và còn thiếu email?"
+  answer="NV044 chưa nghỉ. Khi in, ghi “(chưa có)” ở cột email."
+  caption="Trích hồ sơ phòng VH"
+  columns={["MaNV","NgayNghiViec","Email"]}
+  rows={[["NV033","30/06/2026","hai.kv@hrmdemo.vn"],["NV044",null,null]]}>
+
+`NULL` nghĩa là chưa có giá trị. Ở đây, ngày nghỉ trống nghĩa là chưa nghỉ. Lọc bằng `IS NULL` và dùng `COALESCE` để thay email thiếu bằng nhãn.
+
+</QueryFigure>
+
+<QueryFigure alias="giu-null" scene="2-5-exclusion-null"
+  query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên], NgayNghiViec AS [Ngày nghỉ việc]
+FROM NhanVien
+WHERE MaPB = 'VH'
+\tAND (NgayNghiViec <> '20260630' OR NgayNghiViec IS NULL);`}
+  question="Phòng VH muốn loại người nghỉ đúng 30/06/2026 và giữ cả người chưa nghỉ. Bạn giữ những ai trong bảng trích?"
+  answer="Giữ NV041 vì nghỉ ngày khác và NV044 nhờ IS NULL. Cả phòng còn 9 hồ sơ."
+  caption="Trích hồ sơ phòng VH"
+  columns={["MaNV","NgayNghiViec"]}
+  rows={[["NV033","30/06/2026"],["NV041","15/08/2026"],["NV044",null]]}>
+
+So sánh một ngày với `NULL` cho kết quả chưa xác định. Với `OR`, chỉ cần một vế đúng.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.5" minutes={2}>
+
+**Ý cần nói:** Trong bộ mẫu, ngày nghỉ trống nghĩa là chưa nghỉ. Hãy xét riêng cột email.
+
+**Hay hiểu nhầm:** Chỉ so sánh khác ngày là đủ.
+
+**Giải thích:** NV041 có ngày khác, còn NV044 cần nhánh IS NULL. Cả hai vẫn phải thuộc VH.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-6" title="2.6 · DISTINCT · Bỏ trùng theo cặp giá trị" source="2.6" minutes={2}>
+
+<SqlFlow id="logic-6"
+  sql={"SELECT DISTINCT MaPB, MaCD\nFROM NhanVien\nORDER BY MaPB ASC, MaCD ASC"}
+  explanation="Viết DISTINCT sau SELECT, trước danh sách cột. Chỉ gộp hai dòng khi cả mã phòng và mã chức danh đều giống nhau."
+  steps={[["FROM","48 hồ sơ"],["SELECT","Lấy hai mã"],["DISTINCT","19 cặp","khác nhau"],["ORDER BY","Xếp phòng","rồi chức danh"]]} focus={2}
+  note="Nếu thêm MaNV, mỗi nhân viên có mã riêng nên những dòng cùng phòng và chức danh vẫn khác nhau." />
+
+<PresenterNotes source="2.6" minutes={2}>
+
+**Ý cần nói:** Đọc hai cột cùng nhau.
+
+**Hay hiểu nhầm:** DISTINCT xóa hồ sơ khỏi bảng.
+
+**Giải thích:** Chỉ kết quả hiển thị được loại trùng.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cap-ma" title="2.6 · DISTINCT · Danh sách chức danh theo phòng" source="2.6" minutes={2}>
+
+<Practice group="bai-6" names={[]}>
+
+<QueryFigure scene="2-6-distinct"
+  query={`SELECT DISTINCT MaPB, MaCD
+FROM NhanVien
+ORDER BY MaPB ASC, MaCD ASC;`}
+  question="Từ ba hồ sơ này, bạn liệt kê được những cặp mã phòng và mã chức danh nào nếu mỗi cặp chỉ xuất hiện một lần?"
+  answer="Bạn có hai cặp KD/CVC và KD/CV. Trên cả 48 hồ sơ, bạn có 19 cặp."
+  caption="Trích bảng NhanVien · Mọi trạng thái"
+  columns={["MaNV","MaPB","MaCD"]}
+  rows={[["NV002","KD","CVC"],["NV003","KD","CV"],["NV013","KD","CV"]]}>
+
+Với `DISTINCT`, bạn so cả hai cột. Cùng phòng nhưng khác chức danh vẫn là hai cặp.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.6" minutes={2}>
+
+**Ý cần nói:** Cho lớp so hai cặp mã của NV003 và NV013.
+
+**Hay hiểu nhầm:** DISTINCT xóa hồ sơ khỏi bảng.
+
+**Giải thích:** Chỉ kết quả hiển thị được loại trùng.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-7" title="2.7 · RIGHT, UPPER và CONCAT · Ghép nhãn" source="2.7" minutes={2}>
+
+<SqlFlow id="logic-7"
+  sql={"SELECT CONCAT(\n  RIGHT(MaNV, 3), N' - ',\n  UPPER(HoTen)\n) AS [Nhãn]\nFROM NhanVien\nWHERE MaPB = 'IT'"}
+  explanation="Đọc từ trong ra ngoài. RIGHT lấy ba ký tự cuối của mã. UPPER đổi tên thành chữ hoa. CONCAT ghép các phần."
+  example="label" heading="Từ mã và họ tên đến nhãn"
+  note="RIGHT giữ hai số 0 ở đầu “007”. Khi ghép, thêm dấu gạch và hai dấu cách bằng chuỗi N' - '." />
+
+<PresenterNotes source="2.7" minutes={2}>
+
+**Ý cần nói:** Theo dõi NV007 và Bùi Thanh Sơn ở hai nhánh, rồi ghép hai kết quả.
+
+**Hay hiểu nhầm:** CONCAT tự thêm dấu gạch.
+
+**Giải thích:** Chuỗi phân cách cung cấp dấu gạch và hai khoảng trắng. Tiền tố N giúp giữ chữ Unicode trong chuỗi tiếng Việt.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="nhan" title="2.7 · Hàm chuỗi · In nhãn ký nhận cho phòng IT" source="2.7" minutes={2}>
+
+<Practice group="bai-7" names={[]}>
+
+<QueryFigure scene="2-7-strings"
+  query={`SELECT MaNV AS [Mã nhân viên],
+\tCONCAT(RIGHT(MaNV, 3), N' - ', UPPER(HoTen)) AS [Nhãn ký nhận],
+\tLEN(HoTen) AS [Số ký tự họ tên]
+FROM NhanVien
+WHERE MaPB = 'IT'
+ORDER BY MaNV ASC;`}
+  question="Bạn in nhãn cho NV007 thế nào nếu cần ba số cuối của mã, dấu gạch ngang và họ tên in hoa có dấu?"
+  answer="Nhãn là “007 - BÙI THANH SƠN”. Dùng LEN để đếm 13 ký tự trong họ tên."
+  caption="Trích hồ sơ phòng IT"
+  columns={["MaNV","HoTen"]}
+  rows={[["NV007","Bùi Thanh Sơn"],["NV011","Lý Minh Khoa"]]}>
+
+Lấy ba ký tự cuối bằng `RIGHT`. Viết hoa tên bằng `UPPER` rồi ghép các phần bằng `CONCAT`.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.7" minutes={2}>
+
+**Ý cần nói:** Yêu cầu giữ cả hai số 0 đầu mã.
+
+**Hay hiểu nhầm:** CONCAT tự thêm dấu gạch.
+
+**Giải thích:** Chuỗi phân cách cung cấp dấu gạch và hai khoảng trắng. Tiền tố N giúp giữ chữ Unicode trong chuỗi tiếng Việt.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-8" title="2.8 · TRY_CONVERT · Đọc ngày từ văn bản" source="2.8" minutes={2}>
+
+<SqlFlow id="logic-8" fragment
+  sql={"SELECT MaDong, NgayGoc,\n  TRY_CONVERT(date,\n    NULLIF(LTRIM(RTRIM(\n      NgayGoc)), ''), 103\n  ) AS [NgayDaDoc]\nFROM TepHR"}
+  explanation="Với tệp mẫu TepHR, dùng RTRIM để bỏ dấu cách cuối và LTRIM để bỏ dấu cách đầu. NULLIF đổi chuỗi rỗng thành NULL."
+  example="convert" heading="Vì sao hai ô cùng trả NULL?"
+  note="Mã 103 đọc ngày/tháng/năm. Xem cột gốc để phân biệt ngày sai với ô thiếu." />
+
+<PresenterNotes source="2.8" minutes={2}>
+
+**Ý cần nói:** Đọc ba dòng mẫu. So sánh ngày sai và ô chỉ chứa dấu cách.
+
+**Hay hiểu nhầm:** Thấy NULL ở kết quả thì kết luận người nhập đã bỏ trống.
+
+**Giải thích:** Ngày 31/02 không tồn tại. TRY_CONVERT cũng cho NULL ở dòng này. CAST và CONVERT có thể báo lỗi khi gặp ngày sai.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="doc-ngay" title="2.8 · TRY_CONVERT · Kiểm tra ngày trong tệp" source="2.8" minutes={2}>
+
+<Practice group="bai-8" names={[]}>
+
+<QueryFigure scene="2-8-convert"
+  query={`SELECT MaDong, NgayGoc,
+\tNULLIF(LTRIM(RTRIM(NgayGoc)), '') AS [NgaySach],
+\tTRY_CONVERT(date, NULLIF(LTRIM(RTRIM(NgayGoc)), ''), 103) AS [NgayDaDoc]
+FROM (VALUES
+\t('001', '03/04/2026'),
+\t('002', '31/02/2026'),
+\t('003', NULL),
+\t('004', '   ')
+) AS TepHR(MaDong, NgayGoc)
+ORDER BY MaDong ASC;`}
+  question="Tệp dùng thứ tự ngày/tháng/năm. Dòng nào có ngày sai, dòng nào thiếu ngày?"
+  answer="001 là ngày 3 tháng 4. Dòng 002 sai ngày. Dòng 003 và 004 thiếu ngày."
+  caption="Bốn dòng giả lập từ tệp Excel"
+  columns={["MaDong","NgayGoc"]}
+  rows={[["001","03/04/2026"],["002","31/02/2026"],["003",null],["004","Ba dấu cách"]]}>
+
+Bỏ khoảng trắng ở hai đầu. Dùng `NULLIF` để đổi chuỗi rỗng thành `NULL`. Thử đọc ngày bằng `TRY_CONVERT` với mã 103.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.8" minutes={2}>
+
+**Ý cần nói:** Chỉ vào cột gốc trước khi đối chiếu ngày đã chuyển.
+
+**Hay hiểu nhầm:** Thấy NULL ở kết quả thì kết luận người nhập đã bỏ trống.
+
+**Giải thích:** Ngày 31/02 không tồn tại. TRY_CONVERT cũng cho NULL ở dòng này. CAST và CONVERT có thể báo lỗi khi gặp ngày sai.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-9" title="2.9 · ROUND và NULLIF · Tính tỷ lệ ngày công" source="2.9" minutes={2}>
+
+<SqlFlow id="logic-9"
+  sql={"SELECT MaNV,\n  ROUND(100.0 * NgayCongThucTe\n    / NULLIF(20, 0), 2)\n    AS [TyLePhanTram]\nFROM BangLuong\nWHERE KyLuong = '2026-09'"}
+  explanation="Nhân với 100.0 trước khi chia để giữ phần lẻ. Dùng ROUND với đối số 2 để làm tròn đến hai chữ số thập phân."
+  example="ratio" heading="Tỷ lệ công của NV001"
+  note="Nếu công chuẩn là 0, NULLIF(0, 0) trả NULL. Lúc đó tỷ lệ cũng là NULL." />
+
+<PresenterNotes source="2.9" minutes={2}>
+
+**Ý cần nói:** Đối chiếu 19 ngày thực tế với 20 ngày chuẩn, rồi thử làm tròn tỷ lệ một phần ba.
+
+**Hay hiểu nhầm:** Thiếu một ngày trên bảng lương nghĩa là nhân viên nghỉ không phép.
+
+**Giải thích:** Cần đối chiếu lịch làm việc và phép đã duyệt. Trong công thức, dùng 100.0 để giữ phần lẻ và NULLIF để tránh chia cho 0.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="ty-le" title="2.9 · ROUND · Đối chiếu ngày công tháng 9" source="2.9" minutes={2}>
+
+<Practice group="bai-9" names={[]}>
+
+<QueryFigure scene="2-9-ratio"
+  query={`SELECT MaNV, KyLuong, NgayCongThucTe,
+\t20 AS [CongChuan],
+\tNgayCongThucTe - 20 AS [ChenhLech],
+\tROUND(100.0 * NgayCongThucTe / NULLIF(20, 0), 2) AS [TyLePhanTram]
+FROM BangLuong
+WHERE KyLuong = '2026-09'
+\tAND MaNV IN ('NV001', 'NV004', 'NV005')
+ORDER BY MaNV ASC;`}
+  question="Tháng 9/2026 có 20 ngày công chuẩn. Mỗi người chênh bao nhiêu ngày và đạt bao nhiêu phần trăm?"
+  answer="NV001 thiếu 1 ngày, đạt 95%. NV004 đủ công, đạt 100%. NV005 thiếu 2 ngày, đạt 90%."
+  caption="Trích bảng lương tháng 9/2026"
+  columns={["MaNV","NgayCongThucTe"]}
+  rows={[["NV001","19"],["NV004","20"],["NV005","18"]]}>
+
+Lấy thực tế trừ chuẩn. Tính tỷ lệ bằng 100 × thực tế ÷ chuẩn. Dùng `NULLIF` để tránh chia cho 0 và `ROUND` để làm tròn đến 2 chữ số thập phân.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.9" minutes={2}>
+
+**Ý cần nói:** Nhắc lại số công chuẩn tháng 9 trước khi tính.
+
+**Hay hiểu nhầm:** Thiếu một ngày trên bảng lương nghĩa là nhân viên nghỉ không phép.
+
+**Giải thích:** Cần đối chiếu lịch làm việc và phép đã duyệt. Trong công thức, dùng 100.0 để giữ phần lẻ và NULLIF để tránh chia cho 0.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-10" title="2.10 · EOMONTH và DATEADD · Lọc theo tháng" source="2.10" minutes={2}>
+
+<SqlFlow id="logic-10"
+  sql={"SELECT MaHD, NgayKetThuc\nFROM HopDong\nWHERE NgayKetThuc >= '20261101'\n  AND NgayKetThuc <\n    DATEADD(day, 1,\n      EOMONTH('20261121'))\nORDER BY NgayKetThuc, MaHD"}
+  explanation="EOMONTH cho ngày cuối tháng. Cộng một ngày bằng DATEADD để tìm ngày đầu tháng sau."
+  example="month" heading="Tìm ngày đầu tháng sau"
+  note="Lọc từ 01/11 đến trước 01/12/2026 để lấy cả ngày 30/11, kể cả khi dữ liệu có giờ." />
+
+<PresenterNotes source="2.10" minutes={2}>
+
+**Ý cần nói:** Chọn ngày 21/11, tìm ngày cuối tháng bằng EOMONTH rồi cộng một ngày.
+
+**Hay hiểu nhầm:** Lọc số tháng bằng 11 thì chỉ có hợp đồng năm 2026.
+
+**Giải thích:** Dùng ngày sau cuối tháng 10 làm mốc dưới và ngày sau cuối tháng 11 làm mốc trên. Loại mốc trên để tránh lẫn tháng 12.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="loc-thang" title="2.10 · EOMONTH · Hợp đồng hết hạn tháng 11" source="2.10" minutes={2}>
+
+<Practice group="bai-10" names={[]}>
+
+<QueryFigure scene="2-10-month"
+  query={`SELECT MaHD, NgayKetThuc
+FROM HopDong
+WHERE MaHD IN ('HD2025-014', 'HD2026-004', 'HD2024-008')
+\tAND NgayKetThuc >= DATEADD(day, 1, EOMONTH(CAST('20261121' AS date), -1))
+\tAND NgayKetThuc < DATEADD(day, 1, EOMONTH(CAST('20261121' AS date)))
+ORDER BY NgayKetThuc ASC, MaHD ASC;`}
+  question="Trong ba hợp đồng, hợp đồng nào hết hạn tháng 11/2026? Hãy xếp ngày gần nhất trước."
+  answer="HD2026-004 hết hạn ngày 13/11, sau đó là HD2024-008 ngày 14/11."
+  caption="Trích bảng HopDong"
+  columns={["MaHD","NgayKetThuc"]}
+  rows={[["HD2025-014","31/10/2026"],["HD2024-008","14/11/2026"],["HD2026-004","13/11/2026"]]}>
+
+Tìm ngày cuối tháng bằng `EOMONTH` rồi cộng 1 ngày bằng `DATEADD`. Lọc từ 01/11 đến trước 01/12/2026.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.10" minutes={2}>
+
+**Ý cần nói:** Xếp ba ngày lên lịch, rồi loại ngày thuộc tháng 10.
+
+**Hay hiểu nhầm:** Lọc số tháng bằng 11 thì chỉ có hợp đồng năm 2026.
+
+**Giải thích:** Dùng ngày sau cuối tháng 10 làm mốc dưới và ngày sau cuối tháng 11 làm mốc trên. Loại mốc trên để tránh lẫn tháng 12.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-11" title="2.11 · DATEADD và DATEDIFF · Tính số ngày" source="2.11" minutes={2}>
+
+<SqlFlow id="logic-11"
+  sql={"SELECT MaHD,\n  DATEDIFF(day, '20261021',\n    NgayKetThuc) AS [SoNgay]\nFROM HopDong\nWHERE NgayKetThuc BETWEEN\n  '20261021' AND\n  DATEADD(day, 30, '20261021')"}
+  explanation="DATEADD cộng 30 ngày vào ngày chốt. DATEDIFF theo ngày đếm số lần qua nửa đêm."
+  example="days" heading="Hai cách dùng ngày chốt 21/10/2026"
+  note="Hợp đồng HD2025-014 còn 10 ngày. Nếu hợp đồng hết hạn ngay ngày chốt, DATEDIFF trả 0." />
+
+<PresenterNotes source="2.11" minutes={2}>
+
+**Ý cần nói:** Chỉ ra hạn của HD2025-014 trên trục thời gian rồi so với mốc 30 ngày.
+
+**Hay hiểu nhầm:** Hợp đồng hết hạn ngay ngày chốt bị loại.
+
+**Giải thích:** Dấu lớn hơn hoặc bằng giữ cả ngày chốt. Khi ấy số ngày còn lại bằng 0.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="het-han" title="2.11 · DATEDIFF · Rà hợp đồng sắp hết hạn" source="2.11" minutes={2}>
+
+<Practice group="bai-11" names={[]}>
+
+<QueryFigure scene="2-8-dates"
+  query={`SELECT MaHD, MaNV, NgayBatDau, NgayKetThuc,
+\tDATEDIFF(day, CAST('20261021' AS date), NgayKetThuc) AS [SoNgayConLai]
+FROM HopDong
+WHERE NgayKetThuc >= CAST('20261021' AS date)
+\tAND NgayKetThuc <= DATEADD(day, 30, CAST('20261021' AS date))
+ORDER BY NgayKetThuc ASC, MaHD ASC;`}
+  question="Từ 21/10/2026 đến 30 ngày sau, tính cả hai mốc, hợp đồng nào hết hạn trước? Còn bao nhiêu ngày?"
+  answer="HD2025-014 hết hạn ngày 31/10, còn 10 ngày. Hai hợp đồng sau còn 23 và 24 ngày."
+  caption="Ba hợp đồng trong kỳ rà soát"
+  columns={["MaHD","NgayKetThuc"]}
+  rows={[["HD2024-008","14/11/2026"],["HD2025-014","31/10/2026"],["HD2026-004","13/11/2026"]]}>
+
+Cộng 30 ngày bằng `DATEADD` để tìm mốc 20/11/2026. Tính số ngày còn lại bằng `DATEDIFF`.
+
+</QueryFigure>
+
+</Practice>
+
+<PresenterNotes source="2.11" minutes={2}>
+
+**Ý cần nói:** Lấy ngày kết thúc trừ ngày chốt.
+
+**Hay hiểu nhầm:** Hợp đồng hết hạn ngay ngày chốt bị loại.
+
+**Giải thích:** Dấu lớn hơn hoặc bằng giữ cả ngày chốt. Khi ấy số ngày còn lại bằng 0.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="cau-truc-12" title="2.12 · CASE WHEN · Phân nhóm thâm niên" source="2.12" minutes={2}>
+
+<SqlFlow id="logic-12" fragment
+  sql={"CASE\n  WHEN DATEADD(year, 3, NgayVaoLam)\n    <= '20261021'\n    THEN N'Từ 3 năm trở lên'\n  WHEN DATEADD(year, 1, NgayVaoLam)\n    <= '20261021'\n    THEN N'Từ 1 đến dưới 3 năm'\n  ELSE N'Dưới 1 năm'\nEND AS [Nhóm]"}
+  explanation="Trong SELECT, xét từng WHEN từ trên xuống. Lấy nhãn THEN của nhánh đúng đầu tiên."
+  example="case" heading="NV025 vào làm ngày 01/11/2023"
+  note="Bản chốt 21/10/2026. Nếu cả hai nhánh đều sai, ELSE cho nhãn “Dưới 1 năm”." />
+
+<PresenterNotes source="2.12" minutes={2}>
+
+**Ý cần nói:** Dùng DATEADD tính ngày đủ 3 năm và 1 năm, rồi so mỗi ngày với mốc chốt 21/10/2026.
+
+**Hay hiểu nhầm:** Đảo hai mốc vẫn ra cùng nhóm.
+
+**Giải thích:** Người đủ ba năm cũng đủ một năm nên sẽ nhận nhãn sai nếu xét mốc một năm trước.
+
+</PresenterNotes>
+</Slide>
+
+<Slide id="tham-nien" title="2.12 · CASE WHEN · Xếp nhóm nhân viên" source="2.12" minutes={2}>
+
+<Practice group="bai-12" names={["Xếp nhóm","Đổi thứ tự WHEN"]}>
+
+<QueryFigure scene="2-9-case"
+  assumption="Giả sử bạn đọc bản dữ liệu lưu ngày 21/10/2026. Chỉ đổi mốc ngày trong truy vấn không cho biết ai đang làm ở thời điểm trước đây."
+  query={`SELECT MaNV AS [Mã nhân viên], HoTen AS [Họ tên],
+\tNgayVaoLam AS [Ngày vào làm],
+\tCASE
+\t\tWHEN DATEADD(year, 3, NgayVaoLam) <= '20261021' THEN N'Từ 3 năm trở lên'
+\t\tWHEN DATEADD(year, 1, NgayVaoLam) <= '20261021' THEN N'Từ 1 đến dưới 3 năm'
+\t\tELSE N'Dưới 1 năm'
+\tEND AS [Nhóm thâm niên]
+FROM NhanVien
+WHERE TrangThai = N'Đang làm' AND NgayVaoLam <= '20261021'
+ORDER BY MaNV ASC;`}
+  question="Theo bản chốt 21/10/2026, ai trong bảng đã đủ 3 năm, ai đủ 1 đến dưới 3 năm và ai chưa đủ 1 năm?"
+  answer="NV003 đã làm trên 3 năm. NV025 đủ 1 đến dưới 3 năm. NV045 dưới 1 năm."
+  caption="Trích hồ sơ đang làm từ bản chốt 21/10/2026"
+  columns={["MaNV","NgayVaoLam"]}
+  rows={[["NV003","01/06/2023"],["NV025","01/11/2023"],["NV045","01/07/2026"]]}>
+
+Trong `CASE`, lấy nhãn `THEN` của `WHEN` đúng đầu tiên. Xét mốc 3 năm trước, rồi 1 năm. Dùng `ELSE` cho nhóm còn lại.
+
+</QueryFigure>
+
+<div data-slide-alias id="kiem-tra">
+
+**NV007** vào làm ngày **13/02/2017**. Ngày chốt là **21/10/2026**.
+
+<div class="projection-path">
+<div><strong>1 · Đủ 1 năm</strong><span>Gắn nhãn “Từ 1 đến dưới 3 năm”</span></div>
+<div><strong>2 · Đủ 3 năm</strong><span>Gắn nhãn “Từ 3 năm trở lên”</span></div>
+</div>
+
+<p class="projection-question">NV007 nhận nhãn nào theo thứ tự trên? Cần sửa gì?</p>
+
+<div class="result projection-keyline">
+
+NV007 nhận nhầm nhãn **Từ 1 đến dưới 3 năm**. Hãy xét mốc 3 năm trước.
+
+</div>
+</div>
+
+</Practice>
+
+<PresenterNotes source="2.12" minutes={2}>
+
+**Ý cần nói:** Tìm mốc đủ ba năm của NV025, rồi thử đổi thứ tự WHEN.
+
+**Hay hiểu nhầm:** CASE tự chọn mốc cao nhất.
+
+**Giải thích:** Thứ tự xét quan trọng khi một người thỏa nhiều điều kiện.
+
+</PresenterNotes>
+</Slide>

@@ -6,6 +6,7 @@ import {
   presentationSchema, presentationNavEntries, presentationsForLesson, presentationsForLevel,
   sortPresentations, validatePresentations, type PresentationEntry,
 } from '../src/lib/presentations';
+import { presentationOutline } from '../src/lib/presentation-outline';
 import { presentationUrl, presenterUrl } from '../src/lib/paths';
 import { createSearchItems, searchItems, searchLessons } from '../src/lib/search';
 import { AREAS, LEVELS } from '../src/data/curriculum';
@@ -70,6 +71,42 @@ describe('presentation metadata stays outside course progress', () => {
     expect(link).not.toContain('st ');
     expect(html).toContain('0/5');
     expect(html).not.toContain('0/6');
+  });
+});
+
+describe('Phần 2 · SQL cơ bản', () => {
+  const entries = readPresentations();
+  const basic = entries.find(entry => entry.slug === 'co-ban')!;
+  const lessons = Array.from({ length: 12 }, (_, index) => `2.${index + 1}`);
+
+  it('links one summary after lesson 2.12 without counting it as a lesson', () => {
+    expect(basic.sourceLessons).toEqual(lessons);
+    expect(entries.indexOf(basic)).toBeGreaterThan(entries.findIndex(entry => entry.slug === 'lam-quen'));
+    const html = renderToStaticMarkup(createElement(SidebarNav, {
+      catalog: main, levels: LEVELS, currentNum: '2.5', presentations: presentationNavEntries(entries),
+    }));
+    const link = `href="${presentationUrl(basic.slug)}" aria-label="Slide tổng hợp: ${basic.title}"`;
+    expect(html.split(link)).toHaveLength(2);
+    expect(html).toContain('0/12');
+    expect(html).toContain('>2.12</span>');
+    expect(html.indexOf(link)).toBeGreaterThan(html.indexOf('>2.12</span>'));
+    expect(html).not.toContain(presentationUrl('lam-quen'));
+    const items = createSearchItems(main, readAppendices(), AREAS, entries);
+    expect(searchItems(items, 'slide co ban').some(item => item.href === presentationUrl(basic.slug))).toBe(true);
+  });
+
+  it('pairs each explanation with practice in the course order', () => {
+    const source = readFileSync('src/content/presentations/co-ban.mdx', 'utf8');
+    const slides = presentationOutline(source, basic.sourceLessons);
+    expect(slides.map(slide => slide.source)).toEqual(lessons.flatMap(num => [num, num]));
+    expect(slides.reduce((total, slide) => total + slide.minutes, 0)).toBe(basic.minutes);
+    const blocks = source.split('<Slide ').slice(1);
+    for (let i = 0; i < blocks.length; i += 2) {
+      expect(blocks[i]).toContain('<SqlFlow ');
+      expect(blocks[i + 1]).toContain('<Practice ');
+      expect(blocks[i + 1]).toContain('<QueryFigure ');
+    }
+    expect(blocks[8]).toContain('example="missing"');
   });
 });
 
